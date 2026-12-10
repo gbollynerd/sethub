@@ -194,7 +194,7 @@ export default async function ElectionPage({
       {myBallot ? (
         <Card className="mt-5 border-[var(--color-positive)]/35 bg-[var(--color-positive-soft)]">
           <div className="flex flex-wrap items-center gap-3">
-            <IconVote size={20} className="shrink-0 text-[var(--color-positive)]" />
+            <IconVote size={20} className="shrink-0 text-[var(--color-positive-ink)]" />
             <div className="min-w-0 flex-1">
               <p className="font-display text-sm font-semibold">Your vote was recorded</p>
               <p className="text-sm text-[var(--color-ink-2)]">

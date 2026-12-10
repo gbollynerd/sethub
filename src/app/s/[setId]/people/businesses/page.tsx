@@ -1,3 +1,4 @@
+import { safeHref } from "@/lib/validate";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getWorkspace } from "@/lib/workspace";
@@ -121,7 +122,7 @@ export default async function BusinessesPage({
                     {b.whatsapp ? (
                       <a
                         href={`https://wa.me/${b.whatsapp.replace(/\D/g, "")}`}
-                        target="_blank" rel="noreferrer"
+                        target="_blank" rel="noopener noreferrer"
                         className="btn btn-soft btn-icon" aria-label="WhatsApp"
                       >
                         <IconWhatsapp size={16} />
@@ -129,7 +130,7 @@ export default async function BusinessesPage({
                     ) : null}
                     {b.website ? (
                       <a
-                        href={b.website} target="_blank" rel="noreferrer"
+                        href={safeHref(b.website)} target="_blank" rel="noopener noreferrer"
                         className="btn btn-ghost btn-icon" aria-label="Website"
                       >
                         <IconGlobe size={16} />

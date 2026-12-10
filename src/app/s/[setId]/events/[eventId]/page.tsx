@@ -1,3 +1,4 @@
+import { safeHref } from "@/lib/validate";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -121,7 +122,7 @@ export default async function EventPage({
                 ) : null}
                 {event.is_virtual && event.meeting_url ? (
                   <a
-                    href={event.meeting_url} target="_blank" rel="noreferrer"
+                    href={safeHref(event.meeting_url)} target="_blank" rel="noopener noreferrer"
                     className="mt-1 inline-block text-sm font-semibold text-[var(--color-brand-dark)]"
                   >
                     Join link
@@ -132,7 +133,7 @@ export default async function EventPage({
           </div>
 
           {Number(event.ticket_amount) > 0 ? (
-            <p className="mt-5 inline-flex items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--color-caution-soft)] px-3.5 py-2 text-sm font-semibold text-[var(--color-caution)]">
+            <p className="mt-5 inline-flex items-center gap-2 rounded-[var(--radius-sm)] bg-[var(--color-caution-soft)] px-3.5 py-2 text-sm font-semibold text-[var(--color-caution-ink)]">
               Contribution: {money(event.ticket_amount, ws.set.currency)}
             </p>
           ) : null}

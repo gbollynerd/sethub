@@ -128,7 +128,7 @@ export default async function ProjectPage({
                       <Td className="text-[var(--color-muted)]">{titleCase(b.category)}</Td>
                       <Td className="tabular">{money(b.planned, project.currency)}</Td>
                       <Td className="tabular">{money(b.actual, project.currency)}</Td>
-                      <Td className={`tabular font-semibold ${variance < 0 ? "text-[var(--color-critical)]" : "text-[var(--color-positive)]"}`}>
+                      <Td className={`tabular font-semibold ${variance < 0 ? "text-[var(--color-critical-ink)]" : "text-[var(--color-positive-ink)]"}`}>
                         {money(variance, project.currency)}
                       </Td>
                     </Tr>

@@ -1,3 +1,4 @@
+import { safeHttpUrl } from "@/lib/validate";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getCommunities, getUser } from "@/lib/workspace";
@@ -89,8 +90,8 @@ export default async function AccountPage() {
         employment: String(formData.get("employment") ?? "") || null,
         profession: String(formData.get("profession") ?? "").trim() || null,
         employer: String(formData.get("employer") ?? "").trim() || null,
-        linkedin_url: String(formData.get("linkedin_url") ?? "").trim() || null,
-        website_url: String(formData.get("website_url") ?? "").trim() || null,
+        linkedin_url: safeHttpUrl(String(formData.get("linkedin_url") ?? "")),
+        website_url: safeHttpUrl(String(formData.get("website_url") ?? "")),
         onboarded_at: new Date().toISOString(),
       })
       .eq("id", me.id);

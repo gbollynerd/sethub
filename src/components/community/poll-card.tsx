@@ -201,7 +201,7 @@ export function PollCard({
                 type="button"
                 onClick={removePoll}
                 disabled={pending}
-                className="btn btn-quiet btn-sm text-[var(--color-critical)]"
+                className="btn btn-quiet btn-sm text-[var(--color-critical-ink)]"
                 aria-label="Delete poll"
               >
                 <IconClose size={14} /> Delete
@@ -252,7 +252,7 @@ export function PollCard({
                   <button
                     type="button"
                     onClick={() => removeOption(o.id, o.isNew)}
-                    className="btn btn-quiet btn-icon shrink-0 text-[var(--color-critical)]"
+                    className="btn btn-quiet btn-icon shrink-0 text-[var(--color-critical-ink)]"
                     aria-label="Remove option"
                   >
                     <IconClose size={14} />
@@ -285,7 +285,7 @@ export function PollCard({
                 <div className="flex items-baseline justify-between gap-3">
                   <span className="min-w-0 truncate text-sm font-medium">
                     {o.label}
-                    {mine ? <IconCheck size={13} className="ml-1.5 inline text-[var(--color-positive)]" /> : null}
+                    {mine ? <IconCheck size={13} className="ml-1.5 inline text-[var(--color-positive-ink)]" /> : null}
                   </span>
                   <span className="tabular shrink-0 text-sm font-semibold">
                     {share.toFixed(0)}%

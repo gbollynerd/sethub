@@ -1,3 +1,4 @@
+import { safeHttpUrl } from "@/lib/validate";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -61,7 +62,7 @@ export default async function NewEventPage({
         address: String(formData.get("address") ?? "").trim() || null,
         city: String(formData.get("city") ?? "").trim() || null,
         is_virtual: isVirtual,
-        meeting_url: isVirtual ? String(formData.get("meeting_url") ?? "").trim() || null : null,
+        meeting_url: isVirtual ? safeHttpUrl(String(formData.get("meeting_url") ?? "")) : null,
         capacity: Number(formData.get("capacity")) || null,
         ticket_amount: Number(formData.get("ticket_amount")) || 0,
         requires_rsvp: Boolean(formData.get("requires_rsvp")),

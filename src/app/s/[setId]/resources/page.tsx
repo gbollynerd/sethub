@@ -32,7 +32,7 @@ export default async function ResourcesPage({ params }: { params: Promise<{ setI
     {
       href: `/s/${setId}/resources/links`, icon: IconLink, title: "Useful links",
       body: "School website, alumni portal, payment page, the WhatsApp group, shared drives.",
-      count: links.count ?? 0, unit: "links", tone: "bg-[var(--color-caution-soft)] text-[var(--color-caution)]",
+      count: links.count ?? 0, unit: "links", tone: "bg-[var(--color-caution-soft)] text-[var(--color-caution-ink)]",
     },
   ];
 

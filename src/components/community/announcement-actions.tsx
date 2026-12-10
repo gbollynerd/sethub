@@ -100,11 +100,11 @@ export function AnnouncementActions({ item, setId }: { item: EditableAnnouncemen
           type="button"
           onClick={remove}
           disabled={pending}
-          className="btn btn-quiet btn-sm text-[var(--color-critical)] hover:bg-[var(--color-critical-soft)]"
+          className="btn btn-quiet btn-sm text-[var(--color-critical-ink)] hover:bg-[var(--color-critical-soft)]"
         >
           {pending ? <Spinner size={14} /> : <IconTrash size={14} />} Delete
         </button>
-        {error ? <p className="w-full text-xs text-[var(--color-critical)]">{error}</p> : null}
+        {error ? <p className="w-full text-xs text-[var(--color-critical-ink)]">{error}</p> : null}
       </div>
     );
   }

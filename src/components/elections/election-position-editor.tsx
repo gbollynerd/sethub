@@ -121,7 +121,7 @@ function PositionRow({
           type="button"
           onClick={() => onRemove(position.id)}
           disabled={pending}
-          className="btn btn-quiet btn-sm text-[var(--color-critical)]"
+          className="btn btn-quiet btn-sm text-[var(--color-critical-ink)]"
           aria-label={`Remove ${position.title}`}
         >
           <IconClose size={14} /> Remove

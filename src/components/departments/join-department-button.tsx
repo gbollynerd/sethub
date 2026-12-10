@@ -42,7 +42,7 @@ export function JoinDepartmentButton({
       <button onClick={join} disabled={pending} className="btn btn-primary btn-sm w-full">
         {pending ? <><Spinner /> Joining…</> : <>Join {name} <IconArrow size={15} /></>}
       </button>
-      {error ? <p className="mt-1.5 text-xs text-[var(--color-critical)]">{error}</p> : null}
+      {error ? <p className="mt-1.5 text-xs text-[var(--color-critical-ink)]">{error}</p> : null}
     </div>
   );
 }

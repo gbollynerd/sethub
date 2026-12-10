@@ -1,3 +1,4 @@
+import { safeHttpUrl } from "@/lib/validate";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getUser } from "@/lib/workspace";
@@ -34,7 +35,7 @@ export default async function BusinessPage() {
       slug: `${slugify(name)}-${me.id.slice(0, 6)}`,
       category: String(formData.get("category") ?? "").trim() || null,
       description: String(formData.get("description") ?? "").trim() || null,
-      website: String(formData.get("website") ?? "").trim() || null,
+      website: safeHttpUrl(String(formData.get("website") ?? "")),
       phone: String(formData.get("phone") ?? "").trim() || null,
       email: String(formData.get("email") ?? "").trim() || null,
       whatsapp: String(formData.get("whatsapp") ?? "").trim() || null,

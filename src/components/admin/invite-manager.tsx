@@ -8,6 +8,7 @@ import {
   IconCheck, IconCopy, IconClose, IconLink, IconPlus, IconWhatsapp, IconGrid, IconTrash,
 } from "@/components/icons";
 import { formatDate, relativeTime } from "@/lib/format";
+import { Portal } from "@/components/portal";
 
 interface Invite {
   id: string;
@@ -192,7 +193,7 @@ export function InviteManager({
             <button
               type="button"
               onClick={() => remove(invites.filter(isDead).map((i) => i.id))}
-              className="btn btn-quiet btn-sm text-[var(--color-critical)]"
+              className="btn btn-quiet btn-sm text-[var(--color-critical-ink)]"
             >
               <IconTrash size={14} /> Clear {invites.filter(isDead).length} expired / revoked
             </button>
@@ -228,7 +229,7 @@ export function InviteManager({
                     {isDead(i) ? (
                       <button
                         onClick={() => remove([i.id])}
-                        className="btn btn-quiet btn-sm shrink-0 text-[var(--color-critical)]"
+                        className="btn btn-quiet btn-sm shrink-0 text-[var(--color-critical-ink)]"
                       >
                         <IconTrash size={14} /> Delete
                       </button>
@@ -298,7 +299,8 @@ function QrModal({ invite, url, onClose }: { invite: Invite; url: string; onClos
   }, [url]);
 
   return (
-    <div className="fixed inset-0 z-[80] flex items-center justify-center p-4">
+    <Portal>
+<div className="text-[var(--color-ink)] fixed inset-0 z-[80] flex items-center justify-center p-4">
       <button aria-label="Close" onClick={onClose} className="absolute inset-0 bg-[var(--color-ink)]/45 backdrop-blur-sm" />
       <div className="animate-pop relative w-full max-w-xs rounded-[var(--radius-xl)] border border-[var(--color-line)] bg-[var(--color-surface)] p-6 text-center shadow-2xl">
         <button onClick={onClose} className="btn btn-quiet btn-icon absolute right-3 top-3" aria-label="Close">
@@ -325,5 +327,6 @@ function QrModal({ invite, url, onClose }: { invite: Invite; url: string; onClos
         </a>
       </div>
     </div>
+</Portal>
   );
 }

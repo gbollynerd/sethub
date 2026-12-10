@@ -138,3 +138,19 @@ export function countdownLabel(days: number) {
   if (days < 14) return "Next week";
   return `In ${days} days`;
 }
+
+/** Whether members can see previous EXCO administrations (default: yes). */
+export function excoHistoryVisible(raw: unknown) {
+  const s = (raw && typeof raw === "object" ? raw : {}) as { excoHistory?: { visible?: unknown } };
+  return s.excoHistory?.visible !== false;
+}
+
+/** "2014", "2014 – 2016" or "2014 – present" from term dates (YYYY-MM-DD). */
+export function termYears(startsOn: string | null, endsOn: string | null, isCurrent = false) {
+  const a = startsOn ? startsOn.slice(0, 4) : "";
+  const b = endsOn ? endsOn.slice(0, 4) : "";
+  if (!a) return b;
+  if (b && b !== a) return `${a} – ${b}`;
+  if (!b && isCurrent) return `${a} – present`;
+  return a;
+}

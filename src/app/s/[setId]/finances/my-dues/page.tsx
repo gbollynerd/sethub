@@ -98,8 +98,8 @@ export default async function MyDuesPage({ params }: { params: Promise<{ setId: 
                       {r.dueDate ? formatDate(r.dueDate) : "—"}
                     </Td>
                     <Td className="tabular">{money(r.amountDue, currency)}</Td>
-                    <Td className="tabular text-[var(--color-positive)]">{money(r.amountPaid, currency)}</Td>
-                    <Td className={`tabular font-semibold ${r.balance > 0 ? "text-[var(--color-critical)]" : ""}`}>
+                    <Td className="tabular text-[var(--color-positive-ink)]">{money(r.amountPaid, currency)}</Td>
+                    <Td className={`tabular font-semibold ${r.balance > 0 ? "text-[var(--color-critical-ink)]" : ""}`}>
                       {money(Math.max(r.balance, 0), currency)}
                     </Td>
                     <Td>

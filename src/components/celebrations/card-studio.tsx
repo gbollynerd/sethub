@@ -7,6 +7,7 @@ import { Alert, Spinner } from "@/components/forms";
 import { IconClose, IconDownload, IconHeart, IconSend } from "@/components/icons";
 import { GreetingCard } from "@/components/celebrations/greeting-card";
 import { CARD_DESIGNS, OCCASIONS, SUGGESTED, designFor, occasionFor } from "@/lib/card-designs";
+import { Portal } from "@/components/portal";
 
 function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number) {
   const lines: string[] = [];
@@ -160,7 +161,8 @@ export function CardStudio({
       </button>
 
       {open ? (
-        <div className="fixed inset-0 z-[80] flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="Card studio">
+        <Portal>
+<div className="text-[var(--color-ink)] fixed inset-0 z-[80] flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="Card studio">
           <button aria-label="Close" onClick={() => setOpen(false)} className="absolute inset-0 bg-[var(--color-ink)]/45 backdrop-blur-sm" />
           <div
             className="sheet-up relative max-h-[92dvh] w-full max-w-2xl overflow-y-auto rounded-t-[1.6rem] bg-[var(--color-canvas)] p-5 shadow-2xl sm:rounded-[var(--radius-xl)] sm:p-6"
@@ -254,6 +256,7 @@ export function CardStudio({
             )}
           </div>
         </div>
+</Portal>
       ) : null}
     </>
   );

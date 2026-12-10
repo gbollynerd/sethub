@@ -86,7 +86,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
               </div>
 
               {!invite.is_valid ? (
-                <div className="rounded-[var(--radius-sm)] bg-[var(--color-critical-soft)] px-4 py-3.5 text-sm text-[var(--color-critical)]">
+                <div className="rounded-[var(--radius-sm)] bg-[var(--color-critical-soft)] px-4 py-3.5 text-sm text-[var(--color-critical-ink)]">
                   {invite.reason ?? "This invite is no longer usable."}
                 </div>
               ) : user ? (

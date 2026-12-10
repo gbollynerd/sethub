@@ -46,24 +46,27 @@ export default async function DepartmentLayout({
           <div className="pointer-events-none absolute -right-8 -top-8 h-36 w-36 rounded-full bg-white/12 blur-2xl" />
         </div>
         <div className="px-5 pb-5 sm:px-7 sm:pb-6">
-          <div className="-mt-9 flex flex-wrap items-end gap-4">
+          {/* Only the badge overlaps the coloured band; the name always sits on the card. */}
+          <div className="-mt-9">
             <span
-              className="grid h-[4.5rem] w-[4.5rem] shrink-0 place-items-center rounded-[var(--radius-lg)] text-white ring-4 ring-[var(--color-surface)]"
+              className="grid h-[4.5rem] w-[4.5rem] place-items-center rounded-[var(--radius-lg)] text-white shadow-sm ring-4 ring-[var(--color-surface)]"
               style={{ background: department.color ?? "var(--color-brand)" }}
             >
               <IconDepartment size={30} />
             </span>
-            <div className="min-w-0 flex-1 pb-1">
-              <h1 className="t-h2 truncate">{department.name}</h1>
-              <p className="mt-0.5 text-sm text-[var(--color-muted)]">
+          </div>
+          <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div className="min-w-0">
+              <h1 className="t-h2 break-words leading-tight">{department.name}</h1>
+              <p className="mt-1 text-sm text-[var(--color-muted)]">
                 {ws.set.institution.short_name ?? ws.set.institution.name} · {ws.set.name}
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-2 pb-1">
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
               <Badge icon="people">{department.member_count} members</Badge>
               {isDeptAdmin ? <Badge tone="plum" icon="shield">Department admin</Badge> : null}
               {!isMember ? (
-                <div className="w-48">
+                <div className="w-full sm:w-48">
                   <JoinDepartmentButton departmentId={departmentId} setId={setId} name="department" />
                 </div>
               ) : null}

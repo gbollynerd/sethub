@@ -125,7 +125,7 @@ export function MemberShareSettings({
 
       <p className="h-4 text-xs">
         {pending ? <span className="flex items-center gap-1.5 text-[var(--color-muted)]"><Spinner size={12} /> Saving…</span> : null}
-        {saved && !pending ? <span className="flex items-center gap-1.5 text-[var(--color-positive)]"><IconCheck size={12} /> Saved</span> : null}
+        {saved && !pending ? <span className="flex items-center gap-1.5 text-[var(--color-positive-ink)]"><IconCheck size={12} /> Saved</span> : null}
       </p>
     </div>
   );

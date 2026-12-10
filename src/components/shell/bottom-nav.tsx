@@ -7,6 +7,7 @@ import { ICONS, IconClose, IconGrid, IconSchool, IconChevron, IconUserPlus } fro
 import { ShareInviteButton, type ShareInviteData } from "@/components/invite/share-invite";
 import type { IconName } from "@/components/icons";
 import { navigation } from "@/lib/nav";
+import { Portal } from "@/components/portal";
 
 interface Counts {
   unread: number;
@@ -123,7 +124,8 @@ export function BottomNav({
       </nav>
 
       {moreOpen ? (
-        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="More">
+        <Portal>
+<div className="text-[var(--color-ink)] fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="More">
           <button
             aria-label="Close"
             onClick={() => setMoreOpen(false)}
@@ -202,6 +204,7 @@ export function BottomNav({
             </Link>
           </div>
         </div>
+</Portal>
       ) : null}
     </>
   );

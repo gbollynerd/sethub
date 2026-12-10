@@ -142,7 +142,7 @@ export function CandidateManager({
                           <button
                             type="button" disabled={pending}
                             onClick={() => window.confirm(`Reject ${c.name}'s nomination?`) && review(c.id, "rejected")}
-                            className="btn btn-quiet btn-sm text-[var(--color-critical)]"
+                            className="btn btn-quiet btn-sm text-[var(--color-critical-ink)]"
                           >
                             <IconClose size={14} /> Reject
                           </button>

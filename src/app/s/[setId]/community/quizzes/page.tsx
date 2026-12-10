@@ -134,7 +134,7 @@ export default async function QuizzesPage({ params }: { params: Promise<{ setId:
                     className={`tabular grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-bold ${
                       i === 0 ? "bg-[var(--color-gold)] text-[var(--color-ink)]"
                       : i === 1 ? "bg-[var(--color-line-strong)] text-[var(--color-ink)]"
-                      : i === 2 ? "bg-[var(--color-caution-soft)] text-[var(--color-caution)]"
+                      : i === 2 ? "bg-[var(--color-caution-soft)] text-[var(--color-caution-ink)]"
                       : "bg-[var(--color-surface-2)] text-[var(--color-subtle)]"
                     }`}
                   >

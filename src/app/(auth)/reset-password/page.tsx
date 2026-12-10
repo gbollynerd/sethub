@@ -16,7 +16,12 @@ export default function ResetPasswordPage() {
         {state.error ? <Alert tone="error">{state.error}</Alert> : null}
         <Field
           label="New password" name="password" type="password" required
-          autoComplete="new-password" placeholder="At least 8 characters"
+          minLength={8} maxLength={72} autoComplete="new-password" placeholder="At least 8 characters"
+          hint="At least 8 characters with a letter and a number."
+        />
+        <Field
+          label="Confirm new password" name="confirm" type="password" required
+          minLength={8} maxLength={72} autoComplete="new-password" placeholder="Type it again"
         />
         <SubmitButton pendingLabel="Saving…">Save password</SubmitButton>
       </form>

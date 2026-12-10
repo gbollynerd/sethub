@@ -34,11 +34,11 @@ export function DeleteElectionButton({ setId, electionId }: { setId: string; ele
         type="button"
         onClick={remove}
         disabled={pending}
-        className="btn btn-ghost btn-sm text-[var(--color-critical)] hover:bg-[var(--color-critical-soft)]"
+        className="btn btn-ghost btn-sm text-[var(--color-critical-ink)] hover:bg-[var(--color-critical-soft)]"
       >
         {pending ? <><Spinner /> Deleting…</> : <><IconClose size={14} /> Delete election</>}
       </button>
-      {error ? <p className="mt-1.5 text-xs text-[var(--color-critical)]">{error}</p> : null}
+      {error ? <p className="mt-1.5 text-xs text-[var(--color-critical-ink)]">{error}</p> : null}
     </div>
   );
 }

@@ -111,7 +111,7 @@ export default async function CommunitiesPage({
                     <span className="flex items-center gap-1.5 text-[var(--color-muted)]">
                       <IconWallet size={15} />
                       {Number(c.outstanding) > 0 ? (
-                        <strong className="text-[var(--color-caution)]">{money(c.outstanding)} due</strong>
+                        <strong className="text-[var(--color-caution-ink)]">{money(c.outstanding)} due</strong>
                       ) : (
                         "Paid up"
                       )}

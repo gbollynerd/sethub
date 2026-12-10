@@ -45,7 +45,7 @@ export default async function PendingPage({ params }: { params: Promise<{ setId:
 
       <main className="mx-auto max-w-[46rem] px-5 py-16 sm:px-8">
         <div className="card animate-rise p-8 text-center sm:p-12">
-          <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-[var(--color-caution-soft)] text-[var(--color-caution)]">
+          <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-[var(--color-caution-soft)] text-[var(--color-caution-ink)]">
             <IconClock size={30} />
           </span>
           <h1 className="t-h2 mt-6">Your request is with the administrators</h1>

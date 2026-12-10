@@ -32,11 +32,11 @@ export function DeleteDuesButton({ setId, duesId }: { setId: string; duesId: str
         type="button"
         onClick={remove}
         disabled={pending}
-        className="btn btn-ghost btn-sm text-[var(--color-critical)] hover:bg-[var(--color-critical-soft)]"
+        className="btn btn-ghost btn-sm text-[var(--color-critical-ink)] hover:bg-[var(--color-critical-soft)]"
       >
         {pending ? <><Spinner /> Deleting…</> : <><IconClose size={14} /> Delete due</>}
       </button>
-      {error ? <p className="mt-1.5 text-xs text-[var(--color-critical)]">{error}</p> : null}
+      {error ? <p className="mt-1.5 text-xs text-[var(--color-critical-ink)]">{error}</p> : null}
     </div>
   );
 }

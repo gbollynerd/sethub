@@ -57,6 +57,13 @@ export default async function SettingsHub({ params }: { params: Promise<{ setId:
     { href: `${base}/people/${ws.membershipId}`, icon: "globe", title: "View my profile", hint: "See what classmates see" },
   ];
 
+  const verified = ws.set.status === "verified";
+  const trust: Row[] = [
+    ws.isOwner
+      ? { href: `${base}/settings/verification`, icon: "shield", title: "Verification", hint: verified ? "Verified by SetHub" : "Not verified yet — dues and fundraising are locked" }
+      : { href: `${base}/settings/verification`, icon: "shield", title: verified ? "Verification & reports" : "Vouch for this set", hint: verified ? "Verified by SetHub · report a problem" : "Unverified — vouch for the organiser or report a problem" },
+  ];
+
   const admin: Row[] = [
     ...(can(ws, "settings.manage") ? [{ href: `${base}/settings/set`, icon: "settings", title: "Set details", hint: "Name, motto, joining rules, departments" }] : []),
     ...(can(ws, "settings.manage") ? [{ href: `${base}/admin/automations`, icon: "sparkle", title: "Automations & links", hint: "WhatsApp group link, birthdays, welcome messages, templates" }] : []),
@@ -82,6 +89,7 @@ export default async function SettingsHub({ params }: { params: Promise<{ setId:
 
       <Group title="You" rows={you} />
       <Group title="Manage this set" rows={admin} />
+      <Group title="Trust & safety" rows={trust} />
 
       <section className="mb-6">
         <p className="t-eyebrow mb-2 px-1">SetHub</p>

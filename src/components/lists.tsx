@@ -55,7 +55,7 @@ export function AnnouncementList({
             <span
               className={`mt-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-full ${
                 a.priority === "urgent"
-                  ? "bg-[var(--color-critical-soft)] text-[var(--color-critical)]"
+                  ? "bg-[var(--color-critical-soft)] text-[var(--color-critical-ink)]"
                   : "bg-[var(--color-brand-soft)] text-[var(--color-brand-dark)]"
               }`}
             >
@@ -161,7 +161,7 @@ export function EventList({ setId, items }: { setId: string; items: EventItem[] 
               ) : null}
             </div>
             <div className="flex shrink-0 items-center gap-2">
-              {e.is_virtual ? <IconGlobe size={16} className="text-[var(--color-info)]" /> : null}
+              {e.is_virtual ? <IconGlobe size={16} className="text-[var(--color-info-ink)]" /> : null}
               <Badge tone="positive" icon="people">{e.going_count} going</Badge>
             </div>
           </Link>

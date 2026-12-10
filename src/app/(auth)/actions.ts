@@ -4,10 +4,14 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
+import { safeInviteToken, safeNext } from "@/lib/safe-redirect";
+import { isEmail, isPersonName, normalisePhone, passwordProblem } from "@/lib/validate";
 
 export interface AuthState {
   error?: string;
   message?: string;
+  /** Echoed back so a failed submit doesn't wipe what the person typed. */
+  values?: Record<string, string>;
 }
 
 async function siteUrl() {
@@ -20,36 +24,47 @@ async function siteUrl() {
 }
 
 export async function signIn(_prev: AuthState, formData: FormData): Promise<AuthState> {
-  const email = String(formData.get("email") ?? "").trim();
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
-  const next = String(formData.get("next") ?? "/app");
+  const next = safeNext(String(formData.get("next") ?? ""));
 
-  if (!email || !password) return { error: "Enter your email address and password." };
+  const values = { email };
+  if (!email || !password) return { error: "Enter your email address and password.", values };
+  if (!isEmail(email)) return { error: "That doesn't look like an email address.", values };
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
 
   if (error) {
     if (error.message.toLowerCase().includes("email not confirmed")) {
-      return { error: "Confirm your email address first — check your inbox for the link." };
+      return { error: "Confirm your email address first — check your inbox for the link.", values };
     }
-    return { error: "That email and password combination did not work." };
+    if (error.status === 429) return { error: "Too many attempts. Wait a minute and try again.", values };
+    return { error: "That email and password combination did not work.", values };
   }
 
   revalidatePath("/", "layout");
-  redirect(next.startsWith("/") ? next : "/app");
+  redirect(next);
 }
 
 export async function signUp(_prev: AuthState, formData: FormData): Promise<AuthState> {
-  const firstName = String(formData.get("first_name") ?? "").trim();
-  const lastName = String(formData.get("last_name") ?? "").trim();
-  const email = String(formData.get("email") ?? "").trim();
+  const firstName = String(formData.get("first_name") ?? "").trim().replace(/\s+/g, " ");
+  const lastName = String(formData.get("last_name") ?? "").trim().replace(/\s+/g, " ");
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
-  const phone = String(formData.get("phone") ?? "").trim();
-  const inviteToken = String(formData.get("invite") ?? "").trim();
+  const phoneRaw = String(formData.get("phone") ?? "");
+  const inviteToken = safeInviteToken(String(formData.get("invite") ?? ""));
+  const values = { first_name: firstName, last_name: lastName, email, phone: phoneRaw.trim() };
 
-  if (!firstName || !lastName) return { error: "Tell us your first and last name." };
-  if (password.length < 8) return { error: "Use a password of at least 8 characters." };
+  if (!firstName || !lastName) return { error: "Tell us your first and last name.", values };
+  if (!isPersonName(firstName) || !isPersonName(lastName)) {
+    return { error: "Names can only use letters, spaces, hyphens and apostrophes (up to 60 characters).", values };
+  }
+  if (!isEmail(email)) return { error: "Enter a valid email address.", values };
+  const phone = normalisePhone(phoneRaw);
+  if (phone === null) return { error: "Enter the phone number with its country code, e.g. +234 803 000 0000.", values };
+  const pwProblem = passwordProblem(password);
+  if (pwProblem) return { error: pwProblem, values };
 
   const supabase = await createClient();
   const base = await siteUrl();
@@ -67,15 +82,16 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
 
   if (error) {
     if (error.message.toLowerCase().includes("already registered")) {
-      return { error: "There is already an account with that email. Try signing in instead." };
+      return { error: "There is already an account with that email. Try signing in instead.", values };
     }
     if (error.status === 429 || error.message.toLowerCase().includes("rate limit")) {
       return {
         error:
           "Lots of classmates are signing up right now, so confirmation emails are queued. Please try again in a few minutes.",
+        values,
       };
     }
-    return { error: error.message };
+    return { error: "We couldn't create your account. Please try again.", values };
   }
 
   const { data } = await supabase.auth.getSession();
@@ -91,8 +107,9 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
 }
 
 export async function requestPasswordReset(_prev: AuthState, formData: FormData): Promise<AuthState> {
-  const email = String(formData.get("email") ?? "").trim();
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
   if (!email) return { error: "Enter the email address on your account." };
+  if (!isEmail(email)) return { error: "That doesn't look like an email address." };
 
   const supabase = await createClient();
   const base = await siteUrl();
@@ -104,16 +121,23 @@ export async function requestPasswordReset(_prev: AuthState, formData: FormData)
     if (error.status === 429 || error.message.toLowerCase().includes("rate limit")) {
       return { error: "Too many emails have gone out in the last hour. Please try again in a few minutes." };
     }
-    return { error: error.message };
+    // Don't reveal whether the address has an account.
   }
   return { message: "If that address has an account, a reset link is on its way." };
 }
 
 export async function updatePassword(_prev: AuthState, formData: FormData): Promise<AuthState> {
   const password = String(formData.get("password") ?? "");
-  if (password.length < 8) return { error: "Use a password of at least 8 characters." };
+  const confirm = formData.get("confirm");
+  const pwProblem = passwordProblem(password);
+  if (pwProblem) return { error: pwProblem };
+  if (confirm !== null && String(confirm) !== password) return { error: "The two passwords don't match." };
 
   const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Your reset link has expired. Request a new one." };
   const { error } = await supabase.auth.updateUser({ password });
   if (error) return { error: error.message };
 
@@ -126,4 +150,33 @@ export async function signOut() {
   await supabase.auth.signOut();
   revalidatePath("/", "layout");
   redirect("/login");
+}
+
+/** Fills in the name (and optionally phone) after a Google/Apple sign-up. */
+export async function completeProfile(_prev: AuthState, formData: FormData): Promise<AuthState> {
+  const firstName = String(formData.get("first_name") ?? "").trim().replace(/\s+/g, " ");
+  const lastName = String(formData.get("last_name") ?? "").trim().replace(/\s+/g, " ");
+  const phone = normalisePhone(String(formData.get("phone") ?? ""));
+  const next = safeNext(String(formData.get("next") ?? ""), "/onboarding");
+
+  if (!firstName || !lastName) return { error: "Tell us your first and last name." };
+  if (!isPersonName(firstName) || !isPersonName(lastName)) {
+    return { error: "Names can only use letters, spaces, hyphens and apostrophes (up to 60 characters)." };
+  }
+  if (phone === null) return { error: "Enter the phone number with its country code, e.g. +234 803 000 0000." };
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+
+  const { error } = await supabase
+    .from("profiles")
+    .update({ first_name: firstName, last_name: lastName, ...(phone ? { phone } : {}) })
+    .eq("id", user.id);
+  if (error) return { error: "We couldn't save that. Please try again." };
+
+  revalidatePath("/", "layout");
+  redirect(next);
 }

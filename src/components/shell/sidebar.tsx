@@ -145,7 +145,7 @@ function SidebarBody({
       {!collapsed && (shareInvite || canInvite) ? (
         <div className="mt-auto rounded-[var(--radius-lg)] bg-gradient-to-br from-[var(--color-brand-deep)] to-[var(--color-brand)] p-4 text-white">
           <p className="font-display text-sm font-semibold">Bring the whole set in</p>
-          <p className="mt-1 text-xs leading-relaxed text-white/80">
+          <p className="mt-1 text-xs leading-relaxed text-white/90">
             Share an invite link on WhatsApp and your classmates land straight in this community.
           </p>
           {shareInvite ? (
@@ -162,7 +162,7 @@ function SidebarBody({
               href={`/s/${setId}/admin/invites`}
               onClick={onNavigate}
               className={shareInvite
-                ? "mt-2 block text-center text-xs font-semibold text-white/85 underline-offset-2 hover:underline"
+                ? "mt-2 block text-center text-xs font-semibold text-white underline-offset-2 hover:underline"
                 : "btn btn-sm mt-3 w-full bg-white text-[var(--color-brand-deep)] hover:bg-white/90"}
             >
               {shareInvite ? "Manage invite links" : "Create invite link"}

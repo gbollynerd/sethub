@@ -66,7 +66,7 @@ export function PollComposer({ setId, departmentId = null }: { setId: string; de
   if (!open) {
     return (
       <button onClick={() => setOpen(true)} className="card card-hover flex w-full items-center gap-3.5 p-4 text-left">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[var(--color-caution-soft)] text-[var(--color-caution)]">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[var(--color-caution-soft)] text-[var(--color-caution-ink)]">
           <IconPoll size={18} />
         </span>
         <span className="min-w-0 flex-1">

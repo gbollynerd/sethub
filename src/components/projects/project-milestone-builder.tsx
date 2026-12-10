@@ -55,7 +55,7 @@ export function ProjectMilestoneBuilder() {
               <button
                 type="button"
                 onClick={() => remove(m.id)}
-                className="btn btn-quiet btn-sm self-end text-[var(--color-critical)]"
+                className="btn btn-quiet btn-sm self-end text-[var(--color-critical-ink)]"
                 aria-label={`Remove milestone ${index + 1}`}
               >
                 <IconClose size={14} /> Remove

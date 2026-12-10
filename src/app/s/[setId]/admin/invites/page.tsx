@@ -121,7 +121,7 @@ export default async function InvitesPage({ params }: { params: Promise<{ setId:
         <SectionHeader title="How invites behave" />
         <ul className="space-y-3 text-sm leading-relaxed text-[var(--color-muted)]">
           <li className="flex gap-3">
-            <IconWhatsapp size={17} className="mt-0.5 shrink-0 text-[var(--color-positive)]" />
+            <IconWhatsapp size={17} className="mt-0.5 shrink-0 text-[var(--color-positive-ink)]" />
             <span>
               <strong className="text-[var(--color-ink)]">Share anywhere.</strong> The WhatsApp button
               opens a pre-written message. The QR code is handy for a printed reunion flyer.

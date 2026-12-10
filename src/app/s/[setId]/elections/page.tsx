@@ -152,7 +152,7 @@ export default async function ElectionsPage({ params }: { params: Promise<{ setI
 
       {past.length ? (
         <section>
-          <SectionHeader title="Previous administrations" hint="The historical record of who was elected, and by how much" />
+          <SectionHeader title="Past elections" hint="The historical record of who was elected, and by how much" />
           <ul className="space-y-2">
             {past.map((e) => (
               <li key={e.id}>

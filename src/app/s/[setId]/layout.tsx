@@ -6,6 +6,7 @@ import { TopBar } from "@/components/shell/topbar";
 import { BottomNav } from "@/components/shell/bottom-nav";
 import { SectionTabs } from "@/components/shell/section-tabs";
 import { PwaManager } from "@/components/pwa/pwa-manager";
+import { VerificationNotice } from "@/components/verification/verification-notice";
 
 export default async function SetLayout({
   children,
@@ -65,6 +66,9 @@ export default async function SetLayout({
         />
         <main className="app-main min-w-0 flex-1 px-4 pt-5 sm:px-7 sm:pt-8 lg:pb-8">
           <SectionTabs setId={setId} canAdminister={isAdmin(ws)} departmentsEnabled={ws.set.departments_enabled} />
+          {ws.isOwner || can(ws, "settings.manage") ? (
+            <VerificationNotice setId={setId} manager status={ws.set.status} />
+          ) : null}
           {children}
         </main>
       </div>

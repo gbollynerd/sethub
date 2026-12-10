@@ -21,7 +21,7 @@ const PUBLIC = [
 /** Routes whose top-level shell requires an authenticated member. Keeping this
  * explicit lets Next.js render its not-found page for unknown URLs instead of
  * treating every typo as a request to sign in. */
-const PROTECTED = ["/app", "/account", "/s"];
+const PROTECTED = ["/app", "/account", "/s", "/sets", "/platform", "/onboarding", "/welcome"];
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });

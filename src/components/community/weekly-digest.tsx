@@ -17,7 +17,7 @@ export function WeeklyDigest({ text }: { text: string }) {
   return (
     <div className="card mb-6 p-4 sm:p-5">
       <div className="flex flex-wrap items-center gap-3">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[var(--color-positive-soft)] text-[var(--color-positive)]">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[var(--color-positive-soft)] text-[var(--color-positive-ink)]">
           <IconWhatsapp size={19} />
         </span>
         <div className="min-w-0 flex-1">

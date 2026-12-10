@@ -24,6 +24,24 @@ export default async function NewDuesPage({ params }: { params: Promise<{ setId:
   const ws = await getWorkspace(setId);
   if (!can(ws, "finance.dues_manage")) redirect(`/s/${setId}/finances/dues`);
 
+  if (ws.set.status !== "verified") {
+    return (
+      <div className="mx-auto max-w-2xl">
+        <Link href={`/s/${setId}/finances/dues`} className="btn btn-quiet btn-sm mb-4">← Back to dues</Link>
+        <Card>
+          <h1 className="t-h2">Dues unlock after verification</h1>
+          <p className="mt-2 text-sm leading-relaxed text-[var(--color-muted)]">
+            To protect classmates from paying the wrong person, a set can only collect money once SetHub has confirmed who runs it.
+            {ws.isOwner ? " Request verification — it takes two minutes." : " Ask the set owner to request verification."}
+          </p>
+          <Link href={`/s/${setId}/settings/verification`} className="btn btn-primary btn-sm mt-5">
+            {ws.isOwner ? "Request verification" : "See verification status"}
+          </Link>
+        </Card>
+      </div>
+    );
+  }
+
   const supabase = await createClient();
   const { data: members } = await supabase
     .from("set_memberships")

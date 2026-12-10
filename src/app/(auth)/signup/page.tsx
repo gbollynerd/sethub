@@ -5,6 +5,8 @@ import { Suspense, useActionState } from "react";
 import { useSearchParams } from "next/navigation";
 import { signUp, type AuthState } from "../actions";
 import { Alert, Field, SubmitButton } from "@/components/forms";
+import { SocialButtons } from "@/components/auth/social-buttons";
+import { safeInviteToken } from "@/lib/safe-redirect";
 
 export default function SignupPage() {
   return (
@@ -16,8 +18,10 @@ export default function SignupPage() {
 
 function SignupForm() {
   const params = useSearchParams();
-  const invite = params.get("invite") ?? "";
+  const invite = safeInviteToken(params.get("invite"));
+  const next = invite ? `/invite/${invite}` : "/onboarding";
   const [state, action] = useActionState<AuthState, FormData>(signUp, {});
+  const v = state.values ?? {};
 
   return (
     <div className="animate-rise">
@@ -26,23 +30,27 @@ function SignupForm() {
         One account for every school community you belong to — now and later.
       </p>
 
-      <form action={action} className="mt-8 space-y-4">
+      <div className="mt-8">
+        <SocialButtons next={next} mode="signup" />
+      </div>
+
+      <form action={action} className="mt-4 space-y-4">
         <input type="hidden" name="invite" value={invite} />
         {state.error ? <Alert tone="error">{state.error}</Alert> : null}
         {state.message ? <Alert tone="success">{state.message}</Alert> : null}
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="First name" name="first_name" required autoComplete="given-name" placeholder="John" />
-          <Field label="Last name" name="last_name" required autoComplete="family-name" placeholder="Doe" />
+          <Field label="First name" name="first_name" required maxLength={60} autoComplete="given-name" placeholder="John" defaultValue={v.first_name} />
+          <Field label="Last name" name="last_name" required maxLength={60} autoComplete="family-name" placeholder="Doe" defaultValue={v.last_name} />
         </div>
-        <Field label="Email address" name="email" type="email" required autoComplete="email" placeholder="you@example.com" />
+        <Field label="Email address" name="email" type="email" required maxLength={254} autoComplete="email" placeholder="you@example.com" defaultValue={v.email} />
         <Field
-          label="Phone number" name="phone" type="tel" autoComplete="tel" placeholder="+234 800 000 0000"
+          label="Phone number" name="phone" type="tel" autoComplete="tel" maxLength={22} placeholder="+234 800 000 0000" defaultValue={v.phone}
           hint="Optional. Used for dues reminders if you turn them on."
         />
         <Field
-          label="Password" name="password" type="password" required autoComplete="new-password"
-          placeholder="At least 8 characters" hint="Use something you do not use anywhere else."
+          label="Password" name="password" type="password" required minLength={8} maxLength={72} autoComplete="new-password"
+          placeholder="At least 8 characters" hint="At least 8 characters with a letter and a number. Don't reuse one from elsewhere."
         />
 
         <SubmitButton pendingLabel="Creating your account…">Create account</SubmitButton>
@@ -55,7 +63,7 @@ function SignupForm() {
 
       <p className="mt-6 text-center text-sm text-[var(--color-muted)]">
         Already have an account?{" "}
-        <Link href="/login" className="font-semibold text-[var(--color-brand-dark)] hover:text-[var(--color-brand-deep)]">
+        <Link href={invite ? `/login?next=${encodeURIComponent(next)}` : "/login"} className="font-semibold text-[var(--color-brand-dark)] hover:text-[var(--color-brand-deep)]">
           Sign in
         </Link>
       </p>

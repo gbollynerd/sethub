@@ -135,7 +135,7 @@ export default async function FinancesPage({ params }: { params: Promise<{ setId
                         </span>
                       </Td>
                       <Td className={`tabular whitespace-nowrap text-right font-semibold ${
-                        e.direction === "income" ? "text-[var(--color-positive)]" : "text-[var(--color-ink)]"
+                        e.direction === "income" ? "text-[var(--color-positive-ink)]" : "text-[var(--color-ink)]"
                       }`}>
                         {e.direction === "income" ? "+" : "−"}{money(e.amount, e.currency)}
                       </Td>

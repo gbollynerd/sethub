@@ -69,7 +69,7 @@ export function LayerPicker({ membershipId, initial }: { membershipId: string; i
           ))}
         </div>
       ) : null}
-      {error ? <p className="mt-2 text-xs text-[var(--color-critical)]">{error}</p> : null}
+      {error ? <p className="mt-2 text-xs text-[var(--color-critical-ink)]">{error}</p> : null}
     </div>
   );
 }

@@ -80,9 +80,9 @@ export default async function ReportsPage({ params }: { params: Promise<{ setId:
                         {new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" })
                           .format(new Date(m.month))}
                       </Td>
-                      <Td className="tabular text-[var(--color-positive)]">{money(m.income, ws.set.currency)}</Td>
+                      <Td className="tabular text-[var(--color-positive-ink)]">{money(m.income, ws.set.currency)}</Td>
                       <Td className="tabular text-[var(--color-plum)]">{money(m.expense, ws.set.currency)}</Td>
-                      <Td className={`tabular font-semibold ${net >= 0 ? "text-[var(--color-ink)]" : "text-[var(--color-critical)]"}`}>
+                      <Td className={`tabular font-semibold ${net >= 0 ? "text-[var(--color-ink)]" : "text-[var(--color-critical-ink)]"}`}>
                         {money(net, ws.set.currency)}
                       </Td>
                     </Tr>

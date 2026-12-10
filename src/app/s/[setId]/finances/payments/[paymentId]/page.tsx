@@ -118,7 +118,7 @@ export default async function PaymentDetailPage({
           ) : null}
           {payment.status === "failed" && payment.rejected_reason ? (
             <div className="sm:col-span-2">
-              <dt className="text-xs text-[var(--color-critical)]">Why this was rejected</dt>
+              <dt className="text-xs text-[var(--color-critical-ink)]">Why this was rejected</dt>
               <dd>{payment.rejected_reason}</dd>
             </div>
           ) : null}

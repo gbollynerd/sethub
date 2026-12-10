@@ -9,6 +9,7 @@ import { IconBell, IconChevronDown, IconLogout, IconSearch, IconSettings, IconCl
 import { relativeTime } from "@/lib/format";
 import { LogoMark } from "@/components/brand";
 import { inQuietHours, setAppBadge, showBrowserNotification, type QuietHours } from "@/lib/pwa";
+import { Portal } from "@/components/portal";
 
 interface Notification {
   id: string;
@@ -166,7 +167,8 @@ function OmniSearch({ setId }: { setId: string }) {
       </button>
 
       {open ? (
-        <div className="fixed inset-0 z-[70] flex items-start justify-center p-4 pt-[10vh]">
+        <Portal>
+<div className="text-[var(--color-ink)] fixed inset-0 z-[70] flex items-start justify-center p-4 pt-[10vh]">
           <button
             aria-label="Close search"
             className="absolute inset-0 bg-[var(--color-ink)]/40 backdrop-blur-sm"
@@ -229,6 +231,7 @@ function OmniSearch({ setId }: { setId: string }) {
             </div>
           </div>
         </div>
+</Portal>
       ) : null}
     </>
   );
@@ -428,7 +431,7 @@ function UserMenu({ name, avatarUrl, setId }: { name: string; avatarUrl: string 
             <IconChevronDown size={17} className="-rotate-90" /> All communities
           </Link>
           <div className="my-1 h-px bg-[var(--color-line)]" />
-          <button onClick={signOut} className="nav-item w-full text-[var(--color-critical)]">
+          <button onClick={signOut} className="nav-item w-full text-[var(--color-critical-ink)]">
             <IconLogout size={17} /> Sign out
           </button>
         </div>

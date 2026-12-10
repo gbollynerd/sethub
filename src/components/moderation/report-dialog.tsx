@@ -4,6 +4,7 @@ import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Alert, Spinner } from "@/components/forms";
 import { IconClose } from "@/components/icons";
+import { Portal } from "@/components/portal";
 
 export const REPORT_REASONS = [
   { value: "harassment", label: "Harassment or bullying" },
@@ -64,7 +65,8 @@ export function ReportDialog({
   };
 
   return (
-    <div className="fixed inset-0 z-[80] flex items-end justify-center p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="Report">
+    <Portal>
+<div className="text-[var(--color-ink)] fixed inset-0 z-[80] flex items-end justify-center p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="Report">
       <button aria-label="Close" onClick={onClose} className="absolute inset-0 bg-[var(--color-ink)]/45 backdrop-blur-sm" />
       <div className="sheet-up relative w-full max-w-md rounded-t-[1.6rem] bg-[var(--color-surface)] p-5 shadow-2xl sm:animate-pop sm:rounded-[var(--radius-xl)]"
         style={{ paddingBottom: "calc(1.25rem + env(safe-area-inset-bottom))" }}>
@@ -108,5 +110,6 @@ export function ReportDialog({
         )}
       </div>
     </div>
+</Portal>
   );
 }

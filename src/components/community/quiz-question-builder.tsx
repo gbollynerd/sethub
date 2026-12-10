@@ -134,7 +134,7 @@ export function QuizQuestionBuilder() {
                 <button
                   type="button"
                   onClick={() => removeQuestion(q.id)}
-                  className="btn btn-quiet btn-sm text-[var(--color-critical)]"
+                  className="btn btn-quiet btn-sm text-[var(--color-critical-ink)]"
                   aria-label={`Remove question ${index + 1}`}
                 >
                   <IconClose size={14} /> Remove
@@ -201,7 +201,7 @@ export function QuizQuestionBuilder() {
                         <button
                           type="button"
                           onClick={() => removeAnswer(q.id, a.id)}
-                          className="btn btn-quiet btn-icon shrink-0 text-[var(--color-critical)]"
+                          className="btn btn-quiet btn-icon shrink-0 text-[var(--color-critical-ink)]"
                           aria-label="Remove answer"
                         >
                           <IconClose size={13} />

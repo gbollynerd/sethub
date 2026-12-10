@@ -82,7 +82,7 @@ export function NominateSelf({
             <li key={m.candidateId} className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-sm)] bg-[var(--color-surface-2)] px-3.5 py-2.5 text-sm">
               <span>
                 You&apos;re standing for <strong>{m.positionTitle}</strong> —{" "}
-                <span className={m.status === "approved" ? "text-[var(--color-positive)]" : m.status === "rejected" ? "text-[var(--color-critical)]" : "text-[var(--color-caution)]"}>
+                <span className={m.status === "approved" ? "text-[var(--color-positive-ink)]" : m.status === "rejected" ? "text-[var(--color-critical-ink)]" : "text-[var(--color-caution-ink)]"}>
                   {m.status === "pending" ? "awaiting review" : m.status}
                 </span>
               </span>

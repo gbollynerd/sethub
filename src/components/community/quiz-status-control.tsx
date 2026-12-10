@@ -50,7 +50,7 @@ export function QuizStatusControl({ quizId, status, questionCount }: { quizId: s
         </button>
       ) : null}
       {questionCount === 0 ? <span className="text-xs text-[var(--color-subtle)]">Add questions before opening.</span> : null}
-      {error ? <span className="text-xs text-[var(--color-critical)]">{error}</span> : null}
+      {error ? <span className="text-xs text-[var(--color-critical-ink)]">{error}</span> : null}
     </div>
   );
 }

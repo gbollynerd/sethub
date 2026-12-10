@@ -132,7 +132,7 @@ export function ElectionControls({
             type="button"
             disabled={pending}
             onClick={() => move("cancelled", "Cancel this election? It will be closed for everyone and can't be reopened.")}
-            className="btn btn-quiet btn-sm text-[var(--color-critical)]"
+            className="btn btn-quiet btn-sm text-[var(--color-critical-ink)]"
           >
             Cancel election
           </button>

@@ -4,7 +4,8 @@ import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Alert, Spinner } from "@/components/forms";
-import { IconEdit, IconPlus, IconTrash } from "@/components/icons";
+import { IconEdit, IconPlus, IconShield, IconTrash } from "@/components/icons";
+import { ReorderList } from "@/components/reorder-list";
 
 export interface PermissionDef {
   key: string;
@@ -122,6 +123,10 @@ export function RoleEditor({ setId, role, catalogue }: { setId: string; role: Ed
         setError("Give the role a name.");
         return;
       }
+      if (name.trim().length > 60 || description.trim().length > 200) {
+        setError("Keep the name under 60 characters and the description under 200.");
+        return;
+      }
       const supabase = createClient();
       const { data, error: err } = await supabase
         .from("set_roles")
@@ -170,12 +175,12 @@ export function RoleEditor({ setId, role, catalogue }: { setId: string; role: Ed
             type="button"
             onClick={remove}
             disabled={pending}
-            className="btn btn-quiet btn-sm text-[var(--color-critical)] hover:bg-[var(--color-critical-soft)]"
+            className="btn btn-quiet btn-sm text-[var(--color-critical-ink)] hover:bg-[var(--color-critical-soft)]"
           >
             {pending ? <Spinner size={14} /> : <IconTrash size={14} />} Delete
           </button>
         ) : null}
-        {error ? <p className="w-full text-xs text-[var(--color-critical)]">{error}</p> : null}
+        {error ? <p className="w-full text-xs text-[var(--color-critical-ink)]">{error}</p> : null}
       </div>
     );
   }
@@ -186,15 +191,15 @@ export function RoleEditor({ setId, role, catalogue }: { setId: string; role: Ed
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
           <label className="field-label" htmlFor={`role-n-${role.id}`}>Role name</label>
-          <input id={`role-n-${role.id}`} className="field" value={name} onChange={(e) => setName(e.target.value)} />
+          <input id={`role-n-${role.id}`} className="field" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />
         </div>
         <div>
           <label className="field-label" htmlFor={`role-d-${role.id}`}>Description</label>
-          <input id={`role-d-${role.id}`} className="field" value={description} onChange={(e) => setDescription(e.target.value)} />
+          <input id={`role-d-${role.id}`} className="field" maxLength={200} value={description} onChange={(e) => setDescription(e.target.value)} />
         </div>
       </div>
       {isMember ? (
-        <p className="text-xs text-[var(--color-caution)]">
+        <p className="text-xs text-[var(--color-caution-ink)]">
           Every member holds this role — anything you tick here, everyone in the set can do.
         </p>
       ) : null}
@@ -226,6 +231,10 @@ export function NewRoleForm({ setId, catalogue }: { setId: string; catalogue: Pe
         setError("Give the role a name.");
         return;
       }
+      if (name.trim().length > 60 || description.trim().length > 200) {
+        setError("Keep the name under 60 characters and the description under 200.");
+        return;
+      }
       const supabase = createClient();
       const { error: err } = await supabase.from("set_roles").insert({
         set_id: setId,
@@ -234,7 +243,7 @@ export function NewRoleForm({ setId, catalogue }: { setId: string; catalogue: Pe
         description: description.trim() || null,
         permissions: Array.from(perms),
         is_system: false,
-        rank: 500,
+        rank: 10000,
       });
       if (err) {
         setError(err.message);
@@ -262,11 +271,11 @@ export function NewRoleForm({ setId, catalogue }: { setId: string; catalogue: Pe
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
           <label className="field-label" htmlFor="new-role-name">Role name</label>
-          <input id="new-role-name" className="field" value={name} onChange={(e) => setName(e.target.value)} placeholder="Reunion Committee Lead" autoFocus />
+          <input id="new-role-name" className="field" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} placeholder="Reunion Committee Lead" autoFocus />
         </div>
         <div>
           <label className="field-label" htmlFor="new-role-desc">Description</label>
-          <input id="new-role-desc" className="field" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="What this person is responsible for" />
+          <input id="new-role-desc" className="field" maxLength={200} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="What this person is responsible for" />
         </div>
       </div>
       <PermissionPicker catalogue={catalogue} value={perms} onChange={setPerms} />
@@ -276,6 +285,55 @@ export function NewRoleForm({ setId, catalogue }: { setId: string; catalogue: Pe
           {pending ? <><Spinner /> Creating…</> : "Create role"}
         </button>
       </div>
+    </div>
+  );
+}
+
+/** Compact drag/arrow list for the order roles appear in (Owner stays on top). */
+export function RoleOrder({ roles }: { roles: Array<{ id: string; name: string; color: string | null }> }) {
+  const router = useRouter();
+  const [items, setItems] = useState(roles);
+  const [open, setOpen] = useState(false);
+  if (roles.length < 2) return null;
+  return (
+    <div className="mb-6 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-surface-2)] p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="text-sm font-semibold">Role order</p>
+          <p className="text-xs text-[var(--color-muted)]">The order roles are listed in across the set. The Owner role always comes first.</p>
+        </div>
+        <button type="button" onClick={() => setOpen((v) => !v)} className="btn btn-ghost btn-sm">
+          {open ? "Done" : "Reorder roles"}
+        </button>
+      </div>
+      {open ? (
+        <div className="mt-3">
+          <ReorderList
+            items={items}
+            getId={(r) => r.id}
+            label="role"
+            onReorder={async (ids, next) => {
+              setItems(next);
+              const { error } = await createClient().rpc("reorder_items", { p_kind: "role", p_ids: ids });
+              if (error) return error.message;
+              router.refresh();
+              return null;
+            }}
+            renderItem={(r, controls) => (
+              <div className="flex items-center gap-3 rounded-[var(--radius-sm)] border border-[var(--color-line)] bg-[var(--color-surface)] px-3 py-2">
+                {controls}
+                <span
+                  className="grid h-7 w-7 shrink-0 place-items-center rounded-[var(--radius-xs)] text-white"
+                  style={{ background: r.color ?? "var(--color-brand)" }}
+                >
+                  <IconShield size={14} />
+                </span>
+                <span className="min-w-0 truncate text-sm font-medium">{r.name}</span>
+              </div>
+            )}
+          />
+        </div>
+      ) : null}
     </div>
   );
 }

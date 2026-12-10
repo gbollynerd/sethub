@@ -31,6 +31,8 @@ export interface Workspace {
     motto: string | null;
     member_count: number;
     status: string;
+    verified_at: string | null;
+    settings: Record<string, unknown> | null;
     institution: {
       id: string;
       name: string;
@@ -112,7 +114,7 @@ export const getWorkspace = cache(async (setId: string): Promise<Workspace> => {
         .from("sets")
         .select(
           `id, name, slug, graduation_year, currency, departments_enabled, department_required,
-           join_policy, owner_id, logo_url, cover_url, motto, member_count, status,
+           join_policy, owner_id, logo_url, cover_url, motto, member_count, status, verified_at, settings,
            institution:institutions ( id, name, short_name, type, logo_url, city, state,
              has_houses, has_hostels, has_departments, has_prefects )`,
         )

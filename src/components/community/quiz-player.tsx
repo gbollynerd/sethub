@@ -153,7 +153,7 @@ export function QuizPlayer({ quizId, title }: { quizId: string; title: string })
     const passed = result.pass_mark == null || result.score >= result.pass_mark;
     return (
       <div className="card p-6 text-center">
-        <span className={`mx-auto grid h-16 w-16 place-items-center rounded-full ${passed ? "bg-[var(--color-positive-soft)] text-[var(--color-positive)]" : "bg-[var(--color-caution-soft)] text-[var(--color-caution)]"}`}>
+        <span className={`mx-auto grid h-16 w-16 place-items-center rounded-full ${passed ? "bg-[var(--color-positive-soft)] text-[var(--color-positive-ink)]" : "bg-[var(--color-caution-soft)] text-[var(--color-caution-ink)]"}`}>
           <IconTrophy size={30} />
         </span>
         <p className="t-eyebrow mt-4">Your score</p>
@@ -174,9 +174,9 @@ export function QuizPlayer({ quizId, title }: { quizId: string; title: string })
                 <li key={q.id} className="rounded-[var(--radius-md)] border border-[var(--color-line)] p-3.5">
                   <p className="flex items-start gap-2 text-sm font-semibold">
                     {right.length === 0 ? null : ok ? (
-                      <IconCheck size={16} className="mt-0.5 shrink-0 text-[var(--color-positive)]" />
+                      <IconCheck size={16} className="mt-0.5 shrink-0 text-[var(--color-positive-ink)]" />
                     ) : (
-                      <IconClose size={16} className="mt-0.5 shrink-0 text-[var(--color-critical)]" />
+                      <IconClose size={16} className="mt-0.5 shrink-0 text-[var(--color-critical-ink)]" />
                     )}
                     {n + 1}. {q.prompt}
                   </p>
@@ -186,9 +186,9 @@ export function QuizPlayer({ quizId, title }: { quizId: string; title: string })
                         key={a.id}
                         className={
                           right.includes(a.id)
-                            ? "font-medium text-[var(--color-positive)]"
+                            ? "font-medium text-[var(--color-positive-ink)]"
                             : mine.includes(a.id)
-                              ? "text-[var(--color-critical)] line-through"
+                              ? "text-[var(--color-critical-ink)] line-through"
                               : "text-[var(--color-muted)]"
                         }
                       >
@@ -241,8 +241,8 @@ export function QuizPlayer({ quizId, title }: { quizId: string; title: string })
         <div className="flex items-center justify-between gap-2 text-xs text-[var(--color-subtle)]">
           <span>Question {i + 1} of {play.questions.length} · {q.points} pt{q.points === 1 ? "" : "s"}</span>
           <span className="flex items-center gap-3">
-            {qLeft != null ? <span className={`flex items-center gap-1 tabular font-semibold ${qLeft <= 5 ? "text-[var(--color-critical)]" : ""}`}><IconClock size={13} /> {qLeft}s</span> : null}
-            {totalLeft != null ? <span className={`flex items-center gap-1 tabular font-semibold ${totalLeft <= 30 ? "text-[var(--color-critical)]" : ""}`}><IconClock size={13} /> {clock(totalLeft)}</span> : null}
+            {qLeft != null ? <span className={`flex items-center gap-1 tabular font-semibold ${qLeft <= 5 ? "text-[var(--color-critical-ink)]" : ""}`}><IconClock size={13} /> {qLeft}s</span> : null}
+            {totalLeft != null ? <span className={`flex items-center gap-1 tabular font-semibold ${totalLeft <= 30 ? "text-[var(--color-critical-ink)]" : ""}`}><IconClock size={13} /> {clock(totalLeft)}</span> : null}
           </span>
         </div>
 

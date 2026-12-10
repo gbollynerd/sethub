@@ -117,10 +117,10 @@ export function StatTile({
   const tones: Record<string, string> = {
     default: "bg-[var(--color-surface-2)] text-[var(--color-muted)]",
     brand: "bg-[var(--color-brand-soft)] text-[var(--color-brand-dark)]",
-    positive: "bg-[var(--color-positive-soft)] text-[var(--color-positive)]",
-    caution: "bg-[var(--color-caution-soft)] text-[var(--color-caution)]",
-    critical: "bg-[var(--color-critical-soft)] text-[var(--color-critical)]",
-    info: "bg-[var(--color-info-soft)] text-[var(--color-info)]",
+    positive: "bg-[var(--color-positive-soft)] text-[var(--color-positive-ink)]",
+    caution: "bg-[var(--color-caution-soft)] text-[var(--color-caution-ink)]",
+    critical: "bg-[var(--color-critical-soft)] text-[var(--color-critical-ink)]",
+    info: "bg-[var(--color-info-soft)] text-[var(--color-info-ink)]",
   };
 
   const body = (

@@ -73,7 +73,7 @@ export function DuesMemberPicker({ members }: { members: PickableMember[] }) {
               <button
                 type="button"
                 onClick={() => remove(m.id)}
-                className="text-[var(--color-subtle)] hover:text-[var(--color-critical)]"
+                className="text-[var(--color-subtle)] hover:text-[var(--color-critical-ink)]"
                 aria-label={`Remove ${m.name}`}
               >
                 ×

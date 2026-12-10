@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { IconCheck, IconClose, IconCopy, IconUserPlus, IconWhatsapp } from "@/components/icons";
+import { Portal, useModal } from "@/components/portal";
 
 export interface ShareInviteData {
   token: string;
@@ -32,6 +33,7 @@ export function ShareInviteSheet({
 }) {
   const url = useInviteUrl(invite.token);
   const [copied, setCopied] = useState(false);
+  useModal(true, onClose);
   const message = `Join our ${setLabel} community on SetHub — class directory, events, dues and birthdays in one place.\n\n${url}${invite.code ? `\n\nOr enter the code ${invite.code} after signing up.` : ""}`;
 
   const copy = async () => {
@@ -53,7 +55,8 @@ export function ShareInviteSheet({
   const canNativeShare = typeof navigator !== "undefined" && "share" in navigator;
 
   return (
-    <div className="fixed inset-0 z-[85] flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={headline}>
+    <Portal>
+<div className="text-[var(--color-ink)] fixed inset-0 z-[85] flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={headline}>
       <button aria-label="Close" onClick={onClose} className="absolute inset-0 bg-[var(--color-ink)]/45 backdrop-blur-sm" />
       <div
         className="sheet-up relative w-full max-w-md rounded-t-[1.6rem] bg-[var(--color-canvas)] p-5 shadow-2xl sm:rounded-[var(--radius-xl)] sm:p-6"
@@ -72,7 +75,7 @@ export function ShareInviteSheet({
           href={`https://wa.me/?text=${encodeURIComponent(message)}`}
           target="_blank"
           rel="noreferrer"
-          className="btn mt-5 w-full bg-[#25D366] text-white hover:bg-[#1ebe5b]"
+          className="btn mt-5 w-full bg-[#25D366] text-[#073b26] hover:bg-[#1ebe5b]"
         >
           <IconWhatsapp size={17} /> Share on WhatsApp
         </a>
@@ -96,6 +99,7 @@ export function ShareInviteSheet({
         ) : null}
       </div>
     </div>
+</Portal>
   );
 }
 

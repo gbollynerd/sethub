@@ -148,7 +148,7 @@ function QuestionRow({
           type="button"
           onClick={() => onRemoveQuestion(question.id)}
           disabled={pending}
-          className="btn btn-quiet btn-sm text-[var(--color-critical)]"
+          className="btn btn-quiet btn-sm text-[var(--color-critical-ink)]"
         >
           <IconClose size={14} /> Remove
         </button>
@@ -249,7 +249,7 @@ function AnswerRow({
         type="button"
         onClick={() => onRemove(answer.id)}
         disabled={pending}
-        className="btn btn-quiet btn-icon shrink-0 text-[var(--color-critical)]"
+        className="btn btn-quiet btn-icon shrink-0 text-[var(--color-critical-ink)]"
         aria-label="Remove answer"
       >
         <IconClose size={13} />

@@ -41,7 +41,7 @@ export function ElectionPositionBuilder() {
                 <button
                   type="button"
                   onClick={() => setPositions((current) => current.filter((item) => item.id !== position.id))}
-                  className="btn btn-quiet btn-sm text-[var(--color-critical)]"
+                  className="btn btn-quiet btn-sm text-[var(--color-critical-ink)]"
                   aria-label={`Remove position ${index + 1}`}
                 >
                   <IconClose size={14} /> Remove

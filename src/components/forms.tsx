@@ -38,8 +38,8 @@ export function Spinner({ size = 16 }: { size?: number }) {
 
 export function Alert({ tone, children }: { tone: "error" | "success" | "info"; children: ReactNode }) {
   const styles = {
-    error: "bg-[var(--color-critical-soft)] text-[var(--color-critical)]",
-    success: "bg-[var(--color-positive-soft)] text-[var(--color-positive)]",
+    error: "bg-[var(--color-critical-soft)] text-[var(--color-critical-ink)]",
+    success: "bg-[var(--color-positive-soft)] text-[var(--color-positive-ink)]",
     info: "bg-[var(--color-brand-soft)] text-[var(--color-brand-deep)]",
   }[tone];
   return (
@@ -64,6 +64,10 @@ export function Field({
   min,
   max,
   step,
+  maxLength,
+  minLength,
+  pattern,
+  inputMode,
 }: {
   label: string;
   name: string;
@@ -76,12 +80,16 @@ export function Field({
   min?: number | string;
   max?: number | string;
   step?: number | string;
+  maxLength?: number;
+  minLength?: number;
+  pattern?: string;
+  inputMode?: "text" | "email" | "tel" | "numeric" | "decimal" | "url" | "search";
 }) {
   return (
     <div>
       <label className="field-label" htmlFor={name}>
         {label}
-        {required ? <span className="ml-0.5 text-[var(--color-critical)]">*</span> : null}
+        {required ? <span className="ml-0.5 text-[var(--color-critical-ink)]">*</span> : null}
       </label>
       <input
         id={name}
@@ -95,8 +103,13 @@ export function Field({
         min={min}
         max={max}
         step={step}
+        maxLength={maxLength}
+        minLength={minLength}
+        pattern={pattern}
+        inputMode={inputMode}
+        aria-describedby={hint ? `${name}-hint` : undefined}
       />
-      {hint ? <p className="mt-1.5 text-xs text-[var(--color-subtle)]">{hint}</p> : null}
+      {hint ? <p id={`${name}-hint`} className="mt-1.5 text-xs text-[var(--color-subtle)]">{hint}</p> : null}
     </div>
   );
 }
@@ -122,7 +135,7 @@ export function TextArea({
     <div>
       <label className="field-label" htmlFor={name}>
         {label}
-        {required ? <span className="ml-0.5 text-[var(--color-critical)]">*</span> : null}
+        {required ? <span className="ml-0.5 text-[var(--color-critical-ink)]">*</span> : null}
       </label>
       <textarea
         id={name}
@@ -159,7 +172,7 @@ export function Select({
     <div>
       <label className="field-label" htmlFor={name}>
         {label}
-        {required ? <span className="ml-0.5 text-[var(--color-critical)]">*</span> : null}
+        {required ? <span className="ml-0.5 text-[var(--color-critical-ink)]">*</span> : null}
       </label>
       <select id={name} name={name} className="field" required={required} defaultValue={defaultValue ?? ""}>
         {placeholder ? <option value="">{placeholder}</option> : null}
@@ -229,7 +242,7 @@ export function ConfirmSubmit({
       <SubmitButton
         pendingLabel="…"
         className={`btn btn-quiet btn-sm whitespace-nowrap ${
-          tone === "critical" ? "text-[var(--color-critical)] hover:bg-[var(--color-critical-soft)]" : ""
+          tone === "critical" ? "text-[var(--color-critical-ink)] hover:bg-[var(--color-critical-soft)]" : ""
         }`}
       >
         {label}

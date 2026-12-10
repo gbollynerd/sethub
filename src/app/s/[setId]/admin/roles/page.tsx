@@ -5,7 +5,7 @@ import { can, getWorkspace } from "@/lib/workspace";
 import { Avatar, Badge, Card, EmptyState, PageHeader, SectionHeader } from "@/components/ui";
 import { IconShield, IconLock } from "@/components/icons";
 import { first } from "@/lib/rows";
-import { NewRoleForm, RoleEditor } from "@/components/admin/role-editor";
+import { NewRoleForm, RoleEditor, RoleOrder } from "@/components/admin/role-editor";
 
 export const metadata = { title: "Roles & permissions" };
 export const dynamic = "force-dynamic";
@@ -78,6 +78,14 @@ export default async function RolesPage({ params }: { params: Promise<{ setId: s
         <div className="mb-6">
           <NewRoleForm setId={setId} catalogue={catalogue} />
         </div>
+      ) : null}
+
+      {canManage ? (
+        <RoleOrder
+          roles={setRoles
+            .filter((r) => !r.is_owner_role)
+            .map((r) => ({ id: r.id as string, name: r.name as string, color: (r.color as string | null) ?? null }))}
+        />
       ) : null}
 
       <Card className="mb-6 !bg-[var(--color-surface-2)]">

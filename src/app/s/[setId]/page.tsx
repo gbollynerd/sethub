@@ -8,6 +8,7 @@ import type { DashboardData } from "@/lib/types";
 import { ProfileProgress, type ProfileStep } from "@/components/dashboard/profile-progress";
 import { CelebrationsCard, type BirthdayRow } from "@/components/dashboard/celebrations-card";
 import { daysUntil, readSettings } from "@/lib/set-settings";
+import { VerificationNotice } from "@/components/verification/verification-notice";
 
 export const metadata = { title: "Dashboard" };
 
@@ -88,6 +89,9 @@ export default async function DashboardPage({
 
   return (
     <div className="mx-auto max-w-[76rem]">
+      {!(ws.isOwner || can(ws, "settings.manage")) ? (
+        <VerificationNotice setId={setId} manager={false} status={ws.set.status} />
+      ) : null}
       {welcome ? (
         <div className="card-brand animate-pop mb-6 flex flex-wrap items-center gap-4 p-5">
           <IconSparkle size={26} className="shrink-0 text-white" />
@@ -121,7 +125,7 @@ export default async function DashboardPage({
         </div>
         <div className="flex flex-wrap gap-2">
           {settings.whatsappGroupUrl ? (
-            <a href={settings.whatsappGroupUrl} target="_blank" rel="noreferrer" className="btn btn-sm bg-[#25D366] text-white hover:bg-[#1ebe5b]">
+            <a href={settings.whatsappGroupUrl} target="_blank" rel="noreferrer" className="btn btn-sm bg-[#25D366] text-[#073b26] hover:bg-[#1ebe5b]">
               <IconWhatsapp size={15} /> WhatsApp group
             </a>
           ) : admin ? (
@@ -179,7 +183,7 @@ export default async function DashboardPage({
       {admin && (d.pending_members ?? 0) > 0 ? (
         <Card className="mt-6 border-[var(--color-caution)]/40 bg-[var(--color-caution-soft)]">
           <div className="flex flex-wrap items-center gap-4">
-            <Icon name="clock" size={22} className="shrink-0 text-[var(--color-caution)]" />
+            <Icon name="clock" size={22} className="shrink-0 text-[var(--color-caution-ink)]" />
             <div className="min-w-0 flex-1">
               <p className="font-display text-sm font-semibold text-[var(--color-ink)]">
                 {d.pending_members} membership {d.pending_members === 1 ? "request is" : "requests are"} waiting

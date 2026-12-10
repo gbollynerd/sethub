@@ -19,7 +19,7 @@
   --color-ink: #1b1b2f;
   --color-ink-2: #3c3a56;
   --color-muted: #6e6b8f;
-  --color-subtle: #8b8d97;
+  --color-subtle: #6b6d78; /* was #8b8d97 — 3.0:1 on canvas, now 4.7:1 (WCAG AA) */
 
   /* Brand */
   --color-brand: #0898a0;
@@ -28,6 +28,8 @@
   --color-brand-soft: #e3f4f5;
   --color-brand-mid: #9fdce1;
   --color-brand-tint: #cdecee;
+  /* Button fill: white text on --color-brand is only 3.5:1; this is 5:1. */
+  --color-brand-strong: #087c83;
 
   /* Semantic */
   --color-positive: #0f9d74;
@@ -41,6 +43,15 @@
   --color-info-soft: #e7f3ff;
   --color-plum: #6e6b8f;
   --color-plum-soft: #f7f5ff;
+
+  /* Text-safe versions of the semantic colours (≥ 5:1 on white and on their
+     -soft backgrounds). Use these for words; keep the bright ones for icons,
+     bars and fills. */
+  --color-positive-ink: #0a7553;
+  --color-caution-ink: #9a4f0b;
+  --color-critical-ink: #b3383a;
+  --color-info-ink: #1565c0;
+  --color-plum-ink: #5b5878;
 
   /* Radii */
   --radius-xs: 8px;
@@ -168,8 +179,8 @@ h1, h2, h3, h4, .font-display {
 .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
 .btn:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 3px; }
 
-.btn-primary { background: var(--color-brand); color: #fff; box-shadow: 0 10px 24px -14px rgba(8, 152, 160, 0.9); }
-.btn-primary:hover:not(:disabled) { background: var(--color-brand-dark); transform: translateY(-2px); box-shadow: 0 18px 34px -18px rgba(8, 152, 160, 0.95); }
+.btn-primary { background: var(--color-brand-strong); color: #fff; box-shadow: 0 10px 24px -14px rgba(8, 152, 160, 0.9); }
+.btn-primary:hover:not(:disabled) { background: var(--color-brand-deep); transform: translateY(-2px); box-shadow: 0 18px 34px -18px rgba(8, 152, 160, 0.95); }
 
 .btn-ink { background: var(--color-ink); color: #fff; }
 .btn-ink:hover:not(:disabled) { background: #2a2a45; transform: translateY(-2px); }
@@ -219,11 +230,11 @@ h1, h2, h3, h4, .font-display {
   border: 1px solid var(--color-line);
 }
 .chip-brand { background: var(--color-brand-soft); color: var(--color-brand-deep); border-color: transparent; }
-.chip-positive { background: var(--color-positive-soft); color: var(--color-positive); border-color: transparent; }
-.chip-caution { background: var(--color-caution-soft); color: var(--color-caution); border-color: transparent; }
-.chip-critical { background: var(--color-critical-soft); color: var(--color-critical); border-color: transparent; }
-.chip-info { background: var(--color-info-soft); color: var(--color-info); border-color: transparent; }
-.chip-plum { background: var(--color-plum-soft); color: var(--color-plum); border-color: transparent; }
+.chip-positive { background: var(--color-positive-soft); color: var(--color-positive-ink); border-color: transparent; }
+.chip-caution { background: var(--color-caution-soft); color: var(--color-caution-ink); border-color: transparent; }
+.chip-critical { background: var(--color-critical-soft); color: var(--color-critical-ink); border-color: transparent; }
+.chip-info { background: var(--color-info-soft); color: var(--color-info-ink); border-color: transparent; }
+.chip-plum { background: var(--color-plum-soft); color: var(--color-plum-ink); border-color: transparent; }
 
 /* --------------------------------------------------------------------------
    Forms

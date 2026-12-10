@@ -1,28 +1,59 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { safeNext } from "@/lib/safe-redirect";
 
-/** Exchanges the emailed code for a session, then forwards to `next`. */
+const OTP_TYPES = new Set(["email", "recovery", "invite", "magiclink", "signup", "email_change"]);
+
+/**
+ * Lands every auth round-trip: email confirmation links, password resets and
+ * Google / Apple sign-in. Exchanges the code for a session, makes sure we know
+ * the person's name, then forwards to a same-site `next` path.
+ */
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
   const tokenHash = searchParams.get("token_hash");
   const type = searchParams.get("type");
-  const next = searchParams.get("next") ?? "/app";
+  const next = safeNext(searchParams.get("next"));
+  const providerError = searchParams.get("error_description") ?? searchParams.get("error");
+
+  if (providerError) {
+    // e.g. the person pressed Cancel on the Google / Apple screen.
+    return NextResponse.redirect(`${origin}/login?error=oauth_cancelled`);
+  }
 
   const supabase = await createClient();
+  let ok = false;
 
   if (code) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) return NextResponse.redirect(`${origin}${next}`);
-  }
-
-  if (tokenHash && type) {
+    ok = !error;
+  } else if (tokenHash && type && OTP_TYPES.has(type)) {
     const { error } = await supabase.auth.verifyOtp({
-      type: type as "email" | "recovery" | "invite" | "magiclink",
+      type: type as "email" | "recovery" | "invite" | "magiclink" | "signup" | "email_change",
       token_hash: tokenHash,
     });
-    if (!error) return NextResponse.redirect(`${origin}${next}`);
+    ok = !error;
   }
 
-  return NextResponse.redirect(`${origin}/login?error=link_expired`);
+  if (!ok) return NextResponse.redirect(`${origin}/login?error=link_expired`);
+
+  // Apple only shares a name the very first time (and sometimes not at all).
+  if (next !== "/reset-password") {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (user) {
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("first_name, last_name")
+        .eq("id", user.id)
+        .maybeSingle();
+      if (!profile?.first_name?.trim() || !profile?.last_name?.trim()) {
+        return NextResponse.redirect(`${origin}/welcome?next=${encodeURIComponent(next)}`);
+      }
+    }
+  }
+
+  return NextResponse.redirect(`${origin}${next}`);
 }

@@ -396,7 +396,7 @@ export function ChannelView({
               <button
                 onClick={archiveChannel}
                 disabled={archiving}
-                className="btn btn-quiet btn-icon text-[var(--color-critical)] hover:bg-[var(--color-critical-soft)]"
+                className="btn btn-quiet btn-icon text-[var(--color-critical-ink)] hover:bg-[var(--color-critical-soft)]"
                 aria-label="Delete channel"
               >
                 <IconClose size={17} />
@@ -509,7 +509,7 @@ export function ChannelView({
                         {mine || canModerate ? (
                           <button
                             onClick={() => remove(m)}
-                            className="rounded-full p-1 text-[var(--color-subtle)] transition hover:bg-[var(--color-critical-soft)] hover:text-[var(--color-critical)]"
+                            className="rounded-full p-1 text-[var(--color-subtle)] transition hover:bg-[var(--color-critical-soft)] hover:text-[var(--color-critical-ink)]"
                             aria-label="Delete message"
                           >
                             <IconClose size={14} />
@@ -540,7 +540,7 @@ export function ChannelView({
         {/* Composer */}
         <div className="relative border-t border-[var(--color-line)] px-4 py-3.5 sm:px-6">
           {error ? (
-            <p className="mb-2 text-xs text-[var(--color-critical)]">{error}</p>
+            <p className="mb-2 text-xs text-[var(--color-critical-ink)]">{error}</p>
           ) : null}
           {canPost ? (
             <div className="flex items-end gap-2 rounded-[var(--radius-lg)] border border-[var(--color-line-strong)] bg-[var(--color-surface)] p-2 focus-within:border-[var(--color-brand)] focus-within:shadow-[0_0_0_4px_rgba(8,152,160,0.11)]">

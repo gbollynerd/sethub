@@ -30,7 +30,7 @@ export function RejectPaymentButton({ paymentId }: { paymentId: string }) {
   };
 
   return (
-    <button onClick={reject} disabled={pending} className="btn btn-quiet btn-sm text-[var(--color-critical)] whitespace-nowrap">
+    <button onClick={reject} disabled={pending} className="btn btn-quiet btn-sm text-[var(--color-critical-ink)] whitespace-nowrap">
       {pending ? <Spinner /> : <IconClose size={14} />} Reject
     </button>
   );

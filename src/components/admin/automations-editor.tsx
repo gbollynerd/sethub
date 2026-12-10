@@ -7,6 +7,7 @@ import { Alert, Spinner } from "@/components/forms";
 import { IconCheck, IconPlus, IconTrash } from "@/components/icons";
 import type { CelebrationDate, MessageTemplate, SetSettings } from "@/lib/set-settings";
 import { DEFAULT_TEMPLATES } from "@/lib/set-settings";
+import { ReorderList } from "@/components/reorder-list";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const rid = () => Math.random().toString(36).slice(2, 9);
@@ -46,6 +47,15 @@ export function AutomationsEditor({ setId, rawSettings, initial }: { setId: stri
   const save = () =>
     start(async () => {
       setError(null);
+      const badTemplate = s.templates.find((t) => !t.title.trim() || t.title.length > 80 || t.body.length > 2000);
+      if (badTemplate) {
+        setError("Every template needs a name (up to 80 characters) and text under 2,000 characters.");
+        return;
+      }
+      if (s.guidelines.length > 4000) {
+        setError("Keep the community guidelines under 4,000 characters.");
+        return;
+      }
       const supabase = createClient();
       const { data, error: err } = await supabase
         .from("sets")
@@ -86,7 +96,7 @@ export function AutomationsEditor({ setId, rawSettings, initial }: { setId: stri
           onChange={(e) => update({ whatsappGroupUrl: e.target.value })}
         />
         {s.whatsappGroupUrl && !/^https:\/\/(chat\.whatsapp\.com|wa\.me|whatsapp\.com)\//i.test(s.whatsappGroupUrl.trim()) ? (
-          <p className="text-xs text-[var(--color-critical)]">That doesn&apos;t look like a WhatsApp link — it should start with https://chat.whatsapp.com/</p>
+          <p className="text-xs text-[var(--color-critical-ink)]">That doesn&apos;t look like a WhatsApp link — it should start with https://chat.whatsapp.com/</p>
         ) : null}
       </section>
 
@@ -129,7 +139,7 @@ export function AutomationsEditor({ setId, rawSettings, initial }: { setId: stri
                 <button
                   type="button"
                   onClick={() => update({ celebrations: s.celebrations.filter((x) => x.id !== c.id) })}
-                  className="btn btn-quiet btn-icon text-[var(--color-critical)]"
+                  className="btn btn-quiet btn-icon text-[var(--color-critical-ink)]"
                   aria-label={`Remove ${c.title}`}
                 >
                   <IconTrash size={15} />
@@ -162,21 +172,30 @@ export function AutomationsEditor({ setId, rawSettings, initial }: { setId: stri
         <p className="text-sm text-[var(--color-muted)]">
           Available when posting announcements. Placeholders: <code>{"{set}"}</code>, <code>{"{name}"}</code>, <code>{"{first}"}</code>, <code>{"{date}"}</code>, <code>{"{time}"}</code>, <code>{"{venue}"}</code>, <code>{"{occasion}"}</code>.
         </p>
-        <ul className="space-y-3">
-          {s.templates.map((t) => (
-            <li key={t.id} className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-surface)] p-4">
-              <div className="grid gap-2 sm:grid-cols-[1fr_11rem_auto]">
-                <input className="field" value={t.title} onChange={(e) => setTemplate(t.id, { title: e.target.value })} aria-label="Template name" />
-                <select className="field" value={t.kind} onChange={(e) => setTemplate(t.id, { kind: e.target.value as MessageTemplate["kind"] })} aria-label="Used for">
+        <ReorderList
+          items={s.templates}
+          getId={(t) => t.id}
+          label="template"
+          className="space-y-3"
+          onReorder={(_ids, next) => {
+            update({ templates: next });
+            return null;
+          }}
+          renderItem={(t, controls) => (
+            <div className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-surface)] p-4">
+              <div className="grid grid-cols-[auto_1fr_auto] items-center gap-2 sm:grid-cols-[auto_1fr_11rem_auto]">
+                {controls}
+                <input className="field" maxLength={80} value={t.title} onChange={(e) => setTemplate(t.id, { title: e.target.value })} aria-label="Template name" />
+                <select className="field order-last col-span-3 sm:order-none sm:col-span-1" value={t.kind} onChange={(e) => setTemplate(t.id, { kind: e.target.value as MessageTemplate["kind"] })} aria-label="Used for">
                   <option value="announcement">Announcement</option>
                   <option value="welcome">Welcome message</option>
                   <option value="card">Greeting card</option>
                 </select>
-                <button type="button" onClick={() => update({ templates: s.templates.filter((x) => x.id !== t.id) })} className="btn btn-quiet btn-icon text-[var(--color-critical)]" aria-label="Delete template">
+                <button type="button" onClick={() => update({ templates: s.templates.filter((x) => x.id !== t.id) })} className="btn btn-quiet btn-icon text-[var(--color-critical-ink)]" aria-label="Delete template">
                   <IconTrash size={15} />
                 </button>
               </div>
-              <textarea className="field mt-2 text-sm" rows={4} value={t.body} onChange={(e) => setTemplate(t.id, { body: e.target.value })} aria-label="Template text" />
+              <textarea className="field mt-2 text-sm" rows={4} maxLength={2000} value={t.body} onChange={(e) => setTemplate(t.id, { body: e.target.value })} aria-label="Template text" />
               {t.kind === "welcome" ? (
                 <label className="mt-2 flex items-center gap-2 text-xs">
                   <input
@@ -189,9 +208,10 @@ export function AutomationsEditor({ setId, rawSettings, initial }: { setId: stri
                   Use this for automatic welcomes
                 </label>
               ) : null}
-            </li>
-          ))}
-        </ul>
+            </div>
+          )}
+        />
+        <p className="text-xs text-[var(--color-subtle)]">Drag or use the arrows to set the order templates appear in when posting. Press Save to keep it.</p>
         <button type="button" onClick={() => update({ templates: DEFAULT_TEMPLATES })} className="text-xs font-medium text-[var(--color-brand-dark)] hover:underline">
           Restore the default templates
         </button>
@@ -200,11 +220,11 @@ export function AutomationsEditor({ setId, rawSettings, initial }: { setId: stri
       <section className="space-y-3">
         <h2 className="t-h3">Community guidelines</h2>
         <p className="text-sm text-[var(--color-muted)]">Shown to members on the moderation and report screens.</p>
-        <textarea className="field text-sm" rows={4} value={s.guidelines} onChange={(e) => update({ guidelines: e.target.value })} />
+        <textarea className="field text-sm" rows={4} maxLength={4000} value={s.guidelines} onChange={(e) => update({ guidelines: e.target.value })} />
       </section>
 
       <div className="sticky bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom)+0.5rem)] z-10 flex items-center gap-3 rounded-full border border-[var(--color-line)] bg-[var(--color-surface)]/95 p-2 pl-4 shadow-lg backdrop-blur lg:bottom-4">
-        <span className="flex-1 text-sm text-[var(--color-muted)]">{saved ? <span className="flex items-center gap-1.5 text-[var(--color-positive)]"><IconCheck size={15} /> Saved</span> : "Changes apply to everyone in the set."}</span>
+        <span className="flex-1 text-sm text-[var(--color-muted)]">{saved ? <span className="flex items-center gap-1.5 text-[var(--color-positive-ink)]"><IconCheck size={15} /> Saved</span> : "Changes apply to everyone in the set."}</span>
         <button type="button" onClick={save} disabled={pending} className="btn btn-primary btn-sm">
           {pending ? <><Spinner /> Saving…</> : "Save"}
         </button>

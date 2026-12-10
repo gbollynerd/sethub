@@ -33,12 +33,12 @@ export default async function CommunityPage({ params }: { params: Promise<{ setI
     {
       href: `/s/${setId}/community/polls`, icon: IconPoll, title: "Polls",
       body: "Quick decisions without a full election. Anonymous or open, single or multiple choice.",
-      count: polls.count ?? 0, unit: "open now", tone: "bg-[var(--color-caution-soft)] text-[var(--color-caution)]",
+      count: polls.count ?? 0, unit: "open now", tone: "bg-[var(--color-caution-soft)] text-[var(--color-caution-ink)]",
     },
     {
       href: `/s/${setId}/community/quizzes`, icon: IconQuiz, title: "Quizzes & trivia",
       body: "Throwback trivia with a leaderboard — the easiest way to wake a quiet set up.",
-      count: quizzes.count ?? 0, unit: "created", tone: "bg-[var(--color-positive-soft)] text-[var(--color-positive)]",
+      count: quizzes.count ?? 0, unit: "created", tone: "bg-[var(--color-positive-soft)] text-[var(--color-positive-ink)]",
     },
   ];
 

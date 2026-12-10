@@ -166,7 +166,7 @@ export function IntegrationManager({
                 ) : null}
 
                 {i.lastError ? (
-                  <p className="mt-2 rounded-[var(--radius-xs)] bg-[var(--color-critical-soft)] px-2.5 py-1.5 text-xs text-[var(--color-critical)]">
+                  <p className="mt-2 rounded-[var(--radius-xs)] bg-[var(--color-critical-soft)] px-2.5 py-1.5 text-xs text-[var(--color-critical-ink)]">
                     Last error: {i.lastError}
                   </p>
                 ) : null}

@@ -31,6 +31,7 @@ interface SetRow {
   join_policy: string;
   departments_enabled: boolean;
   programme_level: string;
+  status: string;
 }
 
 interface Ref { id: string; name: string }
@@ -107,7 +108,7 @@ export function JoinWizard({ mode }: { mode: "join" | "create" }) {
       const [setsRes, housesRes, hostelsRes] = await Promise.all([
         supabase
           .from("sets")
-          .select("id, name, graduation_year, member_count, join_policy, departments_enabled, programme_level")
+          .select("id, name, graduation_year, member_count, join_policy, departments_enabled, programme_level, status")
           .eq("institution_id", institution.id)
           .is("archived_at", null)
           .order("graduation_year", { ascending: false }),
@@ -311,7 +312,10 @@ export function JoinWizard({ mode }: { mode: "join" | "create" }) {
                         {s.join_policy === "open" ? "Anyone can join" : "Approval required"}
                       </p>
                     </div>
-                    {s.departments_enabled ? <Badge tone="plum" icon="department">Departments</Badge> : null}
+                    <span className="flex shrink-0 flex-col items-end gap-1">
+                      {s.status === "verified" ? <Badge tone="positive" icon="shield">Verified</Badge> : <Badge tone="caution">Unverified</Badge>}
+                      {s.departments_enabled ? <Badge tone="plum" icon="department">Departments</Badge> : null}
+                    </span>
                   </button>
                 ))}
               </div>
@@ -323,7 +327,7 @@ export function JoinWizard({ mode }: { mode: "join" | "create" }) {
               {mode === "create" ? "Which year did you graduate?" : "Do not see your set?"}
             </h2>
             <p className="mb-4 text-sm text-[var(--color-muted)]">
-              Create it and you become its first custodian — you can transfer ownership to the EXCO later.
+              Create it and you become its first custodian. New sets start <strong className="text-[var(--color-ink)]">unverified</strong>: everything works except dues and fundraising, which unlock once SetHub confirms you represent the class. Anyone who disagrees can report or claim the set.
             </p>
             <div className="flex flex-col gap-3 sm:flex-row">
               <select
@@ -342,11 +346,19 @@ export function JoinWizard({ mode }: { mode: "join" | "create" }) {
                 {pending ? <><Spinner /> Creating…</> : <><IconPlus size={16} /> Create Class of {newYear}</>}
               </button>
             </div>
-            {sets.some((s) => s.graduation_year === newYear && s.programme_level === "main") ? (
-              <p className="mt-2 text-xs text-[var(--color-caution)]">
-                Class of {newYear} already exists — pick it from the list above instead.
-              </p>
-            ) : null}
+            {(() => {
+              const existing = sets.find((s) => s.graduation_year === newYear && s.programme_level === "main");
+              if (!existing) return null;
+              return (
+                <p className="mt-2 text-xs text-[var(--color-caution-ink)]">
+                  Class of {newYear} already exists{existing.status === "verified" ? " and is verified" : ""} —{" "}
+                  {mode === "join" ? "pick it from the list above, or " : "join it instead, or "}
+                  <a href={`/sets/${existing.id}/report`} className="font-semibold underline underline-offset-2">
+                    tell us if it was set up by the wrong person
+                  </a>.
+                </p>
+              );
+            })()}
           </div>
         </div>
       ) : null}

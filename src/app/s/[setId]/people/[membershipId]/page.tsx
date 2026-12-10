@@ -1,3 +1,4 @@
+import { safeHref } from "@/lib/validate";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -152,8 +153,8 @@ export default async function MemberProfilePage({
                   <a
                     href={`https://wa.me/${whatsappDigits}?text=${encodeURIComponent(`Hi ${(p?.display_name ?? "").split(" ")[0]}, it's ${ws.profile.first_name ?? ws.profile.display_name ?? "a classmate"} from ${ws.set.institution.short_name ?? ws.set.institution.name} ${ws.set.name} on SetHub 👋`)}`}
                     target="_blank"
-                    rel="noreferrer"
-                    className="btn btn-sm bg-[#25D366] text-white hover:bg-[#1ebe5b]"
+                    rel="noopener noreferrer"
+                    className="btn btn-sm bg-[#25D366] text-[#073b26] hover:bg-[#1ebe5b]"
                   >
                     <IconWhatsapp size={15} /> Message
                   </a>
@@ -290,14 +291,14 @@ export default async function MemberProfilePage({
                         ) : null}
                         <div className="mt-3 flex flex-wrap gap-2">
                           {b.website ? (
-                            <a href={b.website} target="_blank" rel="noreferrer" className="btn btn-soft btn-sm">
+                            <a href={safeHref(b.website)} target="_blank" rel="noopener noreferrer" className="btn btn-soft btn-sm">
                               <IconGlobe size={14} /> Website
                             </a>
                           ) : null}
                           {b.whatsapp ? (
                             <a
                               href={`https://wa.me/${b.whatsapp.replace(/\D/g, "")}`}
-                              target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm"
+                              target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-sm"
                             >
                               <IconLink size={14} /> WhatsApp
                             </a>
@@ -332,7 +333,7 @@ export default async function MemberProfilePage({
                   ["Website", p?.website_url],
                 ].map(([label, url]) =>
                   url ? (
-                    <a key={label} href={url} target="_blank" rel="noreferrer" className="chip hover:border-[var(--color-ink)]">
+                    <a key={label} href={safeHref(url)} target="_blank" rel="noopener noreferrer" className="chip hover:border-[var(--color-ink)]">
                       <IconLink size={13} /> {label}
                     </a>
                   ) : null,

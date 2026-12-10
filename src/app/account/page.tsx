@@ -5,6 +5,7 @@ import { Card, PageHeader, SectionHeader } from "@/components/ui";
 import { Field, Select, SubmitButton, TextArea } from "@/components/forms";
 import { IconLock } from "@/components/icons";
 import { ProfilePhotoUploader } from "@/components/account/profile-photo-uploader";
+import { PhoneWhatsappFields } from "@/components/account/phone-whatsapp-fields";
 
 export const metadata = { title: "My account" };
 export const dynamic = "force-dynamic";
@@ -73,7 +74,13 @@ export default async function AccountPage() {
         first_name: String(formData.get("first_name") ?? "").trim(),
         last_name: String(formData.get("last_name") ?? "").trim(),
         phone: String(formData.get("phone") ?? "").trim() || null,
-        whatsapp: normaliseWhatsapp(String(formData.get("whatsapp") ?? "")),
+        // Only store a WhatsApp number the member has confirmed.
+        whatsapp: (() => {
+          const mode = String(formData.get("whatsapp_mode") ?? "none");
+          if (mode === "same") return normaliseWhatsapp(String(formData.get("phone") ?? ""));
+          if (mode === "other") return normaliseWhatsapp(String(formData.get("whatsapp") ?? ""));
+          return null;
+        })(),
         date_of_birth: String(formData.get("date_of_birth") ?? "") || null,
         bio: String(formData.get("bio") ?? "").trim() || null,
         city: String(formData.get("city") ?? "").trim() || null,
@@ -149,11 +156,16 @@ export default async function AccountPage() {
             <Field label="Last name" name="last_name" required defaultValue={profile?.last_name ?? ""} />
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Phone" name="phone" type="tel" defaultValue={profile?.phone ?? ""} />
-            <Field
-              label="WhatsApp number" name="whatsapp" type="tel" defaultValue={profile?.whatsapp ?? ""}
-              placeholder="+234 803 123 4567"
-              hint="Adds a “Message on WhatsApp” button to your profile. Choose who can see it under Privacy."
+            <PhoneWhatsappFields
+              phone={profile?.phone ?? ""}
+              whatsapp={profile?.whatsapp ?? ""}
+              initialMode={
+                !profile?.whatsapp
+                  ? "none"
+                  : normaliseWhatsapp(profile?.phone ?? "") === profile.whatsapp
+                    ? "same"
+                    : "other"
+              }
             />
             <Field label="Date of birth" name="date_of_birth" type="date" defaultValue={profile?.date_of_birth ?? ""} hint="Classmates only ever see the day and month, so they can celebrate you." />
           </div>

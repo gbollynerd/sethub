@@ -104,7 +104,20 @@ export function navigation(setId: string, opts: { departments?: boolean } = {}):
             { label: "Audit log", href: `${base}/admin/audit` },
           ],
         },
-        { label: "Settings", href: `${base}/settings`, icon: "settings" },
+      ],
+    },
+    {
+      title: "You",
+      items: [
+        {
+          label: "Settings",
+          href: `${base}/settings`,
+          icon: "settings",
+          children: [
+            { label: "All settings", href: `${base}/settings` },
+            { label: "My set profile", href: `${base}/settings/profile` },
+          ],
+        },
       ],
     },
   ];

@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
-import { getWorkspace, isAdmin } from "@/lib/workspace";
+import { can, getUser, getWorkspace, isAdmin } from "@/lib/workspace";
+import { InvitePrompt, type ShareInviteData } from "@/components/invite/share-invite";
 import { Sidebar } from "@/components/shell/sidebar";
 import { TopBar } from "@/components/shell/topbar";
 import { BottomNav } from "@/components/shell/bottom-nav";
@@ -24,6 +25,14 @@ export default async function SetLayout({
     .eq("set_id", setId)
     .eq("status", "pending");
 
+  const [{ data: shareRaw }, user] = await Promise.all([
+    supabase.rpc("member_share_invite", { p_set: setId }),
+    getUser(),
+  ]);
+  const shareInvite = (shareRaw ?? null) as ShareInviteData | null;
+  const canInvite = can(ws, "members.invite");
+  const setLabel = `${ws.set.institution.short_name ?? ws.set.institution.name} ${ws.set.name}`;
+
   const counts = {
     unread: community.unread_count ?? 0,
     dues: Number(community.outstanding) > 0 ? 1 : 0,
@@ -40,6 +49,9 @@ export default async function SetLayout({
         activeDepartmentId={null}
         counts={counts}
         canAdminister={isAdmin(ws)}
+        shareInvite={shareInvite}
+        canInvite={canInvite}
+        setLabel={setLabel}
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
@@ -63,8 +75,13 @@ export default async function SetLayout({
         counts={counts}
         canAdminister={isAdmin(ws)}
         departmentsEnabled={ws.set.departments_enabled}
+        shareInvite={shareInvite}
+        canInvite={canInvite}
       />
       <PwaManager />
+      {shareInvite ? (
+        <InvitePrompt setId={setId} invite={shareInvite} setLabel={setLabel} signInKey={user?.last_sign_in_at ?? ""} />
+      ) : null}
     </div>
   );
 }

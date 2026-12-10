@@ -418,11 +418,11 @@ function UserMenu({ name, avatarUrl, setId }: { name: string; avatarUrl: string 
             <p className="text-xs text-[var(--color-subtle)]">Global SetHub account</p>
           </div>
           <div className="my-1 h-px bg-[var(--color-line)]" />
-          <Link href="/account" onClick={() => setOpen(false)} className="nav-item w-full">
-            <IconSettings size={17} /> My profile
+          <Link href={`/s/${setId}/settings/profile`} onClick={() => setOpen(false)} className="nav-item w-full">
+            <IconSettings size={17} /> Edit my set profile
           </Link>
           <Link href={`/s/${setId}/settings`} onClick={() => setOpen(false)} className="nav-item w-full">
-            <IconSettings size={17} /> Set preferences
+            <IconSettings size={17} /> All settings
           </Link>
           <Link href="/app" onClick={() => setOpen(false)} className="nav-item w-full">
             <IconChevronDown size={17} className="-rotate-90" /> All communities

@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { ICONS, IconChevronDown, IconClose, IconMenu } from "@/components/icons";
 import { WorkspaceSwitcher } from "@/components/shell/workspace-switcher";
 import { navigation } from "@/lib/nav";
+import { ShareInviteButton, type ShareInviteData } from "@/components/invite/share-invite";
 import type { Community, SetDepartment } from "@/lib/types";
 import { Logo, LogoMark } from "@/components/brand";
 
@@ -17,6 +18,9 @@ interface Props {
   counts: { unread: number; dues: number; pending: number };
   canAdminister: boolean;
   departmentsEnabled?: boolean;
+  shareInvite?: ShareInviteData | null;
+  canInvite?: boolean;
+  setLabel?: string;
 }
 
 export function Sidebar(props: Props) {
@@ -70,6 +74,9 @@ function SidebarBody({
   counts,
   canAdminister,
   departmentsEnabled = true,
+  shareInvite = null,
+  canInvite = false,
+  setLabel = "your set",
   onNavigate,
   collapsed = false,
 }: Props & { onNavigate?: () => void; collapsed?: boolean }) {
@@ -133,19 +140,34 @@ function SidebarBody({
         })}
       </nav>
 
-      {!collapsed ? (
+      {/* Members share the admin-approved link; admins also manage links.
+          Hidden for members when sharing is off, so there are no dead ends. */}
+      {!collapsed && (shareInvite || canInvite) ? (
         <div className="mt-auto rounded-[var(--radius-lg)] bg-gradient-to-br from-[var(--color-brand-deep)] to-[var(--color-brand)] p-4 text-white">
           <p className="font-display text-sm font-semibold">Bring the whole set in</p>
           <p className="mt-1 text-xs leading-relaxed text-white/80">
             Share an invite link on WhatsApp and your classmates land straight in this community.
           </p>
-          <Link
-            href={`/s/${setId}/admin/invites`}
-            onClick={onNavigate}
-            className="btn btn-sm mt-3 w-full bg-white text-[var(--color-brand-deep)] hover:bg-white/90"
-          >
-            Create invite link
-          </Link>
+          {shareInvite ? (
+            <ShareInviteButton
+              invite={shareInvite}
+              setLabel={setLabel}
+              className="btn btn-sm mt-3 w-full bg-white text-[var(--color-brand-deep)] hover:bg-white/90"
+            >
+              Share invite link
+            </ShareInviteButton>
+          ) : null}
+          {canInvite ? (
+            <Link
+              href={`/s/${setId}/admin/invites`}
+              onClick={onNavigate}
+              className={shareInvite
+                ? "mt-2 block text-center text-xs font-semibold text-white/85 underline-offset-2 hover:underline"
+                : "btn btn-sm mt-3 w-full bg-white text-[var(--color-brand-deep)] hover:bg-white/90"}
+            >
+              {shareInvite ? "Manage invite links" : "Create invite link"}
+            </Link>
+          ) : null}
         </div>
       ) : null}
     </div>

@@ -4,6 +4,9 @@ import { can, getWorkspace } from "@/lib/workspace";
 import { Card, PageHeader, SectionHeader } from "@/components/ui";
 import { InviteManager } from "@/components/admin/invite-manager";
 import { WhatsappInviteList } from "@/components/admin/whatsapp-invite-list";
+import { MemberShareSettings } from "@/components/admin/member-share-settings";
+import { createClient } from "@/lib/supabase/server";
+import { readSettings } from "@/lib/set-settings";
 import { IconDepartment, IconLock, IconWhatsapp } from "@/components/icons";
 
 export const metadata = { title: "Invite links" };
@@ -17,6 +20,24 @@ export default async function InvitesPage({ params }: { params: Promise<{ setId:
   const myDeptAdminships = ws.departments.filter((d) => ws.departmentAdminIds.includes(d.id));
 
   if (!canInviteSet && myDeptAdminships.length === 0) redirect(`/s/${setId}`);
+
+  const supabase = await createClient();
+  const [{ data: setRow }, { data: liveInvites }] = await Promise.all([
+    supabase.from("sets").select("settings").eq("id", setId).maybeSingle(),
+    canInviteSet
+      ? supabase
+          .from("invites")
+          .select("id, label, code, auto_approve, expires_at, max_uses, use_count")
+          .eq("set_id", setId)
+          .is("department_id", null)
+          .is("revoked_at", null)
+          .order("created_at", { ascending: false })
+      : Promise.resolve({ data: [] as Array<Record<string, unknown>> }),
+  ]);
+  const rawSettings = (setRow?.settings ?? {}) as Record<string, unknown>;
+  const shareOptions = (liveInvites ?? [])
+    .filter((i) => (!i.expires_at || new Date(i.expires_at as string) > new Date()) && (!i.max_uses || (i.use_count as number) < (i.max_uses as number)))
+    .map((i) => ({ id: i.id as string, label: (i.label as string | null) ?? (i.code as string | null) ?? "Invite link", autoApprove: Boolean(i.auto_approve) }));
 
   return (
     <div className="mx-auto max-w-[62rem]">
@@ -33,6 +54,22 @@ export default async function InvitesPage({ params }: { params: Promise<{ setId:
             hint="New members land in the set-wide space and can pick a department afterwards"
           />
           <InviteManager setId={setId} scopeLabel={`${ws.set.institution.name} — ${ws.set.name}`} />
+        </Card>
+      ) : null}
+
+      {canInviteSet ? (
+        <Card className="mb-6">
+          <SectionHeader
+            title="Link members can share"
+            hint="Give everyone — not just admins — a link to send to classmates"
+          />
+          <MemberShareSettings
+            setId={setId}
+            rawSettings={rawSettings}
+            initial={readSettings(rawSettings).memberInvites}
+            invites={shareOptions}
+            canEdit={can(ws, "settings.manage") || ws.isOwner}
+          />
         </Card>
       ) : null}
 

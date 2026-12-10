@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ICONS, IconClose, IconGrid, IconSchool, IconChevron } from "@/components/icons";
+import { ICONS, IconClose, IconGrid, IconSchool, IconChevron, IconUserPlus } from "@/components/icons";
+import { ShareInviteButton, type ShareInviteData } from "@/components/invite/share-invite";
 import type { IconName } from "@/components/icons";
 import { navigation } from "@/lib/nav";
 
@@ -33,7 +34,11 @@ export function BottomNav({
   counts,
   canAdminister,
   departmentsEnabled = true,
+  shareInvite = null,
+  canInvite = false,
 }: {
+  shareInvite?: ShareInviteData | null;
+  canInvite?: boolean;
   setId: string;
   setName: string;
   counts: Counts;
@@ -165,6 +170,27 @@ export function BottomNav({
                 );
               })}
             </ul>
+
+            {shareInvite ? (
+              <ShareInviteButton
+                invite={shareInvite}
+                setLabel={setName}
+                className="mt-4 flex w-full items-center gap-3 rounded-[var(--radius-md)] bg-[var(--color-brand)] px-4 py-3.5 text-left text-sm font-semibold text-white"
+              >
+                <IconUserPlus size={19} />
+                <span className="flex-1">Invite classmates</span>
+                <IconChevron size={16} className="text-white/80" />
+              </ShareInviteButton>
+            ) : canInvite ? (
+              <Link
+                href={`${base}/admin/invites`}
+                className="mt-4 flex items-center gap-3 rounded-[var(--radius-md)] bg-[var(--color-brand)] px-4 py-3.5 text-sm font-semibold text-white"
+              >
+                <IconUserPlus size={19} />
+                <span className="flex-1">Invite classmates</span>
+                <IconChevron size={16} className="text-white/80" />
+              </Link>
+            ) : null}
 
             <Link
               href="/app"

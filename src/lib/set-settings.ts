@@ -25,7 +25,17 @@ export interface SetAutomations {
   celebrationReminders: boolean;
 }
 
+export interface MemberInvites {
+  /** Members may share the approved link below. */
+  enabled: boolean;
+  /** Which invite members share. */
+  inviteId: string | null;
+  /** Show an "invite your classmates" card once after each sign-in. */
+  promptOnLogin: boolean;
+}
+
 export interface SetSettings {
+  memberInvites: MemberInvites;
   /** Link to the class WhatsApp group (https://chat.whatsapp.com/…) */
   whatsappGroupUrl: string;
   automations: SetAutomations;
@@ -74,6 +84,7 @@ export const DEFAULT_TEMPLATES: MessageTemplate[] = [
 ];
 
 export const DEFAULT_SETTINGS: SetSettings = {
+  memberInvites: { enabled: false, inviteId: null, promptOnLogin: false },
   whatsappGroupUrl: "",
   automations: {
     birthdayShoutouts: true,
@@ -90,7 +101,13 @@ export const DEFAULT_SETTINGS: SetSettings = {
 export function readSettings(raw: unknown): SetSettings {
   const s = (raw && typeof raw === "object" ? raw : {}) as Partial<SetSettings>;
   const wa = typeof s.whatsappGroupUrl === "string" ? s.whatsappGroupUrl.trim() : "";
+  const mi = (s.memberInvites ?? {}) as Partial<MemberInvites>;
   return {
+    memberInvites: {
+      enabled: Boolean(mi.enabled),
+      inviteId: typeof mi.inviteId === "string" && mi.inviteId ? mi.inviteId : null,
+      promptOnLogin: Boolean(mi.promptOnLogin),
+    },
     // Only ever link out to WhatsApp itself.
     whatsappGroupUrl: /^https:\/\/(chat\.whatsapp\.com|wa\.me|whatsapp\.com)\//i.test(wa) ? wa : "",
     automations: { ...DEFAULT_SETTINGS.automations, ...(s.automations ?? {}) },

@@ -96,6 +96,9 @@ export default async function PeoplePage({
         description="Everyone in this set. Filter by department, house, hostel or what they do now — all scoped to this community only."
         action={
           <>
+            <Link href={`/s/${setId}/settings/profile`} className="btn btn-primary btn-sm">
+              Edit my set profile
+            </Link>
             <Link href={`/s/${setId}/people/businesses`} className="btn btn-ghost btn-sm">
               <IconBriefcase size={15} /> Businesses
             </Link>

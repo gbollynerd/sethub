@@ -129,9 +129,9 @@ export default async function DashboardPage({
               <IconWhatsapp size={15} /> Add WhatsApp group link
             </Link>
           ) : null}
-          <span className="hidden sm:contents">
-            <Link href={`/s/${setId}/people`} className="btn btn-ghost btn-sm">Member directory</Link>
-          </span>
+          <Link href={`/s/${setId}/settings/profile`} className="btn btn-ghost btn-sm">
+            <Icon name="settings" size={15} /> Edit my set profile
+          </Link>
           {admin ? (
             <Link href={`/s/${setId}/admin/invites`} className="btn btn-primary btn-sm">
               <Icon name="user-plus" size={15} /> Invite members

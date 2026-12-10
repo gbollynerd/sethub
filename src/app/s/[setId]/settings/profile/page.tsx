@@ -2,14 +2,22 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getWorkspace } from "@/lib/workspace";
 import { Card, PageHeader, SectionHeader } from "@/components/ui";
-import { Field, Select, SubmitButton, TextArea, Toggle } from "@/components/forms";
+import Link from "next/link";
+import { Alert, Field, Select, SubmitButton, TextArea, Toggle } from "@/components/forms";
 import { IconLock } from "@/components/icons";
 
 export const metadata = { title: "My set profile" };
 export const dynamic = "force-dynamic";
 
-export default async function SetProfilePage({ params }: { params: Promise<{ setId: string }> }) {
+export default async function SetProfilePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ setId: string }>;
+  searchParams: Promise<{ saved?: string }>;
+}) {
   const { setId } = await params;
+  const { saved } = await searchParams;
   const ws = await getWorkspace(setId);
   const supabase = await createClient();
 
@@ -65,7 +73,17 @@ export default async function SetProfilePage({ params }: { params: Promise<{ set
         eyebrow={`${ws.set.institution.name} · ${ws.set.name}`}
         title="My profile in this set"
         description="This information belongs to this community only. Your other sets never see it — and your global account details stay separate."
+        action={
+          <>
+            <Link href={`/s/${setId}/people/${ws.membershipId}`} className="btn btn-ghost btn-sm">View my profile</Link>
+            <Link href={`/account?from=${encodeURIComponent(`/s/${setId}/settings`)}`} className="btn btn-quiet btn-sm">Photo, birthday & WhatsApp</Link>
+          </>
+        }
       />
+      <Link href={`/s/${setId}/settings`} className="btn btn-quiet btn-sm -mt-3 mb-4">← All settings</Link>
+      {saved ? (
+        <div className="mb-4"><Alert tone="success">Saved. Classmates will see the update on your profile.</Alert></div>
+      ) : null}
 
       <Card>
         <SectionHeader title="Who you were here" />

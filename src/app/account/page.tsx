@@ -188,6 +188,7 @@ export default async function AccountPage() {
         </form>
       </Card>
 
+      <span id="privacy" className="block scroll-mt-24" aria-hidden="true" />
       <Card>
         <SectionHeader
           title="Privacy"

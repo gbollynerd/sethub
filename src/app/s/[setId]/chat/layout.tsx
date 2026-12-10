@@ -29,7 +29,7 @@ export default async function ChatLayout({
     .eq("membership_id", ws.membershipId);
 
   return (
-    <div className="-mx-4 -my-6 flex h-[calc(100dvh-3.9rem)] sm:-mx-7 sm:-my-8 sm:h-[calc(100dvh-4.1rem)]">
+    <div className="chat-frame -mx-4 -mt-5 flex sm:-mx-7 sm:-mt-8">
       <ChannelRail
         setId={setId}
         channels={channels ?? []}

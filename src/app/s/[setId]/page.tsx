@@ -67,9 +67,9 @@ export default async function DashboardPage({
         </div>
       ) : null}
 
-      <header className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <header className="page-header mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="animate-rise">
-          <p className="t-eyebrow">{greeting()}</p>
+          <p className="t-eyebrow keep">{greeting()}</p>
           <h1 className="t-h1 mt-1.5">{firstName}</h1>
           <p className="mt-2 text-[0.95rem] text-[var(--color-muted)]">
             {ws.set.institution.name} · {ws.set.name}
@@ -77,7 +77,9 @@ export default async function DashboardPage({
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link href={`/s/${setId}/people`} className="btn btn-ghost btn-sm">Member directory</Link>
+          <span className="hidden sm:contents">
+            <Link href={`/s/${setId}/people`} className="btn btn-ghost btn-sm">Member directory</Link>
+          </span>
           {admin ? (
             <Link href={`/s/${setId}/admin/invites`} className="btn btn-primary btn-sm">
               <Icon name="user-plus" size={15} /> Invite members
@@ -87,7 +89,7 @@ export default async function DashboardPage({
       </header>
 
       {/* Stat row */}
-      <div className="stagger grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="stat-grid stagger grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatTile
           label="Members" value={num(d.member_count ?? 0)} icon="people" tone="brand"
           sub={d.new_members_30d ? `${d.new_members_30d} joined this month` : "Your set directory"}
@@ -333,9 +335,9 @@ export default async function DashboardPage({
             </Card>
           ) : null}
 
-          {/* Money snapshot */}
+          {/* Money snapshot — desktop/tablet only; phones get the stat tile */}
           {canSeeMoney ? (
-            <Card>
+            <Card className="max-sm:!hidden">
               <SectionHeader title="Money at a glance" href={`/s/${setId}/finances`} />
               <Donut
                 size={148}
@@ -357,8 +359,8 @@ export default async function DashboardPage({
             </Card>
           ) : null}
 
-          {/* Activity */}
-          <Card>
+          {/* Activity — hidden on phones to keep Home short */}
+          <Card className="max-sm:!hidden">
             <SectionHeader title="Recent activity" />
             {d.activity?.length ? (
               <ul className="space-y-3.5">

@@ -19,7 +19,6 @@ interface Props {
 }
 
 export function Sidebar(props: Props) {
-  const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
 
   useEffect(() => {
@@ -36,43 +35,6 @@ export function Sidebar(props: Props) {
 
   return (
     <>
-      {/* Mobile bar */}
-      <div className="sticky top-0 z-40 flex items-center justify-between border-b border-[var(--color-line)] bg-[var(--color-canvas)]/92 px-4 py-3 backdrop-blur lg:hidden">
-        <Logo compact />
-        <button
-          type="button"
-          onClick={() => setMobileOpen(true)}
-          className="btn btn-ghost btn-icon"
-          aria-label="Open navigation"
-        >
-          <IconMenu size={20} />
-        </button>
-      </div>
-
-      {mobileOpen ? (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <button
-            aria-label="Close navigation"
-            onClick={() => setMobileOpen(false)}
-            className="absolute inset-0 bg-[var(--color-ink)]/45 backdrop-blur-sm"
-          />
-          <div className="animate-rise absolute inset-y-0 left-0 flex w-[86%] max-w-[19rem] flex-col bg-[var(--color-canvas-2)] shadow-2xl">
-            <div className="flex items-center justify-between px-4 py-3.5">
-              <Logo compact />
-              <button
-                type="button"
-                onClick={() => setMobileOpen(false)}
-                className="btn btn-quiet btn-icon"
-                aria-label="Close"
-              >
-                <IconClose size={18} />
-              </button>
-            </div>
-            <SidebarBody {...props} onNavigate={() => setMobileOpen(false)} />
-          </div>
-        </div>
-      ) : null}
-
       {/* Desktop rail */}
       <aside
         data-collapsed={collapsed}

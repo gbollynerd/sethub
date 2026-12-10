@@ -397,3 +397,55 @@ h1, h2, h3, h4, .font-display {
   .grid > * { min-width: 0; }
   main { overflow-wrap: anywhere; }
 }
+
+/* --------------------------------------------------------------------------
+   Mobile app shell — bottom tab bar, More sheet, lighter page chrome
+   -------------------------------------------------------------------------- */
+:root { --tabbar-h: 4.1rem; }
+
+.tabbar-item {
+  display: flex; height: 100%; flex-direction: column; align-items: center; justify-content: center;
+  gap: 0.2rem; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.01em;
+  color: var(--color-subtle);
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+.tabbar-item:active { transform: scale(0.94); }
+.tabbar-item-active { color: var(--color-brand-dark); }
+.tabbar-item-active svg { filter: drop-shadow(0 2px 6px rgba(8, 152, 160, 0.25)); }
+
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.sheet-up { animation: sheet-up 0.28s var(--ease-out-quint, cubic-bezier(0.22, 1, 0.36, 1)); }
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+@media (max-width: 1023.98px) {
+  /* Room for the fixed tab bar. */
+  .app-main { padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 1.5rem); }
+}
+
+@media (max-width: 639.98px) {
+  /* Phones: app-style headers — title and actions only, no marketing copy. */
+  .app-main .page-header { margin-bottom: 1.1rem; gap: 0.75rem; }
+  .app-main .page-header .t-eyebrow,
+  .app-main .page-header .t-lead { display: none; }
+  .app-main .page-header .t-h1 { font-size: 1.65rem; line-height: 1.1; }
+  .app-main .t-h3 { font-size: 1.08rem; }
+  .app-main .card { border-radius: 18px; }
+  html { -webkit-tap-highlight-color: transparent; }
+}
+
+/* Chat fills the space between the top bar and the tab bar. */
+.chat-frame { height: calc(100dvh - 3.6rem - var(--tabbar-h) - env(safe-area-inset-bottom)); margin-bottom: calc(-1 * (var(--tabbar-h) + env(safe-area-inset-bottom) + 1.5rem)); }
+@media (min-width: 640px) { .chat-frame { height: calc(100dvh - 4.1rem - var(--tabbar-h) - env(safe-area-inset-bottom)); } }
+@media (min-width: 1024px) { .chat-frame { height: calc(100dvh - 4.1rem); margin-bottom: -2rem; } }
+
+@media (max-width: 639.98px) {
+  .app-main .page-header .t-eyebrow.keep { display: block; }
+  /* Two-up stat tiles on Home */
+  .stat-grid > * { padding: 0.95rem !important; }
+  .stat-grid p.tabular { font-size: 1.4rem; margin-top: 0.55rem; }
+  .stat-grid p.text-sm { font-size: 0.74rem; line-height: 1.35; }
+  .stat-grid p.uppercase { font-size: 0.66rem; letter-spacing: 0.07em; }
+}

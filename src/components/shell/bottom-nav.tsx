@@ -1,0 +1,180 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { ICONS, IconClose, IconGrid, IconSchool, IconChevron } from "@/components/icons";
+import type { IconName } from "@/components/icons";
+import { navigation } from "@/lib/nav";
+
+interface Counts {
+  unread: number;
+  dues: number;
+  pending: number;
+}
+
+function Badge({ n }: { n: number }) {
+  if (n <= 0) return null;
+  return (
+    <span className="absolute -right-2 -top-1.5 grid h-[1.05rem] min-w-[1.05rem] place-items-center rounded-full bg-[var(--color-critical)] px-1 text-[0.6rem] font-bold leading-none text-white ring-2 ring-[var(--color-surface)]">
+      {n > 99 ? "99+" : n}
+    </span>
+  );
+}
+
+/**
+ * Phone-only app shell: a fixed bottom tab bar with the four places people go
+ * most, plus a "More" sheet holding everything else. Hidden from lg upwards,
+ * where the sidebar takes over.
+ */
+export function BottomNav({
+  setId,
+  setName,
+  counts,
+  canAdminister,
+}: {
+  setId: string;
+  setName: string;
+  counts: Counts;
+  canAdminister: boolean;
+}) {
+  const pathname = usePathname();
+  const [moreOpen, setMoreOpen] = useState(false);
+  const base = `/s/${setId}`;
+
+  // Close the sheet whenever the route changes.
+  useEffect(() => setMoreOpen(false), [pathname]);
+
+  // Lock background scroll while the sheet is open.
+  useEffect(() => {
+    if (!moreOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [moreOpen]);
+
+  const tabs: Array<{ label: string; href: string; icon: IconName; match: (p: string) => boolean; badge?: number }> = [
+    { label: "Home", href: base, icon: "dashboard", match: (p) => p === base },
+    { label: "People", href: `${base}/people`, icon: "people", match: (p) => p.startsWith(`${base}/people`) },
+    { label: "Chat", href: `${base}/chat`, icon: "chat", match: (p) => p.startsWith(`${base}/chat`), badge: counts.unread },
+    { label: "Community", href: `${base}/community`, icon: "community", match: (p) => p.startsWith(`${base}/community`) },
+  ];
+  const onTab = tabs.some((t) => t.match(pathname));
+  const moreBadge = counts.dues + (canAdminister ? counts.pending : 0);
+
+  // Everything not already on the tab bar, flattened into tiles.
+  const tiles = navigation(setId)
+    .filter((s) => s.title !== "Administration" || canAdminister)
+    .flatMap((s) => s.items)
+    .filter((i) => !tabs.some((t) => t.href === i.href));
+
+  return (
+    <>
+      <nav
+        aria-label="Main"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--color-line)] bg-[var(--color-surface)]/95 backdrop-blur-md lg:hidden"
+        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+      >
+        <ul className="mx-auto grid h-[var(--tabbar-h)] max-w-lg grid-cols-5">
+          {tabs.map((t) => {
+            const active = t.match(pathname);
+            const I = ICONS[t.icon];
+            return (
+              <li key={t.label}>
+                <Link
+                  href={t.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`tabbar-item ${active ? "tabbar-item-active" : ""}`}
+                >
+                  <span className="relative">
+                    <I size={23} />
+                    <Badge n={t.badge ?? 0} />
+                  </span>
+                  <span>{t.label}</span>
+                </Link>
+              </li>
+            );
+          })}
+          <li>
+            <button
+              type="button"
+              onClick={() => setMoreOpen(true)}
+              className={`tabbar-item w-full ${!onTab || moreOpen ? "tabbar-item-active" : ""}`}
+              aria-haspopup="dialog"
+              aria-expanded={moreOpen}
+            >
+              <span className="relative">
+                <IconGrid size={23} />
+                <Badge n={moreBadge} />
+              </span>
+              <span>More</span>
+            </button>
+          </li>
+        </ul>
+      </nav>
+
+      {moreOpen ? (
+        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="More">
+          <button
+            aria-label="Close"
+            onClick={() => setMoreOpen(false)}
+            className="absolute inset-0 bg-[var(--color-ink)]/40 backdrop-blur-[2px]"
+          />
+          <div
+            className="sheet-up absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto rounded-t-[1.6rem] bg-[var(--color-canvas)] px-4 pt-2 shadow-2xl"
+            style={{ paddingBottom: "calc(1.25rem + env(safe-area-inset-bottom))" }}
+          >
+            <div className="mx-auto mb-3 mt-1 h-1.5 w-10 rounded-full bg-[var(--color-line-strong)]" aria-hidden="true" />
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="t-eyebrow">You&apos;re in</p>
+                <p className="truncate font-display text-[1.05rem] font-semibold">{setName}</p>
+              </div>
+              <button onClick={() => setMoreOpen(false)} className="btn btn-quiet btn-icon" aria-label="Close">
+                <IconClose size={18} />
+              </button>
+            </div>
+
+            <ul className="grid grid-cols-3 gap-2.5">
+              {tiles.map((item) => {
+                const I = ICONS[item.icon];
+                const active = pathname === item.href || pathname.startsWith(item.href + "/");
+                const badge =
+                  item.badge === "dues" ? counts.dues : item.badge === "pending" ? counts.pending : 0;
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      className={`flex aspect-[1.05] flex-col items-center justify-center gap-2 rounded-[var(--radius-md)] border p-2 text-center text-[0.76rem] font-semibold leading-tight transition active:scale-[0.97] ${
+                        active
+                          ? "border-[var(--color-brand)] bg-[var(--color-brand-soft)] text-[var(--color-brand-deep)]"
+                          : "border-[var(--color-line)] bg-[var(--color-surface)] text-[var(--color-ink-2)]"
+                      }`}
+                    >
+                      <span className="relative grid h-10 w-10 place-items-center rounded-full bg-[var(--color-brand-soft)] text-[var(--color-brand-dark)]">
+                        <I size={21} />
+                        <Badge n={badge} />
+                      </span>
+                      {item.label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+
+            <Link
+              href="/app"
+              className="mt-4 flex items-center gap-3 rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-surface)] px-4 py-3.5 text-sm font-semibold"
+            >
+              <IconSchool size={19} className="text-[var(--color-brand)]" />
+              <span className="flex-1">Switch community</span>
+              <IconChevron size={16} className="text-[var(--color-subtle)]" />
+            </Link>
+          </div>
+        </div>
+      ) : null}
+    </>
+  );
+}

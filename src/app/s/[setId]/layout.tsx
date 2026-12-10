@@ -2,6 +2,8 @@ import { createClient } from "@/lib/supabase/server";
 import { getWorkspace, isAdmin } from "@/lib/workspace";
 import { Sidebar } from "@/components/shell/sidebar";
 import { TopBar } from "@/components/shell/topbar";
+import { BottomNav } from "@/components/shell/bottom-nav";
+import { SectionTabs } from "@/components/shell/section-tabs";
 
 export default async function SetLayout({
   children,
@@ -21,6 +23,12 @@ export default async function SetLayout({
     .eq("set_id", setId)
     .eq("status", "pending");
 
+  const counts = {
+    unread: community.unread_count ?? 0,
+    dues: Number(community.outstanding) > 0 ? 1 : 0,
+    pending: pending ?? 0,
+  };
+
   return (
     <div className="flex min-h-dvh">
       <Sidebar
@@ -28,11 +36,7 @@ export default async function SetLayout({
         communities={ws.communities}
         departments={ws.departments}
         activeDepartmentId={null}
-        counts={{
-          unread: community.unread_count ?? 0,
-          dues: Number(community.outstanding) > 0 ? 1 : 0,
-          pending: pending ?? 0,
-        }}
+        counts={counts}
         canAdminister={isAdmin(ws)}
       />
 
@@ -43,9 +47,20 @@ export default async function SetLayout({
           institutionName={ws.set.institution.name}
           userName={ws.profile.display_name ?? ws.email}
           avatarUrl={ws.profile.avatar_url}
+          shortName={ws.set.institution.short_name ?? ws.set.institution.name}
         />
-        <main className="min-w-0 flex-1 px-4 py-6 sm:px-7 sm:py-8">{children}</main>
+        <main className="app-main min-w-0 flex-1 px-4 pt-5 sm:px-7 sm:pt-8 lg:pb-8">
+          <SectionTabs setId={setId} canAdminister={isAdmin(ws)} />
+          {children}
+        </main>
       </div>
+
+      <BottomNav
+        setId={setId}
+        setName={`${ws.set.institution.short_name ?? ws.set.institution.name} · ${ws.set.name}`}
+        counts={counts}
+        canAdminister={isAdmin(ws)}
+      />
     </div>
   );
 }

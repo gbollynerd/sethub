@@ -17,7 +17,7 @@ export function PageHeader({
   action?: ReactNode;
 }) {
   return (
-    <header className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <header className="page-header mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
         {eyebrow ? <p className="t-eyebrow mb-2">{eyebrow}</p> : null}
         <h1 className="t-h1 text-balance">{title}</h1>

@@ -257,9 +257,6 @@ export default async function ElectionPage({
           <Link href={`/s/${setId}/elections/${electionId}/edit`} className="btn btn-ghost btn-sm">
             Edit election
           </Link>
-          <Link href={`/s/${setId}/elections/${electionId}/candidates`} className="btn btn-ghost btn-sm">
-            Review candidates
-          </Link>
         </div>
       ) : null}
     </div>

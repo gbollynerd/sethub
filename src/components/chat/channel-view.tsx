@@ -7,7 +7,7 @@ import { Avatar, Badge } from "@/components/ui";
 import { Spinner } from "@/components/forms";
 import { useRouter } from "next/navigation";
 import {
-  IconHash, IconLock, IconMegaphone, IconPin, IconSend, IconUpload, IconClose, IconPeople,
+  IconHash, IconLock, IconMegaphone, IconPin, IconSend, IconUpload, IconChevron, IconClose, IconPeople,
 } from "@/components/icons";
 import { formatDate, formatTime, relativeTime } from "@/lib/format";
 
@@ -346,9 +346,9 @@ export function ChannelView({
     <div className="flex min-h-0 flex-1">
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Header */}
-        <header className="flex items-center gap-3 border-b border-[var(--color-line)] px-4 py-3 sm:px-6">
-          <Link href={`/s/${setId}/chat`} className="btn btn-quiet btn-icon sm:hidden" aria-label="Back">
-            <IconClose size={17} />
+        <header className="flex items-center gap-2 border-b border-[var(--color-line)] px-3 py-3 sm:gap-3 sm:px-6">
+          <Link href={`/s/${setId}/chat`} className="btn btn-quiet btn-icon shrink-0 sm:hidden" aria-label="Back to channels">
+            <IconChevron size={17} className="rotate-180" />
           </Link>
           <Icon size={20} className="shrink-0 text-[var(--color-brand)]" />
           <div className="min-w-0 flex-1">
@@ -359,7 +359,7 @@ export function ChannelView({
               {channel.department_name ? ` · ${channel.department_name}` : ""}
             </p>
           </div>
-          <div className="flex shrink-0 gap-1">
+          <div className="flex shrink-0 gap-0 sm:gap-1">
             <button
               onClick={() => setPanel(panel === "pinned" ? "none" : "pinned")}
               data-active={panel === "pinned"}

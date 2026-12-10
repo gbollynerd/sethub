@@ -260,16 +260,17 @@ export function IntegrationManager({
             </div>
           </div>
 
-          <div className="mt-4 flex gap-2">
+          <div className="mt-4 flex flex-wrap gap-2">
             <button onClick={() => setOpen(false)} className="btn btn-ghost btn-sm">Cancel</button>
-            <button onClick={save} disabled={pending} className="btn btn-primary btn-sm flex-1">
+            <button onClick={save} disabled={pending} className="btn btn-primary btn-sm min-w-0 flex-1 whitespace-normal">
               {pending ? <><Spinner /> Connecting…</> : "Connect channel"}
             </button>
           </div>
 
           <p className="mt-3 text-xs leading-relaxed text-[var(--color-subtle)]">
-            Credentials are read from the deployment environment, never stored in the browser. A
-            worker drains the outbound queue and marks each delivery sent or failed.
+            Connected channels record every outbound post in a delivery queue. Automatic sending
+            isn&apos;t switched on yet — WhatsApp doesn&apos;t allow apps to post into ordinary groups —
+            so use <strong>Share to WhatsApp</strong> on an announcement to post it yourself.
           </p>
         </div>
       )}

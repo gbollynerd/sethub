@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Alert, Spinner } from "@/components/forms";
-import { IconMegaphone, IconWhatsapp, IconSend } from "@/components/icons";
+import { IconMegaphone, IconSend } from "@/components/icons";
 
 /**
  * Posting an announcement writes one row; a database trigger fans it out to
@@ -26,7 +26,7 @@ export function AnnouncementComposer({
   const [body, setBody] = useState("");
   const [priority, setPriority] = useState("normal");
   const [pin, setPin] = useState(false);
-  const [broadcast, setBroadcast] = useState(true);
+
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
@@ -48,7 +48,7 @@ export function AnnouncementComposer({
         is_pinned: pin,
         audience: departmentId ? "department" : "set",
         status: "open",
-        broadcast: broadcast ? ["in_app", "email", "whatsapp"] : ["in_app"],
+        broadcast: ["in_app"],
       });
       if (err) {
         setError(err.message);
@@ -74,7 +74,7 @@ export function AnnouncementComposer({
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-semibold">Post an announcement</span>
           <span className="block text-xs text-[var(--color-muted)]">
-            Goes to {scopeLabel} — and out to your connected WhatsApp group if you want.
+            Goes to {scopeLabel}. You can share it to WhatsApp right after posting.
           </span>
         </span>
       </button>
@@ -118,13 +118,7 @@ export function AnnouncementComposer({
               <input type="checkbox" checked={pin} onChange={(e) => setPin(e.target.checked)} className="h-4 w-4 accent-[var(--color-brand)]" />
               Pin to the top
             </label>
-            <label className="flex cursor-pointer items-center gap-2.5 text-sm">
-              <input type="checkbox" checked={broadcast} onChange={(e) => setBroadcast(e.target.checked)} className="h-4 w-4 accent-[var(--color-brand)]" />
-              <span className="flex items-center gap-1.5">
-                <IconWhatsapp size={14} className="text-[var(--color-positive)]" />
-                Push to connected channels
-              </span>
-            </label>
+
           </div>
         </div>
       </div>

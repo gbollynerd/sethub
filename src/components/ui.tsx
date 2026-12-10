@@ -25,7 +25,7 @@ export function PageHeader({
           <p className="t-lead mt-2 max-w-2xl">{description}</p>
         ) : null}
       </div>
-      {action ? <div className="flex shrink-0 gap-2">{action}</div> : null}
+      {action ? <div className="flex flex-wrap gap-2 sm:shrink-0">{action}</div> : null}
     </header>
   );
 }
@@ -42,8 +42,8 @@ export function SectionHeader({
   linkLabel?: string;
 }) {
   return (
-    <div className="mb-4 flex items-baseline justify-between gap-4">
-      <div>
+    <div className="mb-4 flex items-baseline justify-between gap-3">
+      <div className="min-w-0">
         <h2 className="t-h3">{title}</h2>
         {hint ? <p className="mt-0.5 text-sm text-[var(--color-subtle)]">{hint}</p> : null}
       </div>

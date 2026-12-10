@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { can, getWorkspace } from "@/lib/workspace";
 import { Card, PageHeader, SectionHeader } from "@/components/ui";
 import { InviteManager } from "@/components/admin/invite-manager";
+import { WhatsappInviteList } from "@/components/admin/whatsapp-invite-list";
 import { IconDepartment, IconLock, IconWhatsapp } from "@/components/icons";
 
 export const metadata = { title: "Invite links" };
@@ -32,6 +33,30 @@ export default async function InvitesPage({ params }: { params: Promise<{ setId:
             hint="New members land in the set-wide space and can pick a department afterwards"
           />
           <InviteManager setId={setId} scopeLabel={`${ws.set.institution.name} — ${ws.set.name}`} />
+        </Card>
+      ) : null}
+
+      {canInviteSet ? (
+        <Card className="mb-6">
+          <SectionHeader
+            title="Bring your WhatsApp group across"
+            hint="Pin the invite link in the group, then message the stragglers personally — it converts far better"
+          />
+          <ol className="mb-5 grid gap-3 text-sm leading-relaxed text-[var(--color-muted)] sm:grid-cols-3">
+            <li className="rounded-[var(--radius-sm)] bg-[var(--color-surface-2)] p-3.5">
+              <strong className="block text-[var(--color-ink)]">1 · Post and pin</strong>
+              Use the WhatsApp button on your link above, pin that message, and paste the link into the group description.
+            </li>
+            <li className="rounded-[var(--radius-sm)] bg-[var(--color-surface-2)] p-3.5">
+              <strong className="block text-[var(--color-ink)]">2 · Ask EXCO to go first</strong>
+              When the President and Treasurer are visibly on SetHub, everyone else follows. Post dues and the next event only here.
+            </li>
+            <li className="rounded-[var(--radius-sm)] bg-[var(--color-surface-2)] p-3.5">
+              <strong className="block text-[var(--color-ink)]">3 · Message people one by one</strong>
+              Open group info → copy numbers → paste below. Each row sends a personal note with the link.
+            </li>
+          </ol>
+          <WhatsappInviteList setId={setId} setName={`${ws.set.institution.short_name ?? ws.set.institution.name} ${ws.set.name}`} />
         </Card>
       ) : null}
 

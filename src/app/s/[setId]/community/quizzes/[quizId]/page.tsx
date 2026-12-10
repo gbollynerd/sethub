@@ -95,8 +95,8 @@ export default async function QuizPage({
                     <ul className="mt-3 space-y-1.5">
                       {answers.map((a) => (
                         <li key={a.id} className="flex items-center gap-2 text-sm">
-                          {a.is_correct ? <IconCheck size={14} className="shrink-0 text-[var(--color-positive)]" /> : <span className="inline-block w-[14px]" />}
-                          <span className={a.is_correct ? "font-medium" : ""}>{a.label}</span>
+                          {canManage && a.is_correct ? <IconCheck size={14} className="shrink-0 text-[var(--color-positive)]" /> : <span className="inline-block w-[14px]" />}
+                          <span className={canManage && a.is_correct ? "font-medium" : ""}>{a.label}</span>
                         </li>
                       ))}
                     </ul>

@@ -385,3 +385,15 @@ h1, h2, h3, h4, .font-display {
   background-size: 22px 22px;
 }
 .text-balance { text-wrap: balance; }
+
+/* --------------------------------------------------------------------------
+   Responsive guard rails (Dec 2026 review)
+   Grid and flex children default to min-width:auto, so a single long name or
+   chip row inside a card stretched whole pages sideways on phones (People,
+   Community, Groups, EXCO, Roles, Calendar, Expenses…). Let them shrink.
+   Layered as base so any explicit min-w-* utility still wins.
+   -------------------------------------------------------------------------- */
+@layer base {
+  .grid > * { min-width: 0; }
+  main { overflow-wrap: anywhere; }
+}

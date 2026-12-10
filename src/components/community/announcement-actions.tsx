@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Alert, Spinner } from "@/components/forms";
-import { IconEdit, IconTrash } from "@/components/icons";
+import { IconEdit, IconTrash, IconWhatsapp } from "@/components/icons";
 
 export interface EditableAnnouncement {
   id: string;
@@ -20,7 +20,12 @@ export interface EditableAnnouncement {
  * `announcements.manage` (EXCO and admins) and to the announcement's author.
  * RLS (`announcements_write`) enforces the same rule server-side.
  */
-export function AnnouncementActions({ item }: { item: EditableAnnouncement }) {
+export function whatsappShareUrl(item: { title: string; body: string | null; summary: string | null }, link: string) {
+  const text = `*${item.title}*\n\n${(item.body ?? item.summary ?? "").slice(0, 1200)}\n\nRead on SetHub: ${link}`;
+  return `https://wa.me/?text=${encodeURIComponent(text)}`;
+}
+
+export function AnnouncementActions({ item, setId }: { item: EditableAnnouncement; setId?: string }) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState(item.title);
@@ -75,6 +80,19 @@ export function AnnouncementActions({ item }: { item: EditableAnnouncement }) {
   if (!editing) {
     return (
       <div className="mt-3 flex flex-wrap items-center gap-1.5">
+        {setId ? (
+          <a
+            href={whatsappShareUrl(
+              item,
+              `${typeof window === "undefined" ? "" : window.location.origin}/s/${setId}/community/announcements#${item.id}`,
+            )}
+            target="_blank"
+            rel="noreferrer"
+            className="btn btn-soft btn-sm"
+          >
+            <IconWhatsapp size={14} /> Share to WhatsApp
+          </a>
+        ) : null}
         <button type="button" onClick={() => setEditing(true)} className="btn btn-quiet btn-sm">
           <IconEdit size={14} /> Edit
         </button>

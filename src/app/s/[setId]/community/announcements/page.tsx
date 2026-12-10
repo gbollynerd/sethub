@@ -41,14 +41,14 @@ export default async function AnnouncementsPage({ params }: { params: Promise<{ 
       <PageHeader
         eyebrow={ws.set.name}
         title="Announcements"
-        description="The official record. Anything posted here also reaches members by email and, if connected, your WhatsApp group."
+        description="The official record for your set. After posting, use Share to WhatsApp to drop it into your class group."
       />
       {can(ws, "announcements.create") ? (
         <div className="mb-6">
           <AnnouncementComposer setId={setId} />
         </div>
       ) : null}
-      <AnnouncementList items={items} canManage={can(ws, "announcements.manage")} viewerId={ws.userId} />
+      <AnnouncementList setId={setId} items={items} canManage={can(ws, "announcements.manage")} viewerId={ws.userId} />
     </div>
   );
 }

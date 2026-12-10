@@ -25,7 +25,9 @@ export function AnnouncementList({
   emptyHint,
   canManage = false,
   viewerId = null,
+  setId,
 }: {
+  setId?: string;
   items: AnnouncementItem[];
   emptyHint?: string;
   /** Holds announcements.manage for this scope (EXCO / admins). */
@@ -76,6 +78,7 @@ export function AnnouncementList({
               </p>
               {canManage || (viewerId && a.created_by === viewerId) ? (
                 <AnnouncementActions
+                  setId={setId}
                   item={{
                     id: a.id,
                     title: a.title,

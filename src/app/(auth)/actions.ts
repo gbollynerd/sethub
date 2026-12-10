@@ -69,6 +69,12 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
     if (error.message.toLowerCase().includes("already registered")) {
       return { error: "There is already an account with that email. Try signing in instead." };
     }
+    if (error.status === 429 || error.message.toLowerCase().includes("rate limit")) {
+      return {
+        error:
+          "Lots of classmates are signing up right now, so confirmation emails are queued. Please try again in a few minutes.",
+      };
+    }
     return { error: error.message };
   }
 
@@ -94,7 +100,12 @@ export async function requestPasswordReset(_prev: AuthState, formData: FormData)
     redirectTo: `${base}/auth/callback?next=/reset-password`,
   });
 
-  if (error) return { error: error.message };
+  if (error) {
+    if (error.status === 429 || error.message.toLowerCase().includes("rate limit")) {
+      return { error: "Too many emails have gone out in the last hour. Please try again in a few minutes." };
+    }
+    return { error: error.message };
+  }
   return { message: "If that address has an account, a reset link is on its way." };
 }
 

@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
 import { Badge, Card, EmptyState, PageHeader } from "@/components/ui";
-import { IconDepartment, IconLock, IconPlus, IconSearch } from "@/components/icons";
+import { IconDepartment, IconLock, IconPlus } from "@/components/icons";
+import { LiveSearch, LiveSelect } from "@/components/filters";
 import { JoinDepartmentButton } from "@/components/departments/join-department-button";
 import { slugify } from "@/lib/slug";
 
@@ -101,19 +102,12 @@ export default async function DepartmentsPage({
             </Card>
           </div>
 
-          <form className="card mb-5 flex flex-col gap-3 p-4 sm:flex-row">
-            <div className="relative min-w-0 flex-1">
-              <IconSearch size={17} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--color-subtle)]" />
-              <input name="q" defaultValue={sp.q ?? ""} placeholder="Search departments…" className="field pl-11" />
-            </div>
-            {faculties?.length ? (
-              <select name="faculty" defaultValue={sp.faculty ?? ""} className="field sm:w-64" aria-label="Faculty">
-                <option value="">All faculties</option>
-                {faculties.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
-              </select>
-            ) : null}
-            <button className="btn btn-primary btn-sm">Filter</button>
-          </form>
+          <div className="card mb-5 flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
+        <LiveSearch placeholder="Search departments…" className="flex-1" />
+        {faculties?.length ? (
+          <LiveSelect name="faculty" label="Faculty" allLabel="All faculties" className="sm:w-64" options={faculties.map((f) => ({ value: f.id, label: f.name }))} />
+        ) : null}
+      </div>
 
           {ws.myDepartments.length ? (
             <section className="mb-8">

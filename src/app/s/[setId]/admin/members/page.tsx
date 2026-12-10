@@ -4,9 +4,11 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
 import { Avatar, Badge, EmptyState, PageHeader, StatTile, Table, Td, Tr } from "@/components/ui";
-import { IconCheck, IconClose, IconSearch, IconUserPlus } from "@/components/icons";
+import { IconCheck, IconClose, IconUserPlus } from "@/components/icons";
+import { LiveSearch } from "@/components/filters";
 import { first } from "@/lib/rows";
 import { formatDate, titleCase } from "@/lib/format";
+import { ConfirmSubmit } from "@/components/forms";
 
 export const metadata = { title: "Manage members" };
 export const dynamic = "force-dynamic";
@@ -25,7 +27,8 @@ export default async function AdminMembersPage({
 
   const canApprove = can(ws, "members.approve");
   const canRemove = can(ws, "members.remove");
-  if (!canApprove && !canRemove && !can(ws, "members.edit_profile")) redirect(`/s/${setId}`);
+  const canSuspend = can(ws, "members.suspend");
+  if (!canApprove && !canRemove && !canSuspend && !can(ws, "members.edit_profile")) redirect(`/s/${setId}`);
 
   const status = sp.status ?? "active";
 
@@ -47,10 +50,11 @@ export default async function AdminMembersPage({
       supabase.from("set_memberships").select("id", { count: "exact", head: true }).eq("set_id", setId).eq("status", "active"),
       supabase.from("set_memberships").select("id", { count: "exact", head: true }).eq("set_id", setId).eq("status", "pending"),
       supabase.from("set_memberships").select("id", { count: "exact", head: true }).eq("set_id", setId).eq("status", "suspended"),
+      supabase.from("set_memberships").select("id", { count: "exact", head: true }).eq("set_id", setId).eq("status", "removed"),
     ]),
   ]);
 
-  const [activeCount, pendingCount, suspendedCount] = counts.map((c) => c.count ?? 0);
+  const [activeCount, pendingCount, suspendedCount, removedCount] = counts.map((c) => c.count ?? 0);
 
   async function updateStatus(formData: FormData) {
     "use server";
@@ -60,6 +64,7 @@ export default async function AdminMembersPage({
     const next = String(formData.get("next") ?? "");
 
     if (!membershipId || !next) return;
+    if (!["active", "removed", "rejected", "suspended"].includes(next)) return;
     if (next === "active" && !can(workspace, "members.approve")) return;
     if (["removed", "rejected"].includes(next) && !can(workspace, "members.remove")) return;
     if (next === "suspended" && !can(workspace, "members.suspend")) return;
@@ -73,6 +78,7 @@ export default async function AdminMembersPage({
 
     if (!target) return;
     if (["removed", "rejected", "suspended"].includes(next) && target.user_id === workspace.userId) return;
+    if (target.user_id === workspace.set.owner_id && next !== "active") return;
 
     const { error } = await supabase
       .from("set_memberships")
@@ -132,6 +138,7 @@ export default async function AdminMembersPage({
     ["active", `Active (${activeCount})`],
     ["pending", `Pending (${pendingCount})`],
     ["suspended", `Suspended (${suspendedCount})`],
+    ["removed", `Removed (${removedCount})`],
     ["all", "Everyone"],
   ] as const;
 
@@ -166,11 +173,7 @@ export default async function AdminMembersPage({
             </Link>
           ))}
         </div>
-        <form className="relative ml-auto min-w-[14rem] flex-1 sm:max-w-xs">
-          <input type="hidden" name="status" value={status} />
-          <IconSearch size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--color-subtle)]" />
-          <input name="q" defaultValue={sp.q ?? ""} placeholder="Search name or email" className="field py-2 pl-10 text-sm" />
-        </form>
+        <LiveSearch size="sm" placeholder="Search name or email" className="w-full sm:ml-auto sm:w-72" />
       </div>
 
       {rows.length === 0 ? (
@@ -211,7 +214,7 @@ export default async function AdminMembersPage({
                     tone={
                       r.status === "active" ? "positive"
                       : r.status === "pending" ? "caution"
-                      : r.status === "suspended" ? "critical" : "default"
+                      : r.status === "suspended" || r.status === "removed" ? "critical" : "default"
                     }
                   >
                     {titleCase(r.status)}
@@ -239,19 +242,29 @@ export default async function AdminMembersPage({
                       </form>
                     </>
                   ) : null}
-                  {r.status === "active" && canRemove && r.userId !== ws.userId ? (
-                    <form action={updateStatus}>
-                      <input type="hidden" name="membership_id" value={r.id} />
-                      <input type="hidden" name="next" value="suspended" />
-                      <button className="btn btn-quiet btn-sm whitespace-nowrap">Suspend</button>
-                    </form>
+                  {r.status === "active" && canSuspend && r.userId !== ws.userId && r.userId !== ws.set.owner_id ? (
+                    <ConfirmSubmit
+                      action={updateStatus}
+                      fields={{ membership_id: r.id, next: "suspended" }}
+                      label="Suspend"
+                      confirm={`Suspend ${r.name}? They lose access immediately and can't rejoin until you restore them.`}
+                    />
                   ) : null}
-                  {r.status === "suspended" && canApprove ? (
+                  {["suspended", "removed"].includes(r.status) && canApprove ? (
                     <form action={updateStatus}>
                       <input type="hidden" name="membership_id" value={r.id} />
                       <input type="hidden" name="next" value="active" />
                       <button className="btn btn-soft btn-sm whitespace-nowrap">Restore</button>
                     </form>
+                  ) : null}
+                  {["active", "suspended"].includes(r.status) && canRemove && r.userId !== ws.userId && r.userId !== ws.set.owner_id ? (
+                    <ConfirmSubmit
+                      action={updateStatus}
+                      fields={{ membership_id: r.id, next: "removed" }}
+                      label="Remove"
+                      tone="critical"
+                      confirm={`Remove ${r.name} from the set? If they come back with an invite link, an admin will have to approve them again.`}
+                    />
                   ) : null}
                 </div>
               </Td>

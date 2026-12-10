@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import { Alert, Spinner } from "@/components/forms";
 import { Avatar, Badge } from "@/components/ui";
 import {
-  IconCheck, IconClose, IconCopy, IconPlus, IconUserPlus,
+  IconCheck, IconClose, IconCopy, IconEdit, IconPlus, IconTrash, IconUserPlus,
 } from "@/components/icons";
 
 interface Term {
@@ -21,6 +21,15 @@ interface Position {
   name: string;
   seats: number;
   filled: number;
+  /** Role whose permissions holders of this position receive. */
+  roleId: string | null;
+  /** Someone has held it before — archive rather than delete. */
+  everHeld: boolean;
+}
+
+interface RoleOption {
+  id: string;
+  name: string;
 }
 
 interface Holder {
@@ -51,6 +60,7 @@ export function ExcoManager({
   positions,
   holders,
   members,
+  roles,
   canManageTerms,
   canAssign,
 }: {
@@ -60,6 +70,7 @@ export function ExcoManager({
   positions: Position[];
   holders: Holder[];
   members: MemberOption[];
+  roles: RoleOption[];
   canManageTerms: boolean;
   canAssign: boolean;
 }) {
@@ -75,6 +86,11 @@ export function ExcoManager({
   const [posName, setPosName] = useState("");
   const [posSeats, setPosSeats] = useState("1");
   const [showNewPosition, setShowNewPosition] = useState(false);
+
+  const [editFor, setEditFor] = useState<string | null>(null);
+  const [editName, setEditName] = useState("");
+  const [editSeats, setEditSeats] = useState("1");
+  const [editRole, setEditRole] = useState("");
 
   const [openFor, setOpenFor] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -153,6 +169,71 @@ export function ExcoManager({
       setShowNewPosition(false);
       router.refresh();
     });
+
+  const startEdit = (p: Position) => {
+    setEditFor(p.id);
+    setEditName(p.name);
+    setEditSeats(String(p.seats));
+    setEditRole(p.roleId ?? "");
+    setOpenFor(null);
+  };
+
+  const savePosition = (positionId: string) =>
+    start(async () => {
+      setError(null);
+      if (!editName.trim()) {
+        setError("Give the position a name.");
+        return;
+      }
+      const { error: err } = await supabase
+        .from("exco_positions")
+        .update({
+          name: editName.trim(),
+          seats: Math.max(1, Number(editSeats) || 1),
+          default_role_id: editRole || null,
+        })
+        .eq("id", positionId);
+      if (err) {
+        setError(err.message);
+        return;
+      }
+      setEditFor(null);
+      router.refresh();
+    });
+
+  const deletePosition = (p: Position) => {
+    const msg = p.everHeld
+      ? `Retire "${p.name}"? It has been held before, so it will be archived — past administrations keep their record, but nobody can be appointed to it again. Current holders lose the post.`
+      : `Delete the "${p.name}" position? This can't be undone.`;
+    if (!window.confirm(msg)) return;
+    start(async () => {
+      setError(null);
+      if (p.everHeld) {
+        const now = new Date().toISOString();
+        const { error: e1 } = await supabase
+          .from("exco_appointments")
+          .update({ status: "removed", removed_at: now, removal_reason: "Position retired" })
+          .eq("position_id", p.id)
+          .neq("status", "removed");
+        if (e1) {
+          setError(e1.message);
+          return;
+        }
+        const { error: e2 } = await supabase.from("exco_positions").update({ archived_at: now }).eq("id", p.id);
+        if (e2) {
+          setError(e2.message);
+          return;
+        }
+      } else {
+        const { error: err } = await supabase.from("exco_positions").delete().eq("id", p.id);
+        if (err) {
+          setError(err.message);
+          return;
+        }
+      }
+      router.refresh();
+    });
+  };
 
   const assignExisting = (positionId: string, membershipId: string) =>
     start(async () => {
@@ -356,15 +437,66 @@ export function ExcoManager({
                           </ul>
                         ) : null}
                       </div>
-                      {vacant ? (
+                      <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                        {vacant ? (
+                          <button
+                            onClick={() => { setOpenFor(openFor === p.id ? null : p.id); setEditFor(null); }}
+                            className="btn btn-soft btn-sm"
+                          >
+                            <IconUserPlus size={14} /> Appoint
+                          </button>
+                        ) : null}
                         <button
-                          onClick={() => setOpenFor(openFor === p.id ? null : p.id)}
-                          className="btn btn-soft btn-sm shrink-0"
+                          onClick={() => (editFor === p.id ? setEditFor(null) : startEdit(p))}
+                          className="btn btn-quiet btn-icon"
+                          aria-label={`Edit ${p.name}`}
+                          title="Edit position"
                         >
-                          <IconUserPlus size={14} /> Appoint
+                          <IconEdit size={15} />
                         </button>
-                      ) : null}
+                        <button
+                          onClick={() => deletePosition(p)}
+                          disabled={pending}
+                          className="btn btn-quiet btn-icon text-[var(--color-critical)]"
+                          aria-label={`Delete ${p.name}`}
+                          title={p.everHeld ? "Retire position" : "Delete position"}
+                        >
+                          <IconTrash size={15} />
+                        </button>
+                      </div>
                     </div>
+                    <p className="mt-1 text-[0.7rem] text-[var(--color-subtle)]">
+                      {p.seats} {p.seats === 1 ? "seat" : "seats"} · permissions from{" "}
+                      {roles.find((r) => r.id === p.roleId)?.name ?? "no role (office only)"}
+                    </p>
+
+                    {editFor === p.id ? (
+                      <div className="mt-3 grid gap-3 border-t border-[var(--color-line)] pt-3 sm:grid-cols-[1fr_6rem_1fr_auto]">
+                        <div>
+                          <label className="field-label">Name</label>
+                          <input className="field" value={editName} onChange={(e) => setEditName(e.target.value)} />
+                        </div>
+                        <div>
+                          <label className="field-label">Seats</label>
+                          <input className="field" type="number" min={1} value={editSeats} onChange={(e) => setEditSeats(e.target.value)} />
+                        </div>
+                        <div>
+                          <label className="field-label">Grants permissions of</label>
+                          <select className="field" value={editRole} onChange={(e) => setEditRole(e.target.value)}>
+                            <option value="">No role — office only</option>
+                            {roles.map((r) => (
+                              <option key={r.id} value={r.id}>{r.name}</option>
+                            ))}
+                          </select>
+                        </div>
+                        <div className="flex items-end gap-2">
+                          <button onClick={() => setEditFor(null)} className="btn btn-ghost btn-sm">Cancel</button>
+                          <button onClick={() => savePosition(p.id)} disabled={pending} className="btn btn-primary btn-sm">
+                            {pending ? <Spinner /> : "Save"}
+                          </button>
+                        </div>
+                      </div>
+                    ) : null}
 
                     {openFor === p.id ? (
                       <div className="mt-3 space-y-3 border-t border-[var(--color-line)] pt-3">

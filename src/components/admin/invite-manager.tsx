@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import { Alert, Spinner } from "@/components/forms";
 import { Badge } from "@/components/ui";
 import {
-  IconCheck, IconCopy, IconClose, IconLink, IconPlus, IconWhatsapp, IconGrid,
+  IconCheck, IconCopy, IconClose, IconLink, IconPlus, IconWhatsapp, IconGrid, IconTrash,
 } from "@/components/icons";
 import { formatDate, relativeTime } from "@/lib/format";
 
@@ -96,7 +96,27 @@ export function InviteManager({
     });
 
   const revoke = async (id: string) => {
-    await supabase.from("invites").update({ revoked_at: new Date().toISOString() }).eq("id", id);
+    if (!window.confirm("Revoke this link? Anyone who hasn't used it yet won't be able to join with it.")) return;
+    const { error: err } = await supabase.from("invites").update({ revoked_at: new Date().toISOString() }).eq("id", id);
+    if (err) setError(err.message);
+    load();
+  };
+
+  const isDead = (i: Invite) =>
+    Boolean(i.revoked_at) ||
+    Boolean(i.expires_at && new Date(i.expires_at) < new Date()) ||
+    Boolean(i.max_uses && i.use_count >= i.max_uses);
+
+  const remove = async (ids: string[]) => {
+    if (!ids.length) return;
+    const msg =
+      ids.length === 1
+        ? "Delete this invite link? It disappears from the list; members who joined with it are not affected."
+        : `Delete ${ids.length} expired or revoked links? Members who joined with them are not affected.`;
+    if (!window.confirm(msg)) return;
+    setError(null);
+    const { error: err } = await supabase.from("invites").delete().in("id", ids);
+    if (err) setError(err.message);
     load();
   };
 
@@ -167,6 +187,17 @@ export function InviteManager({
       </div>
 
       <div className="mt-5">
+        {invites.some(isDead) ? (
+          <div className="mb-3 flex justify-end">
+            <button
+              type="button"
+              onClick={() => remove(invites.filter(isDead).map((i) => i.id))}
+              className="btn btn-quiet btn-sm text-[var(--color-critical)]"
+            >
+              <IconTrash size={14} /> Clear {invites.filter(isDead).length} expired / revoked
+            </button>
+          </div>
+        ) : null}
         {loading ? (
           <div className="space-y-2">{[0, 1].map((i) => <div key={i} className="skeleton h-20 w-full" />)}</div>
         ) : invites.length === 0 ? (
@@ -194,15 +225,21 @@ export function InviteManager({
                         {" · created "}{relativeTime(i.created_at)}
                       </p>
                     </div>
-                    <button
-                      onClick={() => revoke(i.id)}
-                      disabled={Boolean(i.revoked_at)}
-                      className="btn btn-quiet btn-sm shrink-0"
-                    >
-                      <IconClose size={14} /> Revoke
-                    </button>
+                    {isDead(i) ? (
+                      <button
+                        onClick={() => remove([i.id])}
+                        className="btn btn-quiet btn-sm shrink-0 text-[var(--color-critical)]"
+                      >
+                        <IconTrash size={14} /> Delete
+                      </button>
+                    ) : (
+                      <button onClick={() => revoke(i.id)} className="btn btn-quiet btn-sm shrink-0">
+                        <IconClose size={14} /> Revoke
+                      </button>
+                    )}
                   </div>
 
+                  {isDead(i) ? null : (
                   <div className="mt-3 flex flex-wrap items-center gap-2">
                     <code className="min-w-0 flex-1 truncate rounded-[var(--radius-xs)] bg-[var(--color-surface-2)] px-3 py-2 text-xs text-[var(--color-ink-2)]">
                       {linkFor(i)}
@@ -220,6 +257,7 @@ export function InviteManager({
                       <IconGrid size={14} /> QR
                     </button>
                   </div>
+                  )}
 
                   {i.code ? (
                     <p className="mt-2 text-xs text-[var(--color-muted)]">

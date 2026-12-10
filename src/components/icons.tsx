@@ -217,6 +217,20 @@ export const IconCopy = (p: IconProps) => (
   </Svg>
 );
 
+export const IconEdit = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M14.6 5.4 18.6 9.4 9.2 18.8H5.2v-4z" {...soft} />
+    <path d="M14.6 5.4 18.6 9.4 9.2 18.8H5.2v-4zM12.8 7.2l4 4" {...line} />
+  </Svg>
+);
+
+export const IconTrash = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M6.4 7.4h11.2l-.9 11.1a2 2 0 0 1-2 1.8H9.3a2 2 0 0 1-2-1.8z" {...soft} />
+    <path d="M4.6 7.4h14.8M9.4 7.4V5.6a1.6 1.6 0 0 1 1.6-1.6h2a1.6 1.6 0 0 1 1.6 1.6v1.8M6.4 7.4l.9 11.1a2 2 0 0 0 2 1.8h5.4a2 2 0 0 0 2-1.8l.9-11.1M10.2 11v5.4M13.8 11v5.4" {...line} />
+  </Svg>
+);
+
 export const IconDownload = (p: IconProps) => (
   <Svg {...p}>
     <path d="M4 15.4V18a2.4 2.4 0 0 0 2.4 2.4h11.2A2.4 2.4 0 0 0 20 18v-2.6" {...line} />

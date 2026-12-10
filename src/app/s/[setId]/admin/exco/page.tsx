@@ -18,17 +18,23 @@ export default async function ExcoPage({ params }: { params: Promise<{ setId: st
   const canManageTerms = can(ws, "exco.manage_terms");
   const canAssign = can(ws, "exco.assign");
 
-  const [{ data: terms }, { data: appointments }, { data: positions }, { data: memberRows }] = await Promise.all([
+  const [{ data: terms }, { data: appointments }, { data: positions }, { data: memberRows }, { data: roles }, { data: history }] = await Promise.all([
     supabase.from("exco_terms").select("id, name, starts_on, ends_on, is_current").eq("set_id", setId).order("starts_on", { ascending: false }),
     supabase
       .from("exco_appointments")
       .select(
-        "id, status, term_id, position_id, created_at, exco_positions ( name, rank ), set_memberships ( id, nickname, profiles!set_memberships_user_id_fkey ( display_name, avatar_url ) )",
+        "id, status, term_id, position_id, created_at, exco_positions!inner ( name, rank, set_id ), set_memberships ( id, nickname, profiles!set_memberships_user_id_fkey ( display_name, avatar_url ) )",
       )
+      .eq("exco_positions.set_id", setId)
       .neq("status", "removed")
       .order("created_at", { ascending: false })
       .limit(200),
-    supabase.from("exco_positions").select("id, name, rank, seats").eq("set_id", setId).order("rank"),
+    supabase
+      .from("exco_positions")
+      .select("id, name, rank, seats, default_role_id")
+      .eq("set_id", setId)
+      .is("archived_at", null)
+      .order("rank"),
     canAssign
       ? supabase
           .from("set_memberships")
@@ -37,7 +43,22 @@ export default async function ExcoPage({ params }: { params: Promise<{ setId: st
           .eq("status", "active")
           .limit(400)
       : Promise.resolve({ data: [] as Array<{ id: string; profiles: unknown }> }),
+    supabase
+      .from("set_roles")
+      .select("id, name, is_owner_role")
+      .eq("set_id", setId)
+      .is("department_id", null)
+      .order("rank"),
+    supabase
+      .from("exco_appointments")
+      .select("position_id, exco_positions!inner ( set_id )")
+      .eq("exco_positions.set_id", setId),
   ]);
+
+  const historyCount = new Map<string, number>();
+  for (const h of history ?? []) {
+    historyCount.set(h.position_id as string, (historyCount.get(h.position_id as string) ?? 0) + 1);
+  }
 
   const current = (terms ?? []).find((t) => t.is_current);
   const byTerm = new Map<string, typeof appointments>();
@@ -184,7 +205,10 @@ export default async function ExcoPage({ params }: { params: Promise<{ setId: st
           name: p.name,
           seats: p.seats,
           filled: currentExco.filter((e) => e.positionId === p.id).length,
+          roleId: (p.default_role_id as string | null) ?? null,
+          everHeld: (historyCount.get(p.id) ?? 0) > 0,
         }))}
+        roles={(roles ?? []).filter((r) => !r.is_owner_role).map((r) => ({ id: r.id as string, name: r.name as string }))}
         holders={currentExco.map((e) => ({
           appointmentId: e.id,
           positionId: e.positionId,

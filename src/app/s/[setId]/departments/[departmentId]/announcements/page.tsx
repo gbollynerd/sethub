@@ -22,7 +22,7 @@ export default async function DepartmentAnnouncementsPage({
 
   const { data } = await supabase
     .from("announcements")
-    .select("id, title, summary, body, priority, publish_at, is_pinned")
+    .select("id, title, summary, body, priority, publish_at, is_pinned, created_by")
     .eq("department_id", departmentId)
     .order("is_pinned", { ascending: false })
     .order("publish_at", { ascending: false })
@@ -38,6 +38,12 @@ export default async function DepartmentAnnouncementsPage({
         <AnnouncementList
           items={(data ?? []).map((a) => ({ ...a, department: null }))}
           emptyHint="Department admins can post notices that only this department sees."
+          canManage={
+            ws.isOwner ||
+            ws.departmentAdminIds.includes(departmentId) ||
+            ws.permissions.includes("announcements.manage")
+          }
+          viewerId={ws.userId}
         />
       </div>
     </div>

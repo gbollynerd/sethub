@@ -198,3 +198,42 @@ export function Toggle({
     </label>
   );
 }
+
+/**
+ * A one-button form that asks for confirmation before submitting to a server
+ * action. Used for destructive admin actions (suspend, remove).
+ */
+export function ConfirmSubmit({
+  action,
+  fields,
+  label,
+  confirm,
+  tone = "quiet",
+}: {
+  action: (formData: FormData) => void | Promise<void>;
+  fields: Record<string, string>;
+  label: string;
+  confirm: string;
+  tone?: "quiet" | "critical";
+}) {
+  return (
+    <form
+      action={action}
+      onSubmit={(e) => {
+        if (!window.confirm(confirm)) e.preventDefault();
+      }}
+    >
+      {Object.entries(fields).map(([k, v]) => (
+        <input key={k} type="hidden" name={k} value={v} />
+      ))}
+      <SubmitButton
+        pendingLabel="…"
+        className={`btn btn-quiet btn-sm whitespace-nowrap ${
+          tone === "critical" ? "text-[var(--color-critical)] hover:bg-[var(--color-critical-soft)]" : ""
+        }`}
+      >
+        {label}
+      </SubmitButton>
+    </form>
+  );
+}

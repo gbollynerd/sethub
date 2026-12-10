@@ -32,8 +32,8 @@ function SignupForm() {
         {state.message ? <Alert tone="success">{state.message}</Alert> : null}
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="First name" name="first_name" required autoComplete="given-name" placeholder="Omogbolade" />
-          <Field label="Last name" name="last_name" required autoComplete="family-name" placeholder="Ajayi" />
+          <Field label="First name" name="first_name" required autoComplete="given-name" placeholder="John" />
+          <Field label="Last name" name="last_name" required autoComplete="family-name" placeholder="Doe" />
         </div>
         <Field label="Email address" name="email" type="email" required autoComplete="email" placeholder="you@example.com" />
         <Field

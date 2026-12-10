@@ -2,7 +2,8 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getWorkspace } from "@/lib/workspace";
 import { Avatar, Badge, EmptyState, PageHeader } from "@/components/ui";
-import { IconGlobe, IconSearch, IconWhatsapp } from "@/components/icons";
+import { IconGlobe, IconWhatsapp } from "@/components/icons";
+import { LiveSearch, LiveSelect } from "@/components/filters";
 import { first } from "@/lib/rows";
 
 export const metadata = { title: "Alumni businesses" };
@@ -60,19 +61,12 @@ export default async function BusinessesPage({
         }
       />
 
-      <form className="card mb-5 flex flex-col gap-3 p-4 sm:flex-row">
-        <div className="relative min-w-0 flex-1">
-          <IconSearch size={17} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--color-subtle)]" />
-          <input name="q" defaultValue={sp.q ?? ""} placeholder="Search businesses…" className="field pl-11" />
-        </div>
+      <div className="card mb-5 flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
+        <LiveSearch placeholder="Search businesses…" className="flex-1" />
         {categories.length ? (
-          <select name="category" defaultValue={sp.category ?? ""} className="field sm:w-56" aria-label="Category">
-            <option value="">All categories</option>
-            {categories.map((c) => <option key={c} value={c}>{c}</option>)}
-          </select>
+          <LiveSelect name="category" label="Category" allLabel="All categories" className="sm:w-56" options={categories.map((c) => ({ value: c, label: c }))} />
         ) : null}
-        <button className="btn btn-primary btn-sm">Search</button>
-      </form>
+      </div>
 
       {!businesses?.length ? (
         <EmptyState

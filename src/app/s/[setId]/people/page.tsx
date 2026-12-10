@@ -2,7 +2,8 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
 import { Avatar, Badge, EmptyState, PageHeader } from "@/components/ui";
-import { IconBriefcase, IconSearch, IconTrophy } from "@/components/icons";
+import { IconBriefcase, IconTrophy } from "@/components/icons";
+import { LiveSearch, LiveSelect } from "@/components/filters";
 import { first } from "@/lib/rows";
 
 export const metadata = { title: "People" };
@@ -42,14 +43,13 @@ export default async function PeoplePage({
     .eq("set_id", setId)
     .eq("status", "active")
     .order("joined_at", { ascending: false })
-    .limit(200);
+    .limit(1000);
 
   if (sp.department) query = query.eq("department_id", sp.department);
   if (sp.house) query = query.eq("house_id", sp.house);
   if (sp.hostel) query = query.eq("hostel_id", sp.hostel);
   if (sp.prefect === "1") query = query.eq("was_prefect", true);
   if (sp.employment) query = query.eq("profiles.employment", sp.employment);
-  if (sp.q) query = query.or(`nickname.ilike.%${sp.q}%,course.ilike.%${sp.q}%`);
 
   const [{ data: members }, { data: houses }, { data: hostels }] = await Promise.all([
     query,
@@ -61,14 +61,14 @@ export default async function PeoplePage({
       : Promise.resolve({ data: [] as Array<{ id: string; name: string }> }),
   ]);
 
+  // Name lives on profiles, so match in one place across name, nickname,
+  // course, class and profession.
+  const needle = (sp.q ?? "").trim().toLowerCase();
   const rows = (members ?? []).filter((m) => {
-    if (!sp.q) return true;
-    const name = (first(m.profiles) as { display_name?: string } | null)?.display_name ?? "";
-    return (
-      name.toLowerCase().includes(sp.q.toLowerCase()) ||
-      (m.nickname ?? "").toLowerCase().includes(sp.q.toLowerCase()) ||
-      (m.course ?? "").toLowerCase().includes(sp.q.toLowerCase())
-    );
+    if (!needle) return true;
+    const p = first(m.profiles) as { display_name?: string | null; profession?: string | null } | null;
+    return [p?.display_name, m.nickname, m.course, m.class_arm, p?.profession]
+      .some((v) => (v ?? "").toLowerCase().includes(needle));
   });
 
   const chips: Array<{ label: string; href: string; active: boolean }> = [
@@ -99,31 +99,27 @@ export default async function PeoplePage({
       />
 
       {/* Filters */}
-      <form className="card mb-5 flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
-        <div className="relative min-w-0 flex-1">
-          <IconSearch size={17} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--color-subtle)]" />
-          <input name="q" defaultValue={sp.q ?? ""} placeholder="Search by name, nickname or course…" className="field pl-11" />
-        </div>
+      <div className="card mb-5 flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
+        <LiveSearch placeholder="Search by name, nickname, course or profession…" className="flex-1" />
         {ws.departments.length ? (
-          <select name="department" defaultValue={sp.department ?? ""} className="field sm:w-52" aria-label="Department">
-            <option value="">All departments</option>
-            {ws.departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-          </select>
+          <LiveSelect
+            name="department" label="Department" allLabel="All departments" className="sm:w-52"
+            options={ws.departments.map((d) => ({ value: d.id, label: d.name }))}
+          />
         ) : null}
         {houses?.length ? (
-          <select name="house" defaultValue={sp.house ?? ""} className="field sm:w-40" aria-label="House">
-            <option value="">All houses</option>
-            {houses.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}
-          </select>
+          <LiveSelect
+            name="house" label="House" allLabel="All houses" className="sm:w-40"
+            options={houses.map((h) => ({ value: h.id, label: h.name }))}
+          />
         ) : null}
         {hostels?.length ? (
-          <select name="hostel" defaultValue={sp.hostel ?? ""} className="field sm:w-40" aria-label="Hostel">
-            <option value="">All hostels</option>
-            {hostels.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}
-          </select>
+          <LiveSelect
+            name="hostel" label="Hostel" allLabel="All hostels" className="sm:w-40"
+            options={hostels.map((h) => ({ value: h.id, label: h.name }))}
+          />
         ) : null}
-        <button className="btn btn-primary btn-sm">Apply</button>
-      </form>
+      </div>
 
       <div className="mb-5 flex flex-wrap gap-2">
         {chips.map((c) => (

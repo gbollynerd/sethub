@@ -3,6 +3,7 @@ import { Badge, EmptyState, Progress } from "@/components/ui";
 import { IconGlobe, IconMegaphone } from "@/components/icons";
 import { formatDate, formatTime, money, relativeTime } from "@/lib/format";
 import { SendDuesRemindersButton } from "@/components/finance/send-dues-reminders-button";
+import { AnnouncementActions } from "@/components/community/announcement-actions";
 
 /* Shared list renderers used by both set-level and department-level pages. */
 
@@ -16,9 +17,22 @@ export interface AnnouncementItem {
   is_pinned: boolean;
   department?: { name: string; color: string | null } | null;
   author?: string | null;
+  created_by?: string | null;
 }
 
-export function AnnouncementList({ items, emptyHint }: { items: AnnouncementItem[]; emptyHint?: string }) {
+export function AnnouncementList({
+  items,
+  emptyHint,
+  canManage = false,
+  viewerId = null,
+}: {
+  items: AnnouncementItem[];
+  emptyHint?: string;
+  /** Holds announcements.manage for this scope (EXCO / admins). */
+  canManage?: boolean;
+  /** Authors can always edit their own notices. */
+  viewerId?: string | null;
+}) {
   if (!items.length) {
     return (
       <EmptyState
@@ -53,13 +67,25 @@ export function AnnouncementList({ items, emptyHint }: { items: AnnouncementItem
               </div>
               {a.summary || a.body ? (
                 <p className="mt-2 whitespace-pre-wrap text-[0.93rem] leading-relaxed text-[var(--color-ink-2)]">
-                  {a.summary ?? a.body}
+                  {a.body ?? a.summary}
                 </p>
               ) : null}
               <p className="mt-3 text-xs text-[var(--color-subtle)]">
                 {a.author ? `${a.author} · ` : ""}
                 {formatDate(a.publish_at)} · {relativeTime(a.publish_at)}
               </p>
+              {canManage || (viewerId && a.created_by === viewerId) ? (
+                <AnnouncementActions
+                  item={{
+                    id: a.id,
+                    title: a.title,
+                    body: a.body ?? null,
+                    summary: a.summary,
+                    priority: a.priority,
+                    is_pinned: a.is_pinned,
+                  }}
+                />
+              ) : null}
             </div>
           </div>
         </li>

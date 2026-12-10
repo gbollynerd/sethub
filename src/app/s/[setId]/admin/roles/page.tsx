@@ -5,6 +5,7 @@ import { can, getWorkspace } from "@/lib/workspace";
 import { Avatar, Badge, Card, EmptyState, PageHeader, SectionHeader } from "@/components/ui";
 import { IconShield, IconLock } from "@/components/icons";
 import { first } from "@/lib/rows";
+import { NewRoleForm, RoleEditor } from "@/components/admin/role-editor";
 
 export const metadata = { title: "Roles & permissions" };
 export const dynamic = "force-dynamic";
@@ -16,7 +17,9 @@ export default async function RolesPage({ params }: { params: Promise<{ setId: s
 
   if (!can(ws, "roles.manage") && !can(ws, "roles.assign")) redirect(`/s/${setId}`);
 
-  const [{ data: roles }, { data: permissions }, { data: holders }] = await Promise.all([
+  const canManage = can(ws, "roles.manage");
+
+  const [{ data: roles }, { data: permissions }, { data: holders }, { data: positions }] = await Promise.all([
     supabase
       .from("set_roles")
       .select("id, key, name, description, color, permissions, is_system, is_owner_role, rank, department_id, set_departments ( name )")
@@ -25,10 +28,26 @@ export default async function RolesPage({ params }: { params: Promise<{ setId: s
     supabase.from("permissions").select("key, category, label, dept_scoped, sort_order").order("sort_order"),
     supabase
       .from("member_roles")
-      .select("id, role_id, status, set_memberships ( id, profiles!set_memberships_user_id_fkey ( display_name, avatar_url ) )")
+      .select(
+        "id, role_id, status, set_memberships!inner ( id, set_id, status, profiles!set_memberships_user_id_fkey ( display_name, avatar_url ) )",
+      )
       .eq("status", "accepted")
-      .limit(400),
+      .eq("set_memberships.set_id", setId)
+      .eq("set_memberships.status", "active")
+      .limit(1000),
+    supabase
+      .from("exco_positions")
+      .select("name, default_role_id")
+      .eq("set_id", setId)
+      .is("archived_at", null),
   ]);
+
+  const positionsByRole = new Map<string, string[]>();
+  for (const p of positions ?? []) {
+    if (!p.default_role_id) continue;
+    positionsByRole.set(p.default_role_id, [...(positionsByRole.get(p.default_role_id) ?? []), p.name]);
+  }
+  const catalogue = (permissions ?? []).map((p) => ({ key: p.key as string, category: p.category as string, label: p.label as string }));
 
   const byRole = new Map<string, Array<{ id: string; name: string; avatar: string | null; membershipId: string }>>();
   for (const h of holders ?? []) {
@@ -52,8 +71,14 @@ export default async function RolesPage({ params }: { params: Promise<{ setId: s
       <PageHeader
         eyebrow={ws.set.name}
         title="Roles & permissions"
-        description="Being on the EXCO and holding a permission are two different things. A treasurer needs the money permissions; a communications volunteer might need the channel ones without holding office at all."
+        description="Each role is a bundle of permissions. EXCO positions are linked to their matching role, so appointing someone Treasurer gives them the Treasurer permissions automatically. Edit any role to change what its holders can do."
       />
+
+      {canManage ? (
+        <div className="mb-6">
+          <NewRoleForm setId={setId} catalogue={catalogue} />
+        </div>
+      ) : null}
 
       <Card className="mb-6 !bg-[var(--color-surface-2)]">
         <div className="grid gap-4 sm:grid-cols-3">
@@ -104,6 +129,12 @@ export default async function RolesPage({ params }: { params: Promise<{ setId: s
                     <Badge>{r.permissions.length} perms</Badge>
                   </div>
 
+                  {positionsByRole.get(r.id)?.length ? (
+                    <p className="mt-2 text-xs text-[var(--color-brand-dark)]">
+                      Granted automatically to the EXCO {positionsByRole.get(r.id)!.join(", ")}
+                    </p>
+                  ) : null}
+
                   {people.length ? (
                     <div className="mt-4 flex flex-wrap items-center gap-1.5">
                       {people.slice(0, 6).map((p) => (
@@ -131,6 +162,22 @@ export default async function RolesPage({ params }: { params: Promise<{ setId: s
                       </span>
                     ) : null}
                   </div>
+
+                  {canManage ? (
+                    <RoleEditor
+                      setId={setId}
+                      catalogue={catalogue}
+                      role={{
+                        id: r.id,
+                        key: r.key,
+                        name: r.name,
+                        description: r.description,
+                        permissions: r.permissions,
+                        is_owner_role: r.is_owner_role,
+                        holders: people.length,
+                      }}
+                    />
+                  ) : null}
                 </article>
               );
             })}

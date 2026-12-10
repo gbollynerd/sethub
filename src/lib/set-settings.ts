@@ -26,6 +26,8 @@ export interface SetAutomations {
 }
 
 export interface SetSettings {
+  /** Link to the class WhatsApp group (https://chat.whatsapp.com/…) */
+  whatsappGroupUrl: string;
   automations: SetAutomations;
   celebrations: CelebrationDate[];
   templates: MessageTemplate[];
@@ -72,6 +74,7 @@ export const DEFAULT_TEMPLATES: MessageTemplate[] = [
 ];
 
 export const DEFAULT_SETTINGS: SetSettings = {
+  whatsappGroupUrl: "",
   automations: {
     birthdayShoutouts: true,
     welcomeNewMembers: true,
@@ -86,7 +89,10 @@ export const DEFAULT_SETTINGS: SetSettings = {
 
 export function readSettings(raw: unknown): SetSettings {
   const s = (raw && typeof raw === "object" ? raw : {}) as Partial<SetSettings>;
+  const wa = typeof s.whatsappGroupUrl === "string" ? s.whatsappGroupUrl.trim() : "";
   return {
+    // Only ever link out to WhatsApp itself.
+    whatsappGroupUrl: /^https:\/\/(chat\.whatsapp\.com|wa\.me|whatsapp\.com)\//i.test(wa) ? wa : "",
     automations: { ...DEFAULT_SETTINGS.automations, ...(s.automations ?? {}) },
     celebrations: Array.isArray(s.celebrations) ? s.celebrations : [],
     templates: Array.isArray(s.templates) && s.templates.length ? s.templates : DEFAULT_TEMPLATES,

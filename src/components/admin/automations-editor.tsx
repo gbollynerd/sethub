@@ -75,6 +75,22 @@ export function AutomationsEditor({ setId, rawSettings, initial }: { setId: stri
       {error ? <Alert tone="error">{error}</Alert> : null}
 
       <section className="space-y-3">
+        <h2 className="t-h3">Class WhatsApp group</h2>
+        <p className="text-sm text-[var(--color-muted)]">
+          Paste the group&apos;s invite link (WhatsApp → group info → Invite via link). Members get a one-tap
+          &ldquo;Open WhatsApp group&rdquo; button on Home.
+        </p>
+        <input
+          className="field" type="url" inputMode="url" placeholder="https://chat.whatsapp.com/…"
+          value={s.whatsappGroupUrl}
+          onChange={(e) => update({ whatsappGroupUrl: e.target.value })}
+        />
+        {s.whatsappGroupUrl && !/^https:\/\/(chat\.whatsapp\.com|wa\.me|whatsapp\.com)\//i.test(s.whatsappGroupUrl.trim()) ? (
+          <p className="text-xs text-[var(--color-critical)]">That doesn&apos;t look like a WhatsApp link — it should start with https://chat.whatsapp.com/</p>
+        ) : null}
+      </section>
+
+      <section className="space-y-3">
         <h2 className="t-h3">Automations</h2>
         <Switch
           checked={s.automations.birthdayShoutouts}

@@ -50,6 +50,7 @@ export function navigation(setId: string, opts: { departments?: boolean } = {}):
             { label: "Quizzes & trivia", href: `${base}/community/quizzes` },
           ],
         },
+        { label: "Birthdays", href: `${base}/birthdays`, icon: "heart" },
         { label: "Elections", href: `${base}/elections`, icon: "vote" },
         { label: "Projects", href: `${base}/projects`, icon: "project" },
       ],
@@ -93,6 +94,7 @@ export function navigation(setId: string, opts: { departments?: boolean } = {}):
           badge: "pending",
           children: [
             { label: "Members", href: `${base}/admin/members` },
+            { label: "Houses & hostels", href: `${base}/admin/school` },
             { label: "EXCO", href: `${base}/admin/exco` },
             { label: "Roles & permissions", href: `${base}/admin/roles` },
             { label: "Invites", href: `${base}/admin/invites` },

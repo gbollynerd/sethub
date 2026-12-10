@@ -42,7 +42,7 @@ export function CelebrationsCard({
 
   return (
     <Card>
-      <SectionHeader title="Celebrations" hint="Birthdays this week and set dates coming up" />
+      <SectionHeader title="Celebrations" hint="Birthdays this week and set dates coming up" href={`/s/${setId}/birthdays`} linkLabel="All birthdays" />
 
       {today.length ? (
         <ul className="mb-4 space-y-2">

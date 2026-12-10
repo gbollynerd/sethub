@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
 import { Avatar, Badge, Card, EmptyState, SectionHeader } from "@/components/ui";
-import { IconBriefcase, IconGlobe, IconLink, IconPin, IconTrophy } from "@/components/icons";
+import { IconBriefcase, IconGlobe, IconLink, IconPin, IconTrophy, IconWhatsapp } from "@/components/icons";
 import { first } from "@/lib/rows";
 import { formatDate, relativeTime, titleCase } from "@/lib/format";
 import { CardStudio } from "@/components/celebrations/card-studio";
@@ -52,7 +52,7 @@ export default async function MemberProfilePage({
   const house = first(m.institution_houses) as { name: string; color: string | null } | null;
   const hostel = first(m.institution_hostels) as { name: string } | null;
 
-  const [{ data: businesses }, { data: roles }, { data: groups }, { data: bdays }, { data: cards }] = await Promise.all([
+  const [{ data: businesses }, { data: roles }, { data: groups }, { data: bdays }, { data: cards }, { data: wa }] = await Promise.all([
     supabase
       .from("businesses")
       .select("id, name, category, description, logo_url, website, phone, whatsapp, city, state")
@@ -75,7 +75,9 @@ export default async function MemberProfilePage({
       .eq("recipient_membership_id", membershipId)
       .order("created_at", { ascending: false })
       .limit(60),
+    supabase.rpc("member_whatsapp", { p_membership: membershipId }),
   ]);
+  const whatsappDigits = typeof wa === "string" && wa.length >= 8 ? wa : null;
 
   // Birthday status: today, or later this calendar month with a countdown.
   const bday = ((bdays ?? []) as BirthdayRow[]).find((b) => b.membership_id === membershipId) ?? null;
@@ -138,9 +140,24 @@ export default async function MemberProfilePage({
               </p>
             </div>
             {isSelf ? (
-              <Link href={`/s/${setId}/settings/profile`} className="btn btn-ghost btn-sm shrink-0">Edit my set profile</Link>
+              <div className="flex shrink-0 flex-wrap gap-2">
+                {!whatsappDigits ? (
+                  <Link href="/account" className="btn btn-quiet btn-sm"><IconWhatsapp size={14} /> Add WhatsApp</Link>
+                ) : null}
+                <Link href={`/s/${setId}/settings/profile`} className="btn btn-ghost btn-sm">Edit my set profile</Link>
+              </div>
             ) : (
-              <div className="shrink-0">
+              <div className="flex shrink-0 flex-wrap gap-2">
+                {whatsappDigits ? (
+                  <a
+                    href={`https://wa.me/${whatsappDigits}?text=${encodeURIComponent(`Hi ${(p?.display_name ?? "").split(" ")[0]}, it's ${ws.profile.first_name ?? ws.profile.display_name ?? "a classmate"} from ${ws.set.institution.short_name ?? ws.set.institution.name} ${ws.set.name} on SetHub 👋`)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn btn-sm bg-[#25D366] text-white hover:bg-[#1ebe5b]"
+                  >
+                    <IconWhatsapp size={15} /> Message
+                  </a>
+                ) : null}
                 <CardStudio
                   setId={setId}
                   recipientMembershipId={membershipId}

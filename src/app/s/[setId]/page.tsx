@@ -2,7 +2,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace, isAdmin } from "@/lib/workspace";
 import { Avatar, Badge, Card, Donut, EmptyState, PersonLink, Progress, SectionHeader, StatTile, profileHref } from "@/components/ui";
-import { Icon, IconArrow, IconDepartment, IconMegaphone, IconSparkle } from "@/components/icons";
+import { Icon, IconArrow, IconDepartment, IconMegaphone, IconSparkle, IconWhatsapp } from "@/components/icons";
 import { compactMoney, formatDate, formatTime, greeting, money, num, relativeTime } from "@/lib/format";
 import type { DashboardData } from "@/lib/types";
 import { ProfileProgress, type ProfileStep } from "@/components/dashboard/profile-progress";
@@ -120,6 +120,15 @@ export default async function DashboardPage({
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          {settings.whatsappGroupUrl ? (
+            <a href={settings.whatsappGroupUrl} target="_blank" rel="noreferrer" className="btn btn-sm bg-[#25D366] text-white hover:bg-[#1ebe5b]">
+              <IconWhatsapp size={15} /> WhatsApp group
+            </a>
+          ) : admin ? (
+            <Link href={`/s/${setId}/admin/automations`} className="btn btn-quiet btn-sm">
+              <IconWhatsapp size={15} /> Add WhatsApp group link
+            </Link>
+          ) : null}
           <span className="hidden sm:contents">
             <Link href={`/s/${setId}/people`} className="btn btn-ghost btn-sm">Member directory</Link>
           </span>

@@ -21,8 +21,8 @@ export default async function AutomationsPage({ params }: { params: Promise<{ se
     <div className="mx-auto max-w-[52rem]">
       <PageHeader
         eyebrow={ws.set.name}
-        title="Automations"
-        description="Things SetHub does for you: birthday shout-outs, welcoming new members, counting down to set celebrations, and reusable message templates."
+        title="Automations & links"
+        description="Your WhatsApp group link, birthday shout-outs, welcoming new members, set celebration dates, and reusable message templates."
       />
       <AutomationsEditor setId={setId} rawSettings={raw} initial={readSettings(raw)} />
     </div>

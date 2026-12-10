@@ -20,6 +20,18 @@ const EMPLOYMENT = [
   { value: "other", label: "Other" },
 ];
 
+/** Store WhatsApp numbers in international form; local Nigerian numbers (0803…) become +234803…. */
+function normaliseWhatsapp(raw: string) {
+  const t = raw.trim();
+  if (!t) return null;
+  let digits = t.replace(/[^\d+]/g, "");
+  if (digits.startsWith("00")) digits = "+" + digits.slice(2);
+  else if (digits.startsWith("0")) digits = "+234" + digits.slice(1);
+  else if (!digits.startsWith("+")) digits = "+" + digits;
+  const plus = "+" + digits.replace(/\D/g, "");
+  return plus.length >= 8 && plus.length <= 16 ? plus : null;
+}
+
 const PRIVACY = [
   { value: "public", label: "Everyone on SetHub" },
   { value: "set_members", label: "Members of my sets" },
@@ -61,6 +73,7 @@ export default async function AccountPage() {
         first_name: String(formData.get("first_name") ?? "").trim(),
         last_name: String(formData.get("last_name") ?? "").trim(),
         phone: String(formData.get("phone") ?? "").trim() || null,
+        whatsapp: normaliseWhatsapp(String(formData.get("whatsapp") ?? "")),
         date_of_birth: String(formData.get("date_of_birth") ?? "") || null,
         bio: String(formData.get("bio") ?? "").trim() || null,
         city: String(formData.get("city") ?? "").trim() || null,
@@ -88,6 +101,7 @@ export default async function AccountPage() {
       user_id: me.id,
       date_of_birth: String(formData.get("date_of_birth") ?? "set_members"),
       phone: String(formData.get("phone") ?? "set_members"),
+      whatsapp: String(formData.get("whatsapp") ?? "set_members"),
       email: String(formData.get("email") ?? "admins"),
       employment: String(formData.get("employment") ?? "set_members"),
       business: String(formData.get("business") ?? "public"),
@@ -136,6 +150,11 @@ export default async function AccountPage() {
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Phone" name="phone" type="tel" defaultValue={profile?.phone ?? ""} />
+            <Field
+              label="WhatsApp number" name="whatsapp" type="tel" defaultValue={profile?.whatsapp ?? ""}
+              placeholder="+234 803 123 4567"
+              hint="Adds a “Message on WhatsApp” button to your profile. Choose who can see it under Privacy."
+            />
             <Field label="Date of birth" name="date_of_birth" type="date" defaultValue={profile?.date_of_birth ?? ""} hint="Classmates only ever see the day and month, so they can celebrate you." />
           </div>
           <TextArea label="Bio" name="bio" rows={3} defaultValue={profile?.bio ?? ""} placeholder="A couple of lines about you today" />
@@ -164,8 +183,9 @@ export default async function AccountPage() {
         />
         <form action={savePrivacy} className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Select label="Date of birth" name="date_of_birth" options={PRIVACY} defaultValue={privacy?.date_of_birth ?? "set_members"} />
+            <Select label="Birthday (day & month only)" name="date_of_birth" options={PRIVACY} defaultValue={privacy?.date_of_birth ?? "set_members"} />
             <Select label="Phone number" name="phone" options={PRIVACY} defaultValue={privacy?.phone ?? "set_members"} />
+            <Select label="WhatsApp “Message” button" name="whatsapp" options={PRIVACY} defaultValue={privacy?.whatsapp ?? "set_members"} />
             <Select label="Email address" name="email" options={PRIVACY} defaultValue={privacy?.email ?? "admins"} />
             <Select label="Employment" name="employment" options={PRIVACY} defaultValue={privacy?.employment ?? "set_members"} />
             <Select label="Business" name="business" options={PRIVACY} defaultValue={privacy?.business ?? "public"} />

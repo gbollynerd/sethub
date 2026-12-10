@@ -237,7 +237,7 @@ begin
   end if;
 
   insert into election_candidates (election_position_id, membership_id, manifesto, nominated_by, status, reviewed_by)
-  values (p_position, v_target, nullif(trim(p_manifesto), ''), auth.uid(),
+  values (p_position, v_target, nullif(trim(p_manifesto), ''), v_self,
           case when v_is_mgr then 'approved' else 'pending' end,
           case when v_is_mgr then auth.uid() else null end)
   returning id into v_id;

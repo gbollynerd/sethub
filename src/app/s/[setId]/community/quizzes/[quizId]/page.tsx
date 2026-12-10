@@ -128,8 +128,8 @@ export default async function QuizPage({
             {board.map(([id, b], n) => (
               <li key={id} className="flex items-center gap-3 px-4 py-3">
                 <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-bold ${n === 0 ? "bg-[var(--color-gold)] text-[var(--color-ink)]" : "bg-[var(--color-surface-2)] text-[var(--color-muted)]"}`}>{n + 1}</span>
-                <Avatar name={b.name} src={b.avatar} size={30} />
-                <span className="min-w-0 flex-1 truncate text-sm font-medium">{b.name}</span>
+                <Avatar name={b.name} src={b.avatar} size={30} href={`/s/${setId}/people/${id}`} />
+                <Link href={`/s/${setId}/people/${id}`} className="min-w-0 flex-1 truncate text-sm font-medium hover:underline">{b.name}</Link>
                 <span className="tabular text-sm font-semibold">{b.score}/{b.max}</span>
                 {b.secs != null ? <span className="tabular hidden text-xs text-[var(--color-subtle)] sm:inline">{Math.floor(b.secs / 60)}:{String(b.secs % 60).padStart(2, "0")}</span> : null}
               </li>

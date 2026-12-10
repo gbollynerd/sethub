@@ -3,7 +3,7 @@
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { Avatar } from "@/components/ui";
+import { Avatar, PersonLink } from "@/components/ui";
 import { Alert, Spinner } from "@/components/forms";
 import { relativeTime } from "@/lib/format";
 
@@ -11,7 +11,7 @@ export interface PaymentNote {
   id: string;
   body: string;
   createdAt: string;
-  author: { name: string; avatar: string | null };
+  author: { name: string; avatar: string | null; href?: string | null };
   isMine: boolean;
 }
 
@@ -56,10 +56,10 @@ export function PaymentNotes({ paymentId, notes }: { paymentId: string; notes: P
         <ul className="space-y-4">
           {notes.map((n) => (
             <li key={n.id} className="flex items-start gap-2.5">
-              <Avatar name={n.author.name} src={n.author.avatar} size={30} />
+              <Avatar name={n.author.name} src={n.author.avatar} size={30} href={n.author.href} />
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline gap-2">
-                  <p className="text-sm font-semibold">{n.author.name}{n.isMine ? " (you)" : ""}</p>
+                  <p className="text-sm font-semibold"><PersonLink href={n.author.href}>{n.author.name}</PersonLink>{n.isMine ? " (you)" : ""}</p>
                   <p className="text-xs text-[var(--color-subtle)]">{relativeTime(n.createdAt)}</p>
                 </div>
                 <p className="mt-0.5 whitespace-pre-wrap text-sm text-[var(--color-ink-2)]">{n.body}</p>

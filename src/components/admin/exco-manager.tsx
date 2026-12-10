@@ -4,7 +4,7 @@ import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Alert, Spinner } from "@/components/forms";
-import { Avatar, Badge } from "@/components/ui";
+import { Avatar, Badge, PersonLink } from "@/components/ui";
 import {
   IconCheck, IconClose, IconCopy, IconEdit, IconPlus, IconTrash, IconUserPlus,
 } from "@/components/icons";
@@ -421,8 +421,8 @@ export function ExcoManager({
                           <ul className="mt-1 space-y-1">
                             {holdersForPos.map((h) => (
                               <li key={h.appointmentId} className="flex items-center gap-2 text-xs text-[var(--color-muted)]">
-                                <Avatar name={h.name} src={h.avatar} size={18} />
-                                {h.name}
+                                <Avatar name={h.name} src={h.avatar} size={18} href={`/s/${setId}/people/${h.membershipId}`} />
+                                <PersonLink href={`/s/${setId}/people/${h.membershipId}`}>{h.name}</PersonLink>
                                 {h.status !== "accepted" ? <Badge tone="caution">{h.status}</Badge> : null}
                                 <button
                                   onClick={() => removeHolder(h.appointmentId)}

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
-import { Avatar, Badge } from "@/components/ui";
+import { Avatar, Badge, PersonLink } from "@/components/ui";
 import { Spinner } from "@/components/forms";
 import { useRouter } from "next/navigation";
 import {
@@ -437,7 +437,7 @@ export function ChannelView({
                     >
                       <div className="w-9 shrink-0">
                         {showHeader ? (
-                          <Avatar name={author?.name ?? m.author_name} src={author?.avatar ?? m.author_avatar} size={36} />
+                          <Avatar name={author?.name ?? m.author_name} src={author?.avatar ?? m.author_avatar} size={36} href={m.membership_id ? `/s/${setId}/people/${m.membership_id}` : null} />
                         ) : (
                           <span className="mt-1 block text-center text-[0.6rem] text-transparent group-hover:text-[var(--color-subtle)]">
                             {formatTime(m.created_at).replace(/\s?[AP]M/i, "")}
@@ -447,9 +447,9 @@ export function ChannelView({
                       <div className="min-w-0 flex-1">
                         {showHeader ? (
                           <div className="flex flex-wrap items-baseline gap-2">
-                            <span className="font-display text-[0.92rem] font-semibold">
+                            <PersonLink href={m.membership_id ? `/s/${setId}/people/${m.membership_id}` : null} className="font-display text-[0.92rem] font-semibold">
                               {author?.name ?? m.author_name ?? "Member"}
-                            </span>
+                            </PersonLink>
                             <span className="text-[0.7rem] text-[var(--color-subtle)]">
                               {formatTime(m.created_at)}
                             </span>

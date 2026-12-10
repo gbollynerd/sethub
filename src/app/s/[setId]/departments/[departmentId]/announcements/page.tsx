@@ -36,6 +36,7 @@ export default async function DepartmentAnnouncementsPage({
       <div>
         <SectionHeader title="Announcements" hint="Visible only to members of this department" />
         <AnnouncementList
+          setId={setId}
           items={(data ?? []).map((a) => ({ ...a, department: null }))}
           emptyHint="Department admins can post notices that only this department sees."
           canManage={

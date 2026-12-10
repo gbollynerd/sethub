@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { Badge, EmptyState, Progress } from "@/components/ui";
+import { Badge, EmptyState, PersonLink, Progress } from "@/components/ui";
 import { IconGlobe, IconMegaphone } from "@/components/icons";
 import { formatDate, formatTime, money, relativeTime } from "@/lib/format";
+import { dateParts } from "@/lib/format";
 import { SendDuesRemindersButton } from "@/components/finance/send-dues-reminders-button";
 import { AnnouncementActions } from "@/components/community/announcement-actions";
 
@@ -18,6 +19,7 @@ export interface AnnouncementItem {
   department?: { name: string; color: string | null } | null;
   author?: string | null;
   created_by?: string | null;
+  /** Set id, used to link the author's name to their profile. */
 }
 
 export function AnnouncementList({
@@ -73,7 +75,14 @@ export function AnnouncementList({
                 </p>
               ) : null}
               <p className="mt-3 text-xs text-[var(--color-subtle)]">
-                {a.author ? `${a.author} · ` : ""}
+                {a.author ? (
+                  <>
+                    <PersonLink href={setId && a.created_by ? `/s/${setId}/people/u/${a.created_by}` : null} className="font-medium text-[var(--color-muted)]">
+                      {a.author}
+                    </PersonLink>
+                    {" · "}
+                  </>
+                ) : ""}
                 {formatDate(a.publish_at)} · {relativeTime(a.publish_at)}
               </p>
               {canManage || (viewerId && a.created_by === viewerId) ? (
@@ -129,12 +138,10 @@ export function EventList({ setId, items }: { setId: string; items: EventItem[] 
             <div className="grid h-16 w-16 shrink-0 place-items-center rounded-[var(--radius-md)] bg-[var(--color-brand-soft)] text-center">
               <span className="font-display leading-none text-[var(--color-brand-deep)]">
                 <span className="block text-[1.35rem] font-semibold">
-                  {formatDate(e.starts_at, { day: "numeric" })}
+                  {dateParts(e.starts_at).day}
                 </span>
                 <span className="mt-1 block text-[0.68rem] font-bold uppercase tracking-[0.08em]">
-                  {new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "Africa/Lagos" }).format(
-                    new Date(e.starts_at),
-                  )}
+                  {dateParts(e.starts_at).month}
                 </span>
               </span>
             </div>

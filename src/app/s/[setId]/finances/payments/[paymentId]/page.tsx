@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
-import { Avatar, Badge, Card, PageHeader, SectionHeader } from "@/components/ui";
+import { Avatar, Badge, Card, PageHeader, SectionHeader, PersonLink } from "@/components/ui";
 import { ConfirmPaymentButton } from "@/components/finance/confirm-payment-button";
 import { RejectPaymentButton } from "@/components/finance/reject-payment-button";
 import { PaymentNotes, type PaymentNote } from "@/components/finance/payment-notes";
@@ -59,7 +59,7 @@ export default async function PaymentDetailPage({
       id: n.id as string,
       body: n.body as string,
       createdAt: n.created_at as string,
-      author: { name: author?.display_name ?? "Someone", avatar: author?.avatar_url ?? null },
+      author: { name: author?.display_name ?? "Someone", avatar: author?.avatar_url ?? null, href: n.author_id ? `/s/${setId}/people/u/${n.author_id}` : null },
       isMine: n.author_id === ws.userId,
     };
   });
@@ -88,9 +88,9 @@ export default async function PaymentDetailPage({
 
       <Card className="mb-5">
         <div className="flex items-center gap-3">
-          <Avatar name={payer} src={payment.is_anonymous ? null : prof?.avatar_url ?? null} size={36} />
+          <Avatar name={payer} src={payment.is_anonymous ? null : prof?.avatar_url ?? null} size={36} href={!payment.is_anonymous && payment.membership_id ? `/s/${setId}/people/${payment.membership_id}` : null} />
           <div className="min-w-0">
-            <p className="truncate font-semibold">{payer}</p>
+            <PersonLink href={!payment.is_anonymous && payment.membership_id ? `/s/${setId}/people/${payment.membership_id}` : null} className="block truncate font-semibold">{payer}</PersonLink>
             <p className="text-sm text-[var(--color-muted)]">
               {titleCase(payment.method)} · {formatDate(payment.paid_at)}
             </p>

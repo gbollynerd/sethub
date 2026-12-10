@@ -50,7 +50,7 @@ export function CelebrationsCard({
             const me = b.membership_id === myMembershipId;
             return (
               <li key={b.membership_id} className="celebrate-banner flex items-center gap-3 rounded-[var(--radius-md)] p-3.5">
-                <Avatar name={b.name} src={b.avatar_url} size={44} ring />
+                <Avatar name={b.name} src={b.avatar_url} size={44} ring href={`/s/${setId}/people/${b.membership_id}`} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-display font-semibold">{me ? "Happy birthday to you! 🎉" : `${b.name.split(" ")[0]}'s birthday is today 🎂`}</p>
                   <p className="text-xs opacity-80">

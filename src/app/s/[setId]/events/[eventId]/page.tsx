@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
-import { Avatar, Badge, Card, SectionHeader } from "@/components/ui";
+import { Avatar, Badge, Card, SectionHeader, PersonLink, profileHref } from "@/components/ui";
 import { IconClock, IconGlobe, IconPin, IconPeople, IconDownload } from "@/components/icons";
 import { RsvpControl } from "@/components/events/rsvp-control";
 import { first } from "@/lib/rows";
@@ -25,7 +25,7 @@ export default async function EventPage({
     .select(
       `id, title, description, category, cover_url, starts_at, ends_at, all_day, location_name,
        address, city, state, is_virtual, meeting_url, meeting_provider, capacity, requires_rsvp,
-       rsvp_deadline, ticket_amount, going_count, status, department_id,
+       rsvp_deadline, ticket_amount, going_count, status, department_id, created_by,
        set_departments ( name, color ), profiles!events_created_by_fkey ( display_name, avatar_url )`,
     )
     .eq("id", eventId)
@@ -197,9 +197,9 @@ export default async function EventPage({
           <SectionHeader title="Organised by" />
           {organiser ? (
             <div className="flex items-center gap-3">
-              <Avatar name={organiser.display_name} src={organiser.avatar_url} size={42} />
+              <Avatar name={organiser.display_name} src={organiser.avatar_url} size={42} href={profileHref(setId, { userId: event.created_by as string | null })} />
               <div className="min-w-0">
-                <p className="truncate font-semibold">{organiser.display_name ?? "An administrator"}</p>
+                <PersonLink href={profileHref(setId, { userId: event.created_by as string | null })} className="block truncate font-semibold">{organiser.display_name ?? "An administrator"}</PersonLink>
                 <p className="text-xs text-[var(--color-subtle)]">
                   {department ? `${department.name} department` : ws.set.name}
                 </p>

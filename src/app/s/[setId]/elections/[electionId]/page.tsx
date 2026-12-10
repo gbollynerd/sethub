@@ -244,7 +244,7 @@ export default async function ElectionPage({
                         }`}
                       >
                         <div className="flex items-start gap-3.5">
-                          <Avatar name={c.name} src={c.avatar} size={46} />
+                          <Avatar name={c.name} src={c.avatar} size={46} href={c.membershipId ? `/s/${setId}/people/${c.membershipId}` : null} />
                           <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-2">
                               <Link href={`/s/${setId}/people/${c.membershipId}`} className="font-display text-[0.98rem] font-semibold hover:underline">

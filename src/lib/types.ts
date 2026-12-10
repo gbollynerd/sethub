@@ -140,6 +140,7 @@ export interface DashboardData {
     icon: string | null;
     created_at: string;
     actor: string | null;
+    actor_id?: string | null;
     avatar_url: string | null;
   }>;
 }

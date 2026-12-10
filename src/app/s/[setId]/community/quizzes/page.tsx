@@ -140,7 +140,7 @@ export default async function QuizzesPage({ params }: { params: Promise<{ setId:
                   >
                     {i + 1}
                   </span>
-                  <Avatar name={b.name} src={b.avatar} size={30} />
+                  <Avatar name={b.name} src={b.avatar} size={30} href={`/s/${setId}/people/${b.membershipId}`} />
                   <div className="min-w-0 flex-1">
                     <Link href={`/s/${setId}/people/${b.membershipId}`} className="block truncate text-sm font-semibold hover:underline">
                       {b.name}

@@ -197,7 +197,11 @@ export default async function ModerationPage({
                   ) : (
                     <>
                       <span className="whitespace-pre-wrap">{t?.text ?? "—"}</span>
-                      {t?.author ? <span className="mt-1.5 block text-xs text-[var(--color-subtle)]">— {t.author}</span> : null}
+                      {t?.author ? (
+                        <span className="mt-1.5 block text-xs text-[var(--color-subtle)]">
+                          — {t.membershipId ? <Link href={`/s/${setId}/people/${t.membershipId}`} className="font-semibold hover:underline">{t.author}</Link> : t.author}
+                        </span>
+                      ) : null}
                     </>
                   )}
                 </blockquote>

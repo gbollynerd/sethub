@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace, isAdmin } from "@/lib/workspace";
-import { Avatar, Badge, Card, Donut, EmptyState, Progress, SectionHeader, StatTile } from "@/components/ui";
+import { Avatar, Badge, Card, Donut, EmptyState, PersonLink, Progress, SectionHeader, StatTile, profileHref } from "@/components/ui";
 import { Icon, IconArrow, IconDepartment, IconMegaphone, IconSparkle } from "@/components/icons";
 import { compactMoney, formatDate, formatTime, greeting, money, num, relativeTime } from "@/lib/format";
 import type { DashboardData } from "@/lib/types";
@@ -59,13 +59,13 @@ export default async function DashboardPage({
     : [];
 
   const inst = ws.set.institution;
-  const profileHref = "/account";
+  const accountHref = "/account";
   const setProfileHref = `/s/${setId}/settings/profile`;
   const steps: ProfileStep[] = [
-    { key: "photo", label: "Add a photo", done: Boolean(me?.avatar_url), href: profileHref },
-    { key: "birthday", label: "Add your birthday", done: Boolean(me?.date_of_birth), href: profileHref },
-    { key: "work", label: "What you do now", done: Boolean(me?.profession || me?.employer), href: profileHref },
-    { key: "city", label: "Where you live", done: Boolean(me?.city), href: profileHref },
+    { key: "photo", label: "Add a photo", done: Boolean(me?.avatar_url), href: accountHref },
+    { key: "birthday", label: "Add your birthday", done: Boolean(me?.date_of_birth), href: accountHref },
+    { key: "work", label: "What you do now", done: Boolean(me?.profession || me?.employer), href: accountHref },
+    { key: "city", label: "Where you live", done: Boolean(me?.city), href: accountHref },
     { key: "nickname", label: "School nickname", done: Boolean(myMembership?.nickname), href: setProfileHref },
     { key: "class", label: inst.type === "university" ? "Your course" : "Your class", done: Boolean(myMembership?.class_arm || myMembership?.course), href: setProfileHref },
     ...(inst.has_houses ? [{ key: "house", label: "Your house", done: Boolean(myMembership?.house_id), href: setProfileHref }] : []),
@@ -413,10 +413,10 @@ export default async function DashboardPage({
               <ul className="space-y-3.5">
                 {d.activity.map((a, i) => (
                   <li key={i} className="flex items-start gap-3">
-                    <Avatar name={a.actor} src={a.avatar_url} size={30} />
+                    <Avatar name={a.actor} src={a.avatar_url} size={30} href={profileHref(setId, { userId: a.actor_id })} />
                     <div className="min-w-0 flex-1">
                       <p className="text-sm leading-snug">
-                        <span className="font-semibold">{a.actor ?? "Someone"}</span>{" "}
+                        <PersonLink href={profileHref(setId, { userId: a.actor_id })} className="font-semibold">{a.actor ?? "Someone"}</PersonLink>{" "}
                         <span className="text-[var(--color-muted)]">{a.verb}</span>
                         {a.object_label ? <span className="font-medium"> {a.object_label}</span> : null}
                       </p>

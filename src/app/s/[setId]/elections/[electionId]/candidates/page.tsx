@@ -58,6 +58,7 @@ export default async function CandidatesPage({
           | null;
         return {
           id: c.id as string,
+          membershipId: sm?.id,
           name: prof?.display_name ?? "Member",
           avatar: (c.photo_url as string | null) ?? prof?.avatar_url ?? null,
           manifesto: (c.manifesto as string | null) ?? (c.statement as string | null),
@@ -88,6 +89,7 @@ export default async function CandidatesPage({
         </p>
       ) : (
         <CandidateManager
+          setId={setId}
           positions={rows}
           members={members}
           locked={["voting", "counting", "published", "cancelled"].includes(election.stage as string)}

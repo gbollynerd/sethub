@@ -41,6 +41,14 @@ export function formatDate(input: string | Date | null | undefined, opts?: Intl.
   }).format(d);
 }
 
+/** Day-of-month and short month for date tiles, in the app's time zone. */
+export function dateParts(input: string | Date) {
+  const d = typeof input === "string" ? new Date(input) : input;
+  const parts = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: DATE_TZ }).formatToParts(d);
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
+  return { day: get("day"), month: get("month"), year: get("year") };
+}
+
 export function formatDateTime(input: string | Date | null | undefined) {
   return formatDate(input, { hour: "2-digit", minute: "2-digit", hour12: true });
 }

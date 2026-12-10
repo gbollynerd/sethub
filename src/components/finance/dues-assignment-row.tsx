@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { Avatar, Badge } from "@/components/ui";
+import { Avatar, Badge, PersonLink } from "@/components/ui";
 import { Alert, Spinner } from "@/components/forms";
 import { IconBell, IconCheck } from "@/components/icons";
 import { formatDate, money, relativeTime } from "@/lib/format";
@@ -110,9 +110,9 @@ export function DuesAssignmentRow({
     <li className="border-b border-[var(--color-line)] p-4 last:border-0">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2.5">
-          <Avatar name={assignment.name} src={assignment.avatar} size={30} />
+          <Avatar name={assignment.name} src={assignment.avatar} size={30} href={`/s/${setId}/people/${assignment.membershipId}`} />
           <div className="min-w-0">
-            <p className="truncate text-sm font-medium">{assignment.name}</p>
+            <PersonLink href={`/s/${setId}/people/${assignment.membershipId}`} className="block truncate text-sm font-medium">{assignment.name}</PersonLink>
             <p className="text-xs text-[var(--color-subtle)]">
               {money(assignment.amountPaid, currency)} of {money(assignment.amountDue, currency)}
               {assignment.dueDate ? ` · due ${formatDate(assignment.dueDate)}` : ""}

@@ -157,27 +157,27 @@ export function Avatar({
   src,
   size = 40,
   ring = false,
+  href,
 }: {
   name?: string | null;
   src?: string | null;
   size?: number;
   ring?: boolean;
+  /** When set, the avatar links to this profile. */
+  href?: string | null;
 }) {
   const color = tintFor(name ?? "sethub");
   const style = { width: size, height: size, fontSize: Math.max(11, size * 0.36) };
 
-  if (src) {
-    return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src={src}
-        alt={name ?? "Member"}
-        style={style}
-        className={`shrink-0 rounded-full object-cover ${ring ? "ring-2 ring-white" : ""}`}
-      />
-    );
-  }
-  return (
+  const face = src ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt={name ?? "Member"}
+      style={style}
+      className={`shrink-0 rounded-full object-cover ${ring ? "ring-2 ring-white" : ""}`}
+    />
+  ) : (
     <span
       style={{ ...style, backgroundColor: `${color}1f`, color }}
       className={`grid shrink-0 place-items-center rounded-full font-display font-semibold ${
@@ -187,6 +187,38 @@ export function Avatar({
       {initials(name)}
     </span>
   );
+
+  if (!href) return face;
+  return (
+    <Link href={href} aria-label={`${name ?? "Member"}'s profile`} className="shrink-0 rounded-full transition hover:opacity-85">
+      {face}
+    </Link>
+  );
+}
+
+/** A person's name that opens their profile. */
+export function PersonLink({
+  href,
+  children,
+  className = "",
+}: {
+  href?: string | null;
+  children: ReactNode;
+  className?: string;
+}) {
+  if (!href) return <span className={className}>{children}</span>;
+  return (
+    <Link href={href} className={`hover:underline ${className}`}>
+      {children}
+    </Link>
+  );
+}
+
+/** Profile URL from a membership id, or from a user id via the /people/u redirect. */
+export function profileHref(setId: string, ids: { membershipId?: string | null; userId?: string | null }) {
+  if (ids.membershipId) return `/s/${setId}/people/${ids.membershipId}`;
+  if (ids.userId) return `/s/${setId}/people/u/${ids.userId}`;
+  return null;
 }
 
 export function Progress({

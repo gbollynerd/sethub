@@ -5,6 +5,7 @@ import { Avatar, Badge, Card, EmptyState, Progress, SectionHeader, StatTile } fr
 import { IconHash, IconMegaphone, IconLock } from "@/components/icons";
 import { first } from "@/lib/rows";
 import { formatDate, formatTime, money, relativeTime } from "@/lib/format";
+import { dateParts } from "@/lib/format";
 
 export const metadata = { title: "Department" };
 export const dynamic = "force-dynamic";
@@ -204,9 +205,9 @@ export default async function DepartmentOverviewPage({
                     >
                       <div className="grid h-11 w-11 shrink-0 place-items-center rounded-[var(--radius-sm)] bg-[var(--color-brand-soft)] text-center">
                         <span className="font-display text-xs font-bold leading-none text-[var(--color-brand-deep)]">
-                          {formatDate(e.starts_at, { day: "numeric" })}
+                          {dateParts(e.starts_at).day}
                           <br />
-                          {formatDate(e.starts_at, { month: "short" }).replace(/\d|\s/g, "")}
+                          {dateParts(e.starts_at).month}
                         </span>
                       </div>
                       <div className="min-w-0 flex-1">

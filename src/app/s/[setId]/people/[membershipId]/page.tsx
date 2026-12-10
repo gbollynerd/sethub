@@ -98,6 +98,7 @@ export default async function MemberProfilePage({
       message: c.message as string,
       created_at: c.created_at as string,
       from: pr?.display_name ?? "A classmate",
+      fromId: c.sender_membership_id as string,
       mine: c.sender_membership_id === ws.membershipId,
     };
   });
@@ -202,7 +203,9 @@ export default async function MemberProfilePage({
               <li key={c.id} className="relative">
                 {c.mine || isSelf ? <RemoveCardButton cardId={c.id} mine={c.mine} /> : null}
                 <GreetingCard compact design={c.design} occasion={c.occasion} message={c.message} from={c.from} />
-                <p className="mt-1 px-1 text-[0.7rem] text-[var(--color-subtle)]">{relativeTime(c.created_at)}</p>
+                <p className="mt-1 px-1 text-[0.7rem] text-[var(--color-subtle)]">
+                  <Link href={`/s/${setId}/people/${c.fromId}`} className="font-semibold hover:underline">{c.from}</Link> · {relativeTime(c.created_at)}
+                </p>
               </li>
             ))}
           </ul>

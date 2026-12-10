@@ -4,11 +4,12 @@ import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Alert, Spinner } from "@/components/forms";
-import { Avatar, Badge } from "@/components/ui";
+import { Avatar, Badge, PersonLink } from "@/components/ui";
 import { IconCheck, IconClose, IconUserPlus } from "@/components/icons";
 
 export interface CandidateRow {
   id: string;
+  membershipId?: string;
   name: string;
   avatar: string | null;
   manifesto: string | null;
@@ -27,7 +28,9 @@ export function CandidateManager({
   positions,
   members,
   locked,
+  setId,
 }: {
+  setId: string;
   positions: PositionRow[];
   members: Array<{ id: string; name: string; avatar: string | null }>;
   locked: boolean;
@@ -123,9 +126,9 @@ export function CandidateManager({
               {p.candidates.map((c) => (
                 <li key={c.id} className="rounded-[var(--radius-md)] border border-[var(--color-line)] p-3.5">
                   <div className="flex flex-wrap items-center gap-3">
-                    <Avatar name={c.name} src={c.avatar} size={36} />
+                    <Avatar name={c.name} src={c.avatar} size={36} href={c.membershipId ? `/s/${setId}/people/${c.membershipId}` : null} />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold">{c.name}</p>
+                      <PersonLink href={c.membershipId ? `/s/${setId}/people/${c.membershipId}` : null} className="block truncate text-sm font-semibold">{c.name}</PersonLink>
                       <Badge tone={tone(c.status)}>{c.status}</Badge>
                     </div>
                     {!locked ? (

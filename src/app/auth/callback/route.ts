@@ -6,7 +6,7 @@ const OTP_TYPES = new Set(["email", "recovery", "invite", "magiclink", "signup",
 
 /**
  * Lands every auth round-trip: email confirmation links, password resets and
- * Google / Apple sign-in. Exchanges the code for a session, makes sure we know
+ * Google sign-in. Exchanges the code for a session, makes sure we know
  * the person's name, then forwards to a same-site `next` path.
  */
 export async function GET(request: NextRequest) {
@@ -38,7 +38,7 @@ export async function GET(request: NextRequest) {
 
   if (!ok) return NextResponse.redirect(`${origin}/login?error=link_expired`);
 
-  // Apple only shares a name the very first time (and sometimes not at all).
+  // Social sign-in may not give us a full name; ask once on /welcome.
   if (next !== "/reset-password") {
     const {
       data: { user },

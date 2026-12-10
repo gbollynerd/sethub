@@ -1,6 +1,28 @@
 "use client";
 
-import { createBrowserClient } from "@supabase/ssr";
+import { createBrowserClient, type CookieOptions } from "@supabase/ssr";
+import { REMEMBER_COOKIE, applyRemember, rememberFromCookie } from "@/lib/remember";
+
+function readCookies(): Array<{ name: string; value: string }> {
+  if (typeof document === "undefined" || !document.cookie) return [];
+  return document.cookie.split(/;\s*/).filter(Boolean).map((pair) => {
+    const i = pair.indexOf("=");
+    const name = i < 0 ? pair : pair.slice(0, i);
+    const raw = i < 0 ? "" : pair.slice(i + 1);
+    let value = raw;
+    try { value = decodeURIComponent(raw); } catch { /* keep raw */ }
+    return { name, value };
+  });
+}
+
+function writeCookie(name: string, value: string, options: CookieOptions = {}) {
+  let c = `${name}=${encodeURIComponent(value)}; Path=${options.path ?? "/"}; SameSite=${options.sameSite === "strict" ? "Strict" : options.sameSite === "none" ? "None" : "Lax"}`;
+  if (typeof options.maxAge === "number") c += `; Max-Age=${Math.floor(options.maxAge)}`;
+  if (options.expires) c += `; Expires=${new Date(options.expires).toUTCString()}`;
+  if (options.domain) c += `; Domain=${options.domain}`;
+  if (options.secure || window.location.protocol === "https:") c += "; Secure";
+  document.cookie = c;
+}
 
 type BrowserClient = ReturnType<typeof createBrowserClient>;
 
@@ -20,7 +42,17 @@ function realClient(): BrowserClient {
     );
   }
 
-  cached = createBrowserClient(url, key);
+  // Custom cookie I/O so "keep me signed in" also holds when the browser
+  // refreshes the session token (the library would otherwise re-stamp 400 days).
+  cached = createBrowserClient(url, key, {
+    cookies: {
+      getAll: () => readCookies(),
+      setAll: (toSet: Array<{ name: string; value: string; options?: CookieOptions }>) => {
+        const remember = rememberFromCookie(readCookies().find((c) => c.name === REMEMBER_COOKIE)?.value);
+        toSet.forEach(({ name, value, options }) => writeCookie(name, value, applyRemember(options, remember, value)));
+      },
+    },
+  });
   return cached;
 }
 

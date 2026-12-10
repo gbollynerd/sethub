@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { can, getWorkspace } from "@/lib/workspace";
+import { createClient } from "@/lib/supabase/server";
 import { Avatar, PageHeader } from "@/components/ui";
 import { Icon, IconChevron } from "@/components/icons";
+import { CookieSettingsLink } from "@/components/consent/cookie-banner";
 
 export const metadata = { title: "Settings" };
 export const dynamic = "force-dynamic";
@@ -58,6 +60,11 @@ export default async function SettingsHub({ params }: { params: Promise<{ setId:
   ];
 
   const verified = ws.set.status === "verified";
+  const supabase = await createClient();
+  const { data: isPlatformAdmin } = await supabase.rpc("am_platform_admin");
+  const sethubAdmin: Row[] = isPlatformAdmin
+    ? [{ href: "/platform", icon: "shield", title: "SetHub admin · Verify sets", hint: "Verify any set, review requests, reports and claims" }]
+    : [];
   const trust: Row[] = [
     ws.isOwner
       ? { href: `${base}/settings/verification`, icon: "shield", title: "Verification", hint: verified ? "Verified by SetHub" : "Not verified yet — dues and fundraising are locked" }
@@ -90,6 +97,7 @@ export default async function SettingsHub({ params }: { params: Promise<{ setId:
       <Group title="You" rows={you} />
       <Group title="Manage this set" rows={admin} />
       <Group title="Trust & safety" rows={trust} />
+      <Group title="SetHub admin" rows={sethubAdmin} />
 
       <section className="mb-6">
         <p className="t-eyebrow mb-2 px-1">SetHub</p>
@@ -102,6 +110,18 @@ export default async function SettingsHub({ params }: { params: Promise<{ setId:
               <span className="min-w-0 flex-1 text-sm font-semibold">Switch community</span>
               <IconChevron size={16} className="text-[var(--color-subtle)]" />
             </Link>
+          </li>
+          <li>
+            <CookieSettingsLink className="flex w-full items-center gap-3.5 px-4 py-3.5 text-left transition hover:bg-[var(--color-surface-2)]">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[var(--radius-sm)] bg-[var(--color-surface-2)] text-[var(--color-muted)]">
+                <Icon name="lock" size={18} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-semibold">Cookie settings</span>
+                <span className="block text-xs text-[var(--color-muted)]">What SetHub stores on this device</span>
+              </span>
+              <IconChevron size={16} className="text-[var(--color-subtle)]" />
+            </CookieSettingsLink>
           </li>
         </ul>
       </section>

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { signIn, type AuthState } from "../actions";
@@ -27,6 +27,7 @@ function LoginForm() {
   const next = safeNext(params.get("next"));
   const urlError = URL_ERRORS[params.get("error") ?? ""];
   const [state, action] = useActionState<AuthState, FormData>(signIn, {});
+  const [remember, setRemember] = useState(true);
 
   return (
     <div className="animate-rise">
@@ -36,7 +37,7 @@ function LoginForm() {
       </p>
 
       <div className="mt-8">
-        <SocialButtons next={next} mode="signin" />
+        <SocialButtons next={next} mode="signin" remember={remember} />
       </div>
 
       <form action={action} className="mt-4 space-y-4" noValidate={false}>
@@ -47,7 +48,19 @@ function LoginForm() {
         <Field label="Email address" name="email" type="email" required maxLength={254} autoComplete="email" placeholder="you@example.com" defaultValue={state.values?.email} />
         <Field label="Password" name="password" type="password" required autoComplete="current-password" placeholder="••••••••" />
 
-        <div className="flex justify-end">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <label className="flex cursor-pointer items-start gap-2.5 text-sm">
+            <input
+              type="checkbox" name="remember" checked={remember}
+              onChange={(e) => setRemember(e.target.checked)}
+              className="mt-0.5 h-4 w-4 accent-[var(--color-brand)]"
+              aria-describedby="remember-hint"
+            />
+            <span>
+              Keep me signed in on this device
+              <span id="remember-hint" className="block text-xs text-[var(--color-subtle)]">Untick on a shared or public computer.</span>
+            </span>
+          </label>
           <Link href="/forgot-password" className="text-sm font-semibold text-[var(--color-brand-dark)] hover:text-[var(--color-brand-deep)]">
             Forgot password?
           </Link>

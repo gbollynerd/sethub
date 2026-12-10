@@ -89,7 +89,7 @@ export function VouchControl({ setId, state }: { setId: string; state: Verificat
   return (
     <div className="space-y-3">
       <p className="text-sm text-[var(--color-muted)]">
-        Were you in this class, and do you recognise <strong className="text-[var(--color-ink)]">{state.owner_name ?? "the organiser"}</strong> as someone entitled to run it? Your vouch helps SetHub verify the set.
+        Were you in this class, and do you recognise <strong className="text-[var(--color-ink)]">{state.owner_name ?? "the organiser"}</strong> as someone entitled to run it? Your vouch is optional, but it helps SetHub verify the set.
       </p>
       <input className="field" maxLength={280} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Optional — e.g. “She was our class captain in SS3”" />
       <button type="button" onClick={() => act(true)} disabled={pending} className="btn btn-soft btn-sm">

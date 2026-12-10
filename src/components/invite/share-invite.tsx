@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { IconCheck, IconClose, IconCopy, IconUserPlus, IconWhatsapp } from "@/components/icons";
 import { Portal, useModal } from "@/components/portal";
+import { prefLocal } from "@/lib/consent";
 
 export interface ShareInviteData {
   token: string;
@@ -148,7 +149,7 @@ export function InvitePrompt({
   useEffect(() => {
     if (!invite.prompt_on_login || !signInKey) return;
     try {
-      if (window.localStorage.getItem(storageKey) === signInKey) return;
+      if (prefLocal.get(storageKey) === signInKey) return;
     } catch {
       /* storage unavailable: still show once this page view */
     }
@@ -158,7 +159,7 @@ export function InvitePrompt({
 
   const close = () => {
     try {
-      window.localStorage.setItem(storageKey, signInKey);
+      prefLocal.set(storageKey, signInKey);
     } catch {
       /* ignore */
     }

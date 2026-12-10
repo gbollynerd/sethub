@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand";
+import { CookieSettingsLink } from "@/components/consent/cookie-banner";
 
 const links = [
   ["Why SetHub", "/why-sethub"],
@@ -32,6 +33,8 @@ export default function OuterLayout({ children }: { children: React.ReactNode })
           <div><Logo href="/" /><p className="mt-2 max-w-md text-sm text-[var(--color-muted)]">SetHub helps school sets run membership, money, events, elections and shared memory with continuity.</p></div>
           <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-[var(--color-muted)]">
             {links.map(([label, href]) => <Link key={href} href={href} className="hover:text-[var(--color-ink)]">{label}</Link>)}
+            <Link href="/cookies" className="hover:text-[var(--color-ink)]">Cookie policy</Link>
+            <CookieSettingsLink className="hover:text-[var(--color-ink)]" />
           </div>
         </div>
       </footer>

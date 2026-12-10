@@ -6,7 +6,7 @@ import { WelcomeForm } from "./welcome-form";
 export const metadata = { title: "Welcome" };
 export const dynamic = "force-dynamic";
 
-/** Shown once after a Google / Apple sign-up when we don't yet have a full name. */
+/** Shown once after a Google sign-up when we don't yet have a full name. */
 export default async function WelcomePage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const { next: rawNext } = await searchParams;
   const next = safeNext(rawNext, "/onboarding");

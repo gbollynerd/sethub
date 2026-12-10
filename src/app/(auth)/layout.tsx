@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand";
+import { CookieSettingsLink } from "@/components/consent/cookie-banner";
 
 const PROOF = [
   { k: "One account", v: "Belong to your secondary school, university and every other set." },
@@ -17,7 +18,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </div>
         <p className="text-center text-xs text-[var(--color-subtle)] lg:text-left">
           © {new Date().getFullYear()} SetHub ·{" "}
-          <Link href="/" className="hover:text-[var(--color-ink)]">Back to home</Link>
+          <Link href="/" className="hover:text-[var(--color-ink)]">Back to home</Link> ·{" "}
+          <Link href="/cookies" className="hover:text-[var(--color-ink)]">Cookies</Link> ·{" "}
+          <CookieSettingsLink className="hover:text-[var(--color-ink)]" />
         </p>
       </div>
 

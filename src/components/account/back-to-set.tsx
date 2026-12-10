@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { prefSession } from "@/lib/consent";
 
 const KEY = "sethub-settings-return";
 
@@ -15,8 +16,8 @@ export function BackToSet() {
     const from = params.get("from");
     const safe = from && /^\/s\/[0-9a-f-]{36}(\/[\w/-]*)?$/i.test(from) ? from : null;
     try {
-      if (safe) window.sessionStorage.setItem(KEY, safe);
-      setHref(safe ?? window.sessionStorage.getItem(KEY));
+      if (safe) prefSession.set(KEY, safe);
+      setHref(safe ?? prefSession.get(KEY));
     } catch {
       setHref(safe);
     }

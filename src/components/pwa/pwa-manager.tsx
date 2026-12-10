@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { LogoMark } from "@/components/brand";
 import { IconBell, IconClose, IconDownload } from "@/components/icons";
 import { isIos, isStandalone, notificationsSupported } from "@/lib/pwa";
+import { prefLocal } from "@/lib/consent";
 
 type BIPEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 
@@ -13,7 +14,7 @@ const WEEK = 7 * 24 * 3600 * 1000;
 
 function recentlyDismissed(key: string) {
   try {
-    const at = Number(window.localStorage.getItem(key) ?? 0);
+    const at = Number(prefLocal.get(key) ?? 0);
     return Date.now() - at < WEEK;
   } catch {
     return false;
@@ -21,7 +22,7 @@ function recentlyDismissed(key: string) {
 }
 function remember(key: string) {
   try {
-    window.localStorage.setItem(key, String(Date.now()));
+    prefLocal.set(key, String(Date.now()));
   } catch {
     /* storage can be unavailable */
   }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo, LogoMark } from "@/components/brand";
 import { Reveal, CountUp } from "@/components/reveal";
+import { CookieSettingsLink } from "@/components/consent/cookie-banner";
 import {
   IconArrow, IconChat, IconCommunity, IconDepartment, IconFinance,
   IconPeople, IconProject, IconResources, IconVote, IconWhatsapp, IconCalendar, IconShield,
@@ -336,6 +337,8 @@ export default function LandingPage() {
             <Link href="/why-sethub" className="hover:text-[var(--color-ink)]">Why SetHub</Link>
             <Link href="/who-is-sethub-for" className="hover:text-[var(--color-ink)]">Who it&apos;s for</Link>
             <Link href="/about" className="hover:text-[var(--color-ink)]">About</Link>
+            <Link href="/cookies" className="hover:text-[var(--color-ink)]">Cookies</Link>
+            <CookieSettingsLink className="hover:text-[var(--color-ink)]" />
             <Link href="/faqs" className="hover:text-[var(--color-ink)]">FAQs</Link>
             <Link href="/talk-to-sales" className="hover:text-[var(--color-ink)]">Talk to sales</Link>
             <Link href="/login" className="hover:text-[var(--color-ink)]">Sign in</Link>

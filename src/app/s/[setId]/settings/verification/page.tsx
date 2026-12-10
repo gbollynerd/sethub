@@ -26,7 +26,6 @@ export default async function VerificationPage({ params }: { params: Promise<{ s
   const isManager = ws.isOwner || can(ws, "settings.manage");
   const meta = STATUS[state.status];
   const vouches = state.vouches ?? 0;
-  const suggested = state.vouches_suggested ?? 5;
 
   return (
     <div className="mx-auto max-w-[44rem] space-y-6">
@@ -54,16 +53,14 @@ export default async function VerificationPage({ params }: { params: Promise<{ s
               <li>• Chat, events, profiles and polls work as normal.</li>
               <li>• <strong className="text-[var(--color-ink)]">Dues and fundraising stay locked</strong> until SetHub verifies the set.</li>
               <li>• Members see an “Unverified” label, and anyone can report or claim the set.</li>
+              <li>• A SetHub admin verifies the set — usually after the owner requests it below.</li>
             </ul>
-            <div className="mt-5">
-              <div className="flex items-center justify-between text-xs text-[var(--color-muted)]">
-                <span>Classmates who&apos;ve vouched</span>
-                <span>{vouches} of {suggested} suggested</span>
-              </div>
-              <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[var(--color-surface-2)]">
-                <div className="h-full rounded-full bg-[var(--color-brand)]" style={{ width: `${Math.min(100, (vouches / suggested) * 100)}%` }} />
-              </div>
-            </div>
+            <p className="mt-4 text-sm text-[var(--color-muted)]">
+              {vouches === 0
+                ? "No classmates have vouched yet."
+                : `${vouches} classmate${vouches === 1 ? " has" : "s have"} vouched for this set.`}{" "}
+              Vouches are optional supporting evidence — SetHub can verify without them.
+            </p>
           </>
         ) : null}
 
@@ -87,7 +84,7 @@ export default async function VerificationPage({ params }: { params: Promise<{ s
           />
           <RequestVerificationForm setId={setId} state={state} />
           <p className="mt-4 text-xs text-[var(--color-subtle)]">
-            Tip: ask a few classmates to open Settings → Verification and vouch for the set. It speeds things up.
+            Optional: classmates can vouch for you under Settings → Verification. It helps, but isn&apos;t required.
           </p>
         </Card>
       ) : null}

@@ -478,12 +478,6 @@ export const IconGoogle = ({ size = 18, ...rest }: IconProps) => (
   </svg>
 );
 
-export const IconApple = ({ size = 18, ...rest }: IconProps) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" {...rest}>
-    <path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9a4.8 4.8 0 0 0-3.8-2c-1.6-.2-3.1.9-3.9.9s-2.1-.9-3.4-.9a5 5 0 0 0-4.3 2.6c-1.8 3.2-.5 7.9 1.3 10.5.9 1.3 1.9 2.7 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.4.8c1.4 0 2.3-1.3 3.1-2.6a11 11 0 0 0 1.4-2.9 4.5 4.5 0 0 1-2.5-4.3ZM13.9 4.9a4.4 4.4 0 0 0 1-3.2 4.5 4.5 0 0 0-2.9 1.5 4.2 4.2 0 0 0-1 3.1 3.7 3.7 0 0 0 2.9-1.4Z" />
-  </svg>
-);
-
 /** Icon lookup used by the sidebar and by DB-driven records (calendar icons). */
 export const ICONS = {
   dashboard: IconDashboard,

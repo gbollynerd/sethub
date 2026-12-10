@@ -9,6 +9,7 @@ import { navigation } from "@/lib/nav";
 import { ShareInviteButton, type ShareInviteData } from "@/components/invite/share-invite";
 import type { Community, SetDepartment } from "@/lib/types";
 import { Logo, LogoMark } from "@/components/brand";
+import { prefLocal } from "@/lib/consent";
 
 interface Props {
   setId: string;
@@ -27,13 +28,13 @@ export function Sidebar(props: Props) {
   const [collapsed, setCollapsed] = useState(false);
 
   useEffect(() => {
-    setCollapsed(window.localStorage.getItem("sethub-sidebar-collapsed") === "true");
+    setCollapsed(prefLocal.get("sethub-sidebar-collapsed") === "true");
   }, []);
 
   function toggleCollapsed() {
     setCollapsed((value) => {
       const next = !value;
-      window.localStorage.setItem("sethub-sidebar-collapsed", String(next));
+      prefLocal.set("sethub-sidebar-collapsed", String(next));
       return next;
     });
   }

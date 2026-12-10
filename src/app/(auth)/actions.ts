@@ -2,8 +2,9 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
+import { REMEMBER_COOKIE, REMEMBER_MAX_AGE } from "@/lib/remember";
 import { safeInviteToken, safeNext } from "@/lib/safe-redirect";
 import { isEmail, isPersonName, normalisePhone, passwordProblem } from "@/lib/validate";
 
@@ -12,6 +13,18 @@ export interface AuthState {
   message?: string;
   /** Echoed back so a failed submit doesn't wipe what the person typed. */
   values?: Record<string, string>;
+}
+
+/** Records the device's "keep me signed in" choice (strictly necessary cookie). */
+async function setRemember(remember: boolean) {
+  const store = await cookies();
+  store.set(REMEMBER_COOKIE, remember ? "1" : "0", {
+    path: "/",
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    httpOnly: false, // the browser client reads it when refreshing tokens
+    maxAge: REMEMBER_MAX_AGE,
+  });
 }
 
 async function siteUrl() {
@@ -28,11 +41,13 @@ export async function signIn(_prev: AuthState, formData: FormData): Promise<Auth
   const password = String(formData.get("password") ?? "");
   const next = safeNext(String(formData.get("next") ?? ""));
 
-  const values = { email };
+  const remember = formData.get("remember") === "on";
+  const values = { email, remember: remember ? "on" : "off" };
   if (!email || !password) return { error: "Enter your email address and password.", values };
   if (!isEmail(email)) return { error: "That doesn't look like an email address.", values };
 
-  const supabase = await createClient();
+  await setRemember(remember);
+  const supabase = await createClient({ remember });
   const { error } = await supabase.auth.signInWithPassword({ email, password });
 
   if (error) {
@@ -66,7 +81,8 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
   const pwProblem = passwordProblem(password);
   if (pwProblem) return { error: pwProblem, values };
 
-  const supabase = await createClient();
+  await setRemember(true);
+  const supabase = await createClient({ remember: true });
   const base = await siteUrl();
 
   const { error } = await supabase.auth.signUp({
@@ -152,7 +168,7 @@ export async function signOut() {
   redirect("/login");
 }
 
-/** Fills in the name (and optionally phone) after a Google/Apple sign-up. */
+/** Fills in the name (and optionally phone) after a Google sign-up. */
 export async function completeProfile(_prev: AuthState, formData: FormData): Promise<AuthState> {
   const firstName = String(formData.get("first_name") ?? "").trim().replace(/\s+/g, " ");
   const lastName = String(formData.get("last_name") ?? "").trim().replace(/\s+/g, " ");

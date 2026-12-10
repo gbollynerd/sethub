@@ -15,9 +15,10 @@ export interface NavSection {
   items: NavItem[];
 }
 
-export function navigation(setId: string): NavSection[] {
+export function navigation(setId: string, opts: { departments?: boolean } = {}): NavSection[] {
   const base = `/s/${setId}`;
-  return [
+  const showDepartments = opts.departments ?? true;
+  const sections: NavSection[] = [
     {
       items: [
         { label: "Dashboard", href: base, icon: "dashboard" },
@@ -95,6 +96,8 @@ export function navigation(setId: string): NavSection[] {
             { label: "EXCO", href: `${base}/admin/exco` },
             { label: "Roles & permissions", href: `${base}/admin/roles` },
             { label: "Invites", href: `${base}/admin/invites` },
+            { label: "Moderation", href: `${base}/admin/moderation` },
+            { label: "Automations", href: `${base}/admin/automations` },
             { label: "Integrations", href: `${base}/admin/integrations` },
             { label: "Audit log", href: `${base}/admin/audit` },
           ],
@@ -103,6 +106,11 @@ export function navigation(setId: string): NavSection[] {
       ],
     },
   ];
+  // Sets that don't use departments shouldn't see the menu item at all.
+  return sections.map((sec) => ({
+    ...sec,
+    items: sec.items.filter((i) => showDepartments || !i.href.endsWith("/departments")),
+  }));
 }
 
 export function departmentNavigation(setId: string, departmentId: string) {

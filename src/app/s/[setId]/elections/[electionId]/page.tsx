@@ -5,6 +5,8 @@ import { can, getWorkspace } from "@/lib/workspace";
 import { Avatar, Badge, Card, EmptyState, Progress, SectionHeader } from "@/components/ui";
 import { IconClock, IconLock, IconShield, IconVote } from "@/components/icons";
 import { BallotBox } from "@/components/elections/ballot-box";
+import { ElectionControls } from "@/components/elections/election-controls";
+import { NominateSelf } from "@/components/elections/nominate-self";
 import { first } from "@/lib/rows";
 import { countdown, formatDate, num, pct } from "@/lib/format";
 
@@ -81,6 +83,20 @@ export default async function ElectionPage({
       .sort((a, b) => b.votes - a.votes),
   }));
 
+  const allCandidates = (positions ?? []).flatMap((p) =>
+    ((p.election_candidates ?? []) as Array<Record<string, unknown>>).map((c) => ({
+      id: c.id as string,
+      membershipId: c.membership_id as string,
+      status: c.status as string,
+      positionTitle: p.title as string,
+    })),
+  );
+  const approvedCount = allCandidates.filter((c) => c.status === "approved").length;
+  const pendingCount = allCandidates.filter((c) => c.status === "pending").length;
+  const myNominations = allCandidates
+    .filter((c) => c.membershipId === ws.membershipId)
+    .map((c) => ({ candidateId: c.id, positionTitle: c.positionTitle, status: c.status }));
+
   const turnoutPct = election.eligible_count > 0 ? (election.turnout / election.eligible_count) * 100 : 0;
 
   return (
@@ -156,6 +172,24 @@ export default async function ElectionPage({
           {election.eligibility_note ? ` — ${election.eligibility_note}` : ""}
         </p>
       </header>
+
+      {canManage ? (
+        <ElectionControls
+          setId={setId}
+          electionId={electionId}
+          stage={election.stage}
+          approvedCount={approvedCount}
+          pendingCount={pendingCount}
+          canPublish={can(ws, "elections.publish") || canManage}
+        />
+      ) : null}
+
+      {election.stage === "nominations" && (positions ?? []).length ? (
+        <NominateSelf
+          positions={(positions ?? []).map((p) => ({ id: p.id as string, title: p.title as string }))}
+          mine={myNominations}
+        />
+      ) : null}
 
       {myBallot ? (
         <Card className="mt-5 border-[var(--color-positive)]/35 bg-[var(--color-positive-soft)]">

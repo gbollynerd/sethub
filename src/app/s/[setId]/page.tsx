@@ -5,6 +5,9 @@ import { Avatar, Badge, Card, Donut, EmptyState, Progress, SectionHeader, StatTi
 import { Icon, IconArrow, IconDepartment, IconMegaphone, IconSparkle } from "@/components/icons";
 import { compactMoney, formatDate, formatTime, greeting, money, num, relativeTime } from "@/lib/format";
 import type { DashboardData } from "@/lib/types";
+import { ProfileProgress, type ProfileStep } from "@/components/dashboard/profile-progress";
+import { CelebrationsCard, type BirthdayRow } from "@/components/dashboard/celebrations-card";
+import { daysUntil, readSettings } from "@/lib/set-settings";
 
 export const metadata = { title: "Dashboard" };
 
@@ -20,14 +23,54 @@ export default async function DashboardPage({
   const ws = await getWorkspace(setId);
   const supabase = await createClient();
 
-  const [{ data: dashboardRaw }, { data: myDepartments }] = await Promise.all([
+  const [{ data: dashboardRaw }, { data: myDepartments }, { data: me }, { data: myMembership }, { data: setRow }] = await Promise.all([
     supabase.rpc("set_dashboard", { p_set_id: setId, p_department_id: ws.primaryDepartmentId }),
     supabase
       .from("department_memberships")
       .select("department_id, role, set_departments(id, name, color, member_count)")
       .eq("membership_id", ws.membershipId)
       .eq("status", "active"),
+    supabase
+      .from("profiles")
+      .select("avatar_url, date_of_birth, profession, employer, city")
+      .eq("id", ws.userId)
+      .maybeSingle(),
+    supabase
+      .from("set_memberships")
+      .select("nickname, house_id, hostel_id, class_arm, course")
+      .eq("id", ws.membershipId)
+      .maybeSingle(),
+    supabase.from("sets").select("settings").eq("id", setId).maybeSingle(),
   ]);
+
+  const settings = readSettings(setRow?.settings);
+
+  // Birthday shout-outs: the first visit of the day notifies the set (idempotent).
+  if (settings.automations.birthdayShoutouts) {
+    await supabase.rpc("celebrate_birthdays_today", { p_set: setId }).then(() => undefined, () => undefined);
+  }
+  const { data: bdays } = await supabase.rpc("set_birthdays", { p_set: setId, p_days: 7 });
+  const birthdays = ((bdays ?? []) as BirthdayRow[]).slice(0, 8);
+  const setDates = settings.automations.celebrationReminders
+    ? settings.celebrations
+        .map((c) => ({ ...c, days: daysUntil(c.month, c.day) }))
+        .filter((c) => c.days <= 30)
+        .sort((a, b) => a.days - b.days)
+    : [];
+
+  const inst = ws.set.institution;
+  const profileHref = "/account";
+  const setProfileHref = `/s/${setId}/settings/profile`;
+  const steps: ProfileStep[] = [
+    { key: "photo", label: "Add a photo", done: Boolean(me?.avatar_url), href: profileHref },
+    { key: "birthday", label: "Add your birthday", done: Boolean(me?.date_of_birth), href: profileHref },
+    { key: "work", label: "What you do now", done: Boolean(me?.profession || me?.employer), href: profileHref },
+    { key: "city", label: "Where you live", done: Boolean(me?.city), href: profileHref },
+    { key: "nickname", label: "School nickname", done: Boolean(myMembership?.nickname), href: setProfileHref },
+    { key: "class", label: inst.type === "university" ? "Your course" : "Your class", done: Boolean(myMembership?.class_arm || myMembership?.course), href: setProfileHref },
+    ...(inst.has_houses ? [{ key: "house", label: "Your house", done: Boolean(myMembership?.house_id), href: setProfileHref }] : []),
+    ...(inst.has_hostels ? [{ key: "hostel", label: "Your hostel", done: Boolean(myMembership?.hostel_id), href: setProfileHref }] : []),
+  ];
 
   const d = (dashboardRaw ?? {}) as Partial<DashboardData>;
   const admin = isAdmin(ws);
@@ -87,6 +130,8 @@ export default async function DashboardPage({
           ) : null}
         </div>
       </header>
+
+      <ProfileProgress steps={steps} />
 
       {/* Stat row */}
       <div className="stat-grid stagger grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
@@ -334,6 +379,8 @@ export default async function DashboardPage({
               </ul>
             </Card>
           ) : null}
+
+          <CelebrationsCard setId={setId} birthdays={birthdays} dates={setDates} myMembershipId={ws.membershipId} />
 
           {/* Money snapshot — desktop/tablet only; phones get the stat tile */}
           {canSeeMoney ? (

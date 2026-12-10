@@ -10,11 +10,11 @@ import { navigation } from "@/lib/nav";
  * Manage set) get a swipeable tab strip under the top bar — the same sub-nav
  * the desktop sidebar shows as nested links.
  */
-export function SectionTabs({ setId, canAdminister }: { setId: string; canAdminister: boolean }) {
+export function SectionTabs({ setId, canAdminister, departmentsEnabled = true }: { setId: string; canAdminister: boolean; departmentsEnabled?: boolean }) {
   const pathname = usePathname();
   const stripRef = useRef<HTMLDivElement>(null);
 
-  const items = navigation(setId)
+  const items = navigation(setId, { departments: departmentsEnabled })
     .filter((s) => s.title !== "Administration" || canAdminister)
     .flatMap((s) => s.items)
     .filter((i) => i.children?.length);

@@ -10,6 +10,7 @@ import {
   IconHash, IconLock, IconMegaphone, IconPin, IconSend, IconUpload, IconChevron, IconClose, IconPeople,
 } from "@/components/icons";
 import { formatDate, formatTime, relativeTime } from "@/lib/format";
+import { ReportDialog } from "@/components/moderation/report-dialog";
 
 interface Message {
   id: string;
@@ -317,7 +318,10 @@ export function ChannelView({
       .eq("id", m.id);
   };
 
+  const [reportFor, setReportFor] = useState<Message | null>(null);
+
   const remove = async (m: Message) => {
+    if (!window.confirm(m.author_id === userId ? "Delete this message?" : "Remove this message for everyone? This can't be undone.")) return;
     await supabase.from("messages").delete().eq("id", m.id);
     setMessages((prev) => prev.filter((x) => x.id !== m.id));
   };
@@ -344,6 +348,15 @@ export function ChannelView({
 
   return (
     <div className="flex min-h-0 flex-1">
+      {reportFor ? (
+        <ReportDialog
+          setId={setId}
+          targetType="message"
+          targetId={reportFor.id}
+          targetLabel={`Message: “${(reportFor.body ?? "").slice(0, 60)}${(reportFor.body ?? "").length > 60 ? "…" : ""}”`}
+          onClose={() => setReportFor(null)}
+        />
+      ) : null}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Header */}
         <header className="flex items-center gap-2 border-b border-[var(--color-line)] px-3 py-3 sm:gap-3 sm:px-6">
@@ -482,6 +495,15 @@ export function ChannelView({
                             aria-label={m.is_pinned ? "Unpin" : "Pin"}
                           >
                             <IconPin size={14} />
+                          </button>
+                        ) : null}
+                        {!mine ? (
+                          <button
+                            onClick={() => setReportFor(m)}
+                            className="rounded-full px-1.5 py-0.5 text-[0.7rem] font-semibold text-[var(--color-subtle)] transition hover:bg-[var(--color-surface-2)] hover:text-[var(--color-ink)]"
+                            aria-label="Report message"
+                          >
+                            Report
                           </button>
                         ) : null}
                         {mine || canModerate ? (

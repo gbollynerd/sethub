@@ -9,6 +9,7 @@ import { LiveSearch } from "@/components/filters";
 import { first } from "@/lib/rows";
 import { formatDate, titleCase } from "@/lib/format";
 import { ConfirmSubmit } from "@/components/forms";
+import { fillTemplate, readSettings } from "@/lib/set-settings";
 
 export const metadata = { title: "Manage members" };
 export const dynamic = "force-dynamic";
@@ -71,7 +72,7 @@ export default async function AdminMembersPage({
 
     const { data: target } = await supabase
       .from("set_memberships")
-      .select("user_id")
+      .select("user_id, status, profiles!set_memberships_user_id_fkey ( display_name, first_name )")
       .eq("id", membershipId)
       .eq("set_id", setId)
       .maybeSingle();
@@ -91,6 +92,40 @@ export default async function AdminMembersPage({
       .eq("set_id", setId);
 
     if (error) return;
+
+    // Automation: welcome newly approved members in the main channel.
+    if (next === "active" && target.status === "pending") {
+      const { data: setRow } = await supabase.from("sets").select("settings").eq("id", setId).maybeSingle();
+      const settings = readSettings(setRow?.settings);
+      if (settings.automations.welcomeNewMembers) {
+        const tpl = settings.templates.find((t) => t.id === settings.automations.welcomeTemplateId) ?? settings.templates.find((t) => t.kind === "welcome");
+        const { data: channel } = await supabase
+          .from("channels")
+          .select("id")
+          .eq("set_id", setId)
+          .is("department_id", null)
+          .is("archived_at", null)
+          .order("is_default", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        const prof = (Array.isArray(target.profiles) ? target.profiles[0] : target.profiles) as { display_name: string | null; first_name: string | null } | null;
+        if (tpl && channel) {
+          const body = fillTemplate(tpl.body, {
+            name: prof?.display_name ?? "our newest member",
+            first: prof?.first_name ?? prof?.display_name ?? "friend",
+            set: `${workspace.set.institution.short_name ?? workspace.set.institution.name} ${workspace.set.name}`,
+          });
+          await supabase.from("messages").insert({
+            channel_id: channel.id,
+            membership_id: workspace.membershipId,
+            author_id: workspace.userId,
+            body,
+            body_plain: body,
+            kind: "text",
+          });
+        }
+      }
+    }
 
     await supabase.rpc("log_audit", {
       p_set: setId,

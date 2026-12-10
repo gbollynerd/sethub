@@ -31,6 +31,12 @@ export const metadata: Metadata = {
   description:
     "SetHub is a digital alumni workspace. One account, many school communities — each set runs its own private space for people, chat, events, elections, projects and transparent finances.",
   applicationName: "SetHub",
+  icons: {
+    icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
+  },
+  appleWebApp: { capable: true, title: "SetHub", statusBarStyle: "default" },
+  formatDetection: { telephone: false },
   keywords: [
     "alumni association", "old students association", "class set",
     "alumni platform Nigeria", "school reunion", "alumni dues",

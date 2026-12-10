@@ -5,7 +5,11 @@ import { can, getWorkspace } from "@/lib/workspace";
 import { Avatar, Badge, Card, EmptyState, SectionHeader } from "@/components/ui";
 import { IconBriefcase, IconGlobe, IconLink, IconPin, IconTrophy } from "@/components/icons";
 import { first } from "@/lib/rows";
-import { formatDate, titleCase } from "@/lib/format";
+import { formatDate, relativeTime, titleCase } from "@/lib/format";
+import { CardStudio } from "@/components/celebrations/card-studio";
+import { GreetingCard } from "@/components/celebrations/greeting-card";
+import { RemoveCardButton } from "@/components/celebrations/remove-card-button";
+import type { BirthdayRow } from "@/components/dashboard/celebrations-card";
 
 export const metadata = { title: "Member profile" };
 
@@ -48,7 +52,7 @@ export default async function MemberProfilePage({
   const house = first(m.institution_houses) as { name: string; color: string | null } | null;
   const hostel = first(m.institution_hostels) as { name: string } | null;
 
-  const [{ data: businesses }, { data: roles }, { data: groups }] = await Promise.all([
+  const [{ data: businesses }, { data: roles }, { data: groups }, { data: bdays }, { data: cards }] = await Promise.all([
     supabase
       .from("businesses")
       .select("id, name, category, description, logo_url, website, phone, whatsapp, city, state")
@@ -64,7 +68,41 @@ export default async function MemberProfilePage({
       .select("role, groups ( id, name )")
       .eq("membership_id", membershipId)
       .eq("status", "active"),
+    supabase.rpc("set_birthdays", { p_set: setId, p_days: 366 }),
+    supabase
+      .from("greeting_cards")
+      .select("id, occasion, design, message, created_at, sender_membership_id, set_memberships!greeting_cards_sender_membership_id_fkey ( id, profiles!set_memberships_user_id_fkey ( display_name ) )")
+      .eq("recipient_membership_id", membershipId)
+      .order("created_at", { ascending: false })
+      .limit(60),
   ]);
+
+  // Birthday status: today, or later this calendar month with a countdown.
+  const bday = ((bdays ?? []) as BirthdayRow[]).find((b) => b.membership_id === membershipId) ?? null;
+  const thisMonth = new Date(new Date().toLocaleString("en-US", { timeZone: "Africa/Lagos" })).getMonth() + 1;
+  const birthdayStatus = bday
+    ? bday.is_today
+      ? "Birthday today 🎉"
+      : bday.birth_month === thisMonth && bday.days_until <= 31
+        ? `Birthday in ${bday.days_until} day${bday.days_until === 1 ? "" : "s"} 🎂`
+        : null
+    : null;
+
+  const wall = ((cards ?? []) as Array<Record<string, unknown>>).map((c) => {
+    const sm = first(c.set_memberships as unknown as { id: string; profiles: unknown }) as { id: string; profiles: unknown } | null;
+    const pr = first(sm?.profiles as { display_name: string | null }) as { display_name: string | null } | null;
+    return {
+      id: c.id as string,
+      occasion: c.occasion as string,
+      design: c.design as string,
+      message: c.message as string,
+      created_at: c.created_at as string,
+      from: pr?.display_name ?? "A classmate",
+      mine: c.sender_membership_id === ws.membershipId,
+    };
+  });
+  const thisYear = new Date().getFullYear();
+  const birthdaySigners = wall.filter((c) => c.occasion === "birthday" && new Date(c.created_at).getFullYear() === thisYear).length;
 
   const isSelf = m.user_id === ws.userId;
   const showStudentId = can(ws, "members.view_student_id") || isSelf;
@@ -88,6 +126,11 @@ export default async function MemberProfilePage({
           <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0">
               <h1 className="t-h2 leading-tight">{p?.display_name ?? "Member"}</h1>
+              {birthdayStatus ? (
+                <span className={`mt-2 inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${bday?.is_today ? "celebrate-banner" : "bg-[var(--color-caution-soft)] text-[var(--color-ink-2)]"}`}>
+                  {birthdayStatus}
+                </span>
+              ) : null}
               <p className="mt-1 text-[var(--color-muted)]">
                 {m.nickname ? `“${m.nickname}” · ` : ""}
                 {p?.profession ?? m.course ?? "Member of this set"}
@@ -95,7 +138,20 @@ export default async function MemberProfilePage({
             </div>
             {isSelf ? (
               <Link href={`/s/${setId}/settings/profile`} className="btn btn-ghost btn-sm shrink-0">Edit my set profile</Link>
-            ) : null}
+            ) : (
+              <div className="shrink-0">
+                <CardStudio
+                  setId={setId}
+                  recipientMembershipId={membershipId}
+                  myMembershipId={ws.membershipId}
+                  recipientName={p?.display_name ?? "your classmate"}
+                  myName={ws.profile.display_name ?? "A classmate"}
+                  setLabel={`${ws.set.institution.short_name ?? ws.set.institution.name} ${ws.set.name}`}
+                  defaultOccasion={bday && bday.days_until <= 7 ? "birthday" : "congratulations"}
+                  buttonLabel={bday?.is_today ? "Sign the birthday card" : "Send a card"}
+                />
+              </div>
+            )}
           </div>
 
           {membershipDetails.length ? (
@@ -128,6 +184,34 @@ export default async function MemberProfilePage({
           ) : null}
         </div>
       </div>
+
+      <section id="cards" className="mt-6 scroll-mt-24">
+        <SectionHeader
+          title={bday?.is_today ? `${(p?.display_name ?? "Their").split(" ")[0]}'s birthday wall` : "Cards & wishes"}
+          hint={
+            bday?.is_today
+              ? `${birthdaySigners} classmate${birthdaySigners === 1 ? " has" : "s have"} signed so far`
+              : wall.length
+                ? `${wall.length} card${wall.length === 1 ? "" : "s"} from classmates`
+                : undefined
+          }
+        />
+        {wall.length ? (
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {wall.map((c) => (
+              <li key={c.id} className="relative">
+                {c.mine || isSelf ? <RemoveCardButton cardId={c.id} mine={c.mine} /> : null}
+                <GreetingCard compact design={c.design} occasion={c.occasion} message={c.message} from={c.from} />
+                <p className="mt-1 px-1 text-[0.7rem] text-[var(--color-subtle)]">{relativeTime(c.created_at)}</p>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="card p-5 text-center text-sm text-[var(--color-muted)]">
+            {isSelf ? "Cards your classmates send you will appear here." : "No cards yet — be the first to send one."}
+          </p>
+        )}
+      </section>
 
       <div className="mt-6 grid gap-5 lg:grid-cols-[1.2fr_1fr]">
         <div className="space-y-5">

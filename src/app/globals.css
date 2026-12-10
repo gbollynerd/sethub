@@ -449,3 +449,17 @@ h1, h2, h3, h4, .font-display {
   .stat-grid p.text-sm { font-size: 0.74rem; line-height: 1.35; }
   .stat-grid p.uppercase { font-size: 0.66rem; letter-spacing: 0.07em; }
 }
+
+/* Install / notification prompt sits just above the tab bar on phones. */
+.pwa-toast { bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 0.75rem); }
+@media (min-width: 1024px) { .pwa-toast { bottom: 1.5rem; } }
+
+/* Birthday banner on Home */
+.celebrate-banner {
+  color: #fff;
+  background:
+    radial-gradient(circle at 12% 20%, rgba(240, 200, 117, 0.55) 0 6px, transparent 7px),
+    radial-gradient(circle at 86% 30%, rgba(255, 255, 255, 0.35) 0 4px, transparent 5px),
+    radial-gradient(circle at 70% 85%, rgba(240, 200, 117, 0.45) 0 5px, transparent 6px),
+    linear-gradient(120deg, var(--color-brand-deep), var(--color-brand) 60%, #19b3a8);
+}

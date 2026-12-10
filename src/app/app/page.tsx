@@ -21,7 +21,14 @@ const TYPE_LABEL: Record<string, string> = {
   other: "Institution",
 };
 
-export default async function CommunitiesPage() {
+export default async function CommunitiesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ go?: string }>;
+}) {
+  const sp = await searchParams;
+  // Deep links from the installed app's shortcuts: /app?go=chat → /s/<set>/chat
+  const go = sp.go && /^[a-z0-9/-]{1,60}$/.test(sp.go) && !sp.go.includes("..") ? `/${sp.go}` : "";
   const user = await getUser();
   if (!user) redirect("/login");
 
@@ -29,7 +36,7 @@ export default async function CommunitiesPage() {
 
   // A single active community goes straight in — no lobby for most people.
   const active = communities.filter((c) => c.status === "active");
-  if (active.length === 1 && communities.length === 1) redirect(`/s/${active[0].set_id}`);
+  if (active.length === 1 && communities.length === 1) redirect(`/s/${active[0].set_id}${go}`);
   if (communities.length === 0) redirect("/onboarding");
 
   const firstName = profile?.first_name ?? "there";
@@ -64,7 +71,7 @@ export default async function CommunitiesPage() {
             return (
               <Link
                 key={c.set_id}
-                href={pending ? `/app/pending/${c.set_id}` : `/s/${c.set_id}`}
+                href={pending ? `/app/pending/${c.set_id}` : `/s/${c.set_id}${go}`}
                 className="card card-hover group flex flex-col p-6"
               >
                 <div className="flex items-start gap-4">

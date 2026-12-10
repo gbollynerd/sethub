@@ -4,6 +4,7 @@ import { Sidebar } from "@/components/shell/sidebar";
 import { TopBar } from "@/components/shell/topbar";
 import { BottomNav } from "@/components/shell/bottom-nav";
 import { SectionTabs } from "@/components/shell/section-tabs";
+import { PwaManager } from "@/components/pwa/pwa-manager";
 
 export default async function SetLayout({
   children,
@@ -34,7 +35,8 @@ export default async function SetLayout({
       <Sidebar
         setId={setId}
         communities={ws.communities}
-        departments={ws.departments}
+        departments={ws.set.departments_enabled ? ws.departments : []}
+        departmentsEnabled={ws.set.departments_enabled}
         activeDepartmentId={null}
         counts={counts}
         canAdminister={isAdmin(ws)}
@@ -50,7 +52,7 @@ export default async function SetLayout({
           shortName={ws.set.institution.short_name ?? ws.set.institution.name}
         />
         <main className="app-main min-w-0 flex-1 px-4 pt-5 sm:px-7 sm:pt-8 lg:pb-8">
-          <SectionTabs setId={setId} canAdminister={isAdmin(ws)} />
+          <SectionTabs setId={setId} canAdminister={isAdmin(ws)} departmentsEnabled={ws.set.departments_enabled} />
           {children}
         </main>
       </div>
@@ -60,7 +62,9 @@ export default async function SetLayout({
         setName={`${ws.set.institution.short_name ?? ws.set.institution.name} · ${ws.set.name}`}
         counts={counts}
         canAdminister={isAdmin(ws)}
+        departmentsEnabled={ws.set.departments_enabled}
       />
+      <PwaManager />
     </div>
   );
 }

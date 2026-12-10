@@ -16,6 +16,7 @@ interface Props {
   activeDepartmentId?: string | null;
   counts: { unread: number; dues: number; pending: number };
   canAdminister: boolean;
+  departmentsEnabled?: boolean;
 }
 
 export function Sidebar(props: Props) {
@@ -68,11 +69,12 @@ function SidebarBody({
   activeDepartmentId,
   counts,
   canAdminister,
+  departmentsEnabled = true,
   onNavigate,
   collapsed = false,
 }: Props & { onNavigate?: () => void; collapsed?: boolean }) {
   const pathname = usePathname();
-  const sections = navigation(setId);
+  const sections = navigation(setId, { departments: departmentsEnabled });
 
   return (
     <div className="scroll-slim flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-6 pt-3">

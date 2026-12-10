@@ -1,3 +1,4 @@
+import { DeviceNotifications } from "@/components/pwa/device-notifications";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getUser } from "@/lib/workspace";
@@ -85,7 +86,8 @@ export default async function NotificationPreferencesPage() {
           </section>
 
           <section className="space-y-4 border-t border-[var(--color-line)] pt-6">
-            <SectionHeader title="Delivery" hint="In-app notifications always show in the bell — this only affects any email digest." />
+            <SectionHeader title="Delivery" hint="In-app notifications always show in the bell." />
+            <DeviceNotifications />
             <Select
               label="Email digest"
               name="digest_frequency"
@@ -98,7 +100,7 @@ export default async function NotificationPreferencesPage() {
                 name="quiet_hours_start"
                 type="time"
                 defaultValue={prefs?.quiet_hours_start ?? ""}
-                hint="No push notifications during quiet hours."
+                hint="No pop-up notifications on your devices between these times (urgent notices still come through)."
               />
               <Field
                 label="Quiet hours end"

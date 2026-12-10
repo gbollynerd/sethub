@@ -32,11 +32,13 @@ export function BottomNav({
   setName,
   counts,
   canAdminister,
+  departmentsEnabled = true,
 }: {
   setId: string;
   setName: string;
   counts: Counts;
   canAdminister: boolean;
+  departmentsEnabled?: boolean;
 }) {
   const pathname = usePathname();
   const [moreOpen, setMoreOpen] = useState(false);
@@ -65,7 +67,7 @@ export function BottomNav({
   const moreBadge = counts.dues + (canAdminister ? counts.pending : 0);
 
   // Everything not already on the tab bar, flattened into tiles.
-  const tiles = navigation(setId)
+  const tiles = navigation(setId, { departments: departmentsEnabled })
     .filter((s) => s.title !== "Administration" || canAdminister)
     .flatMap((s) => s.items)
     .filter((i) => !tabs.some((t) => t.href === i.href));

@@ -136,7 +136,7 @@ export default async function AccountPage() {
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Phone" name="phone" type="tel" defaultValue={profile?.phone ?? ""} />
-            <Field label="Date of birth" name="date_of_birth" type="date" defaultValue={profile?.date_of_birth ?? ""} />
+            <Field label="Date of birth" name="date_of_birth" type="date" defaultValue={profile?.date_of_birth ?? ""} hint="Classmates only ever see the day and month, so they can celebrate you." />
           </div>
           <TextArea label="Bio" name="bio" rows={3} defaultValue={profile?.bio ?? ""} placeholder="A couple of lines about you today" />
           <div className="grid gap-4 sm:grid-cols-3">

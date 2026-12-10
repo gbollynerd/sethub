@@ -51,7 +51,7 @@ export default async function PeoplePage({
   if (sp.prefect === "1") query = query.eq("was_prefect", true);
   if (sp.employment) query = query.eq("profiles.employment", sp.employment);
 
-  const [{ data: members }, { data: houses }, { data: hostels }] = await Promise.all([
+  const [{ data: members }, { data: houses }, { data: hostels }, { data: bdays }] = await Promise.all([
     query,
     ws.set.institution.has_houses
       ? supabase.from("institution_houses").select("id, name").eq("institution_id", ws.set.institution.id).order("sort_order")
@@ -59,6 +59,7 @@ export default async function PeoplePage({
     ws.set.institution.has_hostels
       ? supabase.from("institution_hostels").select("id, name").eq("institution_id", ws.set.institution.id).order("sort_order")
       : Promise.resolve({ data: [] as Array<{ id: string; name: string }> }),
+    supabase.rpc("set_birthdays", { p_set: setId, p_days: 31 }),
   ]);
 
   // Name lives on profiles, so match in one place across name, nickname,
@@ -70,6 +71,13 @@ export default async function PeoplePage({
     return [p?.display_name, m.nickname, m.course, m.class_arm, p?.profession]
       .some((v) => (v ?? "").toLowerCase().includes(needle));
   });
+
+  const thisMonth = new Date(new Date().toLocaleString("en-US", { timeZone: "Africa/Lagos" })).getMonth() + 1;
+  const bdayBy = new Map(
+    ((bdays ?? []) as Array<{ membership_id: string; is_today: boolean; days_until: number; birth_month: number }>)
+      .filter((b) => b.is_today || b.birth_month === thisMonth)
+      .map((b) => [b.membership_id, b]),
+  );
 
   const chips: Array<{ label: string; href: string; active: boolean }> = [
     { label: "Everyone", href: `/s/${setId}/people`, active: !sp.prefect && !sp.department && !sp.house && !sp.hostel && !sp.employment },
@@ -163,6 +171,11 @@ export default async function PeoplePage({
                   <p className="truncate font-display text-[0.98rem] font-semibold leading-snug">
                     {p?.display_name ?? "Member"}
                   </p>
+                  {bdayBy.get(m.id) ? (
+                    <span className={`mt-0.5 inline-block rounded-full px-2 py-0.5 text-[0.66rem] font-semibold ${bdayBy.get(m.id)!.is_today ? "celebrate-banner" : "bg-[var(--color-caution-soft)] text-[var(--color-ink-2)]"}`}>
+                      {bdayBy.get(m.id)!.is_today ? "🎂 Birthday today" : `🎂 in ${bdayBy.get(m.id)!.days_until}d`}
+                    </span>
+                  ) : null}
                   {m.nickname ? (
                     <p className="truncate text-sm text-[var(--color-brand-dark)]">“{m.nickname}”</p>
                   ) : null}

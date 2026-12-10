@@ -8,6 +8,7 @@ import { Avatar, Badge } from "@/components/ui";
 import { IconBell, IconChevronDown, IconLogout, IconSearch, IconSettings, IconClose } from "@/components/icons";
 import { relativeTime } from "@/lib/format";
 import { LogoMark } from "@/components/brand";
+import { inQuietHours, setAppBadge, showBrowserNotification, type QuietHours } from "@/lib/pwa";
 
 interface Notification {
   id: string;
@@ -239,6 +240,8 @@ function NotificationBell({ setId }: { setId: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const unread = items.filter((n) => !n.read_at).length;
 
+  useEffect(() => setAppBadge(unread), [unread]);
+
   useEffect(() => {
     const supabase = createClient();
     let mounted = true;
@@ -253,9 +256,28 @@ function NotificationBell({ setId }: { setId: string }) {
     };
     load();
 
+    // Quiet hours + time zone decide whether a system notification may pop up.
+    let quiet: QuietHours | null = null;
+    (async () => {
+      const { data: auth } = await supabase.auth.getUser();
+      if (!auth.user) return;
+      const [{ data: prefs }, { data: prof }] = await Promise.all([
+        supabase.from("notification_preferences").select("quiet_hours_start, quiet_hours_end").eq("user_id", auth.user.id).maybeSingle(),
+        supabase.from("profiles").select("timezone").eq("id", auth.user.id).maybeSingle(),
+      ]);
+      quiet = { start: prefs?.quiet_hours_start ?? null, end: prefs?.quiet_hours_end ?? null, timezone: prof?.timezone ?? null };
+    })();
+
     const channel = supabase
       .channel("notifications-feed")
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications" }, load)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications" }, (payload) => {
+        load();
+        const n = payload.new as { id: string; title: string; body: string | null; href: string | null; priority?: string };
+        // Only pop a system notification when the app isn't in front of them.
+        if (document.visibilityState !== "visible" && (!inQuietHours(quiet) || n.priority === "urgent")) {
+          void showBrowserNotification({ title: n.title, body: n.body, href: n.href, tag: n.id });
+        }
+      })
       .subscribe();
 
     return () => {

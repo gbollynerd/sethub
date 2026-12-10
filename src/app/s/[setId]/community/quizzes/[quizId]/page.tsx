@@ -2,9 +2,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
-import { Badge, Card, EmptyState, PageHeader, SectionHeader } from "@/components/ui";
+import { Avatar, Badge, Card, EmptyState, PageHeader, SectionHeader } from "@/components/ui";
+import { QuizPlayer } from "@/components/community/quiz-player";
+import { QuizStatusControl } from "@/components/community/quiz-status-control";
 import { IconCheck, IconClock, IconTrophy } from "@/components/icons";
 import { formatDate, titleCase } from "@/lib/format";
+import { first } from "@/lib/rows";
 
 export const metadata = { title: "Quiz" };
 export const dynamic = "force-dynamic";
@@ -36,6 +39,34 @@ export default async function QuizPage({
     .order("sort_order");
 
   const canManage = can(ws, "quizzes.create");
+
+  const { data: attempts } = await supabase
+    .from("quiz_attempts")
+    .select("id, score, max_score, duration_s, submitted_at, membership_id, set_memberships ( id, profiles!set_memberships_user_id_fkey ( display_name, avatar_url ) )")
+    .eq("quiz_id", quizId)
+    .not("submitted_at", "is", null)
+    .order("score", { ascending: false })
+    .order("duration_s", { ascending: true })
+    .limit(200);
+
+  // Best attempt per member, ranked by score then speed.
+  const best = new Map<string, { name: string; avatar: string | null; score: number; max: number; secs: number | null }>();
+  for (const a of attempts ?? []) {
+    const sm = first(a.set_memberships as unknown as { id: string; profiles: unknown }) as { id: string; profiles: unknown } | null;
+    const pr = first(sm?.profiles as { display_name: string | null; avatar_url: string | null }) as
+      | { display_name: string | null; avatar_url: string | null }
+      | null;
+    const key = a.membership_id as string;
+    if (!best.has(key)) {
+      best.set(key, { name: pr?.display_name ?? "Member", avatar: pr?.avatar_url ?? null, score: Number(a.score), max: Number(a.max_score), secs: a.duration_s as number | null });
+    }
+  }
+  const board = Array.from(best.entries()).slice(0, 20);
+  const myAttempts = (attempts ?? []).filter((a) => a.membership_id === ws.membershipId).length;
+  const isOpen =
+    quiz.status === "open" &&
+    (!quiz.opens_at || new Date(quiz.opens_at) <= new Date()) &&
+    (!quiz.closes_at || new Date(quiz.closes_at) > new Date());
 
   return (
     <div className="mx-auto max-w-[52rem]">
@@ -72,6 +103,42 @@ export default async function QuizPage({
         </div>
       </Card>
 
+      {canManage ? (
+        <QuizStatusControl quizId={quizId} status={quiz.status} questionCount={questions?.length ?? 0} />
+      ) : null}
+
+      <div className="mt-6">
+        {isOpen && myAttempts < quiz.attempts_allowed ? (
+          <QuizPlayer quizId={quizId} title={quiz.title} />
+        ) : !canManage ? (
+          <div className="card p-5 text-center text-sm text-[var(--color-muted)]">
+            {myAttempts >= quiz.attempts_allowed && isOpen
+              ? "You've used all your attempts. Check the leaderboard below."
+              : quiz.status === "draft"
+                ? "This quiz isn't open yet. You'll get a notification when it starts."
+                : "This quiz is closed."}
+          </div>
+        ) : null}
+      </div>
+
+      {board.length ? (
+        <div className="mt-6">
+          <SectionHeader title="Leaderboard" hint={`${board.length} player${board.length === 1 ? "" : "s"}`} />
+          <ol className="card divide-y divide-[var(--color-line)] p-0">
+            {board.map(([id, b], n) => (
+              <li key={id} className="flex items-center gap-3 px-4 py-3">
+                <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-bold ${n === 0 ? "bg-[var(--color-gold)] text-[var(--color-ink)]" : "bg-[var(--color-surface-2)] text-[var(--color-muted)]"}`}>{n + 1}</span>
+                <Avatar name={b.name} src={b.avatar} size={30} />
+                <span className="min-w-0 flex-1 truncate text-sm font-medium">{b.name}</span>
+                <span className="tabular text-sm font-semibold">{b.score}/{b.max}</span>
+                {b.secs != null ? <span className="tabular hidden text-xs text-[var(--color-subtle)] sm:inline">{Math.floor(b.secs / 60)}:{String(b.secs % 60).padStart(2, "0")}</span> : null}
+              </li>
+            ))}
+          </ol>
+        </div>
+      ) : null}
+
+      {canManage ? (
       <div className="mt-6">
         <SectionHeader title="Questions" hint={`${questions?.length ?? 0} total`} />
         {!questions || questions.length === 0 ? (
@@ -110,9 +177,7 @@ export default async function QuizPage({
         )}
       </div>
 
-      <p className="mt-6 flex items-center justify-center gap-2 text-sm text-[var(--color-subtle)]">
-        <IconTrophy size={15} /> Taking the quiz isn&apos;t available yet — this page shows the quiz definition.
-      </p>
+      ) : null}
     </div>
   );
 }

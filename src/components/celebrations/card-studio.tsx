@@ -195,11 +195,12 @@ export function CardStudio({
                   {error ? <Alert tone="error">{error}</Alert> : null}
                   <div>
                     <p className="field-label">Occasion</p>
-                    <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
+                    <div className="flex flex-wrap gap-1.5" role="group" aria-label="Occasion">
                       {OCCASIONS.map((o) => (
                         <button
                           key={o.key} type="button" onClick={() => pickOccasion(o.key)}
-                          className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold ${occasion === o.key ? "border-transparent bg-[var(--color-ink)] text-white" : "border-[var(--color-line)] bg-[var(--color-surface)]"}`}
+                          aria-pressed={occasion === o.key}
+                          className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${occasion === o.key ? "border-transparent bg-[var(--color-ink)] text-white" : "border-[var(--color-line)] bg-[var(--color-surface)]"}`}
                         >
                           {o.label}
                         </button>

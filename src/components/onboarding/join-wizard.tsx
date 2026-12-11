@@ -130,13 +130,11 @@ export function JoinWizard({ mode }: { mode: "join" | "create" }) {
   useEffect(() => {
     if (!chosenSet?.departments_enabled) { setDepartments([]); return; }
     (async () => {
-      const { data } = await supabase
-        .from("set_departments")
-        .select("id, name")
-        .eq("set_id", chosenSet.id)
-        .is("archived_at", null)
-        .order("name");
-      setDepartments((data ?? []) as Ref[]);
+      // Newcomers can't read a set's departments directly, so ask the
+      // join_options function, which lists them for listed sets.
+      const { data } = await supabase.rpc("join_options", { p_set: chosenSet.id });
+      const opts = (data ?? null) as { departments?: Ref[] } | null;
+      setDepartments((opts?.departments ?? []) as Ref[]);
     })();
   }, [chosenSet, supabase]);
 

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { WelcomeBanner } from "@/components/dashboard/welcome-banner";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace, isAdmin } from "@/lib/workspace";
 import { Avatar, Badge, Card, Donut, EmptyState, PersonLink, Progress, SectionHeader, StatTile, profileHref } from "@/components/ui";
@@ -93,25 +94,7 @@ export default async function DashboardPage({
         <VerificationNotice setId={setId} manager={false} status={ws.set.status} />
       ) : null}
       {welcome ? (
-        <div className="card-brand animate-pop mb-6 flex flex-wrap items-center gap-4 p-5">
-          <IconSparkle size={26} className="shrink-0 text-white" />
-          <div className="min-w-0 flex-1">
-            <p className="font-display text-base font-semibold text-white">
-              Welcome to {ws.set.institution.name} — {ws.set.name}
-            </p>
-            <p className="mt-0.5 text-sm text-white/80">
-              Say hello in #general, then complete your set profile so classmates can find you.
-            </p>
-          </div>
-          <div className="flex gap-2">
-            <Link href={`/s/${setId}/chat`} className="btn btn-sm bg-white text-[var(--color-brand-deep)] hover:bg-white/90">
-              Open chat
-            </Link>
-            <Link href={`/s/${setId}/settings/profile`} className="btn btn-sm border-white/40 text-white hover:bg-white/10">
-              My set profile
-            </Link>
-          </div>
-        </div>
+        <WelcomeBanner setId={setId} place={`${ws.set.institution.name} — ${ws.set.name}`} />
       ) : null}
 
       <header className="page-header mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">

@@ -10,3 +10,4 @@ build
 next-env.d.ts
 *.tsbuildinfo
 sethub-app.tar.gz
+responsive-shots/

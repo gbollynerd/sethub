@@ -1,0 +1,163 @@
+import { notFound } from "next/navigation";
+import { StatTile } from "@/components/ui";
+import { WelcomeBanner } from "@/components/dashboard/welcome-banner";
+import { PollRow } from "@/components/community/poll-row";
+import { QuizLiveCard, QuizPastRow } from "@/components/community/quiz-rows";
+import { AnnouncementList } from "@/components/lists";
+import { CardWall, type WallCard } from "@/components/celebrations/card-wall";
+import { CardStudio } from "@/components/celebrations/card-studio";
+import { OCCASIONS, CARD_DESIGNS } from "@/lib/card-designs";
+import { JoinSetButton } from "@/components/onboarding/join-set-button";
+import { ProfilePageSettings } from "@/components/profile/profile-page-settings";
+
+/**
+ * Layout lab: the real list and banner components filled with awkward sample
+ * data (long titles, long messages, many cards). Used by
+ * scripts/responsive-check.mjs to test phone, tablet and desktop widths
+ * without touching real sets. Off unless LAYOUT_LAB=1, so it 404s in production.
+ */
+export const dynamic = "force-dynamic";
+export const metadata = { title: "Layout lab", robots: { index: false } };
+
+const day = 86_400_000;
+const iso = (offsetDays: number) => new Date(Date.now() + offsetDays * day).toISOString();
+
+const LONG_QUESTION =
+  "Please signify if you would be attending the Mayflower 71st anniversary celebration and the alumni dinner that follows on Saturday evening.";
+const LONG_MESSAGE =
+  "Happy birthday! Wishing you good health, joy and many more years. Remember the night we sneaked out to buy suya behind the chapel and the house master caught us on the way back? Still laughing about it twenty years later. Proud to call you my classmate and friend. Have a wonderful day with your family and enjoy every moment.";
+const NAMES = ["Damilare Idowu", "Damilola Asinwo", "Opeoluwa Bankole", "Oluwaponmile Adegboyega", "Femi Faluta", "Seyi Ayodele", "Idowu Dosumu"];
+
+const cards: WallCard[] = Array.from({ length: 14 }, (_, i) => ({
+  id: `card-${i}`,
+  occasion: OCCASIONS[i % OCCASIONS.length].key,
+  design: CARD_DESIGNS[i % CARD_DESIGNS.length].key,
+  message: i % 3 === 0 ? LONG_MESSAGE : i % 3 === 1 ? "Happy birthday! 🎂" : "Cheers to another year. Proud to be your classmate.",
+  from: NAMES[i % NAMES.length],
+  fromHref: null,
+  when: `${i + 1} days ago`,
+  canRemove: i === 0,
+  mine: i === 0,
+}));
+
+export default function LayoutLab() {
+  if (process.env.LAYOUT_LAB !== "1") notFound();
+
+  return (
+    <main className="app-main min-w-0 px-4 pt-5 sm:px-7 sm:pt-8">
+      <div className="mx-auto max-w-[76rem] space-y-10 pb-16">
+        <section data-testid="welcome">
+          <WelcomeBanner setId="lab" place="Mayflower School, Ikenne — Class of 2008" />
+        </section>
+
+        <section data-testid="stats">
+          <div className="stat-grid grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+            <StatTile label="Members" value="9" sub="7 joined this month" icon="people" tone="brand" />
+            <StatTile label="Your outstanding dues" value="₦0" sub="You are fully paid up" icon="wallet" tone="positive" />
+            <StatTile label="Unread messages" value="0" sub="Across your channels" icon="chat" tone="info" />
+            <StatTile label="Active projects" value="0" sub="School-wide" icon="school" tone="caution" />
+          </div>
+        </section>
+
+        <section data-testid="polls">
+          <ul className="card divide-y divide-[var(--color-line)] overflow-hidden p-0">
+            <PollRow href="#" question={LONG_QUESTION} voteCount={3} isOpen notYet={false} opensAt={iso(-2)} closesAt={iso(20)} department={null} voted excoOnly={false} />
+            <PollRow href="#" question="Venue for the AGM?" voteCount={1} isOpen notYet={false} opensAt={iso(-1)} closesAt={null} department="Computer Science" voted={false} excoOnly />
+            <PollRow href="#" question={LONG_QUESTION} voteCount={0} isOpen={false} notYet opensAt={iso(5)} closesAt={iso(30)} department={null} voted={false} excoOnly={false} />
+            <PollRow href="#" question="Should dues increase next year?" voteCount={42} isOpen={false} notYet={false} opensAt={iso(-40)} closesAt={iso(-3)} department="Mechanical and Biomedical Engineering" voted excoOnly />
+          </ul>
+        </section>
+
+        <section data-testid="quizzes" className="space-y-3">
+          <ul className="space-y-3">
+            <QuizLiveCard
+              href="#"
+              quiz={{
+                id: "q1",
+                title: "Mayflower history trivia: how well do you remember Tai Solarin's school and the old boys and girls who shaped it?",
+                description: "Twenty questions about the school, the houses, the hostels and the teachers we all remember. Top score wins.",
+                kind: "trivia",
+                status: "open",
+                time_limit_s: 600,
+                prize: "₦10,000 airtime for the winner",
+                closes_at: iso(3),
+              }}
+            />
+          </ul>
+          <ul className="space-y-2">
+            <QuizPastRow quiz={{ id: "q2", title: "Class of 2008 end of year quiz night with questions about every house, hostel and prefect", kind: "quiz", status: "closed", opens_at: iso(-30) }} />
+            <QuizPastRow quiz={{ id: "q3", title: "Draft quiz", kind: "quiz", status: "draft", opens_at: null }} />
+          </ul>
+        </section>
+
+        <section data-testid="announcements">
+          <AnnouncementList
+            items={[
+              {
+                id: "a1",
+                title: "Annual General Meeting notice for all members of the Class of 2008 and their families",
+                summary: null,
+                body: "Dear members,\n\nOur Annual General Meeting holds on Saturday 20 December at 4pm, Mayflower School main hall.\n\nAgenda:\n1. Welcome address\n2. Financial report\n3. Projects update\n4. Any other business\n\nYour attendance matters. Kindly confirm on the event page.",
+                priority: "urgent",
+                publish_at: iso(-1),
+                is_pinned: true,
+                department: { name: "Mechanical and Biomedical Engineering", color: "#0898A0" },
+                author: "Oluwaponmile Adegboyega",
+              },
+              { id: "a2", title: "Dues reminder", summary: "This year's dues are open.", priority: "normal", publish_at: iso(-3), is_pinned: false, author: "Damilare Idowu" },
+            ]}
+          />
+        </section>
+
+        <CardWall
+          title="Cards & wishes"
+          hint={`${cards.length} cards from classmates`}
+          cards={cards}
+          empty="No cards yet."
+          storageKey="sh-cardwall-lab"
+        />
+
+        <section data-testid="join" className="card p-6 text-center">
+          <JoinSetButton
+            setId="lab"
+            open
+            next="#"
+            options={{
+              department_required: true,
+              departments: [
+                { id: "d1", name: "Computer Science" },
+                { id: "d2", name: "Electrical and Electronics Engineering with Biomedical Option" },
+              ],
+              houses: [{ id: "h1", name: "Kaduna House" }, { id: "h2", name: "Ibadan House" }],
+              hostels: [{ id: "x1", name: "Samuel Akande Hall of Residence (Male Senior Hostel)" }],
+            }}
+          />
+        </section>
+
+        <section className="card p-5" data-testid="profile-settings">
+          <ProfilePageSettings
+            membershipId="lab"
+            userId="lab"
+            profileHref="#"
+            initial={{ coverStyle: "adire", coverUrl: null, cardWall: "everyone", pinnedCardId: null, layout: { hidden: ["business"] }, featured: null }}
+            cards={cards.slice(0, 5).map((c) => ({ id: c.id, label: `Birthday from ${c.from} · 11 Dec 2026` }))}
+            businesses={[{ id: "b1", label: "Gbolly Designs and Visual Arts Studio, Lagos and Ibadan" }]}
+            projects={[{ id: "p1", label: "Renovation of the Mayflower School library and science laboratories" }]}
+            photos={[]}
+          />
+        </section>
+
+        <section data-testid="studio">
+          <CardStudio
+            setId="lab"
+            recipientMembershipId="lab"
+            myMembershipId="lab"
+            recipientName="Oluwaponmile Adegboyega"
+            myName="Omogbolade Ajayi"
+            setLabel="Mayflower Class of 2008"
+          />
+        </section>
+      </div>
+    </main>
+  );
+}

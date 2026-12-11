@@ -6,6 +6,7 @@ import { safeNext } from "@/lib/safe-redirect";
 import { Logo } from "@/components/brand";
 import { Avatar } from "@/components/ui";
 import { JoinSetButton } from "@/components/onboarding/join-set-button";
+import type { JoinOptions } from "@/components/onboarding/join-details";
 
 export const metadata = { title: "Join this set" };
 export const dynamic = "force-dynamic";
@@ -39,8 +40,8 @@ export default async function JoinSetPage({
     .eq("id", setId)
     .maybeSingle();
 
-  const { data: deptRows } = set ? await supabase.rpc("set_join_departments", { p_set: setId }) : { data: null };
-  const departments = (deptRows ?? []) as Array<{ id: string; name: string; required: boolean }>;
+  const { data: optionsData } = set ? await supabase.rpc("join_options", { p_set: setId }) : { data: null };
+  const options = (optionsData ?? null) as JoinOptions | null;
 
   const institution = (set?.institution ?? null) as
     | { name: string; short_name: string | null; logo_url: string | null }
@@ -94,13 +95,12 @@ export default async function JoinSetPage({
                   setId={setId}
                   open={set.join_policy === "open"}
                   next={target}
-                  departments={departments}
-                  departmentRequired={set.department_required && departments.length > 0}
+                  options={options}
                 />
               ) : null}
               {canJoinHere ? (
                 <p className="mt-4 text-xs text-[var(--color-subtle)]">
-                  You can add your class, house and other details later in your set profile.
+                  You can add your nickname, class and other details later in your set profile.
                 </p>
               ) : null}
             </>

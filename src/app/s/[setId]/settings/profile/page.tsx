@@ -5,6 +5,12 @@ import { Card, PageHeader, SectionHeader } from "@/components/ui";
 import Link from "next/link";
 import { Alert, Field, Select, SubmitButton, TextArea, Toggle } from "@/components/forms";
 import { IconLock } from "@/components/icons";
+import { ProfilePageSettings } from "@/components/profile/profile-page-settings";
+import { signAlbumPaths } from "@/lib/album-photos";
+import { occasionFor } from "@/lib/card-designs";
+import { first } from "@/lib/rows";
+import { formatDate } from "@/lib/format";
+import type { Featured, ProfileLayout } from "@/lib/profile-page";
 
 export const metadata = { title: "My set profile" };
 export const dynamic = "force-dynamic";
@@ -24,7 +30,7 @@ export default async function SetProfilePage({
   const [{ data: membership }, { data: houses }, { data: hostels }, { data: ids }] = await Promise.all([
     supabase
       .from("set_memberships")
-      .select("id, nickname, school_name_used, student_id_visible, admission_year, graduation_year, class_arm, course, house_id, hostel_id, hostel_room, was_prefect, prefect_position, prefect_year, clubs, fun_fact, department_id")
+      .select("id, nickname, school_name_used, student_id_visible, admission_year, graduation_year, class_arm, course, house_id, hostel_id, hostel_room, was_prefect, prefect_position, prefect_year, clubs, fun_fact, department_id, card_wall, pinned_card_id, profile_layout, featured")
       .eq("id", ws.membershipId)
       .maybeSingle(),
     ws.set.institution.has_houses
@@ -35,6 +41,30 @@ export default async function SetProfilePage({
       : Promise.resolve({ data: [] as Array<{ id: string; name: string }> }),
     supabase.rpc("member_student_ids", { p_set: setId }),
   ]);
+  // For "Your profile page": cover, received cards, things to feature.
+  const [{ data: me }, { data: received }, { data: myBusinesses }, { data: setProjects }, { data: media }] = await Promise.all([
+    supabase.from("profiles").select("cover_style, cover_url").eq("id", ws.userId).maybeSingle(),
+    supabase
+      .from("greeting_cards")
+      .select("id, occasion, created_at, set_memberships!greeting_cards_sender_membership_id_fkey ( profiles!set_memberships_user_id_fkey ( display_name ) )")
+      .eq("recipient_membership_id", ws.membershipId)
+      .order("created_at", { ascending: false })
+      .limit(60),
+    supabase.from("businesses").select("id, name").eq("owner_id", ws.userId).eq("is_published", true),
+    supabase.from("projects").select("id, title").eq("institution_id", ws.set.institution.id).order("created_at", { ascending: false }).limit(50),
+    supabase
+      .from("album_media")
+      .select("id, storage_path, albums!inner ( set_id )")
+      .eq("albums.set_id", setId)
+      .order("created_at", { ascending: false })
+      .limit(24),
+  ]);
+  const photoUrls = await signAlbumPaths(supabase, (media ?? []).map((m) => m.storage_path as string));
+  const cardOptions = (received ?? []).map((c) => {
+    const sender = first(first(c.set_memberships as unknown as { profiles: unknown })?.profiles as { display_name: string | null }) as { display_name: string | null } | null;
+    return { id: c.id as string, label: `${occasionFor(c.occasion as string).label} from ${sender?.display_name ?? "a classmate"} · ${formatDate(c.created_at as string)}` };
+  });
+
   const myStudentId =
     ((ids ?? []) as Array<{ membership_id: string; student_id: string }>).find((r) => r.membership_id === ws.membershipId)
       ?.student_id ?? "";
@@ -89,6 +119,29 @@ export default async function SetProfilePage({
       {saved ? (
         <div className="mb-4"><Alert tone="success">Saved. Classmates will see the update on your profile.</Alert></div>
       ) : null}
+
+      <Card className="mb-6">
+        <SectionHeader title="Your profile page" hint="Cover, cards, sections and what to feature" />
+        <ProfilePageSettings
+          membershipId={ws.membershipId}
+          userId={ws.userId}
+          profileHref={`/s/${setId}/people/${ws.membershipId}`}
+          initial={{
+            coverStyle: (me?.cover_style as string | null) ?? null,
+            coverUrl: (me?.cover_url as string | null) ?? null,
+            cardWall: membership?.card_wall === "me" ? "me" : "everyone",
+            pinnedCardId: (membership?.pinned_card_id as string | null) ?? null,
+            layout: (membership?.profile_layout ?? {}) as ProfileLayout,
+            featured: (membership?.featured ?? null) as Featured | null,
+          }}
+          cards={cardOptions}
+          businesses={(myBusinesses ?? []).map((b) => ({ id: b.id as string, label: b.name as string }))}
+          projects={(setProjects ?? []).map((p) => ({ id: p.id as string, label: p.title as string }))}
+          photos={(media ?? [])
+            .filter((m) => photoUrls.has(m.storage_path as string))
+            .map((m) => ({ id: m.id as string, url: photoUrls.get(m.storage_path as string)! }))}
+        />
+      </Card>
 
       <Card>
         <SectionHeader title="Who you were here" />

@@ -600,3 +600,12 @@ h1, h2, h3, h4, .font-display {
   .faq .faq-icon, .faq::details-content { transition: none; }
 }
 
+
+/* In a wrapping row, a stretchy text block should drop to its own line when
+   space runs out, not shrink to a few letters per line beside icons and
+   buttons. Applies to every banner and list row built this way. */
+@layer utilities {
+  .flex-wrap > .min-w-0.flex-1 {
+    flex: 1 1 11rem;
+  }
+}

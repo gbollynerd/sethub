@@ -125,12 +125,16 @@ export function StatTile({
 
   const body = (
     <>
-      <div className="flex items-start justify-between gap-3">
-        <p className="text-[0.78rem] font-semibold uppercase tracking-[0.09em] text-[var(--color-subtle)]">
+      <div className="flex items-start justify-between gap-2 sm:gap-3">
+        {/* Smaller and tighter on phones so words like OUTSTANDING fit beside the icon. */}
+        <p
+          lang="en"
+          className="min-w-0 text-[0.68rem] font-semibold uppercase tracking-[0.04em] text-[var(--color-subtle)] [hyphens:auto] [overflow-wrap:normal] sm:text-[0.78rem] sm:tracking-[0.09em]"
+        >
           {label}
         </p>
         {icon ? (
-          <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full ${tones[tone]}`}>
+          <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full sm:h-9 sm:w-9 ${tones[tone]}`}>
             <Icon name={icon} size={18} />
           </span>
         ) : null}

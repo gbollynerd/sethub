@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
 import { Badge, EmptyState, PageHeader } from "@/components/ui";
 import { PollComposer } from "@/components/community/poll-composer";
+import { PollRow } from "@/components/community/poll-row";
 import { Pagination } from "@/components/pagination";
 import { IconChevron, IconPoll } from "@/components/icons";
 import { countdown, formatDate, num } from "@/lib/format";
@@ -84,33 +85,19 @@ export default async function PollsPage({
             const dept = (Array.isArray(p.set_departments) ? p.set_departments[0] : p.set_departments) as { name: string } | null;
             const mine = voted.has(p.id as string);
             return (
-              <li key={p.id}>
-                <Link href={`${path}/${p.id}`} className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-[var(--color-canvas-2)]">
-                  <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${isOpen ? "bg-[var(--color-brand-soft)] text-[var(--color-brand-dark)]" : "bg-[var(--color-canvas-2)] text-[var(--color-subtle)]"}`}>
-                    <IconPoll size={19} />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-semibold leading-snug group-hover:underline">{p.question}</span>
-                    <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--color-subtle)]">
-                      <span>{num(p.vote_count as number)} {p.vote_count === 1 ? "vote" : "votes"}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>
-                        {isOpen
-                          ? p.closes_at ? `Closes ${countdown(p.closes_at as string)}` : "No closing date"
-                          : notYet ? `Opens ${formatDate(p.opens_at as string)}`
-                          : `Closed ${p.closes_at ? formatDate(p.closes_at as string) : ""}`}
-                      </span>
-                      {dept ? <><span aria-hidden="true">·</span><span>{dept.name}</span></> : null}
-                    </span>
-                  </span>
-                  <span className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
-                    {mine ? <Badge tone="positive" icon="check">You voted</Badge> : isOpen ? <Badge tone="brand">Vote now</Badge> : null}
-                    {p.audience === "exco" ? <Badge tone="plum">EXCO only</Badge> : null}
-                    {isOpen ? null : notYet ? <Badge tone="caution">Scheduled</Badge> : <Badge>Closed</Badge>}
-                  </span>
-                  <IconChevron size={16} className="shrink-0 text-[var(--color-subtle)] transition-transform group-hover:translate-x-0.5" />
-                </Link>
-              </li>
+              <PollRow
+                key={p.id as string}
+                href={`${path}/${p.id}`}
+                question={p.question as string}
+                voteCount={p.vote_count as number}
+                isOpen={isOpen}
+                notYet={notYet}
+                opensAt={p.opens_at as string}
+                closesAt={p.closes_at as string | null}
+                department={dept?.name ?? null}
+                voted={mine}
+                excoOnly={p.audience === "exco"}
+              />
             );
           })}
         </ul>

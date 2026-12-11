@@ -6,6 +6,7 @@ import { Logo } from "@/components/brand";
 import { Avatar, Badge } from "@/components/ui";
 import { IconDepartment, IconPeople, IconSchool } from "@/components/icons";
 import { RedeemInvite } from "@/components/invite/redeem-invite";
+import type { JoinOptions } from "@/components/onboarding/join-details";
 
 export const metadata = { title: "You have been invited" };
 
@@ -44,11 +45,14 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
     inDepartment = (count ?? 0) > 0;
   }
   // Departments a new member picks from, so their department matches the admin's list.
-  const { data: deptRows } =
-    user && invite && invite.is_valid && !membership && invite.scope === "set"
-      ? await supabase.rpc("invite_departments", { p_token: token })
+  // Department, house and hostel lists, so new members' details match the admin's lists.
+  const { data: optionsData } =
+    user && invite && invite.is_valid && !membership
+      ? await supabase.rpc("join_options", { p_token: token })
       : { data: null };
-  const departments = ((deptRows ?? []) as Array<{ id: string; name: string; required: boolean }>);
+  const joinOptions = (optionsData ?? null) as JoinOptions | null;
+  // A department invite already decides the department.
+  const options = joinOptions && invite?.scope === "department" ? { ...joinOptions, departments: [], department_required: false } : joinOptions;
 
   return (
     <div className="min-h-dvh">
@@ -138,8 +142,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
                   token={token}
                   departmentName={invite.department_name}
                   existingMember={membership?.status === "active"}
-                  departments={departments}
-                  departmentRequired={departments.some((d) => d.required)}
+                  options={options}
                 />
               ) : (
                 <div>

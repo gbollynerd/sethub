@@ -5,41 +5,48 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Alert, Spinner } from "@/components/forms";
 import { IconArrow } from "@/components/icons";
+import { EMPTY_CHOICES, JoinDetails, choicesProblem, type JoinOptions } from "@/components/onboarding/join-details";
 
 export function RedeemInvite({
   token,
   departmentName,
   existingMember = false,
-  departments = [],
-  departmentRequired = false,
+  options = null,
 }: {
   token: string;
   departmentName: string | null;
   /** Already in the set; only joining the invite's department. */
   existingMember?: boolean;
-  /** The set's departments, for a new member to pick from. */
-  departments?: Array<{ id: string; name: string }>;
-  departmentRequired?: boolean;
+  /** Department, house and hostel lists for a new member to pick from. */
+  options?: JoinOptions | null;
 }) {
   const router = useRouter();
   const [nickname, setNickname] = useState("");
   const [course, setCourse] = useState("");
-  const [departmentId, setDepartmentId] = useState("");
+  const [choices, setChoices] = useState(EMPTY_CHOICES);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
-  const pickDepartment = !existingMember && departments.length > 0;
 
   const accept = () => {
     setError(null);
-    if (pickDepartment && departmentRequired && !departmentId) {
-      setError("Choose your department.");
+    const problem = existingMember ? null : choicesProblem(options, choices);
+    if (problem) {
+      setError(problem);
       return;
     }
     start(async () => {
       const supabase = createClient();
       const { data, error: err } = await supabase.rpc("redeem_invite", {
         p_token: token,
-        p_profile: existingMember ? {} : { nickname, course, department_id: departmentId || null },
+        p_profile: existingMember
+          ? {}
+          : {
+              nickname,
+              course,
+              department_id: choices.department_id || null,
+              house_id: choices.house_id || null,
+              hostel_id: choices.hostel_id || null,
+            },
       });
       if (err) {
         setError(err.message);
@@ -103,28 +110,7 @@ export function RedeemInvite({
             placeholder="B.Sc. Computer Science"
           />
         </div>
-        {pickDepartment ? (
-          <div className="min-w-0 sm:col-span-2">
-            <label className="field-label" htmlFor="invite-department">
-              Department{departmentRequired ? " *" : ""}
-            </label>
-            <select
-              id="invite-department"
-              className="field"
-              value={departmentId}
-              onChange={(e) => setDepartmentId(e.target.value)}
-              required={departmentRequired}
-            >
-              <option value="">{departmentRequired ? "Choose your department" : "Choose your department (optional)"}</option>
-              {departments.map((d) => (
-                <option key={d.id} value={d.id}>{d.name}</option>
-              ))}
-            </select>
-            <p className="mt-1.5 text-xs text-[var(--color-subtle)]">
-              You'll be added to this department and its channels.
-            </p>
-          </div>
-        ) : null}
+        <JoinDetails options={options} value={choices} onChange={setChoices} idPrefix="invite" />
       </div>
 
       <button onClick={accept} disabled={pending} className="btn btn-primary mt-6 w-full">

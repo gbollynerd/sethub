@@ -1,10 +1,11 @@
 import Link from "next/link";
+import { QuizLiveCard, QuizPastRow } from "@/components/community/quiz-rows";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
 import { Avatar, Badge, Card, EmptyState, PageHeader, SectionHeader } from "@/components/ui";
 import { IconQuiz, IconTrophy } from "@/components/icons";
 import { first } from "@/lib/rows";
-import { formatDate, relativeTime } from "@/lib/format";
+import { formatDate, relativeTime, titleCase } from "@/lib/format";
 
 export const metadata = { title: "Quizzes & trivia" };
 export const dynamic = "force-dynamic";
@@ -75,26 +76,7 @@ export default async function QuizzesPage({ params }: { params: Promise<{ setId:
             ) : (
               <ul className="space-y-3">
                 {live.map((q) => (
-                  <li key={q.id} className="card p-5">
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <h3 className="font-display text-[1rem] font-semibold">{q.title}</h3>
-                        {q.description ? (
-                          <p className="mt-1 text-sm text-[var(--color-muted)]">{q.description}</p>
-                        ) : null}
-                      </div>
-                      <Badge tone="positive">Live</Badge>
-                    </div>
-                    <div className="mt-3 flex flex-wrap gap-1.5">
-                      <Badge>{q.kind}</Badge>
-                      {q.time_limit_s ? <Badge icon="clock">{Math.round(q.time_limit_s / 60)} min</Badge> : null}
-                      {q.prize ? <Badge tone="caution" icon="trophy">{q.prize}</Badge> : null}
-                      {q.closes_at ? <Badge>Closes {relativeTime(q.closes_at)}</Badge> : null}
-                    </div>
-                    <Link href={`/s/${setId}/community/quizzes/${q.id}`} className="btn btn-primary btn-sm mt-4">
-                      Start quiz
-                    </Link>
-                  </li>
+                  <QuizLiveCard key={q.id} href={`/s/${setId}/community/quizzes/${q.id}`} quiz={q} />
                 ))}
               </ul>
             )}
@@ -105,15 +87,7 @@ export default async function QuizzesPage({ params }: { params: Promise<{ setId:
               <SectionHeader title="Scheduled & past" />
               <ul className="space-y-2">
                 {others.map((q) => (
-                  <li key={q.id} className="card flex flex-wrap items-center gap-3 p-4">
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate font-display text-[0.95rem] font-semibold">{q.title}</p>
-                      <p className="text-xs text-[var(--color-subtle)]">
-                        {q.opens_at ? `Opens ${formatDate(q.opens_at)}` : "Not scheduled"}
-                      </p>
-                    </div>
-                    <Badge tone={q.status === "draft" ? "default" : "info"}>{q.status}</Badge>
-                  </li>
+                  <QuizPastRow key={q.id} quiz={q} />
                 ))}
               </ul>
             </section>

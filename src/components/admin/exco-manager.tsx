@@ -683,9 +683,9 @@ export function ExcoManager({
                                 {h.status !== "accepted" && h.status !== "completed" ? <Badge tone="caution">{h.status}</Badge> : null}
                                 <button
                                   type="button" onClick={() => removeHolder(h)} disabled={pending}
-                                  className="btn btn-quiet btn-icon !h-6 !w-6" aria-label={`Remove ${h.name}`}
+                                  className="btn btn-quiet btn-icon h-7 w-7 p-0 text-[var(--color-critical-ink)]" aria-label={`Remove ${h.name}`} title={`Remove ${h.name}`}
                                 >
-                                  <IconClose size={12} />
+                                  <IconClose size={14} />
                                 </button>
                               </li>
                             ))}

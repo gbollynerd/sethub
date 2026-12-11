@@ -190,7 +190,8 @@ export default async function MemberProfilePage({
 
   // Each section the member can reorder or hide. Empty ones are skipped.
   const sectionFor: Record<SectionKey, ReactNode> = {
-    cards: cardsPrivate && !isSelf ? null : (
+    // No cards yet: leave the section out instead of showing an empty box.
+    cards: wall.length === 0 || (cardsPrivate && !isSelf) ? null : (
       <CardWall
         title={bday?.is_today ? `${(p?.display_name ?? "Their").split(" ")[0]}'s birthday wall` : "Cards & wishes"}
         hint={

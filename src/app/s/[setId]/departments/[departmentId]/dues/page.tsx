@@ -56,7 +56,7 @@ export default async function DepartmentDuesPage({
       <div>
         <SectionHeader
           title="Department levies"
-          hint="Separate from set-wide dues — this purse belongs to the department"
+          hint="Separate from set-wide dues"
         />
         <DuesList setId={setId} items={dues ?? []} manage={canManage} />
       </div>

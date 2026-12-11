@@ -44,7 +44,7 @@ export function RequestVerificationForm({ setId, state }: { setId: string; state
         <label className="field-label" htmlFor="v-evidence">How can we confirm it?</label>
         <textarea
           id="v-evidence" className="field" rows={5} maxLength={2000} value={evidence} onChange={(e) => setEvidence(e.target.value)}
-          placeholder="Who can vouch for you outside SetHub — the alumni association, the school's alumni office, or your EXCO — with how to reach them. Links to the class WhatsApp group or an alumni page help too."
+          placeholder="Who can confirm your role outside SetHub, such as your alumni association, the school's alumni office or your EXCO, and how to reach them."
         />
         <p className="mt-1 text-right text-xs text-[var(--color-subtle)]">{evidence.length}/2000</p>
       </div>
@@ -91,7 +91,7 @@ export function VouchControl({ setId, state }: { setId: string; state: Verificat
       <p className="text-sm text-[var(--color-muted)]">
         Were you in this class, and do you recognise <strong className="text-[var(--color-ink)]">{state.owner_name ?? "the organiser"}</strong> as someone entitled to run it? Your vouch is optional, but it helps SetHub verify the set.
       </p>
-      <input className="field" maxLength={280} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Optional — e.g. “She was our class captain in SS3”" />
+      <input className="field" maxLength={280} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Optional note" />
       <button type="button" onClick={() => act(true)} disabled={pending} className="btn btn-soft btn-sm">
         {pending ? <Spinner /> : <IconShield size={15} />} I vouch for this set
       </button>

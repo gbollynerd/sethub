@@ -79,7 +79,7 @@ export function WhatsappInviteList({ setId, setName }: { setId: string; setName:
   if (!invites.length) {
     return (
       <p className="text-sm text-[var(--color-muted)]">
-        Create an active invite link above first — ideally with auto-approve on and no expiry — then come back here.
+        Create an active invite link above first, then come back here.
       </p>
     );
   }

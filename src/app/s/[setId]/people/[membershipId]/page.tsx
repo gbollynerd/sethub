@@ -26,7 +26,7 @@ export default async function MemberProfilePage({
   const { data: m } = await supabase
     .from("set_memberships")
     .select(
-      `id, user_id, nickname, school_name_used, student_id, course, class_arm, admission_year,
+      `id, user_id, nickname, school_name_used, student_id_visible, course, class_arm, admission_year,
        graduation_year, was_prefect, prefect_position, prefect_year, hostel_room, clubs, fun_fact,
        joined_at, is_founder, verification, status,
        profiles!set_memberships_user_id_fkey ( id, display_name, avatar_url, bio, profession, employer, employment, city, state,
@@ -109,7 +109,11 @@ export default async function MemberProfilePage({
   const birthdaySigners = wall.filter((c) => c.occasion === "birthday" && new Date(c.created_at).getFullYear() === thisYear).length;
 
   const isSelf = m.user_id === ws.userId;
-  const showStudentId = can(ws, "members.view_student_id") || isSelf;
+  // The RPC only returns IDs this viewer may see (own, shared, or admin).
+  const { data: sid } = await supabase.rpc("member_student_ids", { p_set: setId });
+  const studentId =
+    ((sid ?? []) as Array<{ membership_id: string; student_id: string }>).find((r) => r.membership_id === m.id)?.student_id ?? null;
+  const studentIdNote = m.student_id_visible ? "Visible to members" : "Visible to administrators";
 
   return (
     <div className="mx-auto max-w-[62rem]">
@@ -229,7 +233,7 @@ export default async function MemberProfilePage({
           </ul>
         ) : (
           <p className="card p-5 text-center text-sm text-[var(--color-muted)]">
-            {isSelf ? "Cards your classmates send you will appear here." : "No cards yet — be the first to send one."}
+            {isSelf ? "Cards your classmates send you will appear here." : "No cards yet."}
           </p>
         )}
       </section>
@@ -250,8 +254,8 @@ export default async function MemberProfilePage({
                 <Detail label="Hostel" value={`${hostel.name}${m.hostel_room ? ` · ${m.hostel_room}` : ""}`} />
               ) : null}
               {m.school_name_used ? <Detail label="Known in school as" value={m.school_name_used} /> : null}
-              {showStudentId && m.student_id ? (
-                <Detail label="Student ID" value={m.student_id} note="Administrators only" />
+              {studentId ? (
+                <Detail label="Student ID" value={studentId} note={studentIdNote} />
               ) : null}
               <Detail label="Joined SetHub" value={formatDate(m.joined_at)} />
             </dl>

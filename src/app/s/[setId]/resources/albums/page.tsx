@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Pagination } from "@/components/pagination";
+import { readPaging } from "@/lib/paging";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
 import { Badge, EmptyState, PageHeader } from "@/components/ui";
@@ -9,24 +11,26 @@ import { formatDate, titleCase } from "@/lib/format";
 export const metadata = { title: "Albums" };
 export const dynamic = "force-dynamic";
 
-export default async function AlbumsPage({ params }: { params: Promise<{ setId: string }> }) {
+export default async function AlbumsPage({ params, searchParams }: { params: Promise<{ setId: string }>; searchParams: Promise<{ page?: string }> }) {
   const { setId } = await params;
+  const sp = await searchParams;
   const ws = await getWorkspace(setId);
   const supabase = await createClient();
+  const pg = readPaging(sp, { allowed: [24], defaultPer: 24 });
 
-  const { data: albums } = await supabase
+  const { data: albums, count: albumsTotal } = await supabase
     .from("albums")
-    .select("id, title, description, cover_url, kind, taken_on, media_count, created_at, set_departments ( name )")
+    .select("id, title, description, cover_url, kind, taken_on, media_count, created_at, set_departments ( name )", { count: "exact" })
     .eq("set_id", setId)
     .order("created_at", { ascending: false })
-    .limit(60);
+    .range(pg.from, pg.to);
 
   return (
     <div className="mx-auto max-w-[76rem]">
       <PageHeader
         eyebrow={ws.set.name}
         title="Albums & galleries"
-        description="Every reunion, school visit and graduation photograph in one place — the archive nobody else is keeping."
+        description="Photos from reunions, events and school days, shared with the set."
         action={
           can(ws, "albums.manage") ? (
             <Link href={`/s/${setId}/resources/albums/new`} className="btn btn-primary btn-sm">
@@ -40,7 +44,7 @@ export default async function AlbumsPage({ params }: { params: Promise<{ setId: 
         <EmptyState
           icon="photo"
           title="No albums yet"
-          description="Start with the graduation photos. Somebody always has them on an old phone."
+          description="Create an album to start sharing photos with the set."
           action={
             can(ws, "albums.manage") ? (
               <Link href={`/s/${setId}/resources/albums/new`} className="btn btn-primary btn-sm">Create the first album</Link>
@@ -81,6 +85,7 @@ export default async function AlbumsPage({ params }: { params: Promise<{ setId: 
           })}
         </div>
       )}
+      <Pagination path={`/s/${setId}/resources/albums`} searchParams={sp as Record<string, string | undefined>} page={pg.page} per={pg.per} total={albumsTotal ?? 0} noun="albums" />
     </div>
   );
 }

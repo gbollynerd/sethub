@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Pagination } from "@/components/pagination";
+import { readPaging } from "@/lib/paging";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
 import { PageHeader, StatTile } from "@/components/ui";
@@ -10,34 +12,36 @@ import { money, pct } from "@/lib/format";
 export const metadata = { title: "Dues & levies" };
 export const dynamic = "force-dynamic";
 
-export default async function DuesPage({ params }: { params: Promise<{ setId: string }> }) {
+export default async function DuesPage({ params, searchParams }: { params: Promise<{ setId: string }>; searchParams: Promise<{ page?: string }> }) {
   const { setId } = await params;
+  const sp = await searchParams;
   const ws = await getWorkspace(setId);
   const supabase = await createClient();
+  const pg = readPaging(sp, { allowed: [25], defaultPer: 25 });
 
-  const { data: dues } = await supabase
+  const { data: dues, count: duesTotal } = await supabase
     .from("dues")
-    .select(
-      "id, title, period_label, amount, currency, due_date, frequency, assigned_count, paid_count, expected_total, collected_total, department_id, set_departments ( name )",
-    )
+    .select("id, title, period_label, amount, currency, due_date, frequency, assigned_count, paid_count, expected_total, collected_total, department_id, set_departments ( name )", { count: "exact" })
     .eq("set_id", setId)
     .order("due_date", { ascending: false })
-    .limit(50);
+    .range(pg.from, pg.to);
 
   const items = (dues ?? []).map((d) => ({
     ...d,
     department: first(d.set_departments) as { name: string } | null,
   }));
 
-  const expected = items.reduce((s, d) => s + Number(d.expected_total), 0);
-  const collected = items.reduce((s, d) => s + Number(d.collected_total), 0);
+  // Totals cover every due, not just the page on screen.
+  const { data: sums } = await supabase.from("dues").select("expected_total, collected_total").eq("set_id", setId).limit(20000);
+  const expected = (sums ?? []).reduce((s, d) => s + Number(d.expected_total), 0);
+  const collected = (sums ?? []).reduce((s, d) => s + Number(d.collected_total), 0);
 
   return (
     <div className="mx-auto max-w-[62rem]">
       <PageHeader
         eyebrow={ws.set.name}
         title="Dues & levies"
-        description="Monthly dues, annual subscriptions and one-off levies — with a live collection rate on each."
+        description="Dues and levies for this set, with the collection rate for each."
         action={
           can(ws, "finance.dues_manage") ? (
             <Link href={`/s/${setId}/finances/dues/new`} className="btn btn-primary btn-sm">
@@ -59,6 +63,7 @@ export default async function DuesPage({ params }: { params: Promise<{ setId: st
       </div>
 
       <DuesList setId={setId} items={items} manage={can(ws, "finance.dues_manage")} />
+      <Pagination path={`/s/${setId}/finances/dues`} searchParams={sp as Record<string, string | undefined>} page={pg.page} per={pg.per} total={duesTotal ?? 0} noun="dues" />
     </div>
   );
 }

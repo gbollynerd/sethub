@@ -94,8 +94,8 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
               ) : (
                 <div>
                   <p className="text-sm leading-relaxed text-[var(--color-muted)]">
-                    Create your SetHub account — or sign in — and you will be dropped straight into
-                    this community. One account covers every set you belong to.
+                    Create a SetHub account or sign in to join this community. One account covers
+                    every set you belong to.
                   </p>
                   <div className="mt-6 flex flex-col gap-3 sm:flex-row">
                     <Link

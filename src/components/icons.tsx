@@ -409,6 +409,14 @@ export const IconGrid = (p: IconProps) => (
   </Svg>
 );
 
+export const IconList = (p: IconProps) => (
+  <Svg {...p}>
+    <rect x="3.4" y="4.4" width="17.2" height="15.2" rx="2.6" {...soft} />
+    <path d="M8.6 8h10M8.6 12h10M8.6 16h10" {...line} />
+    <path d="M5.2 8h.01M5.2 12h.01M5.2 16h.01" {...line} strokeWidth={2.4} />
+  </Svg>
+);
+
 export const IconQuiz = (p: IconProps) => (
   <Svg {...p}>
     <circle cx="12" cy="12" r="9" {...soft} />

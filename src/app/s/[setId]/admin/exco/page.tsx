@@ -116,7 +116,7 @@ export default async function ExcoPage({ params }: { params: Promise<{ setId: st
       <PageHeader
         eyebrow={ws.set.name}
         title="Executive committee"
-        description="Who holds office, who held it before, and which positions are still vacant. EXCO office and system permissions are deliberately separate — see Roles."
+        description="Current officers, past administrations and vacant positions. Permissions are managed separately under Roles."
         action={
           canAssign ? (
             <Link href={`/s/${setId}/admin/roles`} className="btn btn-ghost btn-sm">Manage permissions</Link>

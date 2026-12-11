@@ -21,7 +21,7 @@ export default async function ResourcesPage({ params }: { params: Promise<{ setI
   const tiles = [
     {
       href: `/s/${setId}/resources/albums`, icon: IconPhoto, title: "Albums & galleries",
-      body: "Graduation day, reunions, school visits, EXCO handovers — the pictures nobody else has.",
+      body: "Photos from graduation, reunions and other set events.",
       count: albums.count ?? 0, unit: "albums", tone: "bg-[var(--color-plum-soft)] text-[var(--color-plum)]",
     },
     {
@@ -41,7 +41,7 @@ export default async function ResourcesPage({ params }: { params: Promise<{ setI
       <PageHeader
         eyebrow={ws.set.name}
         title="Resources"
-        description="The institutional memory of your set — kept somewhere the next EXCO can actually find it."
+        description="Your set's photos, documents and useful links."
       />
       <div className="stagger grid gap-4 sm:grid-cols-3">
         {tiles.map((t) => (

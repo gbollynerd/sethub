@@ -66,7 +66,7 @@ export default async function BusinessPage() {
       <PageHeader
         eyebrow="Global account"
         title="My business"
-        description="Listed once, discoverable in every set you belong to. Alumni buying from alumni is the quietest, most useful thing an association does."
+        description="List your business once and members of every set you belong to can find it."
       />
 
       <Card>

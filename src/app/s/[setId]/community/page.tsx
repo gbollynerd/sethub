@@ -22,12 +22,12 @@ export default async function CommunityPage({ params }: { params: Promise<{ setI
   const tiles = [
     {
       href: `/s/${setId}/community/announcements`, icon: IconMegaphone, title: "Announcements",
-      body: "Official notices from the executives, pinned where nobody can miss them.",
+      body: "Official notices from your executives.",
       count: ann.count ?? 0, unit: "posted", tone: "bg-[var(--color-brand-soft)] text-[var(--color-brand-dark)]",
     },
     {
       href: `/s/${setId}/community/groups`, icon: IconCommunity, title: "Groups & committees",
-      body: "Electoral, welfare, project and reunion committees — each with its own private channel.",
+      body: "Committees and groups, each with an optional private channel.",
       count: groups.count ?? 0, unit: "active", tone: "bg-[var(--color-plum-soft)] text-[var(--color-plum)]",
     },
     {
@@ -37,7 +37,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ setI
     },
     {
       href: `/s/${setId}/community/quizzes`, icon: IconQuiz, title: "Quizzes & trivia",
-      body: "Throwback trivia with a leaderboard — the easiest way to wake a quiet set up.",
+      body: "Trivia about your school years, with a leaderboard.",
       count: quizzes.count ?? 0, unit: "created", tone: "bg-[var(--color-positive-soft)] text-[var(--color-positive-ink)]",
     },
   ];
@@ -47,7 +47,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ setI
       <PageHeader
         eyebrow={ws.set.name}
         title="Community"
-        description="Everything that keeps the set talking, deciding and having a bit of fun."
+        description="Announcements, groups, polls and quizzes for your set."
       />
 
       <div className="stagger grid gap-4 sm:grid-cols-2">

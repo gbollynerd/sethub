@@ -31,7 +31,7 @@ export default async function ElectionsPage({ params }: { params: Promise<{ setI
       )
       .eq("set_id", setId)
       .order("created_at", { ascending: false })
-      .limit(20),
+      .limit(200),
     supabase.from("election_ballots").select("election_id").eq("membership_id", ws.membershipId),
     supabase
       .from("exco_terms")
@@ -51,7 +51,7 @@ export default async function ElectionsPage({ params }: { params: Promise<{ setI
       <PageHeader
         eyebrow={ws.set.name}
         title="Elections"
-        description="Proper ballots with eligibility rules, anonymous voting and a receipt for every voter — so nobody argues about the result afterwards."
+        description="Run elections with eligibility rules, secret ballots and a receipt for every voter."
         action={
           can(ws, "elections.create") ? (
             <Link href={`/s/${setId}/elections/new`} className="btn btn-primary btn-sm">
@@ -152,7 +152,7 @@ export default async function ElectionsPage({ params }: { params: Promise<{ setI
 
       {past.length ? (
         <section>
-          <SectionHeader title="Past elections" hint="The historical record of who was elected, and by how much" />
+          <SectionHeader title="Past elections" hint="Results of previous elections" />
           <ul className="space-y-2">
             {past.map((e) => (
               <li key={e.id}>

@@ -80,7 +80,7 @@ export function BroadcastComposer({
   return (
     <div className="space-y-3.5">
       {error ? <Alert tone="error">{error}</Alert> : null}
-      {sent ? <Alert tone="success">Queued — the worker will deliver it shortly.</Alert> : null}
+      {sent ? <Alert tone="success">Saved to the delivery queue. Automatic sending is not available yet.</Alert> : null}
 
       <div>
         <label className="field-label" htmlFor="bc-title">Subject (optional)</label>
@@ -156,7 +156,7 @@ export function BroadcastComposer({
         </div>
       ) : (
         <p className="text-xs text-[var(--color-subtle)]">
-          No channels connected yet — the message will still reach members in-app and by email.
+          No channels connected yet. The broadcast will be saved but not sent. Post an announcement to reach members in SetHub.
         </p>
       )}
 

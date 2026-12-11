@@ -1,4 +1,6 @@
 import { redirect } from "next/navigation";
+import { Pagination } from "@/components/pagination";
+import { readPaging } from "@/lib/paging";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
 import { Badge, EmptyState, PageHeader, Table, Td, Tr } from "@/components/ui";
@@ -12,7 +14,7 @@ export default async function AuditPage({
   searchParams,
 }: {
   params: Promise<{ setId: string }>;
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ page?: string; q?: string }>;
 }) {
   const { setId } = await params;
   const sp = await searchParams;
@@ -20,22 +22,23 @@ export default async function AuditPage({
   if (!can(ws, "audit.view")) redirect(`/s/${setId}`);
 
   const supabase = await createClient();
+  const pg = readPaging(sp, { allowed: [50], defaultPer: 50 });
   let query = supabase
     .from("audit_log")
-    .select("id, action, entity_type, entity_label, summary, actor_name, created_at")
+    .select("id, action, entity_type, entity_label, summary, actor_name, created_at", { count: "exact" })
     .eq("set_id", setId)
     .order("created_at", { ascending: false })
-    .limit(200);
+    .range(pg.from, pg.to);
   if (sp.q) query = query.ilike("action", `%${sp.q}%`);
 
-  const { data: entries } = await query;
+  const { data: entries, count: entriesTotal } = await query;
 
   return (
     <div className="mx-auto max-w-[76rem]">
       <PageHeader
         eyebrow={ws.set.name}
         title="Audit log"
-        description="Who approved a member, who recorded an expense, who changed a permission — permanently, with a timestamp."
+        description="A record of administrative actions, such as approvals, expenses and permission changes, with the time each happened."
       />
 
       <form className="card mb-5 flex gap-3 p-4">
@@ -63,6 +66,7 @@ export default async function AuditPage({
           ))}
         </Table>
       )}
+      <Pagination path={`/s/${setId}/admin/audit`} searchParams={sp as Record<string, string | undefined>} page={pg.page} per={pg.per} total={entriesTotal ?? 0} noun="entries" />
     </div>
   );
 }

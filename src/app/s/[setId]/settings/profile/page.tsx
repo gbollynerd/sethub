@@ -21,10 +21,10 @@ export default async function SetProfilePage({
   const ws = await getWorkspace(setId);
   const supabase = await createClient();
 
-  const [{ data: membership }, { data: houses }, { data: hostels }] = await Promise.all([
+  const [{ data: membership }, { data: houses }, { data: hostels }, { data: ids }] = await Promise.all([
     supabase
       .from("set_memberships")
-      .select("id, nickname, school_name_used, student_id, admission_year, graduation_year, class_arm, course, house_id, hostel_id, hostel_room, was_prefect, prefect_position, prefect_year, clubs, fun_fact, department_id")
+      .select("id, nickname, school_name_used, student_id_visible, admission_year, graduation_year, class_arm, course, house_id, hostel_id, hostel_room, was_prefect, prefect_position, prefect_year, clubs, fun_fact, department_id")
       .eq("id", ws.membershipId)
       .maybeSingle(),
     ws.set.institution.has_houses
@@ -33,7 +33,11 @@ export default async function SetProfilePage({
     ws.set.institution.has_hostels
       ? supabase.from("institution_hostels").select("id, name").eq("institution_id", ws.set.institution.id).order("sort_order")
       : Promise.resolve({ data: [] as Array<{ id: string; name: string }> }),
+    supabase.rpc("member_student_ids", { p_set: setId }),
   ]);
+  const myStudentId =
+    ((ids ?? []) as Array<{ membership_id: string; student_id: string }>).find((r) => r.membership_id === ws.membershipId)
+      ?.student_id ?? "";
 
   async function save(formData: FormData) {
     "use server";
@@ -45,7 +49,8 @@ export default async function SetProfilePage({
       .update({
         nickname: String(formData.get("nickname") ?? "").trim() || null,
         school_name_used: String(formData.get("school_name_used") ?? "").trim() || null,
-        student_id: String(formData.get("student_id") ?? "").trim() || null,
+        student_id: String(formData.get("student_id") ?? "").trim().slice(0, 40) || null,
+        student_id_visible: Boolean(formData.get("student_id_visible")),
         admission_year: Number(formData.get("admission_year")) || null,
         graduation_year: Number(formData.get("graduation_year")) || null,
         class_arm: String(formData.get("class_arm") ?? "").trim() || null,
@@ -72,7 +77,7 @@ export default async function SetProfilePage({
       <PageHeader
         eyebrow={`${ws.set.institution.name} · ${ws.set.name}`}
         title="My profile in this set"
-        description="This information belongs to this community only. Your other sets never see it — and your global account details stay separate."
+        description="These details are only visible in this set. Your other sets cannot see them."
         action={
           <>
             <Link href={`/s/${setId}/people/${ws.membershipId}`} className="btn btn-ghost btn-sm">View my profile</Link>
@@ -105,9 +110,19 @@ export default async function SetProfilePage({
               <Field label="Class / arm" name="class_arm" defaultValue={membership?.class_arm ?? ""} placeholder="SS3 Science A" />
             )}
             <Field
-              label="Student ID" name="student_id" defaultValue={membership?.student_id ?? ""}
-              hint="Never shown publicly — administrators only."
+              label="Student ID" name="student_id" defaultValue={myStudentId} maxLength={40}
+              hint="Administrators can always see this."
             />
+          </div>
+          <div className="rounded-[var(--radius-md)] border border-[var(--color-line)] p-4">
+            <Toggle
+              label="Show my student ID to members of this set"
+              name="student_id_visible"
+              defaultChecked={membership?.student_id_visible ?? false}
+            />
+            <p className="mt-1.5 text-xs text-[var(--color-muted)]">
+              When this is on, members can see your student ID on your profile and find you by searching for it.
+            </p>
           </div>
 
           {houses?.length ? (

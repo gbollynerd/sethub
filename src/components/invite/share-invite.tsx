@@ -24,7 +24,7 @@ export function ShareInviteSheet({
   setLabel,
   onClose,
   headline = "Invite your classmates",
-  intro = "Send this link to classmates who aren't on SetHub yet — WhatsApp is quickest.",
+  intro = "Send this link to classmates who aren't on SetHub yet.",
 }: {
   invite: ShareInviteData;
   setLabel: string;
@@ -173,7 +173,7 @@ export function InvitePrompt({
       setLabel={setLabel}
       onClose={close}
       headline="Who's still missing? 👀"
-      intro={`Help bring the whole ${setLabel} set together — send the link to classmates who haven't joined yet.`}
+      intro={`Send the link to ${setLabel} classmates who haven't joined yet.`}
     />
   );
 }

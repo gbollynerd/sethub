@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Pagination } from "@/components/pagination";
+import { readPaging } from "@/lib/paging";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
 import { Badge, EmptyState, PageHeader, Table, Td, Tr } from "@/components/ui";
@@ -19,29 +21,30 @@ export default async function DocumentsPage({
   searchParams,
 }: {
   params: Promise<{ setId: string }>;
-  searchParams: Promise<{ category?: string }>;
+  searchParams: Promise<{ page?: string; category?: string }>;
 }) {
   const { setId } = await params;
   const sp = await searchParams;
   const ws = await getWorkspace(setId);
   const supabase = await createClient();
+  const pg = readPaging(sp, { allowed: [30], defaultPer: 30 });
 
   let query = supabase
     .from("documents")
-    .select("id, title, description, category, file_name, mime_type, byte_size, version, created_at, set_departments ( name ), profiles ( display_name )")
+    .select("id, title, description, category, file_name, mime_type, byte_size, version, created_at, set_departments ( name ), profiles ( display_name )", { count: "exact" })
     .eq("set_id", setId)
     .order("created_at", { ascending: false })
-    .limit(100);
+    .range(pg.from, pg.to);
   if (sp.category) query = query.eq("category", sp.category);
 
-  const { data: documents } = await query;
+  const { data: documents, count: documentsTotal } = await query;
 
   return (
     <div className="mx-auto max-w-[76rem]">
       <PageHeader
         eyebrow={ws.set.name}
         title="Documents"
-        description="Constitution, minutes, financial statements, election records — the paperwork that outlives an executive."
+        description="The constitution, minutes, financial statements and election records."
         action={
           can(ws, "documents.manage") ? (
             <Link href={`/s/${setId}/resources/documents/new`} className="btn btn-primary btn-sm">
@@ -67,7 +70,7 @@ export default async function DocumentsPage({
         <EmptyState
           icon="document"
           title="No documents yet"
-          description="Upload the constitution first — every new EXCO asks for it."
+          description="Upload documents such as the constitution and meeting minutes."
         />
       ) : (
         <Table headers={["Document", "Category", "Scope", "Uploaded", "Size", ""]}>
@@ -108,6 +111,7 @@ export default async function DocumentsPage({
           })}
         </Table>
       )}
+      <Pagination path={`/s/${setId}/resources/documents`} searchParams={sp as Record<string, string | undefined>} page={pg.page} per={pg.per} total={documentsTotal ?? 0} noun="documents" />
     </div>
   );
 }

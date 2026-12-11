@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { Pagination } from "@/components/pagination";
+import { readPaging } from "@/lib/paging";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
 import { Badge, EmptyState, PageHeader, StatTile } from "@/components/ui";
@@ -28,7 +30,7 @@ export default async function ModerationPage({
   searchParams,
 }: {
   params: Promise<{ setId: string }>;
-  searchParams: Promise<{ view?: string }>;
+  searchParams: Promise<{ page?: string; view?: string }>;
 }) {
   const { setId } = await params;
   const sp = await searchParams;
@@ -36,16 +38,17 @@ export default async function ModerationPage({
   if (!can(ws, "moderation.reports")) redirect(`/s/${setId}/admin`);
 
   const supabase = await createClient();
+  const pg = readPaging(sp, { allowed: [25], defaultPer: 25 });
   const view = sp.view === "closed" ? "closed" : "open";
 
-  const [{ data: reports }, { count: openCount }, { count: closedCount }] = await Promise.all([
+  const [{ data: reports, count: reportsTotal }, { count: openCount }, { count: closedCount }] = await Promise.all([
     supabase
       .from("reports")
-      .select("id, target_type, target_id, reason, details, status, resolution, created_at, handled_at")
+      .select("id, target_type, target_id, reason, details, status, resolution, created_at, handled_at", { count: "exact" })
       .eq("set_id", setId)
       .in("status", view === "open" ? ["open", "reviewing"] : ["actioned", "dismissed"])
       .order("created_at", { ascending: false })
-      .limit(100),
+      .range(pg.from, pg.to),
     supabase.from("reports").select("id", { count: "exact", head: true }).eq("set_id", setId).in("status", ["open", "reviewing"]),
     supabase.from("reports").select("id", { count: "exact", head: true }).eq("set_id", setId).in("status", ["actioned", "dismissed"]),
   ]);
@@ -251,6 +254,7 @@ export default async function ModerationPage({
           })}
         </ul>
       )}
+      <Pagination path={`/s/${setId}/admin/moderation`} searchParams={sp as Record<string, string | undefined>} page={pg.page} per={pg.per} total={reportsTotal ?? 0} noun="reports" />
     </div>
   );
 }

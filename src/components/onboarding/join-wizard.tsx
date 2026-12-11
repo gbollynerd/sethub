@@ -391,7 +391,7 @@ export function JoinWizard({ mode }: { mode: "join" | "create" }) {
             <Text
               label="Student ID / admission number" value={form.student_id}
               onChange={(v) => setForm({ ...form, student_id: v })}
-              placeholder="Optional" hint="Never shown publicly — administrators only."
+              placeholder="Optional" hint="Only administrators can see this."
             />
 
             {chosenSet.departments_enabled && departments.length ? (

@@ -19,7 +19,7 @@ export function ProjectMilestoneBuilder() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="font-display text-lg font-semibold">Milestones</h2>
-          <p className="mt-1 text-sm text-[var(--color-muted)]">Optional — sketch out the key dates now, add more later.</p>
+          <p className="mt-1 text-sm text-[var(--color-muted)]">Optional. Add key dates now or later.</p>
         </div>
         <button type="button" onClick={add} className="btn btn-ghost btn-sm">
           <IconPlus size={15} /> Add milestone

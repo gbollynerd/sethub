@@ -59,7 +59,7 @@ export default async function EventsPage({
       <PageHeader
         eyebrow={ws.set.name}
         title="Events"
-        description="AGMs, reunions, committee meetings, trivia nights — everything the set is planning."
+        description="Upcoming meetings, reunions and other events."
         action={
           <>
             <Link href={`/s/${setId}/calendar`} className="btn btn-ghost btn-sm">

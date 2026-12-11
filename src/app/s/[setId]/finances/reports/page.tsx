@@ -40,7 +40,7 @@ export default async function ReportsPage({ params }: { params: Promise<{ setId:
       <PageHeader
         eyebrow={ws.set.name}
         title="Reports & export"
-        description="Pull the numbers out whenever you need them — for an AGM pack, an auditor, or a member who simply wants to check."
+        description="Download financial records as CSV files for meetings, audits or members."
       />
 
       <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr]">
@@ -135,7 +135,7 @@ export default async function ReportsPage({ params }: { params: Promise<{ setId:
               <EmptyState
                 icon="document"
                 title="No statements uploaded"
-                description="Publishing the bank statement each month is the single most effective trust-builder a set has."
+                description="Publish a statement each month so members can see the set's finances."
               />
             )}
           </Card>

@@ -80,7 +80,7 @@ export default async function LinksPage({
       <PageHeader
         eyebrow={ws.set.name}
         title="Useful links"
-        description="The handful of URLs everybody keeps asking for — school website, payment portal, the WhatsApp group, the shared drive."
+        description="Important links for your set, such as the school website and the WhatsApp group."
       />
 
       {!links?.length ? (

@@ -18,6 +18,9 @@ const PUBLIC = [
   "/faqs",
   "/talk-to-sales",
   "/cookies",
+  "/features",
+  "/privacy",
+  "/terms",
 ];
 
 /** Routes whose top-level shell requires an authenticated member. Keeping this

@@ -56,7 +56,7 @@ export default async function QuizzesPage({ params }: { params: Promise<{ setId:
       <PageHeader
         eyebrow={ws.set.name}
         title="Quizzes & trivia"
-        description="Throwback trivia about your school years — the fastest way to wake a quiet group chat up."
+        description="Trivia and quizzes about your school years."
         action={
           can(ws, "quizzes.create") ? (
             <Link href={`/s/${setId}/community/quizzes/new`} className="btn btn-primary btn-sm">
@@ -124,7 +124,7 @@ export default async function QuizzesPage({ params }: { params: Promise<{ setId:
           <SectionHeader title="Leaderboard" hint="Top scores across every quiz" />
           {board.length === 0 ? (
             <p className="py-8 text-center text-sm text-[var(--color-subtle)]">
-              Nobody has played yet.
+              No one has played yet.
             </p>
           ) : (
             <ol className="space-y-2.5">

@@ -141,7 +141,7 @@ export default async function MyDuesPage({ params }: { params: Promise<{ setId: 
                 })}
               </Table>
             ) : (
-              <EmptyState icon="finance" title="No payments recorded" description="Once you pay, your record shows here permanently." />
+              <EmptyState icon="finance" title="No payments recorded" description="Your payments will appear here." />
             )}
           </section>
         </div>

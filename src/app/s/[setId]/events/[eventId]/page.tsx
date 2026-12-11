@@ -152,7 +152,7 @@ export default async function EventPage({
                 current={mine ? { status: mine.status as string, guests: mine.guests as number } : null}
               />
             ) : (
-              <p className="text-sm text-[var(--color-muted)]">No RSVP needed — just show up.</p>
+              <p className="text-sm text-[var(--color-muted)]">No RSVP needed.</p>
             )}
             <a href={calendarLink} download={`${event.title}.ics`} className="btn btn-ghost btn-sm">
               <IconDownload size={15} /> Add to calendar
@@ -174,7 +174,7 @@ export default async function EventPage({
           />
           {attendees.length === 0 ? (
             <p className="py-6 text-center text-sm text-[var(--color-subtle)]">
-              Nobody has responded yet. Be the first.
+              No responses yet.
             </p>
           ) : (
             <ul className="grid gap-2.5 sm:grid-cols-2">

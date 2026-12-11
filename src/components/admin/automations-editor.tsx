@@ -124,7 +124,7 @@ export function AutomationsEditor({ setId, rawSettings, initial }: { setId: stri
 
       <section className="space-y-3">
         <h2 className="t-h3">Celebration dates</h2>
-        <p className="text-sm text-[var(--color-muted)]">Founders&apos; Day, graduation anniversary, the day your set first met — anything you celebrate every year.</p>
+        <p className="text-sm text-[var(--color-muted)]">Dates your set celebrates every year, such as Founders&apos; Day or your graduation anniversary.</p>
         {s.celebrations.length ? (
           <ul className="divide-y divide-[var(--color-line)] rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-surface)]">
             {s.celebrations.map((c) => (

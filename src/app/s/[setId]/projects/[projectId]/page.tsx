@@ -116,7 +116,7 @@ export default async function ProjectPage({
           <Card>
             <SectionHeader
               title="Budget breakdown"
-              hint="Planned against actual — the number members actually want to see"
+              hint="Planned spending compared with actual spending"
             />
             {budget?.length ? (
               <Table headers={["Line", "Category", "Planned", "Actual", "Variance"]} dense>
@@ -136,7 +136,7 @@ export default async function ProjectPage({
                 })}
               </Table>
             ) : (
-              <EmptyState icon="chart" title="No budget lines yet" description="The project coordinator breaks the estimate into lines here." />
+              <EmptyState icon="chart" title="No budget lines yet" description="Break the project estimate into budget lines." />
             )}
           </Card>
 
@@ -167,7 +167,7 @@ export default async function ProjectPage({
                 })}
               </ol>
             ) : (
-              <EmptyState icon="megaphone" title="No updates posted" description="Regular updates are what keep contributions coming." />
+              <EmptyState icon="megaphone" title="No updates posted" description="Post updates to keep members informed about the project." />
             )}
           </Card>
         </div>

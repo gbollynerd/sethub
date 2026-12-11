@@ -125,7 +125,7 @@ export function EventList({ setId, items }: { setId: string; items: EventItem[] 
       <EmptyState
         icon="calendar"
         title="Nothing scheduled"
-        description="AGMs, reunions, trivia nights and committee meetings all live here."
+        description="Your set's events will appear here."
       />
     );
   }
@@ -192,7 +192,7 @@ export function DuesList({ setId, items, manage }: { setId: string; items: DuesI
       <EmptyState
         icon="wallet"
         title="No dues created yet"
-        description="Dues, levies and one-off contributions are set up by the financial secretary."
+        description="Dues and levies set up by your officers will appear here."
       />
     );
   }

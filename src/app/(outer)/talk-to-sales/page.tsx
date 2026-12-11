@@ -1,16 +1,54 @@
-import Link from "next/link";
+import { PageHero } from "@/components/site/page-hero";
+import { Reveal } from "@/components/reveal";
+import { IconCheck } from "@/components/icons";
+import { SITE } from "@/lib/site";
+
+export const metadata = {
+  title: "Talk to us",
+  description: "Get help bringing SetHub to your association, school or old students body.",
+};
+
+const HELP = [
+  "Setting up several sets from the same school",
+  "Departments, roles and EXCO permissions",
+  "Moving member lists and records into SetHub",
+  "School projects shared across sets",
+  "Training for your EXCO and treasurer",
+];
 
 export default function TalkToSalesPage() {
-  return <section className="mx-auto grid max-w-[76rem] gap-10 px-5 py-20 sm:px-8 sm:py-28 lg:grid-cols-[1fr_0.9fr]">
-    <div><p className="t-eyebrow">Talk to sales</p><h1 className="t-hero mt-4 text-balance">Bring SetHub to your association, school or umbrella body.</h1><p className="t-lead mt-6 max-w-2xl">Tell us about your sets, departments, member count and current workflow. We will help you plan rollout, imports, permissions and launch communications.</p></div>
-    <div className="card p-7">
-      <h2 className="t-h2">Start the conversation</h2>
-      <div className="mt-6 space-y-4 text-[0.95rem] text-[var(--color-muted)]">
-        <p><strong className="text-[var(--color-ink)]">Email:</strong> sales@sethub.app</p>
-        <p><strong className="text-[var(--color-ink)]">Best for:</strong> associations with multiple sets, formal EXCO structures, finance reporting needs or school-wide projects.</p>
-        <p><strong className="text-[var(--color-ink)]">Include:</strong> institution name, graduating years, estimated members and the biggest problem you want to solve first.</p>
-      </div>
-      <Link href="mailto:sales@sethub.app?subject=SetHub%20sales%20conversation" className="btn btn-primary mt-7 w-full">Email sales</Link>
+  const subject = encodeURIComponent("SetHub for our association");
+  const body = encodeURIComponent("School:\nGraduating years:\nApproximate number of members:\nWhat we need help with:\n");
+  return (
+    <div>
+      <PageHero
+        eyebrow="Talk to us"
+        title="Bring SetHub to your association"
+        lead="We help old students associations and schools set up SetHub for several sets at once."
+        photo="meeting"
+      />
+      <section className="mx-auto grid max-w-[76rem] gap-10 px-5 py-20 sm:px-8 lg:grid-cols-2">
+        <Reveal>
+          <h2 className="t-h2">What we can help with</h2>
+          <ul className="mt-6 space-y-3">
+            {HELP.map((h) => (
+              <li key={h} className="flex gap-3">
+                <span className="mt-1 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[var(--color-brand-soft)] text-[var(--color-brand-dark)]"><IconCheck size={12} /></span>
+                {h}
+              </li>
+            ))}
+          </ul>
+        </Reveal>
+        <Reveal delay={80}>
+          <div className="card p-7">
+            <h2 className="t-h2">Email us</h2>
+            <p className="mt-3 text-[var(--color-muted)]">Tell us your school, graduating years, roughly how many members you have and what you need help with.</p>
+            <p className="mt-5 font-semibold"><a className="link" href={`mailto:${SITE.emails.sales}`}>{SITE.emails.sales}</a></p>
+            <a href={`mailto:${SITE.emails.sales}?subject=${subject}&body=${body}`} className="btn btn-primary mt-6 w-full">Write an email</a>
+            <p className="mt-4 text-xs text-[var(--color-subtle)]">For a single class set, you don&apos;t need to contact us. You can create your set yourself.</p>
+          </div>
+        </Reveal>
+      </section>
     </div>
-  </section>;
+  );
 }

@@ -138,7 +138,7 @@ export function PwaManager() {
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold">Turn on notifications?</p>
             <p className="mt-0.5 text-xs text-[var(--color-muted)]">
-              Messages, birthdays, dues and announcements — quiet hours respected.
+              Messages, birthdays, dues and announcements. Quiet hours are respected.
             </p>
             <button type="button" onClick={enableNotifications} className="btn btn-primary btn-sm mt-2.5">
               Turn on

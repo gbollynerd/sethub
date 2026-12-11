@@ -80,7 +80,7 @@ export default async function NewProjectPage({ params }: { params: Promise<{ set
       <Link href={`/s/${setId}/projects`} className="btn btn-quiet btn-sm mb-4">← Back to projects</Link>
       <h1 className="t-h1">Propose a project</h1>
       <p className="t-lead mb-7 mt-2">
-        A project belongs to {ws.set.institution.name}, not just your set — other sets can join in and fund it with you.
+        Projects belong to {ws.set.institution.name}, so other sets can join and contribute.
       </p>
 
       <Card>
@@ -88,7 +88,7 @@ export default async function NewProjectPage({ params }: { params: Promise<{ set
           <section className="space-y-4">
             <Field label="Project title" name="title" required placeholder="New science laboratory" />
             <TextArea label="Summary" name="summary" rows={2} placeholder="One or two lines shown on the project list." />
-            <TextArea label="Description" name="description" rows={5} placeholder="Full details — scope, context, why it matters." />
+            <TextArea label="Description" name="description" rows={5} placeholder="Scope, background and why the project matters." />
             <div className="grid gap-4 sm:grid-cols-2">
               <Select label="Category" name="category" options={CATEGORIES} defaultValue="infrastructure" />
               <Field label="Currency" name="currency" defaultValue={ws.set.currency} />

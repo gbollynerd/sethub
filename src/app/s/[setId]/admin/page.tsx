@@ -33,7 +33,7 @@ export default async function AdminPage({ params }: { params: Promise<{ setId: s
   const cards = [
     { href: `/s/${setId}/admin/members`, icon: "people", title: "Members", body: "Approve requests, edit set profiles, suspend or remove members." },
     { href: `/s/${setId}/admin/exco`, icon: "trophy", title: "EXCO", body: "Appoint the executive, manage terms and keep the history of past administrations." },
-    { href: `/s/${setId}/admin/roles`, icon: "shield", title: "Roles & permissions", body: "Decide exactly what each officer can do — down to a single permission." },
+    { href: `/s/${setId}/admin/roles`, icon: "shield", title: "Roles & permissions", body: "Choose what each officer can do." },
     { href: `/s/${setId}/admin/invites`, icon: "user-plus", title: "Invite links", body: "Shareable links, short codes and QR codes for WhatsApp, email or a printed flyer." },
     { href: `/s/${setId}/admin/integrations`, icon: "whatsapp", title: "Integrations", body: "Push announcements and events into your WhatsApp group, Telegram, SMS or a webhook." },
     { href: `/s/${setId}/admin/audit`, icon: "document", title: "Audit log", body: "Every administrative action, permanently recorded and searchable." },
@@ -46,7 +46,7 @@ export default async function AdminPage({ params }: { params: Promise<{ setId: s
       <PageHeader
         eyebrow={ws.set.institution.name}
         title="Set administration"
-        description="Everything that keeps this community running properly — and a permanent record of who changed what."
+        description="Manage members, roles, EXCO, invites and settings for this set."
       />
 
       <div className="mb-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

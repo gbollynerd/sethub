@@ -34,7 +34,7 @@ export function ReportSetForm({ setId, defaultKind = "claim_ownership" }: { setI
   if (done) {
     return (
       <Alert tone="success">
-        Thanks — the SetHub team will review this. If we need more, we&apos;ll contact you{contact.trim() ? " on the details you gave" : " through your SetHub account"}.
+        Thank you. The SetHub team will review this. If we need more, we&apos;ll contact you{contact.trim() ? " on the details you gave" : " through your SetHub account"}.
       </Alert>
     );
   }
@@ -59,7 +59,7 @@ export function ReportSetForm({ setId, defaultKind = "claim_ownership" }: { setI
           id="report-details" className="field" rows={5} maxLength={2000} value={details}
           onChange={(e) => setDetails(e.target.value)}
           placeholder={kind === "claim_ownership"
-            ? "Who you are, your role in the class (e.g. elected class president 2010–2012), and who can confirm it — your alumni association, school office or EXCO members."
+            ? "Who you are, your role in the class, and who can confirm it, such as your alumni association, school office or EXCO members."
             : "Tell us what's wrong and how you know."}
         />
         <p className="mt-1 text-right text-xs text-[var(--color-subtle)]">{details.length}/2000</p>

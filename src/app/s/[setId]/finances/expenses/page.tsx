@@ -1,4 +1,6 @@
 import { redirect } from "next/navigation";
+import { Pagination } from "@/components/pagination";
+import { readPaging } from "@/lib/paging";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
 import { Badge, Card, EmptyState, PageHeader, SectionHeader, StatTile, Table, Td, Tr } from "@/components/ui";
@@ -8,28 +10,30 @@ import { formatDate, money, titleCase } from "@/lib/format";
 export const metadata = { title: "Expenses" };
 export const dynamic = "force-dynamic";
 
-export default async function ExpensesPage({ params }: { params: Promise<{ setId: string }> }) {
+export default async function ExpensesPage({ params, searchParams }: { params: Promise<{ setId: string }>; searchParams: Promise<{ page?: string }> }) {
   const { setId } = await params;
+  const sp = await searchParams;
   const ws = await getWorkspace(setId);
   const supabase = await createClient();
+  const pg = readPaging(sp, { allowed: [50], defaultPer: 50 });
   const canRecord = can(ws, "finance.expenses_record");
   const canApprove = can(ws, "finance.expenses_approve");
 
-  const [{ data: expenses }, { data: categories }] = await Promise.all([
+  const [{ data: expenses, count: expensesTotal }, { data: categories }, { data: sums }] = await Promise.all([
     supabase
       .from("expenses")
-      .select(
-        "id, title, description, amount, currency, spent_on, vendor, method, status, reference, finance_categories ( name ), profiles!expenses_recorded_by_fkey ( display_name )",
-      )
+      .select("id, title, description, amount, currency, spent_on, vendor, method, status, reference, finance_categories ( name ), profiles!expenses_recorded_by_fkey ( display_name )", { count: "exact" })
       .eq("set_id", setId)
       .order("spent_on", { ascending: false })
-      .limit(100),
+      .range(pg.from, pg.to),
     supabase
       .from("finance_categories")
       .select("id, name")
       .eq("set_id", setId)
       .eq("direction", "expense")
       .order("sort_order"),
+    // Totals cover every expense, not just the page on screen.
+    supabase.from("expenses").select("amount, status").eq("set_id", setId).limit(20000),
   ]);
 
   async function recordExpense(formData: FormData) {
@@ -70,28 +74,28 @@ export default async function ExpensesPage({ params }: { params: Promise<{ setId
     recordedBy: (first(e.profiles) as { display_name: string | null } | null)?.display_name ?? null,
   }));
 
-  const approved = rows.filter((r) => r.status === "approved" || r.status === "paid");
-  const awaiting = rows.filter((r) => r.status === "submitted");
-  const total = approved.reduce((s, r) => s + r.amount, 0);
+  const all = (sums ?? []) as Array<{ amount: number; status: string }>;
+  const total = all.filter((r) => r.status === "approved" || r.status === "paid").reduce((s, r) => s + Number(r.amount), 0);
+  const awaitingCount = all.filter((r) => r.status === "submitted").length;
 
   return (
     <div className="mx-auto max-w-[76rem]">
       <PageHeader
         eyebrow={ws.set.name}
         title="Expenses"
-        description="Every naira the set spends, with the vendor, the category and who approved it."
+        description="Money the set has spent, with the vendor, category and approver for each item."
       />
 
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
         <StatTile label="Approved spend" value={money(total, ws.set.currency)} icon="wallet" tone="caution" />
-        <StatTile label="Awaiting approval" value={awaiting.length} icon="clock" tone={awaiting.length ? "critical" : "positive"} />
-        <StatTile label="Recorded lines" value={rows.length} icon="document" tone="info" />
+        <StatTile label="Awaiting approval" value={awaitingCount} icon="clock" tone={awaitingCount ? "critical" : "positive"} />
+        <StatTile label="Recorded lines" value={expensesTotal ?? rows.length} icon="document" tone="info" />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
         <div>
           {rows.length === 0 ? (
-            <EmptyState icon="wallet" title="No expenses recorded" description="Recording spending as it happens is what makes the year-end report painless." />
+            <EmptyState icon="wallet" title="No expenses recorded" description="Record expenses as they happen." />
           ) : (
             <Table headers={["Date", "Expense", "Category", "Vendor", "Amount", "Status"]}>
               {rows.map((r) => (
@@ -120,6 +124,7 @@ export default async function ExpensesPage({ params }: { params: Promise<{ setId
               ))}
             </Table>
           )}
+          <Pagination path={`/s/${setId}/finances/expenses`} searchParams={sp as Record<string, string | undefined>} page={pg.page} per={pg.per} total={expensesTotal ?? 0} noun="expenses" />
         </div>
 
         {canRecord ? (

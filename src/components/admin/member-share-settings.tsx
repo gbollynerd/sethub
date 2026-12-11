@@ -86,7 +86,7 @@ export function MemberShareSettings({
           on={cfg.enabled}
           onChange={(v) => save({ ...cfg, enabled: v })}
           title="Let members share an invite link"
-          hint="Every member gets a “Share invite link” button (sidebar, More menu) so they can send it straight to WhatsApp."
+          hint="Every member gets a “Share invite link” button in the sidebar and the More menu."
         />
       </div>
 

@@ -7,9 +7,15 @@ const supabaseHost = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "")
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   images: {
-    remotePatterns: supabaseHost
-      ? [{ protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/**" }]
-      : [],
+    remotePatterns: [
+      ...(supabaseHost
+        ? [{ protocol: "https" as const, hostname: supabaseHost, pathname: "/storage/v1/object/**" }]
+        : []),
+      // Free-licence photography on the public pages (see src/lib/photos.ts).
+      { protocol: "https" as const, hostname: "images.unsplash.com", pathname: "/photo-**" },
+    ],
+    formats: ["image/avif", "image/webp"],
+    minimumCacheTTL: 60 * 60 * 24 * 30,
   },
   experimental: { optimizePackageImports: [] },
   poweredByHeader: false,

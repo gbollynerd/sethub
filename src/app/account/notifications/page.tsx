@@ -65,7 +65,7 @@ export default async function NotificationPreferencesPage() {
       <PageHeader
         eyebrow="Global account"
         title="Notification preferences"
-        description="Choose what shows up in your notification bell. This applies across every community you belong to."
+        description="Choose which notifications you receive. This applies to every set you belong to."
       />
 
       <Card>

@@ -268,9 +268,9 @@ export function IntegrationManager({
           </div>
 
           <p className="mt-3 text-xs leading-relaxed text-[var(--color-subtle)]">
-            Connected channels record every outbound post in a delivery queue. Automatic sending
-            isn&apos;t switched on yet — WhatsApp doesn&apos;t allow apps to post into ordinary groups —
-            so use <strong>Share to WhatsApp</strong> on an announcement to post it yourself.
+            Connected channels keep a queue of outgoing posts. Automatic sending is not available
+            yet, because WhatsApp does not let apps post into ordinary groups. Use
+            <strong> Share to WhatsApp</strong> on an announcement to post it yourself.
           </p>
         </div>
       )}

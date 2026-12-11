@@ -65,14 +65,14 @@ export default async function DepartmentsPage({
       <PageHeader
         eyebrow={ws.set.name}
         title="Departments"
-        description="Each department is a closed community inside this set — its own channels, announcements, events and dues — while set-wide space stays shared by everyone."
+        description="Each department has its own channels, announcements, events and dues. The set-wide space is shared by everyone."
       />
 
       {!ws.set.departments_enabled ? (
         <EmptyState
           icon="department"
           title="Departments are switched off for this set"
-          description="Secondary school sets usually do not need them. An administrator can enable departments in set settings."
+          description="An administrator can turn on departments in set settings."
           action={
             can(ws, "settings.manage") ? (
               <Link href={`/s/${setId}/settings`} className="btn btn-primary btn-sm">Open set settings</Link>

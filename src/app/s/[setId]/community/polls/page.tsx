@@ -20,7 +20,7 @@ export default async function PollsPage({ params }: { params: Promise<{ setId: s
       )
       .eq("set_id", setId)
       .order("created_at", { ascending: false })
-      .limit(30),
+      .limit(200),
     supabase
       .from("poll_votes")
       .select("poll_id, option_id")
@@ -58,7 +58,7 @@ export default async function PollsPage({ params }: { params: Promise<{ setId: s
       <PageHeader
         eyebrow={ws.set.name}
         title="Polls"
-        description="Quick decisions without the ceremony of a full election — venue for the reunion, colour of the anniversary shirt, whatever needs settling."
+        description="Ask the set a question and see the results."
       />
 
       {can(ws, "polls.create") ? (

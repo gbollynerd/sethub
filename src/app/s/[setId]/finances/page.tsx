@@ -76,7 +76,7 @@ export default async function FinancesPage({ params }: { params: Promise<{ setId
       <PageHeader
         eyebrow={ws.set.name}
         title="Finances"
-        description="One ledger, open to the whole set. Every confirmed payment and approved expense lands here automatically."
+        description="Confirmed payments and approved expenses for the set, visible to all members."
         action={
           <>
             <Link href={`/s/${setId}/finances/reports`} className="btn btn-ghost btn-sm">
@@ -236,8 +236,8 @@ export default async function FinancesPage({ params }: { params: Promise<{ setId
               Financial transparency
             </p>
             <p className="mt-1.5 text-sm leading-relaxed text-[var(--color-brand-dark)]">
-              Every member of this set can see the ledger and the balance. Detail — who paid what,
-              receipts, statements — stays with the people holding the finance permissions.
+              Every member of this set can see the ledger and the balance. Details such as who paid,
+              receipts and statements are visible only to people with finance permissions.
             </p>
           </Card>
         </div>

@@ -16,7 +16,7 @@ export function VerificationNotice({ setId, manager, status }: { setId: string; 
           ? rejected
             ? <>SetHub needs more information before verifying this set. Dues and fundraising stay locked until then.</>
             : <><strong>This set isn&apos;t verified yet.</strong> Dues and fundraising unlock once SetHub confirms you represent the class.</>
-          : <><strong>Unverified set.</strong> SetHub hasn&apos;t confirmed who runs it yet. Recognise the organiser? Vouch for them — or report a problem.</>}
+          : <><strong>Unverified set.</strong> SetHub hasn&apos;t confirmed who runs it yet. You can vouch for the organiser or report a problem.</>}
       </p>
       <Link href={href} className="btn btn-ghost btn-sm shrink-0 !bg-[var(--color-surface)]">
         {manager ? (rejected ? "See what's needed" : "Get verified") : "Vouch or report"}

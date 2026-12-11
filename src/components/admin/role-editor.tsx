@@ -200,7 +200,7 @@ export function RoleEditor({ setId, role, catalogue }: { setId: string; role: Ed
       </div>
       {isMember ? (
         <p className="text-xs text-[var(--color-caution-ink)]">
-          Every member holds this role — anything you tick here, everyone in the set can do.
+          Every member has this role, so every permission you tick here applies to everyone in the set.
         </p>
       ) : null}
       <PermissionPicker catalogue={catalogue} value={perms} onChange={setPerms} />

@@ -27,7 +27,7 @@ function SignupForm() {
     <div className="animate-rise">
       <h1 className="t-h1">Create your account</h1>
       <p className="t-lead mt-2.5">
-        One account for every school community you belong to — now and later.
+        One account for every school community you belong to.
       </p>
 
       <div className="mt-8">
@@ -56,8 +56,9 @@ function SignupForm() {
         <SubmitButton pendingLabel="Creating your account…">Create account</SubmitButton>
 
         <p className="text-center text-xs leading-relaxed text-[var(--color-subtle)]">
-          By continuing you agree that your set&apos;s administrators can see the membership details
-          you choose to share with that community.
+          By creating an account you agree to our{" "}
+          <Link href="/terms" className="underline underline-offset-2 hover:text-[var(--color-ink)]">Terms of use</Link> and{" "}
+          <Link href="/privacy" className="underline underline-offset-2 hover:text-[var(--color-ink)]">Privacy policy</Link>.
         </p>
       </form>
 

@@ -31,7 +31,7 @@ export function NominateSelf({
     start(async () => {
       setError(null);
       if (!manifesto.trim()) {
-        setError("Tell members why you're running — a few lines is enough.");
+        setError("Tell members why you're running.");
         return;
       }
       const supabase = createClient();

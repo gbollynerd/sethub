@@ -26,11 +26,11 @@ const jakarta = localFont({
 
 export const metadata: Metadata = {
   title: {
-    default: "SetHub — the digital home for your school set",
+    default: "SetHub — the private home for your school set",
     template: "%s · SetHub",
   },
   description:
-    "SetHub is a digital alumni workspace. One account, many school communities — each set runs its own private space for people, chat, events, elections, projects and transparent finances.",
+    "SetHub gives each graduating class a private space to find classmates, celebrate birthdays, plan events, run elections and keep dues transparent. One account works for every school you attended.",
   applicationName: "SetHub",
   icons: {
     icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
@@ -43,9 +43,9 @@ export const metadata: Metadata = {
     "alumni platform Nigeria", "school reunion", "alumni dues",
   ],
   openGraph: {
-    title: "SetHub — the digital home for your school set",
+    title: "SetHub — the private home for your school set",
     description:
-      "One account, many school communities. Chat, elections, dues, projects and institutional memory, all in one place.",
+      "Find classmates, celebrate birthdays, plan events, run elections and keep dues transparent.",
     type: "website",
   },
 };

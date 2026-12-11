@@ -16,6 +16,8 @@ function useParamWriter() {
     const next = new URLSearchParams(params.toString());
     if (value) next.set(key, value);
     else next.delete(key);
+    // Any change to search, filters, sort or page size starts again at page 1.
+    if (key !== "page") next.delete("page");
     const qs = next.toString();
     start(() => router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false }));
   };

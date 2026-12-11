@@ -93,9 +93,8 @@ export default async function DepartmentLayout({
           </span>
           <h2 className="t-h3">This is a closed community</h2>
           <p className="max-w-md text-sm leading-relaxed text-[var(--color-muted)]">
-            {department.name} keeps its own channels, announcements, events and dues private to its
-            members. Join the department to see inside — you keep full access to the set-wide space
-            either way.
+            {department.name}&apos;s channels, announcements, events and dues are visible only to its
+            members. Join the department to see them. You keep full access to the set-wide space.
           </p>
           <div className="mt-2 w-full max-w-xs">
             <JoinDepartmentButton departmentId={departmentId} setId={setId} name={department.name} />

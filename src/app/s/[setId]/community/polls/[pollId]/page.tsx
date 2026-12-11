@@ -66,7 +66,7 @@ export default async function PollPage({
       <PageHeader
         eyebrow={ws.set.name}
         title="Poll"
-        description="Cast your vote, or see where everyone else landed."
+        description="Vote in open polls and see the results."
       />
 
       <PollCard poll={row} membershipId={ws.membershipId} readOnly={closed} canManage={canManage} />

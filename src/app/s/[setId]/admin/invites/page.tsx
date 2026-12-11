@@ -44,14 +44,14 @@ export default async function InvitesPage({ params }: { params: Promise<{ setId:
       <PageHeader
         eyebrow={ws.set.name}
         title="Invite links"
-        description="One link, dropped in the WhatsApp group, is how most sets fill up. Codes and QR work too — useful when you are reading it out at a meeting."
+        description="Create invite links to share in your WhatsApp group. Each link also has a code and a QR code."
       />
 
       {canInviteSet ? (
         <Card className="mb-6">
           <SectionHeader
             title={`Invite to ${ws.set.name}`}
-            hint="New members land in the set-wide space and can pick a department afterwards"
+            hint="New members join the set-wide space and can choose a department later"
           />
           <InviteManager setId={setId} scopeLabel={`${ws.set.institution.name} — ${ws.set.name}`} />
         </Card>
@@ -61,7 +61,7 @@ export default async function InvitesPage({ params }: { params: Promise<{ setId:
         <Card className="mb-6">
           <SectionHeader
             title="Link members can share"
-            hint="Give everyone — not just admins — a link to send to classmates"
+            hint="Let every member share an invite link with classmates"
           />
           <MemberShareSettings
             setId={setId}
@@ -77,7 +77,7 @@ export default async function InvitesPage({ params }: { params: Promise<{ setId:
         <Card className="mb-6">
           <SectionHeader
             title="Bring your WhatsApp group across"
-            hint="Pin the invite link in the group, then message the stragglers personally — it converts far better"
+            hint="Send classmates a personal message with the invite link"
           />
           <ol className="mb-5 grid gap-3 text-sm leading-relaxed text-[var(--color-muted)] sm:grid-cols-3">
             <li className="rounded-[var(--radius-sm)] bg-[var(--color-surface-2)] p-3.5">

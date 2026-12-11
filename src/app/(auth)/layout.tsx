@@ -4,8 +4,8 @@ import { CookieSettingsLink } from "@/components/consent/cookie-banner";
 
 const PROOF = [
   { k: "One account", v: "Belong to your secondary school, university and every other set." },
-  { k: "Private by default", v: "What happens in one set never leaks into another." },
-  { k: "Open books", v: "Every naira in and out, visible to the whole set." },
+  { k: "Private by default", v: "Only approved members can see inside a set." },
+  { k: "Transparent dues", v: "Members can see every payment and expense in the set's ledger." },
 ];
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
@@ -19,6 +19,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <p className="text-center text-xs text-[var(--color-subtle)] lg:text-left">
           © {new Date().getFullYear()} SetHub ·{" "}
           <Link href="/" className="hover:text-[var(--color-ink)]">Back to home</Link> ·{" "}
+          <Link href="/privacy" className="hover:text-[var(--color-ink)]">Privacy</Link> ·{" "}
+          <Link href="/terms" className="hover:text-[var(--color-ink)]">Terms</Link> ·{" "}
           <Link href="/cookies" className="hover:text-[var(--color-ink)]">Cookies</Link> ·{" "}
           <CookieSettingsLink className="hover:text-[var(--color-ink)]" />
         </p>
@@ -31,10 +33,10 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <div />
           <div className="max-w-lg">
             <p className="text-[0.72rem] font-bold uppercase tracking-[0.16em] text-[var(--color-brand-mid)]">
-              The digital alumni workspace
+              SetHub
             </p>
             <h2 className="mt-5 font-display text-[2.6rem] font-semibold leading-[1.05] tracking-tight text-white text-balance">
-              Your set deserves better than a WhatsApp group and a spreadsheet.
+              A private home for your graduating class.
             </h2>
             <ul className="mt-10 space-y-5">
               {PROOF.map((p) => (

@@ -158,7 +158,7 @@ export function RecordPayment({
       </button>
 
       <p className="text-center text-xs text-[var(--color-subtle)]">
-        Recording a payment does not move money — it tells the treasurer to look for your transfer.
+        Recording a payment does not move money. It tells the treasurer to check for your transfer.
       </p>
     </div>
   );

@@ -32,7 +32,7 @@ export default async function VerificationPage({ params }: { params: Promise<{ s
       <PageHeader
         eyebrow={ws.set.name}
         title="Verification"
-        description="Verification confirms that the people running this set really represent the class — so classmates can trust where their dues go."
+        description="Verification confirms that the people running this set represent the class. Dues and fundraising are available after verification."
       />
 
       <Card>
@@ -53,13 +53,13 @@ export default async function VerificationPage({ params }: { params: Promise<{ s
               <li>• Chat, events, profiles and polls work as normal.</li>
               <li>• <strong className="text-[var(--color-ink)]">Dues and fundraising stay locked</strong> until SetHub verifies the set.</li>
               <li>• Members see an “Unverified” label, and anyone can report or claim the set.</li>
-              <li>• A SetHub admin verifies the set — usually after the owner requests it below.</li>
+              <li>• A SetHub admin verifies the set, usually after the owner requests it below.</li>
             </ul>
             <p className="mt-4 text-sm text-[var(--color-muted)]">
               {vouches === 0
                 ? "No classmates have vouched yet."
                 : `${vouches} classmate${vouches === 1 ? " has" : "s have"} vouched for this set.`}{" "}
-              Vouches are optional supporting evidence — SetHub can verify without them.
+              Vouches are optional. SetHub can verify a set without them.
             </p>
           </>
         ) : null}
@@ -80,7 +80,7 @@ export default async function VerificationPage({ params }: { params: Promise<{ s
         <Card>
           <SectionHeader
             title={state.status === "in_review" ? "Your request" : "Request verification"}
-            hint={state.request?.status === "pending" ? `Sent ${formatDate(state.request.created_at)} — you can update it while it's in review` : "Takes two minutes"}
+            hint={state.request?.status === "pending" ? `Sent ${formatDate(state.request.created_at)}. You can update it while it's in review.` : undefined}
           />
           <RequestVerificationForm setId={setId} state={state} />
           <p className="mt-4 text-xs text-[var(--color-subtle)]">

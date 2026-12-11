@@ -1,17 +1,126 @@
-const audiences = [
-  ["Class sets", "Graduate-year groups that need a private member directory, events, dues and elections."],
-  ["Old students associations", "Umbrella associations coordinating multiple sets and school-wide capital projects."],
-  ["University departments", "Department-specific rooms for levies, announcements, channels and reunions inside the wider set."],
-  ["EXCOs and committees", "Leaders who need permissioned workflows, audit trails and records that survive handover."],
-  ["Treasurers and auditors", "Finance teams that need traceable payments, expenses, statements and exports."],
-  ["Members", "Alumni who want one trusted place to find classmates, pay dues, RSVP and vote."],
+import Link from "next/link";
+import { Reveal } from "@/components/reveal";
+import { PageHero } from "@/components/site/page-hero";
+import { Photo } from "@/components/site/photo";
+import type { PhotoKey } from "@/lib/photos";
+import { IconArrow, IconCheck } from "@/components/icons";
+
+export const metadata = {
+  title: "Who it's for",
+  description: "SetHub is for graduating classes, old students associations, departments, EXCO members, treasurers and alumni.",
+};
+
+const AUDIENCES: Array<{ title: string; lead: string; points: string[]; photo?: PhotoKey; link: { href: string; label: string } }> = [
+  {
+    title: "Members",
+    lead: "Alumni who want to reconnect with classmates and take part in their set.",
+    points: [
+      "Find classmates by name, house, hostel, department or occupation",
+      "See upcoming birthdays and sign group cards",
+      "RSVP to events and vote in elections and polls",
+      "Pay dues and see how the money is spent",
+      "Choose who can see your phone number, birthday and location",
+    ],
+    photo: "portraitGlasses",
+    link: { href: "/features#connect", label: "See member features" },
+  },
+  {
+    title: "EXCO members and administrators",
+    lead: "The people who organise the set and keep it running.",
+    points: [
+      "Approve new members and manage invites",
+      "Set up EXCO positions and keep a history of past administrations",
+      "Give each role only the permissions it needs",
+      "Run elections with nominations and secret ballots",
+      "See a log of administrative actions",
+    ],
+    photo: "meeting",
+    link: { href: "/features#govern", label: "See EXCO features" },
+  },
+  {
+    title: "Treasurers and auditors",
+    lead: "The people responsible for the set's money.",
+    points: [
+      "Create dues for the set, a department or selected members",
+      "Confirm payments against the proof members upload",
+      "Record expenses with receipts and approvers",
+      "Export statements and CSV files for meetings and audits",
+    ],
+    photo: "phonesLagos",
+    link: { href: "/features#money", label: "See finance features" },
+  },
+];
+
+const GROUPS = [
+  ["Graduating classes", "A set for each graduating year of a secondary school, university, polytechnic, technical school or college of education."],
+  ["Old students associations", "Several sets from the same school can work together on school projects."],
+  ["University departments", "Departments inside a set can have their own channels, announcements, events and dues."],
+  ["Committees", "Groups for reunion planning, projects or welfare, with an optional private channel."],
 ];
 
 export default function WhoIsSetHubForPage() {
-  return <section className="mx-auto max-w-[76rem] px-5 py-20 sm:px-8 sm:py-28">
-    <p className="t-eyebrow">Who SetHub is for</p>
-    <h1 className="t-hero mt-4 max-w-4xl text-balance">For the people keeping school communities alive.</h1>
-    <p className="t-lead mt-6 max-w-2xl">Whether your group is just forming or has decades of history, SetHub creates a reliable home for the work that usually falls through the cracks.</p>
-    <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{audiences.map(([t,d]) => <article key={t} className="card p-6"><h2 className="t-h3">{t}</h2><p className="mt-2 text-[0.92rem] leading-relaxed text-[var(--color-muted)]">{d}</p></article>)}</div>
-  </section>;
+  return (
+    <div>
+      <PageHero
+        eyebrow="Who it's for"
+        title="For everyone in your graduating class"
+        lead="SetHub works for members who want to stay in touch, and for the people who organise the set and manage its money."
+        photo="graduates"
+      />
+
+      <section className="mx-auto max-w-[76rem] px-5 py-20 sm:px-8">
+        <Reveal className="max-w-2xl">
+          <p className="t-eyebrow">Communities</p>
+          <h2 className="t-h1 mt-3 text-balance">Built around how schools are organised</h2>
+        </Reveal>
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {GROUPS.map(([t, d], i) => (
+            <Reveal key={t} delay={i * 60}>
+              <article className="card card-hover h-full p-6">
+                <span className="font-display text-3xl text-[var(--color-brand-strong)]">0{i + 1}</span>
+                <h3 className="t-h3 mt-3">{t}</h3>
+                <p className="mt-2 text-[0.93rem] leading-relaxed text-[var(--color-muted)]">{d}</p>
+              </article>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      {AUDIENCES.map((a, i) => (
+        <section key={a.title} className={i % 2 === 0 ? "border-y border-[var(--color-line)] bg-[var(--color-canvas-2)]" : ""}>
+          <div className={`mx-auto grid max-w-[76rem] items-center gap-12 px-5 py-20 sm:px-8 lg:grid-cols-2`}>
+            <Reveal className={i % 2 ? "lg:order-2" : ""}>
+              {a.photo ? <Photo name={a.photo} className="aspect-[4/3] shadow-[var(--shadow-card)]" sizes="(min-width: 1024px) 45vw, 100vw" /> : null}
+            </Reveal>
+            <Reveal delay={100}>
+              <h2 className="t-h1 text-balance">{a.title}</h2>
+              <p className="t-lead mt-4 text-pretty">{a.lead}</p>
+              <ul className="mt-6 space-y-3">
+                {a.points.map((p) => (
+                  <li key={p} className="flex gap-3 text-[0.97rem] leading-relaxed">
+                    <span className="mt-1 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[var(--color-brand-soft)] text-[var(--color-brand-dark)]"><IconCheck size={12} /></span>
+                    {p}
+                  </li>
+                ))}
+              </ul>
+              <Link href={a.link.href} className="btn btn-ghost group mt-8">
+                {a.link.label} <IconArrow size={16} className="transition-transform group-hover:translate-x-1" />
+              </Link>
+            </Reveal>
+          </div>
+        </section>
+      ))}
+
+      <section className="mx-auto max-w-[76rem] px-5 py-20 text-center sm:px-8">
+        <Reveal>
+          <h2 className="t-h1 text-balance">Find your set</h2>
+          <p className="t-lead mx-auto mt-4 max-w-xl">Search for your school and graduating year. If your set doesn&apos;t exist yet, you can create it.</p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Link href="/signup" className="btn btn-primary btn-lg">Get started</Link>
+            <Link href="/talk-to-sales" className="btn btn-ghost btn-lg">Talk to us</Link>
+          </div>
+        </Reveal>
+      </section>
+    </div>
+  );
 }

@@ -236,7 +236,7 @@ export default async function DashboardPage({
               <EmptyState
                 icon="calendar"
                 title="Nothing on the calendar yet"
-                description="Events, elections, quizzes and dues deadlines all land here once they exist."
+                description="Events, elections, quizzes and dues deadlines will appear here."
                 action={
                   can(ws, "events.create") ? (
                     <Link href={`/s/${setId}/events/new`} className="btn btn-primary btn-sm">Create an event</Link>
@@ -344,8 +344,7 @@ export default async function DashboardPage({
             <Card>
               <p className="font-display text-sm font-semibold">Join your department</p>
               <p className="mt-1.5 text-sm leading-relaxed text-[var(--color-muted)]">
-                Departments are closed communities inside this set — private channels, their own
-                announcements and their own dues.
+                Each department has its own private channels, announcements and dues.
               </p>
               <Link href={`/s/${setId}/departments`} className="btn btn-soft btn-sm mt-4 w-full">
                 Browse departments

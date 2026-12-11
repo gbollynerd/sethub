@@ -70,14 +70,14 @@ export default async function GroupsPage({ params }: { params: Promise<{ setId: 
       <PageHeader
         eyebrow={ws.set.name}
         title="Groups & committees"
-        description="Electoral, welfare, project, reunion — every committee gets a home, a member list and, if you want, a private channel."
+        description="Committees and groups, each with a member list and an optional private channel."
       />
 
       {!groups?.length ? (
         <EmptyState
           icon="community"
           title="No groups yet"
-          description="Committees keep the work of the set organised. Create the first one below."
+          description="Create the first committee or group below."
         />
       ) : (
         <div className="stagger mb-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

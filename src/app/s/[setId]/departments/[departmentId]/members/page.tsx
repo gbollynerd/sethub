@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Pagination } from "@/components/pagination";
+import { readPaging } from "@/lib/paging";
 import { createClient } from "@/lib/supabase/server";
 import { getWorkspace } from "@/lib/workspace";
 import { Avatar, Badge, EmptyState, SectionHeader } from "@/components/ui";
@@ -10,24 +12,26 @@ export const dynamic = "force-dynamic";
 
 export default async function DepartmentMembersPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ setId: string; departmentId: string }>;
+  searchParams: Promise<{ page?: string }>;
 }) {
+  const sp = await searchParams;
   const { setId, departmentId } = await params;
   const ws = await getWorkspace(setId);
   const supabase = await createClient();
+  const pg = readPaging(sp, { allowed: [48], defaultPer: 48 });
   const isDeptAdmin = ws.departmentAdminIds.includes(departmentId);
 
-  const { data: rows } = await supabase
+  const { data: rows, count: rowsTotal } = await supabase
     .from("department_memberships")
-    .select(
-      `id, role, status, is_primary, joined_at,
+    .select(`id, role, status, is_primary, joined_at,
        set_memberships ( id, nickname, course, class_arm, was_prefect,
-                         profiles!set_memberships_user_id_fkey ( display_name, avatar_url, profession ) )`,
-    )
+                         profiles!set_memberships_user_id_fkey ( display_name, avatar_url, profession ) )`, { count: "exact" })
     .eq("department_id", departmentId)
     .order("role")
-    .limit(300);
+    .range(pg.from, pg.to);
 
   const members = (rows ?? []).map((r) => {
     const sm = first(r.set_memberships) as
@@ -90,6 +94,7 @@ export default async function DepartmentMembersPage({
           </div>
         )}
       </section>
+      <Pagination path={`/s/${setId}/departments/${departmentId}/members`} searchParams={sp as Record<string, string | undefined>} page={pg.page} per={pg.per} total={rowsTotal ?? 0} noun="members" />
     </div>
   );
 }

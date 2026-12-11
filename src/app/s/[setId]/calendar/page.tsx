@@ -135,7 +135,7 @@ export default async function CalendarPage({
       <PageHeader
         eyebrow={ws.set.name}
         title="Calendar"
-        description="Choose what you want to see — events, birthdays, elections and more — and give each its own colour."
+        description="Choose what to show, such as events, birthdays and elections, and give each a colour."
         action={
           <>
             <Link href={`/s/${setId}/calendar?month=${prev}`} className="btn btn-ghost btn-sm">← Prev</Link>

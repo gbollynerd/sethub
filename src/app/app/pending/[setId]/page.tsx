@@ -50,8 +50,8 @@ export default async function PendingPage({ params }: { params: Promise<{ setId:
           </span>
           <h1 className="t-h2 mt-6">Your request is with the administrators</h1>
           <p className="t-lead mx-auto mt-3 max-w-md">
-            An executive of this set will review your membership. You will get a notification the
-            moment you are approved — usually within a day or two.
+            An administrator of this set will review your request. You will get a notification
+            when you are approved.
           </p>
 
           <div className="mx-auto mt-8 flex max-w-sm items-center gap-4 rounded-[var(--radius-lg)] bg-[var(--color-surface-2)] p-4 text-left">

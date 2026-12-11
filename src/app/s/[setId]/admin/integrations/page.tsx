@@ -44,7 +44,7 @@ export default async function IntegrationsPage({ params }: { params: Promise<{ s
       <PageHeader
         eyebrow={ws.set.name}
         title="Integrations & broadcasts"
-        description="Keep the WhatsApp group — just stop losing things in it. Announcements, events, election openings and dues deadlines are pushed out automatically."
+        description="Connect outside channels to receive copies of announcements, events, elections and dues deadlines. Sending is not live yet; deliveries are queued."
       />
 
       <div className="grid gap-6 lg:grid-cols-[1.25fr_1fr]">
@@ -53,7 +53,7 @@ export default async function IntegrationsPage({ params }: { params: Promise<{ s
             <Card>
               <SectionHeader
                 title="Connected channels"
-                hint="WhatsApp, Telegram, Slack, email lists, SMS gateways or a plain webhook"
+                hint="WhatsApp, Telegram, Slack, email lists, SMS or a webhook"
               />
               <IntegrationManager
                 setId={setId}
@@ -105,7 +105,7 @@ export default async function IntegrationsPage({ params }: { params: Promise<{ s
               <EmptyState
                 icon="send"
                 title="Nothing queued"
-                description="Post an announcement and it will appear here on its way to your connected channels."
+                description="Announcements you post will appear here."
               />
             )}
           </Card>
@@ -160,10 +160,9 @@ export default async function IntegrationsPage({ params }: { params: Promise<{ s
               <IconWhatsapp size={17} /> Connecting WhatsApp
             </p>
             <p className="mt-2 text-sm leading-relaxed text-[var(--color-brand-dark)]">
-              SetHub sends through the WhatsApp Business Cloud API. Add your phone number ID and
-              token to the deployment environment, then register the group here. If you would rather
-              not connect an API, save the group invite link instead — new members get it after they
-              join, and announcements stay copy-pasteable.
+              Automatic sending to WhatsApp is not available yet. For now, save your WhatsApp group
+              link under Automations so new members can find it, and use Share to WhatsApp on
+              announcements.
             </p>
             <p className="mt-3 flex items-center gap-2 text-xs text-[var(--color-brand-dark)]">
               <IconGlobe size={14} /> Telegram, Slack, SMS and generic webhooks work the same way.

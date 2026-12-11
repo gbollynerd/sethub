@@ -56,14 +56,13 @@ export default async function NewChannelPage({ params }: { params: Promise<{ set
       <Link href={`/s/${setId}/chat`} className="btn btn-quiet btn-sm mb-4">← Back to chat</Link>
       <h1 className="t-h2">Create a channel</h1>
       <p className="t-lead mb-7 mt-2">
-        Channels keep conversations tidy — one for the reunion, one for the project committee, one
-        for football arguments.
+        Create a channel for a topic, committee or event.
       </p>
 
       <form action={createChannel} className="card space-y-4 p-6">
         <Field
           label="Channel name" name="name" required placeholder="reunion-2026"
-          hint="Lower case, no spaces. We will tidy it up for you."
+          hint="Lower case, no spaces."
         />
         <Field label="Topic" name="topic" placeholder="Planning the 2026 reunion" />
         <TextArea label="Description" name="description" rows={3} placeholder="What is this channel for?" />

@@ -127,7 +127,7 @@ export default async function CommunitiesPage({
           <EmptyState
             icon="school"
             title="You have not joined a set yet"
-            description="Find your school, pick your graduating year, and you are in."
+            description="Find your school and pick your graduating year."
             action={<Link href="/onboarding" className="btn btn-primary">Find my school</Link>}
           />
         ) : null}
@@ -140,7 +140,7 @@ export default async function CommunitiesPage({
             <div className="min-w-0">
               <p className="font-display text-sm font-semibold">Join another set</p>
               <p className="text-xs text-[var(--color-muted)]">
-                Secondary school, university, polytechnic — add them all.
+                Add your secondary school, university or polytechnic.
               </p>
             </div>
           </Link>

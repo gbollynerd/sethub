@@ -10,6 +10,8 @@ import { first } from "@/lib/rows";
 import { formatDate, titleCase } from "@/lib/format";
 import { ConfirmSubmit } from "@/components/forms";
 import { fillTemplate, readSettings } from "@/lib/set-settings";
+import { Pagination } from "@/components/pagination";
+import { clampPage, readPaging } from "@/lib/paging";
 
 export const metadata = { title: "Manage members" };
 export const dynamic = "force-dynamic";
@@ -19,7 +21,7 @@ export default async function AdminMembersPage({
   searchParams,
 }: {
   params: Promise<{ setId: string }>;
-  searchParams: Promise<{ status?: string; q?: string }>;
+  searchParams: Promise<{ status?: string; q?: string; page?: string; per?: string }>;
 }) {
   const { setId } = await params;
   const sp = await searchParams;
@@ -36,16 +38,16 @@ export default async function AdminMembersPage({
   let query = supabase
     .from("set_memberships")
     .select(
-      `id, user_id, status, nickname, course, class_arm, student_id, joined_at, verification, is_founder,
+      `id, user_id, status, nickname, course, class_arm, joined_at, verification, is_founder,
        department_id, profiles!set_memberships_user_id_fkey ( display_name, avatar_url, email, phone ), set_departments ( name )`,
     )
     .eq("set_id", setId)
     .order("joined_at", { ascending: false })
-    .limit(300);
+    .limit(5000);
 
   if (status !== "all") query = query.eq("status", status);
 
-  const [{ data: members }, counts] = await Promise.all([
+  const [{ data: members }, counts, { data: sids }] = await Promise.all([
     query,
     Promise.all([
       supabase.from("set_memberships").select("id", { count: "exact", head: true }).eq("set_id", setId).eq("status", "active"),
@@ -53,7 +55,11 @@ export default async function AdminMembersPage({
       supabase.from("set_memberships").select("id", { count: "exact", head: true }).eq("set_id", setId).eq("status", "suspended"),
       supabase.from("set_memberships").select("id", { count: "exact", head: true }).eq("set_id", setId).eq("status", "removed"),
     ]),
+    supabase.rpc("member_student_ids", { p_set: setId }),
   ]);
+  const studentIds = new Map(
+    ((sids ?? []) as Array<{ membership_id: string; student_id: string }>).map((r) => [r.membership_id, r.student_id]),
+  );
 
   const [activeCount, pendingCount, suspendedCount, removedCount] = counts.map((c) => c.count ?? 0);
 
@@ -142,7 +148,7 @@ export default async function AdminMembersPage({
     revalidatePath(`/s/${setId}/admin/members`);
   }
 
-  const rows = (members ?? [])
+  const allRows = (members ?? [])
     .map((m) => {
       const p = first(m.profiles) as
         | { display_name: string | null; avatar_url: string | null; email: string; phone: string | null }
@@ -158,16 +164,20 @@ export default async function AdminMembersPage({
         phone: p?.phone ?? null,
         nickname: m.nickname as string | null,
         course: (m.course ?? m.class_arm) as string | null,
-        studentId: m.student_id as string | null,
+        studentId: studentIds.get(m.id as string) ?? null,
         joined: m.joined_at as string,
         department: dept?.name ?? null,
         verification: m.verification as string,
         isFounder: m.is_founder as boolean,
       };
     })
-    .filter((r) =>
-      sp.q ? r.name.toLowerCase().includes(sp.q.toLowerCase()) || r.email.toLowerCase().includes(sp.q.toLowerCase()) : true,
-    );
+    .filter((r) => {
+      const q = (sp.q ?? "").trim().toLowerCase();
+      return !q || [r.name, r.email, r.nickname, r.studentId].some((v) => (v ?? "").toLowerCase().includes(q));
+    });
+  const paging = readPaging(sp, { allowed: [25, 50, 100], defaultPer: 50 });
+  const { page, from } = clampPage(paging.page, paging.per, allRows.length);
+  const rows = allRows.slice(from, from + paging.per);
 
   const tabs = [
     ["active", `Active (${activeCount})`],
@@ -182,7 +192,7 @@ export default async function AdminMembersPage({
       <PageHeader
         eyebrow={ws.set.name}
         title="Manage members"
-        description="Approve requests, keep the directory accurate, and remove anyone who should not be here."
+        description="Approve join requests, update member details, and suspend or remove members."
         action={
           <Link href={`/s/${setId}/admin/invites`} className="btn btn-primary btn-sm">
             <IconUserPlus size={15} /> Invite members
@@ -208,13 +218,13 @@ export default async function AdminMembersPage({
             </Link>
           ))}
         </div>
-        <LiveSearch size="sm" placeholder="Search name or email" className="w-full sm:ml-auto sm:w-72" />
+        <LiveSearch size="sm" placeholder="Search name, email or student number" className="w-full sm:ml-auto sm:w-72" />
       </div>
 
       {rows.length === 0 ? (
         <EmptyState
           icon="people"
-          title={status === "pending" ? "No requests waiting" : "Nobody here"}
+          title={status === "pending" ? "No requests waiting" : "No members in this list"}
           description={
             status === "pending"
               ? "Every join request has been dealt with."
@@ -307,6 +317,11 @@ export default async function AdminMembersPage({
           ))}
         </Table>
       )}
+      <Pagination
+        path={`/s/${setId}/admin/members`}
+        searchParams={sp as Record<string, string | undefined>}
+        page={page} per={paging.per} total={allRows.length} noun="members"
+      />
     </div>
   );
 }

@@ -13,7 +13,7 @@ const JOIN_POLICIES = [
   { value: "open", label: "Open — anyone who finds the set can join" },
   { value: "request", label: "Request — an administrator approves each person" },
   { value: "invite_only", label: "Invite only — a link or code is required" },
-  { value: "closed", label: "Closed — nobody new for now" },
+  { value: "closed", label: "Closed — not accepting new members" },
 ];
 
 const CURRENCIES = [
@@ -165,8 +165,8 @@ export default async function SetSettingsPage({ params }: { params: Promise<{ se
                     <IconShield size={15} className="text-[var(--color-brand)]" /> Ownership
                   </p>
                   <p className="mt-0.5 text-sm text-[var(--color-muted)]">
-                    Exactly one person owns a set. Hand it to the incoming president when the term
-                    changes — the transfer is recorded permanently.
+                    Each set has one owner. You can transfer ownership to someone else, for example
+                    a new president. Transfers are recorded.
                   </p>
                 </div>
                 {ws.isOwner ? (

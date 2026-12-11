@@ -161,7 +161,7 @@ export function PollComposer({ setId, departmentId = null }: { setId: string; de
             type="checkbox" checked={anonymous} onChange={(e) => setAnonymous(e.target.checked)}
             className="h-4 w-4 accent-[var(--color-brand)]"
           />
-          Anonymous — nobody can see who voted for what
+          Anonymous voting (no one can see how others voted)
         </label>
       </div>
 

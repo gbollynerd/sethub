@@ -92,8 +92,8 @@ export default async function RolesPage({ params }: { params: Promise<{ setId: s
         <div className="grid gap-4 sm:grid-cols-3">
           {[
             { t: "Owner", d: "Exactly one person. Full control, and the only one who can transfer ownership." },
-            { t: "EXCO", d: "Elected or appointed office. Ceremonial and real — but it grants nothing by itself." },
-            { t: "Roles", d: "The grants that actually gate the software. Assign as many as you need." },
+            { t: "EXCO", d: "Elected or appointed officers. An EXCO position grants permissions only through its linked role." },
+            { t: "Roles", d: "Sets of permissions that control what someone can do. A member can have several." },
           ].map((x) => (
             <div key={x.t}>
               <p className="flex items-center gap-2 font-display text-sm font-semibold">
@@ -225,7 +225,7 @@ export default async function RolesPage({ params }: { params: Promise<{ setId: s
       <section>
         <SectionHeader
           title="Permission catalogue"
-          hint="Everything the platform can gate, grouped the way a set thinks about it"
+          hint="Every permission available, grouped by area"
         />
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {categories.map((cat) => (

@@ -56,7 +56,7 @@ export default async function BusinessesPage({
       <PageHeader
         eyebrow={ws.set.name}
         title="Alumni businesses"
-        description="What your classmates build and sell. Buying from an old boy or old girl keeps the money in the family."
+        description="Businesses run by members of your set."
         action={
           <Link href="/account/business" className="btn btn-primary btn-sm">List my business</Link>
         }
@@ -73,7 +73,7 @@ export default async function BusinessesPage({
         <EmptyState
           icon="briefcase"
           title="No businesses listed yet"
-          description="Be the first — add your business and your set will see it here."
+          description="Add your business so members of your set can find it."
           action={<Link href="/account/business" className="btn btn-primary btn-sm">List my business</Link>}
         />
       ) : (

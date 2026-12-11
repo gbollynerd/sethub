@@ -105,7 +105,7 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
       </div>
       <h1 className="t-h1 mt-8">Set verification</h1>
       <p className="t-lead mt-2">
-        Visible only to SetHub admins. Verify a set once you&apos;re satisfied the owner represents the class — a request
+        Visible only to SetHub admins. Verify a set once you&apos;re satisfied the owner represents the class. A request
         from the owner and classmates&apos; vouches help, but neither is required.
       </p>
 

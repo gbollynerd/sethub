@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Pagination } from "@/components/pagination";
+import { readPaging } from "@/lib/paging";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
 import { Badge, Card, EmptyState, PageHeader, Progress, SectionHeader, StatTile } from "@/components/ui";
@@ -24,21 +26,20 @@ export default async function ProjectsPage({
   searchParams,
 }: {
   params: Promise<{ setId: string }>;
-  searchParams: Promise<{ view?: string }>;
+  searchParams: Promise<{ page?: string; view?: string }>;
 }) {
   const { setId } = await params;
   const sp = await searchParams;
   const ws = await getWorkspace(setId);
   const supabase = await createClient();
+  const pg = readPaging(sp, { allowed: [24], defaultPer: 24 });
 
-  const { data: projects } = await supabase
+  const { data: projects, count: projectsTotal } = await supabase
     .from("projects")
-    .select(
-      "id, title, summary, category, status, is_historical, year, estimated_cost, raised_amount, spent_amount, currency, starts_on, completed_on, visibility, cover_url",
-    )
+    .select("id, title, summary, category, status, is_historical, year, estimated_cost, raised_amount, spent_amount, currency, starts_on, completed_on, visibility, cover_url", { count: "exact" })
     .eq("institution_id", ws.set.institution.id)
     .order("created_at", { ascending: false })
-    .limit(60);
+    .range(pg.from, pg.to);
 
   const { data: participation } = await supabase
     .from("project_sets")
@@ -62,7 +63,7 @@ export default async function ProjectsPage({
       <PageHeader
         eyebrow={ws.set.institution.name}
         title="School projects"
-        description="A project belongs to the school, not to one set. Class of 1990 and Class of 2012 fund the same laboratory — and everybody sees the same budget."
+        description="Projects for the school. A project can be shared by several sets, and everyone involved sees the same budget."
         action={
           can(ws, "projects.propose") ? (
             <Link href={`/s/${setId}/projects/new`} className="btn btn-primary btn-sm">
@@ -100,7 +101,7 @@ export default async function ProjectsPage({
           title={sp.view === "history" ? "No completed projects recorded" : "No projects yet"}
           description={
             sp.view === "history"
-              ? "Older sets can enter projects they funded years ago — it becomes permanent institutional history."
+              ? "You can also record projects your set funded in the past."
               : "Propose the first one. Other sets from your school can join in and fund it with you."
           }
           action={
@@ -174,16 +175,16 @@ export default async function ProjectsPage({
           <IconSchool size={26} className="shrink-0 text-[var(--color-brand-deep)]" />
           <div className="min-w-0 flex-1">
             <p className="font-display text-sm font-semibold text-[var(--color-brand-deep)]">
-              Projects cross set boundaries on purpose
+              Projects are shared across sets
             </p>
             <p className="mt-1 text-sm leading-relaxed text-[var(--color-brand-dark)]">
-              Everything else in SetHub is walled off inside your set. School projects are the one
-              deliberate exception — every set from {ws.set.institution.name} can see them, fund them
-              and follow the spending.
+              Everything else in SetHub is private to your set. School projects are the exception:
+              every set from {ws.set.institution.name} can see them, contribute and follow the spending.
             </p>
           </div>
         </div>
       </Card>
+      <Pagination path={`/s/${setId}/projects`} searchParams={sp as Record<string, string | undefined>} page={pg.page} per={pg.per} total={projectsTotal ?? 0} noun="projects" />
     </div>
   );
 }

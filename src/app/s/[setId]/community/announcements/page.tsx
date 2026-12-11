@@ -1,3 +1,5 @@
+import { Pagination } from "@/components/pagination";
+import { readPaging } from "@/lib/paging";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
 import { PageHeader } from "@/components/ui";
@@ -10,20 +12,20 @@ import { headers } from "next/headers";
 export const metadata = { title: "Announcements" };
 export const dynamic = "force-dynamic";
 
-export default async function AnnouncementsPage({ params }: { params: Promise<{ setId: string }> }) {
+export default async function AnnouncementsPage({ params, searchParams }: { params: Promise<{ setId: string }>; searchParams: Promise<{ page?: string }> }) {
   const { setId } = await params;
+  const sp = await searchParams;
   const ws = await getWorkspace(setId);
   const supabase = await createClient();
+  const pg = readPaging(sp, { allowed: [20], defaultPer: 20 });
 
-  const { data } = await supabase
+  const { data: data, count: dataTotal } = await supabase
     .from("announcements")
-    .select(
-      "id, title, summary, body, priority, publish_at, is_pinned, department_id, created_by, set_departments ( name, color ), profiles!announcements_created_by_fkey ( display_name )",
-    )
+    .select("id, title, summary, body, priority, publish_at, is_pinned, department_id, created_by, set_departments ( name, color ), profiles!announcements_created_by_fkey ( display_name )", { count: "exact" })
     .eq("set_id", setId)
     .order("is_pinned", { ascending: false })
     .order("publish_at", { ascending: false })
-    .limit(60);
+    .range(pg.from, pg.to);
 
   // Weekly round-up for the WhatsApp group (PRO / anyone who can post).
   let digest: string | null = null;
@@ -73,7 +75,7 @@ export default async function AnnouncementsPage({ params }: { params: Promise<{ 
       <PageHeader
         eyebrow={ws.set.name}
         title="Announcements"
-        description="The official record for your set. After posting, use Share to WhatsApp to drop it into your class group."
+        description="Official notices for your set. After posting, you can share an announcement to WhatsApp."
       />
       {digest ? <WeeklyDigest text={digest} /> : null}
       {can(ws, "announcements.create") ? (
@@ -82,6 +84,7 @@ export default async function AnnouncementsPage({ params }: { params: Promise<{ 
         </div>
       ) : null}
       <AnnouncementList setId={setId} items={items} canManage={can(ws, "announcements.manage")} viewerId={ws.userId} />
+      <Pagination path={`/s/${setId}/community/announcements`} searchParams={sp as Record<string, string | undefined>} page={pg.page} per={pg.per} total={dataTotal ?? 0} noun="announcements" />
     </div>
   );
 }

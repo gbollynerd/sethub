@@ -191,7 +191,7 @@ function OmniSearch({ setId }: { setId: string }) {
             <div className="scroll-slim max-h-[55vh] overflow-y-auto p-2">
               {query.trim().length < 2 ? (
                 <p className="px-3 py-8 text-center text-sm text-[var(--color-subtle)]">
-                  Results stay inside this community — nothing from your other sets appears here.
+                  Results only include this set.
                 </p>
               ) : pending && !hasResults ? (
                 <div className="space-y-2 p-2">

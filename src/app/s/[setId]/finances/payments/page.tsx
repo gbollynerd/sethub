@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Pagination } from "@/components/pagination";
+import { readPaging } from "@/lib/paging";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
 import { Avatar, Badge, EmptyState, PageHeader, Table, Td, Tr } from "@/components/ui";
@@ -14,26 +16,25 @@ export default async function PaymentsPage({
   searchParams,
 }: {
   params: Promise<{ setId: string }>;
-  searchParams: Promise<{ status?: string }>;
+  searchParams: Promise<{ page?: string; status?: string }>;
 }) {
   const { setId } = await params;
   const sp = await searchParams;
   const ws = await getWorkspace(setId);
   const supabase = await createClient();
+  const pg = readPaging(sp, { allowed: [50], defaultPer: 50 });
   const canConfirm = can(ws, "finance.payments_confirm");
 
   let query = supabase
     .from("payments")
-    .select(
-      "id, amount, currency, method, status, paid_at, reference, note, payer_name, is_anonymous, set_memberships ( id, profiles!set_memberships_user_id_fkey ( display_name, avatar_url ) ), dues ( title )",
-    )
+    .select("id, amount, currency, method, status, paid_at, reference, note, payer_name, is_anonymous, set_memberships ( id, profiles!set_memberships_user_id_fkey ( display_name, avatar_url ) ), dues ( title )", { count: "exact" })
     .eq("set_id", setId)
     .order("paid_at", { ascending: false })
-    .limit(100);
+    .range(pg.from, pg.to);
 
   if (sp.status) query = query.eq("status", sp.status);
 
-  const { data: payments } = await query;
+  const { data: payments, count: paymentsTotal } = await query;
 
   const rows = (payments ?? []).map((p) => {
     const sm = first(p.set_memberships) as { id: string; profiles: unknown } | null;
@@ -138,6 +139,7 @@ export default async function PaymentsPage({
           ))}
         </Table>
       )}
+      <Pagination path={`/s/${setId}/finances/payments`} searchParams={sp as Record<string, string | undefined>} page={pg.page} per={pg.per} total={paymentsTotal ?? 0} noun="payments" />
     </div>
   );
 }

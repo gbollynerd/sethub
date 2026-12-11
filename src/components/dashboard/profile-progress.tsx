@@ -34,7 +34,7 @@ export function ProfileProgress({ steps }: { steps: ProfileStep[] }) {
       </div>
       <div className="min-w-0 flex-1">
         <p className="font-display text-[0.98rem] font-semibold">Finish your profile</p>
-        <p className="text-xs text-[var(--color-muted)]">Help classmates find you — {steps.length - done} quick thing{steps.length - done === 1 ? "" : "s"} left.</p>
+        <p className="text-xs text-[var(--color-muted)]">Complete your profile so classmates can find you. {steps.length - done} step{steps.length - done === 1 ? "" : "s"} left.</p>
         <ul className="mt-2 flex flex-wrap gap-1.5">
           {todo.map((s) => (
             <li key={s.key}>

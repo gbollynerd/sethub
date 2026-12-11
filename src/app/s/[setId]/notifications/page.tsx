@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Pagination } from "@/components/pagination";
+import { readPaging } from "@/lib/paging";
 import { createClient } from "@/lib/supabase/server";
 import { getWorkspace } from "@/lib/workspace";
 import { PageHeader, EmptyState } from "@/components/ui";
@@ -15,24 +17,26 @@ export default async function NotificationsPage({
   searchParams,
 }: {
   params: Promise<{ setId: string }>;
-  searchParams: Promise<{ filter?: string }>;
+  searchParams: Promise<{ page?: string; filter?: string }>;
 }) {
   const { setId } = await params;
-  const { filter } = await searchParams;
+  const sp = await searchParams;
+  const { filter } = sp;
   const ws = await getWorkspace(setId);
   const supabase = await createClient();
+  const pg = readPaging(sp, { allowed: [30], defaultPer: 30 });
 
   const unreadOnly = filter === "unread";
 
   let query = supabase
     .from("notifications")
-    .select("id, kind, title, body, href, read_at, created_at, priority")
+    .select("id, kind, title, body, href, read_at, created_at, priority", { count: "exact" })
     .is("archived_at", null)
     .order("created_at", { ascending: false })
-    .limit(80);
+    .range(pg.from, pg.to);
   if (unreadOnly) query = query.is("read_at", null);
 
-  const { data: notifications } = await query;
+  const { data: notifications, count: notificationsTotal } = await query;
 
   async function markAllRead() {
     "use server";
@@ -90,6 +94,7 @@ export default async function NotificationsPage({
           </ul>
         )}
       </div>
+      <Pagination path={`/s/${setId}/notifications`} searchParams={sp as Record<string, string | undefined>} page={pg.page} per={pg.per} total={notificationsTotal ?? 0} noun="notifications" />
     </div>
   );
 }

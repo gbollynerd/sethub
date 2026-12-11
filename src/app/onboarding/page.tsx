@@ -15,9 +15,8 @@ export default async function OnboardingPage() {
       </span>
       <h1 className="t-h1 text-balance">Let&apos;s connect you with your alumni communities, {name}</h1>
       <p className="t-lead mt-3 max-w-xl">
-        You can belong to as many as you like — your secondary school, your university, a
-        polytechnic. Each one runs as its own private workspace, and you switch between them
-        the way you switch Slack workspaces.
+        You can belong to several sets, such as your secondary school and your university.
+        Each set is private, and you can switch between them at any time.
       </p>
 
       <div className="mt-10 grid gap-4 sm:grid-cols-2">
@@ -27,8 +26,7 @@ export default async function OnboardingPage() {
           </span>
           <h2 className="t-h3 mt-4">Join an existing set</h2>
           <p className="mt-2 flex-1 text-sm leading-relaxed text-[var(--color-muted)]">
-            Search for your school, pick your graduating year, and request to join. Most sets
-            approve within a day.
+            Search for your school, pick your graduating year and request to join.
           </p>
           <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-brand-dark)]">
             Find my school <IconArrow size={15} className="transition-transform group-hover:translate-x-0.5" />
@@ -41,7 +39,7 @@ export default async function OnboardingPage() {
           </span>
           <h2 className="t-h3 mt-4">Create your set</h2>
           <p className="mt-2 flex-1 text-sm leading-relaxed text-[var(--color-muted)]">
-            Nobody has started your class of yet? Create it, and SetHub sets up channels, roles,
+            If your class isn&apos;t on SetHub yet, create it. SetHub sets up channels, roles,
             EXCO positions and a finance ledger for you.
           </p>
           <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-plum)]">

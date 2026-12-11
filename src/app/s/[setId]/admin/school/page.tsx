@@ -33,7 +33,7 @@ export default async function SchoolStructurePage({ params }: { params: Promise<
       <PageHeader
         eyebrow={inst.name}
         title="Houses & hostels"
-        description="Use your school's real names — members pick from this list on their set profile, and you can filter the directory by them."
+        description="Add your school's houses and hostels. Members choose from this list on their set profile, and you can filter the directory by them."
       />
       <SchoolStructureEditor
         setId={setId}

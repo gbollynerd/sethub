@@ -52,8 +52,8 @@ export default async function RecommendPage() {
     <div className="animate-rise">
       <h1 className="t-h1">Your school is not on the list?</h1>
       <p className="t-lead mb-9 mt-2.5 max-w-xl">
-        Tell us about it. Our team reviews every recommendation, and once it is approved the
-        school appears in the directory for everyone — you included.
+        Tell us about it. Our team reviews every recommendation. Once approved, the school
+        appears in the directory.
       </p>
 
       <form action={submitRecommendation} className="card space-y-4 p-6">

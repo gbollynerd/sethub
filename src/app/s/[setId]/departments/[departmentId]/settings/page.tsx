@@ -14,7 +14,7 @@ const JOIN_POLICIES = [
   { value: "open", label: "Open — any member of the set can join" },
   { value: "request", label: "Request — a department admin approves" },
   { value: "invite_only", label: "Invite only — link or invitation required" },
-  { value: "closed", label: "Closed — nobody new for now" },
+  { value: "closed", label: "Closed — not accepting new members" },
 ];
 
 export default async function DepartmentSettingsPage({
@@ -105,7 +105,7 @@ export default async function DepartmentSettingsPage({
           <Toggle
             label="Visible to the rest of the set" name="is_visible_to_set"
             defaultChecked={department.is_visible_to_set}
-            hint="Other departments can see that this one exists and how many members it has — but never its channels, announcements or dues."
+            hint="Other departments can see that this one exists and how many members it has. They cannot see its channels, announcements or dues."
           />
           <SubmitButton className="btn btn-primary" pendingLabel="Saving…">Save changes</SubmitButton>
         </form>

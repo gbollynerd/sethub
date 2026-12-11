@@ -128,7 +128,7 @@ export default async function AccountPage() {
       <PageHeader
         eyebrow="Global account"
         title="My account"
-        description="One account, shared across every set you belong to. School-specific details live on each membership, not here."
+        description="Your account details, shared across every set you belong to. School-specific details are on each set profile."
       />
 
       <Card className="mb-6">
@@ -168,7 +168,7 @@ export default async function AccountPage() {
                     : "other"
               }
             />
-            <Field label="Date of birth" name="date_of_birth" type="date" defaultValue={profile?.date_of_birth ?? ""} hint="Classmates only ever see the day and month, so they can celebrate you." />
+            <Field label="Date of birth" name="date_of_birth" type="date" defaultValue={profile?.date_of_birth ?? ""} hint="Classmates only see the day and month." />
           </div>
           <TextArea label="Bio" name="bio" rows={3} defaultValue={profile?.bio ?? ""} placeholder="A couple of lines about you today" />
           <div className="grid gap-4 sm:grid-cols-3">

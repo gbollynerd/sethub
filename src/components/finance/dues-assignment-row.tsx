@@ -153,7 +153,7 @@ export function DuesAssignmentRow({
           <div>
             <label className="field-label">Amount</label>
             <input
-              className="field w-32" type="number" min={0} step={100}
+              className="field w-32" type="number" min={0} step="0.01"
               value={amount} onChange={(e) => setAmount(e.target.value)}
             />
           </div>

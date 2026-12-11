@@ -141,7 +141,7 @@ export default async function ExpensesPage({ params, searchParams }: { params: P
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
                   <label className="field-label" htmlFor="amount">Amount ({ws.set.currency})</label>
-                  <input id="amount" name="amount" type="number" min={1} step={100} required className="field" />
+                  <input id="amount" name="amount" type="number" min={0.01} step="0.01" required className="field" />
                 </div>
                 <div>
                   <label className="field-label" htmlFor="spent_on">Date</label>
@@ -184,7 +184,7 @@ export default async function ExpensesPage({ params, searchParams }: { params: P
               </div>
               <button className="btn btn-primary w-full">Record expense</button>
               <p className="text-center text-xs text-[var(--color-subtle)]">
-                Attach the receipt afterwards from the expense detail page.
+                Keep the receipt for the auditor.
               </p>
             </form>
           </Card>

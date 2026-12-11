@@ -51,7 +51,7 @@ export default async function GroupsPage({ params }: { params: Promise<{ setId: 
     const name = String(formData.get("name") ?? "").trim();
     if (!name) return;
 
-    await supabase.from("groups").insert({
+    const { data: created } = await supabase.from("groups").insert({
       set_id: setId,
       name,
       slug: slugify(name),
@@ -60,9 +60,13 @@ export default async function GroupsPage({ params }: { params: Promise<{ setId: 
       visibility: formData.get("private") ? "private" : "public",
       auto_channel: true,
       created_by: workspace.userId,
-    });
+    }).select("id").single();
+    // The creator chairs the new group.
+    if (created) {
+      await supabase.from("group_members").insert({ group_id: created.id, membership_id: workspace.membershipId, role: "chair" });
+    }
 
-    redirect(`/s/${setId}/community/groups`);
+    redirect(created ? `/s/${setId}/community/groups/${created.id}` : `/s/${setId}/community/groups`);
   }
 
   return (
@@ -97,7 +101,9 @@ export default async function GroupsPage({ params }: { params: Promise<{ setId: 
                     {g.name.split(" ").map((w: string) => w[0]).join("").slice(0, 2).toUpperCase()}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <h2 className="truncate font-display text-[0.98rem] font-semibold">{g.name}</h2>
+                    <h2 className="truncate font-display text-[0.98rem] font-semibold">
+                      <Link href={`/s/${setId}/community/groups/${g.id}`} className="hover:underline">{g.name}</Link>
+                    </h2>
                     <p className="text-sm capitalize text-[var(--color-muted)]">{g.kind.replace(/_/g, " ")}</p>
                   </div>
                   {g.visibility === "private" ? <IconLock size={16} className="shrink-0 text-[var(--color-subtle)]" /> : null}
@@ -113,11 +119,16 @@ export default async function GroupsPage({ params }: { params: Promise<{ setId: 
                   {role ? <Badge tone="brand">{role}</Badge> : null}
                 </div>
 
-                {g.channel_id ? (
-                  <Link href={`/s/${setId}/chat/${g.channel_id}`} className="btn btn-soft btn-sm mt-4 w-full">
-                    <IconHash size={14} /> Open channel
+                <div className="mt-4 flex gap-2">
+                  <Link href={`/s/${setId}/community/groups/${g.id}`} className="btn btn-ghost btn-sm flex-1">
+                    {role ? "View group" : "View and join"}
                   </Link>
-                ) : null}
+                  {g.channel_id && role ? (
+                    <Link href={`/s/${setId}/chat/${g.channel_id}`} className="btn btn-soft btn-sm flex-1">
+                      <IconHash size={14} /> Channel
+                    </Link>
+                  ) : null}
+                </div>
                 {canDelete ? <DeleteGroupButton groupId={g.id} groupName={g.name} /> : null}
               </article>
             );
@@ -145,7 +156,7 @@ export default async function GroupsPage({ params }: { params: Promise<{ setId: 
             </div>
             <label className="flex cursor-pointer items-center gap-2.5 text-sm sm:col-span-2">
               <input type="checkbox" name="private" className="h-4 w-4 accent-[var(--color-brand)]" />
-              Private — only invited members can see it
+              Private: only members you add can see it
             </label>
             <button className="btn btn-primary sm:col-span-2">
               <IconPlus size={16} /> Create group

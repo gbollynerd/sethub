@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { isoToWallTime, wallTimeToIso } from "@/lib/datetime";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
 import { Card } from "@/components/ui";
@@ -21,16 +22,11 @@ const ELIGIBILITY_OPTIONS = [
 // datetime-local inputs need "YYYY-MM-DDTHH:mm" in the viewer's local time,
 // not the UTC ISO string Postgres hands back.
 function toLocalInput(iso: string | null) {
-  if (!iso) return "";
-  const d = new Date(iso);
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return isoToWallTime(iso);
 }
 
 function asDate(value: FormDataEntryValue | null) {
-  if (!value || typeof value !== "string") return null;
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+  return wallTimeToIso(value);
 }
 
 export default async function EditElectionPage({
@@ -146,12 +142,12 @@ export default async function EditElectionPage({
           <section className="space-y-4 border-t border-[var(--color-line)] pt-6">
             <div><h2 className="font-display text-lg font-semibold">Election timetable</h2></div>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Nominations open" name="nominations_open_at" type="datetime-local" required defaultValue={toLocalInput(election.nominations_open_at)} />
-              <Field label="Nominations close" name="nominations_close_at" type="datetime-local" required defaultValue={toLocalInput(election.nominations_close_at)} />
+              <Field label="Nominations open (WAT)" name="nominations_open_at" type="datetime-local" required defaultValue={toLocalInput(election.nominations_open_at)} />
+              <Field label="Nominations close (WAT)" name="nominations_close_at" type="datetime-local" required defaultValue={toLocalInput(election.nominations_close_at)} />
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Voting opens" name="voting_opens_at" type="datetime-local" required defaultValue={toLocalInput(election.voting_opens_at)} />
-              <Field label="Voting closes" name="voting_closes_at" type="datetime-local" required defaultValue={toLocalInput(election.voting_closes_at)} />
+              <Field label="Voting opens (WAT)" name="voting_opens_at" type="datetime-local" required defaultValue={toLocalInput(election.voting_opens_at)} />
+              <Field label="Voting closes (WAT)" name="voting_closes_at" type="datetime-local" required defaultValue={toLocalInput(election.voting_closes_at)} />
             </div>
           </section>
 

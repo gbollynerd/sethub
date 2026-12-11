@@ -98,7 +98,7 @@ export default async function EditDuesPage({
 
           <section className="space-y-4 border-t border-[var(--color-line)] pt-6">
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Amount per member" name="amount" type="number" min={0} step={100} defaultValue={due.amount} hint="Only applies to new assignments." />
+              <Field label="Amount per member" name="amount" type="number" min={0} step="0.01" defaultValue={due.amount} hint="Only applies to new assignments." />
               <Field label="Currency" name="currency" defaultValue={due.currency} />
             </div>
             <Field label="Due date" name="due_date" type="date" defaultValue={due.due_date ?? ""} />

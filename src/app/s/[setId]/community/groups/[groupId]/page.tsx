@@ -1,0 +1,236 @@
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { createClient } from "@/lib/supabase/server";
+import { can, getWorkspace } from "@/lib/workspace";
+import { Avatar, Badge, Card, EmptyState, PageHeader, SectionHeader } from "@/components/ui";
+import { Alert, ConfirmSubmit, SubmitButton } from "@/components/forms";
+import { IconHash, IconLock } from "@/components/icons";
+import { first } from "@/lib/rows";
+import { titleCase } from "@/lib/format";
+
+export const metadata = { title: "Group" };
+export const dynamic = "force-dynamic";
+
+const ROLES = ["member", "secretary", "chair", "admin"] as const;
+
+function goBack(setId: string, groupId: string, error?: string): never {
+  redirect(`/s/${setId}/community/groups/${groupId}${error ? `?error=${encodeURIComponent(error)}` : ""}`);
+}
+
+export default async function GroupPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ setId: string; groupId: string }>;
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const { setId, groupId } = await params;
+  const sp = await searchParams;
+  const ws = await getWorkspace(setId);
+  const supabase = await createClient();
+
+  const { data: group } = await supabase
+    .from("groups")
+    .select("id, name, kind, description, purpose, visibility, color, channel_id, department_id, member_count, set_departments ( name )")
+    .eq("id", groupId)
+    .eq("set_id", setId)
+    .maybeSingle();
+  if (!group) notFound();
+
+  const canManage =
+    can(ws, "groups.manage", group.department_id as string | null) ||
+    can(ws, "groups.create", group.department_id as string | null);
+
+  const [{ data: rows }, { data: setMembers }] = await Promise.all([
+    supabase
+      .from("group_members")
+      .select("id, role, status, membership_id, set_memberships ( id, user_id, profiles!set_memberships_user_id_fkey ( display_name, avatar_url ) )")
+      .eq("group_id", groupId)
+      .eq("status", "active")
+      .limit(1000),
+    canManage
+      ? supabase
+          .from("set_memberships")
+          .select("id, profiles!set_memberships_user_id_fkey ( display_name )")
+          .eq("set_id", setId)
+          .eq("status", "active")
+          .limit(5000)
+      : Promise.resolve({ data: [] as Array<{ id: string; profiles: unknown }> }),
+  ]);
+
+  const members = (rows ?? []).map((r) => {
+    const m = first(r.set_memberships) as { id: string; user_id: string; profiles: unknown } | null;
+    const p = first(m?.profiles as { display_name: string | null; avatar_url: string | null }) as
+      | { display_name: string | null; avatar_url: string | null } | null;
+    return {
+      id: r.id as string,
+      membershipId: r.membership_id as string,
+      role: r.role as string,
+      name: p?.display_name ?? "Member",
+      avatar: p?.avatar_url ?? null,
+    };
+  }).sort((a, b) => ROLES.indexOf(b.role as never) - ROLES.indexOf(a.role as never) || a.name.localeCompare(b.name));
+
+  const inGroup = new Set(members.map((m) => m.membershipId));
+  const amMember = inGroup.has(ws.membershipId);
+  const addable = (setMembers ?? [])
+    .filter((m) => !inGroup.has(m.id as string))
+    .map((m) => ({ id: m.id as string, name: (first(m.profiles) as { display_name: string | null } | null)?.display_name ?? "Member" }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  async function join() {
+    "use server";
+    const supabase = await createClient();
+    const w = await getWorkspace(setId);
+    const { error } = await supabase.from("group_members").upsert(
+      { group_id: groupId, membership_id: w.membershipId, role: "member", status: "active" },
+      { onConflict: "group_id,membership_id" },
+    );
+    revalidatePath(`/s/${setId}/community/groups`);
+    goBack(setId, groupId, error?.message);
+  }
+
+  async function leave() {
+    "use server";
+    const supabase = await createClient();
+    const w = await getWorkspace(setId);
+    const { error } = await supabase.from("group_members").delete().eq("group_id", groupId).eq("membership_id", w.membershipId);
+    revalidatePath(`/s/${setId}/community/groups`);
+    goBack(setId, groupId, error?.message);
+  }
+
+  async function addMember(formData: FormData) {
+    "use server";
+    const supabase = await createClient();
+    const membershipId = String(formData.get("membership_id") ?? "");
+    const role = String(formData.get("role") ?? "member");
+    if (!membershipId) goBack(setId, groupId, "Choose a member to add.");
+    const { error } = await supabase.from("group_members").upsert(
+      { group_id: groupId, membership_id: membershipId, role: ROLES.includes(role as never) ? role : "member", status: "active" },
+      { onConflict: "group_id,membership_id" },
+    );
+    goBack(setId, groupId, error?.message);
+  }
+
+  async function setRole(formData: FormData) {
+    "use server";
+    const supabase = await createClient();
+    const role = String(formData.get("role") ?? "member");
+    const { error } = await supabase
+      .from("group_members")
+      .update({ role: ROLES.includes(role as never) ? role : "member" })
+      .eq("id", String(formData.get("row_id") ?? ""))
+      .eq("group_id", groupId);
+    goBack(setId, groupId, error?.message);
+  }
+
+  async function removeMember(formData: FormData) {
+    "use server";
+    const supabase = await createClient();
+    const { error } = await supabase
+      .from("group_members")
+      .delete()
+      .eq("id", String(formData.get("row_id") ?? ""))
+      .eq("group_id", groupId);
+    goBack(setId, groupId, error?.message);
+  }
+
+  const dept = first(group.set_departments) as { name: string } | null;
+
+  return (
+    <div className="mx-auto max-w-[76rem]">
+      <Link href={`/s/${setId}/community/groups`} className="btn btn-quiet btn-sm mb-4">← All groups</Link>
+      <PageHeader
+        eyebrow={`${ws.set.name} · ${titleCase(group.kind as string)}`}
+        title={group.name as string}
+        description={(group.description as string) ?? undefined}
+        action={
+          <div className="flex flex-wrap gap-2">
+            {group.channel_id && (amMember || canManage) ? (
+              <Link href={`/s/${setId}/chat/${group.channel_id}`} className="btn btn-soft btn-sm">
+                <IconHash size={14} /> Open channel
+              </Link>
+            ) : null}
+            {amMember ? (
+              <form action={leave}><button className="btn btn-ghost btn-sm">Leave group</button></form>
+            ) : group.visibility === "public" ? (
+              <form action={join}><button className="btn btn-primary btn-sm">Join group</button></form>
+            ) : null}
+          </div>
+        }
+      />
+
+      <div className="mb-5 flex flex-wrap items-center gap-2">
+        <Badge icon="people">{members.length} {members.length === 1 ? "member" : "members"}</Badge>
+        {group.visibility === "private" ? <Badge icon="lock">Private</Badge> : <Badge>Open to all members</Badge>}
+        {dept ? <Badge tone="plum">{dept.name}</Badge> : null}
+      </div>
+
+      {sp.error ? <div className="mb-4"><Alert tone="error">{sp.error}</Alert></div> : null}
+
+      <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+        <Card>
+          <SectionHeader title="Members" />
+          {members.length ? (
+            <ul className="divide-y divide-[var(--color-line)]">
+              {members.map((m) => (
+                <li key={m.id} className="flex flex-wrap items-center gap-3 py-3">
+                  <Avatar name={m.name} src={m.avatar} size={36} />
+                  <Link href={`/s/${setId}/people/${m.membershipId}`} className="min-w-0 flex-1 truncate font-medium hover:underline">{m.name}</Link>
+                  {canManage ? (
+                    <>
+                      <form action={setRole} className="flex items-center gap-1.5">
+                        <input type="hidden" name="row_id" value={m.id} />
+                        <select name="role" defaultValue={m.role} className="field w-auto py-1.5 pl-3 pr-8 text-sm" aria-label={`Role for ${m.name}`}>
+                          {ROLES.map((r) => <option key={r} value={r}>{titleCase(r)}</option>)}
+                        </select>
+                        <button className="btn btn-ghost btn-sm">Save</button>
+                      </form>
+                      <ConfirmSubmit action={removeMember} fields={{ row_id: m.id }} label="Remove" confirm={`Remove ${m.name} from this group?`} />
+                    </>
+                  ) : m.role !== "member" ? (
+                    <Badge tone="brand">{titleCase(m.role)}</Badge>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <EmptyState icon="people" title="No members yet" description={group.visibility === "public" ? "Be the first to join." : "A group manager can add members."} />
+          )}
+        </Card>
+
+        {canManage ? (
+          <Card>
+            <SectionHeader title="Add a member" />
+            {addable.length ? (
+              <form action={addMember} className="space-y-3">
+                <div>
+                  <label className="field-label" htmlFor="membership_id">Member</label>
+                  <select id="membership_id" name="membership_id" className="field" required defaultValue="">
+                    <option value="" disabled>Choose a member</option>
+                    {addable.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="field-label" htmlFor="role">Role</label>
+                  <select id="role" name="role" className="field" defaultValue="member">
+                    {ROLES.map((r) => <option key={r} value={r}>{titleCase(r)}</option>)}
+                  </select>
+                </div>
+                <SubmitButton pendingLabel="Adding…">Add to group</SubmitButton>
+              </form>
+            ) : (
+              <p className="text-sm text-[var(--color-muted)]">Everyone in the set is already in this group.</p>
+            )}
+            {group.visibility === "private" ? (
+              <p className="mt-4 flex items-center gap-2 text-xs text-[var(--color-subtle)]">
+                <IconLock size={13} /> Only members of this group and set admins can see it.
+              </p>
+            ) : null}
+          </Card>
+        ) : null}
+      </div>
+    </div>
+  );
+}

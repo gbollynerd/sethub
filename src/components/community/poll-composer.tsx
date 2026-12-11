@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { APP_TZ_LABEL, wallTimeToIso } from "@/lib/datetime";
 import { Alert, Spinner } from "@/components/forms";
 import { IconClose, IconPlus, IconPoll } from "@/components/icons";
 
@@ -26,7 +27,7 @@ export function PollComposer({ setId, departmentId = null }: { setId: string; de
       setError("A poll needs a question and at least two options.");
       return;
     }
-    if (closesAt && new Date(closesAt) <= new Date()) {
+    if (closesAt && new Date(wallTimeToIso(closesAt) ?? 0) <= new Date()) {
       setError("The closing time must be in the future.");
       return;
     }
@@ -47,7 +48,7 @@ export function PollComposer({ setId, departmentId = null }: { setId: string; de
           is_anonymous: anonymous,
           status: "open",
           audience,
-          closes_at: closesAt ? new Date(closesAt).toISOString() : null,
+          closes_at: wallTimeToIso(closesAt),
         })
         .select("id")
         .single();
@@ -160,7 +161,7 @@ export function PollComposer({ setId, departmentId = null }: { setId: string; de
             </div>
           ) : null}
           <div>
-            <label className="field-label" htmlFor="poll-close">Closes</label>
+            <label className="field-label" htmlFor="poll-close">Closes ({APP_TZ_LABEL})</label>
             <input
               id="poll-close" type="datetime-local" className="field"
               value={closesAt} onChange={(e) => setClosesAt(e.target.value)}

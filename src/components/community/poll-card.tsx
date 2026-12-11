@@ -7,14 +7,9 @@ import { Badge, Progress } from "@/components/ui";
 import { Alert, Spinner } from "@/components/forms";
 import { IconCheck, IconClose, IconLock, IconPlus } from "@/components/icons";
 import { countdown, num } from "@/lib/format";
+import { APP_TZ_LABEL, isoToWallTime, wallTimeToIso } from "@/lib/datetime";
 
-// datetime-local inputs need "YYYY-MM-DDTHH:mm" in the viewer's local time.
-function toLocalInput(iso: string | null) {
-  if (!iso) return "";
-  const d = new Date(iso);
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
+const toLocalInput = isoToWallTime;
 
 interface EditableOption {
   id: string;
@@ -135,7 +130,7 @@ export function PollCard({
   const saveEdits = () =>
     start(async () => {
       setError(null);
-      if (closesAt && new Date(closesAt) <= new Date()) {
+      if (closesAt && new Date(wallTimeToIso(closesAt) ?? 0) <= new Date()) {
         setError("The closing time must be in the future. Clear it for no deadline.");
         return;
       }
@@ -150,7 +145,7 @@ export function PollCard({
         .update({
           question: question.trim(),
           description: description.trim() || null,
-          closes_at: closesAt ? new Date(closesAt).toISOString() : null,
+          closes_at: wallTimeToIso(closesAt),
           is_anonymous: isAnonymous,
           show_live_results: showLiveResults,
           audience,
@@ -250,7 +245,7 @@ export function PollCard({
                 onChange={(e) => setClosesAt(e.target.value)}
               />
               <p className="mt-1 text-xs text-[var(--color-subtle)]">
-                {readOnly ? "Set a new closing time to reopen this poll." : "Leave empty for no deadline."}
+                {readOnly ? "Set a new closing time to reopen this poll." : "Leave empty for no deadline."} {APP_TZ_LABEL}.
               </p>
             </div>
             <div>
@@ -375,7 +370,7 @@ export function PollCard({
           {num(poll.voteCount)} {poll.voteCount === 1 ? "vote" : "votes"}
           {poll.closesAt ? ` · ${countdown(poll.closesAt)}` : ""}
           {poll.kind === "multiple" ? ` · pick up to ${poll.maxChoices}` : ""}
-          {hasVoted && !readOnly && !changing ? " · You can change your vote until the poll closes" : ""}
+          {hasVoted && !readOnly && !changing && poll.canVote ? " · You can change your vote until the poll closes" : ""}
         </p>
         {voting ? (
           <div className="flex flex-wrap items-center gap-2">

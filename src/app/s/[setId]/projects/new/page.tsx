@@ -97,7 +97,7 @@ export default async function NewProjectPage({ params }: { params: Promise<{ set
 
           <section className="space-y-4 border-t border-[var(--color-line)] pt-6">
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Estimated cost" name="estimated_cost" type="number" min={0} step={1000} defaultValue={0} />
+              <Field label="Estimated cost" name="estimated_cost" type="number" min={0} step="0.01" defaultValue={0} />
               <Field label="Beneficiaries" name="beneficiaries" placeholder="e.g. SS3 science students" />
             </div>
             <div className="grid gap-4 sm:grid-cols-2">

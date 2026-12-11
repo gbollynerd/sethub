@@ -2,15 +2,14 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
 import { EmptyState } from "@/components/ui";
+import { ChatLanding } from "@/components/chat/chat-landing";
 
 export const metadata = { title: "Chat" };
 export const dynamic = "force-dynamic";
 
-// Visiting /chat with no channel picked (e.g. clicking "Chat" in the sidebar)
-// used to 404, since only /chat/[channelId] and /chat/new had a page. Land the
-// viewer on the set's default channel instead — falling back to any other
-// visible channel, then to "create a channel" for admins, then to an empty
-// state for a brand-new set with nothing set up yet.
+// /chat with no channel picked. Phones show the channel list (from the chat
+// layout); wider screens open the default channel, or any channel, beside it.
+// With no channels at all, admins go to "create a channel".
 export default async function ChatIndexPage({
   params,
 }: {
@@ -28,8 +27,6 @@ export default async function ChatIndexPage({
     .is("archived_at", null)
     .maybeSingle();
 
-  if (defaultChannel) redirect(`/s/${setId}/chat/${defaultChannel.id}`);
-
   const { data: anyChannel } = await supabase
     .from("channels")
     .select("id")
@@ -40,7 +37,8 @@ export default async function ChatIndexPage({
     .limit(1)
     .maybeSingle();
 
-  if (anyChannel) redirect(`/s/${setId}/chat/${anyChannel.id}`);
+  const first = defaultChannel ?? anyChannel;
+  if (first) return <ChatLanding href={`/s/${setId}/chat/${first.id}`} />;
 
   if (can(ws, "channels.create")) redirect(`/s/${setId}/chat/new`);
 

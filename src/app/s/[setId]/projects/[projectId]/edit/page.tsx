@@ -103,7 +103,7 @@ export default async function EditProjectPage({
 
           <section className="space-y-4 border-t border-[var(--color-line)] pt-6">
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Estimated cost" name="estimated_cost" type="number" min={0} step={1000} defaultValue={project.estimated_cost} />
+              <Field label="Estimated cost" name="estimated_cost" type="number" min={0} step="0.01" defaultValue={project.estimated_cost} />
               <Field label="Beneficiaries" name="beneficiaries" defaultValue={project.beneficiaries ?? ""} />
             </div>
             <div className="grid gap-4 sm:grid-cols-2">

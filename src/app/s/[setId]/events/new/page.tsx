@@ -1,6 +1,7 @@
 import { safeHttpUrl } from "@/lib/validate";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { isoToWallTime, wallTimeToIso } from "@/lib/datetime";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
 import { Card } from "@/components/ui";
@@ -56,8 +57,8 @@ export default async function NewEventPage({
         slug: slugify(title),
         description: String(formData.get("description") ?? "").trim() || null,
         category: String(formData.get("category") ?? "general"),
-        starts_at: new Date(startsAt).toISOString(),
-        ends_at: formData.get("ends_at") ? new Date(String(formData.get("ends_at"))).toISOString() : null,
+        starts_at: wallTimeToIso(startsAt) ?? new Date(startsAt).toISOString(),
+        ends_at: wallTimeToIso(formData.get("ends_at")),
         location_name: String(formData.get("location_name") ?? "").trim() || null,
         address: String(formData.get("address") ?? "").trim() || null,
         city: String(formData.get("city") ?? "").trim() || null,
@@ -103,8 +104,8 @@ export default async function NewEventPage({
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Starts" name="starts_at" type="datetime-local" required />
-            <Field label="Ends" name="ends_at" type="datetime-local" />
+            <Field label="Starts (WAT)" name="starts_at" type="datetime-local" required />
+            <Field label="Ends (WAT)" name="ends_at" type="datetime-local" />
           </div>
 
           <Toggle label="This is an online event" name="is_virtual" hint="Adds a join link instead of an address." />
@@ -119,7 +120,7 @@ export default async function NewEventPage({
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Capacity" name="capacity" type="number" min={1} placeholder="Unlimited" />
             <Field
-              label={`Contribution (${ws.set.currency})`} name="ticket_amount" type="number" min={0} step={100}
+              label={`Contribution (${ws.set.currency})`} name="ticket_amount" type="number" min={0} step="0.01"
               placeholder="0" hint="Leave at zero if the event is free."
             />
           </div>

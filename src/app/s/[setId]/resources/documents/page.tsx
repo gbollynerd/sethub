@@ -104,7 +104,7 @@ export default async function DocumentsPage({
                   {d.byte_size ? `${(Number(d.byte_size) / 1024 / 1024).toFixed(1)} MB` : "—"}
                 </Td>
                 <Td className="text-right">
-                  <span className="btn btn-quiet btn-sm"><IconDownload size={14} /> Open</span>
+                  <a href={`/s/${setId}/files/document/${d.id}`} className="btn btn-quiet btn-sm"><IconDownload size={14} /> Download</a>
                 </Td>
               </Tr>
             );

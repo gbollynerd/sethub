@@ -7,7 +7,9 @@ import { Avatar, Badge, Card, SectionHeader, PersonLink, profileHref } from "@/c
 import { IconClock, IconGlobe, IconPin, IconPeople, IconDownload } from "@/components/icons";
 import { RsvpControl } from "@/components/events/rsvp-control";
 import { first } from "@/lib/rows";
-import { countdown, formatDate, formatTime, money, relativeTime } from "@/lib/format";
+import { signAlbumPaths } from "@/lib/album-photos";
+import { PhotoGrid } from "@/components/resources/photo-grid";
+import { countdown, formatDate, formatTime, money, relativeTime, titleCase } from "@/lib/format";
 
 export const metadata = { title: "Event" };
 export const dynamic = "force-dynamic";
@@ -70,6 +72,31 @@ export default async function EventPage({
 
   const calendarLink = buildIcsHref(event);
 
+  // Photos: every album linked to this event.
+  const { data: eventAlbums } = await supabase
+    .from("albums")
+    .select("id, title, media_count, album_media ( id, storage_path, file_name, uploaded_by, sort_order, created_at )")
+    .eq("event_id", eventId)
+    .eq("set_id", setId)
+    .order("created_at");
+  const albumRows = (eventAlbums ?? []) as Array<{
+    id: string; title: string; media_count: number;
+    album_media: Array<{ id: string; storage_path: string; file_name: string | null; uploaded_by: string | null; sort_order: number; created_at: string }>;
+  }>;
+  const mediaRows = albumRows.flatMap((a) => a.album_media ?? []).slice(0, 24);
+  const photoUrls = await signAlbumPaths(supabase, mediaRows.map((m) => m.storage_path));
+  const canManageAlbums = can(ws, "albums.manage");
+  const eventPhotos = mediaRows
+    .filter((m) => photoUrls.has(m.storage_path))
+    .map((m) => ({
+      id: m.id,
+      url: photoUrls.get(m.storage_path)!,
+      path: m.storage_path,
+      name: m.file_name,
+      canDelete: canManageAlbums || m.uploaded_by === ws.userId,
+    }));
+  const totalPhotos = albumRows.reduce((n, a) => n + (a.media_count ?? 0), 0);
+
   return (
     <div className="mx-auto max-w-[76rem]">
       <Link href={`/s/${setId}/events`} className="btn btn-quiet btn-sm mb-4">← All events</Link>
@@ -78,7 +105,7 @@ export default async function EventPage({
         <div className="relative h-32 bg-gradient-to-br from-[var(--color-brand-deep)] via-[var(--color-brand)] to-[#14b3ba] sm:h-40">
           <div className="pointer-events-none absolute -right-10 -top-10 h-48 w-48 rounded-full bg-white/12 blur-2xl" />
           <div className="absolute bottom-4 left-5 flex flex-wrap gap-2 sm:left-7">
-            <Badge tone="brand">{String(event.category).replace(/_/g, " ")}</Badge>
+            <Badge tone="brand">{titleCase(String(event.category))}</Badge>
             {department ? <Badge tone="plum">{department.name}</Badge> : null}
             {event.is_virtual ? <Badge tone="info" icon="globe">Online</Badge> : null}
           </div>
@@ -220,6 +247,31 @@ export default async function EventPage({
           </div>
         </Card>
       </div>
+
+      {albumRows.length || (!upcoming && canManageAlbums) ? (
+        <Card className="mt-5">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <h2 className="t-h3">{`Photos${totalPhotos ? ` (${totalPhotos})` : ""}`}</h2>
+              <div className="flex flex-wrap gap-2">
+                {albumRows.map((a) => (
+                  <Link key={a.id} href={`/s/${setId}/resources/albums/${a.id}`} className="btn btn-ghost btn-sm">
+                    {albumRows.length > 1 ? a.title : "Open album"}
+                  </Link>
+                ))}
+                {canManageAlbums && !albumRows.length ? (
+                  <Link href={`/s/${setId}/resources/albums/new?event=${eventId}`} className="btn btn-primary btn-sm">Create an album for this event</Link>
+                ) : null}
+              </div>
+          </div>
+          {eventPhotos.length ? (
+            <PhotoGrid photos={eventPhotos} />
+          ) : (
+            <p className="text-sm text-[var(--color-muted)]">
+              {albumRows.length ? "No photos in this event's album yet." : "No photos from this event yet."}
+            </p>
+          )}
+        </Card>
+      ) : null}
     </div>
   );
 }

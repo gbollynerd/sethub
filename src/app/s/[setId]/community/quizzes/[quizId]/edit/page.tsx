@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { isoToWallTime, wallTimeToIso } from "@/lib/datetime";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
 import { Card } from "@/components/ui";
@@ -18,10 +19,7 @@ const KIND_OPTIONS = [
 
 // datetime-local inputs need "YYYY-MM-DDTHH:mm" in the viewer's local time.
 function toLocalInput(iso: string | null) {
-  if (!iso) return "";
-  const d = new Date(iso);
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return isoToWallTime(iso);
 }
 
 export default async function EditQuizPage({
@@ -77,8 +75,8 @@ export default async function EditQuizPage({
         show_answers: Boolean(formData.get("show_answers")),
         pass_mark: Number(formData.get("pass_mark")) || null,
         prize: String(formData.get("prize") ?? "").trim() || null,
-        opens_at: opensAtRaw ? new Date(opensAtRaw).toISOString() : null,
-        closes_at: closesAtRaw ? new Date(closesAtRaw).toISOString() : null,
+        opens_at: wallTimeToIso(opensAtRaw),
+        closes_at: wallTimeToIso(closesAtRaw),
       })
       .eq("id", quizId)
       .eq("set_id", setId);
@@ -121,8 +119,8 @@ export default async function EditQuizPage({
             </div>
             <Field label="Prize" name="prize" defaultValue={quiz.prize ?? ""} />
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Opens at" name="opens_at" type="datetime-local" defaultValue={toLocalInput(quiz.opens_at)} />
-              <Field label="Closes at" name="closes_at" type="datetime-local" defaultValue={toLocalInput(quiz.closes_at)} />
+              <Field label="Opens at (WAT)" name="opens_at" type="datetime-local" defaultValue={toLocalInput(quiz.opens_at)} />
+              <Field label="Closes at (WAT)" name="closes_at" type="datetime-local" defaultValue={toLocalInput(quiz.closes_at)} />
             </div>
             <Toggle label="Shuffle questions" name="shuffle" defaultChecked={quiz.shuffle} />
             <Toggle label="Show correct answers after submitting" name="show_answers" defaultChecked={quiz.show_answers} />

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Card } from "@/components/ui";
 import { Field, Select, SubmitButton, TextArea, Toggle } from "@/components/forms";
 import { QuizQuestionBuilder } from "@/components/community/quiz-question-builder";
+import { isoToWallTime, wallTimeToIso } from "@/lib/datetime";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
 
@@ -55,8 +56,8 @@ export default async function NewQuizPage({ params }: { params: Promise<{ setId:
         pass_mark: Number(formData.get("pass_mark")) || null,
         prize: String(formData.get("prize") ?? "").trim() || null,
         status: "draft",
-        opens_at: opensAtRaw ? new Date(opensAtRaw).toISOString() : null,
-        closes_at: closesAtRaw ? new Date(closesAtRaw).toISOString() : null,
+        opens_at: wallTimeToIso(opensAtRaw),
+        closes_at: wallTimeToIso(closesAtRaw),
         created_by: workspace.userId,
       })
       .select("id")
@@ -142,8 +143,8 @@ export default async function NewQuizPage({ params }: { params: Promise<{ setId:
             </div>
             <Field label="Prize" name="prize" placeholder="Bragging rights, gift card, etc." />
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Opens at" name="opens_at" type="datetime-local" />
-              <Field label="Closes at" name="closes_at" type="datetime-local" />
+              <Field label="Opens at (WAT)" name="opens_at" type="datetime-local" />
+              <Field label="Closes at (WAT)" name="closes_at" type="datetime-local" />
             </div>
             <Toggle label="Shuffle questions" name="shuffle" defaultChecked hint="Each player gets a different order." />
             <Toggle label="Show correct answers after submitting" name="show_answers" defaultChecked />

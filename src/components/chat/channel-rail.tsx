@@ -40,7 +40,7 @@ export function ChannelRail({
   return (
     <aside
       className={`w-full shrink-0 flex-col border-r border-[var(--color-line)] bg-[var(--color-canvas-2)] sm:w-[16.5rem] ${
-        activeId ? "hidden sm:flex" : "flex"
+        activeId || pathname.endsWith("/chat/new") ? "hidden sm:flex" : "flex"
       }`}
     >
       <div className="border-b border-[var(--color-line)] px-4 py-3.5">

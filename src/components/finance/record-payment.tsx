@@ -116,7 +116,7 @@ export function RecordPayment({
         <div>
           <label className="field-label" htmlFor="pay-amount">Amount ({currency})</label>
           <input
-            id="pay-amount" type="number" min={1} step={100} className="field"
+            id="pay-amount" type="number" min={0.01} step="0.01" className="field"
             value={amount} onChange={(e) => setAmount(e.target.value)}
           />
         </div>

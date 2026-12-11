@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Card } from "@/components/ui";
 import { Field, Select, SubmitButton, TextArea, Toggle } from "@/components/forms";
 import { ElectionPositionBuilder } from "@/components/elections/election-position-builder";
+import { isoToWallTime, wallTimeToIso } from "@/lib/datetime";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
 
@@ -17,9 +18,7 @@ const ELIGIBILITY_OPTIONS = [
 ];
 
 function asDate(value: FormDataEntryValue | null) {
-  if (!value || typeof value !== "string") return null;
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+  return wallTimeToIso(value);
 }
 
 export default async function NewElectionPage({ params }: { params: Promise<{ setId: string }> }) {
@@ -123,8 +122,8 @@ export default async function NewElectionPage({ params }: { params: Promise<{ se
 
           <section className="space-y-4 border-t border-[var(--color-line)] pt-6">
             <div><h2 className="font-display text-lg font-semibold">Election timetable</h2><p className="mt-1 text-sm text-[var(--color-muted)]">All four dates are required and will be shown in the election record.</p></div>
-            <div className="grid gap-4 sm:grid-cols-2"><Field label="Nominations open" name="nominations_open_at" type="datetime-local" required /><Field label="Nominations close" name="nominations_close_at" type="datetime-local" required /></div>
-            <div className="grid gap-4 sm:grid-cols-2"><Field label="Voting opens" name="voting_opens_at" type="datetime-local" required /><Field label="Voting closes" name="voting_closes_at" type="datetime-local" required /></div>
+            <div className="grid gap-4 sm:grid-cols-2"><Field label="Nominations open (WAT)" name="nominations_open_at" type="datetime-local" required /><Field label="Nominations close (WAT)" name="nominations_close_at" type="datetime-local" required /></div>
+            <div className="grid gap-4 sm:grid-cols-2"><Field label="Voting opens (WAT)" name="voting_opens_at" type="datetime-local" required /><Field label="Voting closes (WAT)" name="voting_closes_at" type="datetime-local" required /></div>
           </section>
 
           {canManage ? <ElectionPositionBuilder /> : null}

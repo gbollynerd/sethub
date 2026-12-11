@@ -194,7 +194,7 @@ export default async function MyDuesPage({ params }: { params: Promise<{ setId: 
             <ol className="mt-3 space-y-2.5 text-sm leading-relaxed text-[var(--color-muted)]">
               <li>1. You transfer the money and record it here with the reference.</li>
               <li>2. The financial secretary matches it against the bank statement.</li>
-              <li>3. Once confirmed, it posts to the set ledger — visible to everyone.</li>
+              <li>3. Once confirmed, it is added to the set ledger, which every member can see.</li>
             </ol>
             <Link href={`/s/${setId}/finances`} className="btn btn-ghost btn-sm mt-4 w-full">
               View the set ledger

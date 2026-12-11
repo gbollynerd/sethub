@@ -20,7 +20,7 @@ export default async function ReportsPage({ params }: { params: Promise<{ setId:
   const [{ data: statements }, { data: exports }, { data: monthly }] = await Promise.all([
     supabase
       .from("financial_statements")
-      .select("id, title, kind, period_start, period_end, is_published, summary, created_at")
+      .select("id, title, kind, period_start, period_end, is_published, summary, created_at, storage_path")
       .eq("set_id", setId)
       .order("period_end", { ascending: false })
       .limit(20),
@@ -124,9 +124,14 @@ export default async function ReportsPage({ params }: { params: Promise<{ setId:
                           <p className="mt-1.5 line-clamp-2 text-sm text-[var(--color-muted)]">{s.summary}</p>
                         ) : null}
                       </div>
-                      <Badge tone={s.is_published ? "positive" : "caution"}>
-                        {s.is_published ? "Published" : "Draft"}
-                      </Badge>
+                      <div className="flex shrink-0 flex-col items-end gap-1.5">
+                        <Badge tone={s.is_published ? "positive" : "caution"}>
+                          {s.is_published ? "Published" : "Draft"}
+                        </Badge>
+                        {s.storage_path ? (
+                          <a href={`/s/${setId}/files/statement/${s.id}`} className="btn btn-quiet btn-sm"><IconDownload size={14} /> Download</a>
+                        ) : null}
+                      </div>
                     </div>
                   </li>
                 ))}

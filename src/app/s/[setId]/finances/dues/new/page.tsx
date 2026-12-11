@@ -145,7 +145,7 @@ export default async function NewDuesPage({ params }: { params: Promise<{ setId:
 
           <section className="space-y-4 border-t border-[var(--color-line)] pt-6">
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Amount per member" name="amount" type="number" min={0} step={100} required />
+              <Field label="Amount per member" name="amount" type="number" min={0} step="0.01" required />
               <Field label="Currency" name="currency" defaultValue={ws.set.currency} />
             </div>
             <Field label="Due date" name="due_date" type="date" />

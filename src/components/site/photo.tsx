@@ -28,7 +28,7 @@ export function Photo({
   const p = PHOTOS[name];
   return (
     <figure
-      className={`photo-frame relative overflow-hidden bg-[var(--color-canvas-2)] ${rounded} ${className}`}
+      className={`photo-frame ${/\b(absolute|fixed)\b/.test(className) ? "" : "relative"} overflow-hidden bg-[var(--color-canvas-2)] ${rounded} ${className}`}
       data-static={rest["data-static"] ? "" : undefined}
     >
       <Image

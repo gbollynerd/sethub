@@ -232,7 +232,7 @@ export default function LandingPage() {
             href="/features#money"
             visual={
               <div className="relative pb-32 sm:pb-36">
-                <Photo name="phonesLagos" focus="50% 45%" className="aspect-[5/4] shadow-[var(--shadow-card)]" />
+                <Photo name="phonesLagos" focus="50% 50%" className="aspect-[4/5] shadow-[var(--shadow-card)] sm:aspect-[1/1]" />
                 <div className="absolute bottom-0 right-0 w-[80%] sm:-right-6 sm:w-[72%]">
                   <FinancePreview />
                 </div>

@@ -20,10 +20,10 @@ export default async function SetProfilePage({
   searchParams,
 }: {
   params: Promise<{ setId: string }>;
-  searchParams: Promise<{ saved?: string }>;
+  searchParams: Promise<{ saved?: string; pending?: string; error?: string }>;
 }) {
   const { setId } = await params;
-  const { saved } = await searchParams;
+  const { saved, pending, error } = await searchParams;
   const ws = await getWorkspace(setId);
   const supabase = await createClient();
 
@@ -69,6 +69,24 @@ export default async function SetProfilePage({
     ((ids ?? []) as Array<{ membership_id: string; student_id: string }>).find((r) => r.membership_id === ws.membershipId)
       ?.student_id ?? "";
 
+  // Departments a member can move into: open or request-to-join ones shown
+  // to the set, plus any they already belong to.
+  const myDeptIds = new Set(ws.myDepartments.map((d) => d.id));
+  const currentDepartmentId = (membership?.department_id as string | null) ?? null;
+  const departmentOptions = ws.set.departments_enabled
+    ? ws.departments
+        .filter(
+          (d) =>
+            d.id === currentDepartmentId ||
+            myDeptIds.has(d.id) ||
+            (d.is_visible_to_set && (d.join_policy === "open" || d.join_policy === "request")),
+        )
+        .map((d) => ({
+          value: d.id,
+          label: d.join_policy === "request" && !myDeptIds.has(d.id) && d.id !== currentDepartmentId ? `${d.name} (needs approval)` : d.name,
+        }))
+    : [];
+
   async function save(formData: FormData) {
     "use server";
     const supabase = await createClient();
@@ -99,7 +117,27 @@ export default async function SetProfilePage({
       })
       .eq("id", workspace.membershipId);
 
-    redirect(`/s/${setId}/settings/profile?saved=1`);
+    let suffix = "saved=1";
+    if (workspace.set.departments_enabled && formData.has("department_id")) {
+      const nextDept = String(formData.get("department_id") ?? "") || null;
+      const { data: current } = await supabase
+        .from("set_memberships")
+        .select("department_id")
+        .eq("id", workspace.membershipId)
+        .single();
+      if ((current?.department_id ?? null) !== nextDept) {
+        const { data: status, error: deptError } = await supabase.rpc("set_my_department", {
+          p_set: setId,
+          p_department: nextDept,
+        });
+        if (deptError) {
+          redirect(`/s/${setId}/settings/profile?error=${encodeURIComponent(deptError.message)}`);
+        }
+        if (status === "pending") suffix = "saved=1&pending=1";
+      }
+    }
+
+    redirect(`/s/${setId}/settings/profile?${suffix}`);
   }
 
   return (
@@ -118,6 +156,12 @@ export default async function SetProfilePage({
       <Link href={`/s/${setId}/settings`} className="btn btn-quiet btn-sm -mt-3 mb-4">← All settings</Link>
       {saved ? (
         <div className="mb-4"><Alert tone="success">Saved. Classmates will see the update on your profile.</Alert></div>
+      ) : null}
+      {pending ? (
+        <div className="mb-4"><Alert tone="info">Your department request has been sent. A department admin needs to approve it.</Alert></div>
+      ) : null}
+      {error ? (
+        <div className="mb-4"><Alert tone="error">{error}</Alert></div>
       ) : null}
 
       <Card className="mb-6">
@@ -155,6 +199,19 @@ export default async function SetProfilePage({
             <Field label="Admission year" name="admission_year" type="number" min={1950} max={2100} defaultValue={membership?.admission_year ?? ""} />
             <Field label="Graduation year" name="graduation_year" type="number" min={1950} max={2100} defaultValue={membership?.graduation_year ?? ws.set.graduation_year} />
           </div>
+
+          {ws.set.departments_enabled ? (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Select
+                label="Department" name="department_id"
+                required={ws.set.department_required}
+                placeholder={ws.set.department_required ? "Choose your department" : "No department"}
+                defaultValue={currentDepartmentId ?? ""}
+                options={departmentOptions}
+                hint="You'll join its channels. Your other departments stay as they are."
+              />
+            </div>
+          ) : null}
 
           <div className="grid gap-4 sm:grid-cols-2">
             {ws.set.institution.has_departments ? (

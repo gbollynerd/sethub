@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ShareLink } from "@/components/share-link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
@@ -77,8 +78,14 @@ export default async function QuizPage({
         title={quiz.title}
         description={quiz.description ?? undefined}
         action={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Badge tone={quiz.status === "open" ? "positive" : "default"}>{titleCase(quiz.status)}</Badge>
+            <ShareLink
+              path={`/s/${setId}/community/quizzes/${quizId}`}
+              label={titleCase(quiz.kind)}
+              title={quiz.title}
+              cta={quiz.status === "open" ? "Play here" : "See the leaderboard"}
+            />
             {canManage ? (
               <Link href={`/s/${setId}/community/quizzes/${quizId}/edit`} className="btn btn-ghost btn-sm">
                 Edit quiz

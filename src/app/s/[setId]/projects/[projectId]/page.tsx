@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ShareLink } from "@/components/share-link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
@@ -70,8 +71,14 @@ export default async function ProjectPage({
         title={project.title}
         description={project.summary ?? undefined}
         action={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Badge tone={project.status === "completed" ? "positive" : "brand"}>{titleCase(project.status)}</Badge>
+            <ShareLink
+              path={`/s/${setId}/projects/${projectId}`}
+              label="Project"
+              title={project.title}
+              cta="See the project"
+            />
             {can(ws, "projects.manage") ? (
               <Link href={`/s/${setId}/projects/${projectId}/edit`} className="btn btn-ghost btn-sm">
                 Edit project

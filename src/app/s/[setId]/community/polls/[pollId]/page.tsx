@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ShareLink } from "@/components/share-link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
@@ -74,6 +75,14 @@ export default async function PollPage({
         eyebrow={`${ws.set.name} · Poll`}
         title={closed ? "Results" : row.myChoices.length ? "Your vote" : "Cast your vote"}
         description={closed ? "This poll has closed." : "You can change your vote until the poll closes."}
+        action={
+          <ShareLink
+            path={`/s/${setId}/community/polls/${pollId}`}
+            label="Poll"
+            title={row.question}
+            cta={closed ? "See the results" : "Vote here"}
+          />
+        }
       />
 
       <PollCard poll={row} membershipId={ws.membershipId} readOnly={closed} canManage={canManage} />

@@ -69,6 +69,8 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
   const password = String(formData.get("password") ?? "");
   const phoneRaw = String(formData.get("phone") ?? "");
   const inviteToken = safeInviteToken(String(formData.get("invite") ?? ""));
+  const asked = safeNext(String(formData.get("next") ?? ""), "");
+  const after = inviteToken ? `/invite/${inviteToken}` : asked || "/onboarding";
   const values = { first_name: firstName, last_name: lastName, email, phone: phoneRaw.trim() };
 
   // Bot checks: a hidden field people never see, and a form sent within
@@ -98,9 +100,7 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
     password,
     options: {
       data: { first_name: firstName, last_name: lastName, phone },
-      emailRedirectTo: `${base}/auth/callback?next=${encodeURIComponent(
-        inviteToken ? `/invite/${inviteToken}` : "/onboarding",
-      )}`,
+      emailRedirectTo: `${base}/auth/callback?next=${encodeURIComponent(after)}`,
     },
   });
 
@@ -121,7 +121,7 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
   const { data } = await supabase.auth.getSession();
   if (data.session) {
     revalidatePath("/", "layout");
-    redirect(inviteToken ? `/invite/${inviteToken}` : "/onboarding");
+    redirect(after);
   }
 
   return {

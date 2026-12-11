@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { signUp, type AuthState } from "../actions";
 import { Alert, Field, SubmitButton } from "@/components/forms";
 import { SocialButtons } from "@/components/auth/social-buttons";
-import { safeInviteToken } from "@/lib/safe-redirect";
+import { safeInviteToken, safeNext } from "@/lib/safe-redirect";
 
 export default function SignupPage() {
   return (
@@ -19,7 +19,9 @@ export default function SignupPage() {
 function SignupForm() {
   const params = useSearchParams();
   const invite = safeInviteToken(params.get("invite"));
-  const next = invite ? `/invite/${invite}` : "/onboarding";
+  // A shared link (poll, quiz, election, project) opens straight after sign-up.
+  const asked = safeNext(params.get("next"), "");
+  const next = invite ? `/invite/${invite}` : asked || "/onboarding";
   const [state, action] = useActionState<AuthState, FormData>(signUp, {});
   const v = state.values ?? {};
   // When the form first appeared. Scripts that submit instantly are turned away.
@@ -47,6 +49,7 @@ function SignupForm() {
         className="mt-4 space-y-4"
       >
         <input type="hidden" name="invite" value={invite} />
+        <input type="hidden" name="next" value={asked} />
         <input ref={elapsedRef} type="hidden" name="elapsed_ms" defaultValue="" />
         {/* Left empty by people; filled in by bots that complete every field. */}
         <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
@@ -83,7 +86,7 @@ function SignupForm() {
 
       <p className="mt-6 text-center text-sm text-[var(--color-muted)]">
         Already have an account?{" "}
-        <Link href={invite ? `/login?next=${encodeURIComponent(next)}` : "/login"} className="font-semibold text-[var(--color-brand-dark)] hover:text-[var(--color-brand-deep)]">
+        <Link href={invite || asked ? `/login?next=${encodeURIComponent(next)}` : "/login"} className="font-semibold text-[var(--color-brand-dark)] hover:text-[var(--color-brand-deep)]">
           Sign in
         </Link>
       </p>

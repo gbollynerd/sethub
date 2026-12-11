@@ -1,5 +1,6 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { REQUESTED_PATH_HEADER } from "@/lib/requested-path";
 import { REMEMBER_COOKIE, applyRemember, rememberFromCookie } from "@/lib/remember";
 
 /** Public routes — everything else requires a session. */
@@ -29,6 +30,7 @@ const PUBLIC = [
 const PROTECTED = ["/app", "/account", "/s", "/sets", "/platform", "/onboarding", "/welcome"];
 
 export async function updateSession(request: NextRequest) {
+  request.headers.set(REQUESTED_PATH_HEADER, request.nextUrl.pathname + request.nextUrl.search);
   let response = NextResponse.next({ request });
   const remember = rememberFromCookie(request.cookies.get(REMEMBER_COOKIE)?.value);
 
@@ -63,7 +65,9 @@ export async function updateSession(request: NextRequest) {
   if (!user && isProtected && !isPublic) {
     const redirect = request.nextUrl.clone();
     redirect.pathname = "/login";
-    redirect.searchParams.set("next", path);
+    // Keep the whole address, query included, so a shared link opens after sign-in.
+    redirect.search = "";
+    redirect.searchParams.set("next", path + request.nextUrl.search);
     return NextResponse.redirect(redirect);
   }
 

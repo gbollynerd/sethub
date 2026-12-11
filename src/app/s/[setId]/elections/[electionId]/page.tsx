@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ShareLink } from "@/components/share-link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
@@ -115,6 +116,13 @@ export default async function ElectionPage({
             {election.description ? (
               <p className="t-lead mt-2.5 max-w-2xl">{election.description}</p>
             ) : null}
+            <ShareLink
+              className="mt-4"
+              path={`/s/${setId}/elections/${electionId}`}
+              label="Election"
+              title={election.title}
+              cta={votingOpen ? "Vote here" : "See the election"}
+            />
           </div>
           <div className="text-right">
             <p className="tabular font-display text-3xl font-semibold leading-none">{num(election.turnout)}</p>

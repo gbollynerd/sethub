@@ -1,5 +1,8 @@
 import { cache } from "react";
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
+import { REQUESTED_PATH_HEADER } from "@/lib/requested-path";
+import { safeNext } from "@/lib/safe-redirect";
 import { createClient } from "@/lib/supabase/server";
 import type { Community, SetDepartment } from "@/lib/types";
 
@@ -93,7 +96,8 @@ export const getProfile = cache(async () => {
 export const getWorkspace = cache(async (setId: string): Promise<Workspace> => {
   const supabase = await createClient();
   const user = await getUser();
-  if (!user) redirect("/login");
+  const asked = safeNext((await headers()).get(REQUESTED_PATH_HEADER), `/s/${setId}`);
+  if (!user) redirect(`/login?next=${encodeURIComponent(asked)}`);
 
   const [{ data: profile }, communities] = await Promise.all([
     supabase
@@ -105,7 +109,8 @@ export const getWorkspace = cache(async (setId: string): Promise<Workspace> => {
   ]);
 
   const membership = communities.find((c) => c.set_id === setId);
-  if (!membership) redirect("/app");
+  // Not in this set yet (e.g. opened a shared link): offer to join, then return to the link.
+  if (!membership) redirect(`/app/join/${setId}?next=${encodeURIComponent(asked)}`);
   if (membership.status === "pending") redirect(`/app/pending/${setId}`);
 
   const [{ data: set }, { data: departments }, { data: myDepartmentRows }, { data: permissions }] =

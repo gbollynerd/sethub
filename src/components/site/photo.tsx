@@ -12,6 +12,7 @@ export function Photo({
   priority = false,
   caption,
   rounded = "rounded-[var(--radius-xl)]",
+  focus,
   ...rest
 }: {
   name: PhotoKey;
@@ -20,6 +21,8 @@ export function Photo({
   priority?: boolean;
   caption?: React.ReactNode;
   rounded?: string;
+  /** Override the photo's default crop point (CSS object-position). */
+  focus?: string;
   "data-static"?: boolean;
 }) {
   const p = PHOTOS[name];
@@ -36,7 +39,7 @@ export function Photo({
         priority={priority}
         quality={82}
         className="photo-img object-cover"
-        style={{ objectPosition: p.focus ?? "50% 50%" }}
+        style={{ objectPosition: focus ?? p.focus ?? "50% 50%" }}
       />
       {caption ? (
         <figcaption className="absolute inset-x-3 bottom-3 rounded-[var(--radius-md)] bg-white/88 px-3.5 py-2.5 text-[0.8rem] font-medium text-[var(--color-ink-2)] shadow-sm backdrop-blur">

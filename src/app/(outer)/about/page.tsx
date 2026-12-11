@@ -2,7 +2,6 @@ import Link from "next/link";
 import { Reveal } from "@/components/reveal";
 import { PageHero } from "@/components/site/page-hero";
 import { Photo } from "@/components/site/photo";
-import { PHOTOS } from "@/lib/photos";
 import { SITE } from "@/lib/site";
 
 export const metadata = {
@@ -81,20 +80,6 @@ export default function AboutPage() {
         </Reveal>
       </section>
 
-      <section className="mx-auto max-w-[76rem] px-5 pb-16 sm:px-8">
-        <details className="card p-5 text-sm text-[var(--color-muted)]">
-          <summary className="cursor-pointer font-semibold text-[var(--color-ink)]">Photo credits</summary>
-          <p className="mt-3">Photos on this site are from Unsplash and are used under the Unsplash License.</p>
-          <ul className="mt-3 grid gap-1.5 sm:grid-cols-2">
-            {Object.values(PHOTOS).map((p) => (
-              <li key={p.id}>
-                <a className="link" href={p.page} target="_blank" rel="noopener noreferrer">{p.alt}</a> by{" "}
-                <a className="link" href={`https://unsplash.com/@${p.handle}`} target="_blank" rel="noopener noreferrer">{p.by}</a>
-              </li>
-            ))}
-          </ul>
-        </details>
-      </section>
     </div>
   );
 }

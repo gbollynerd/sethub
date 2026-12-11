@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Reveal } from "@/components/reveal";
 import { PageHero } from "@/components/site/page-hero";
-import { IconPlus } from "@/components/icons";
+import { IconChevronDown } from "@/components/icons";
 import { SITE } from "@/lib/site";
 
 export const metadata = {
@@ -64,17 +64,20 @@ export default function FaqsPage() {
           </ul>
         </nav>
         <div className="space-y-14">
-          {SECTIONS.map((s) => (
+          {SECTIONS.map((s, si) => (
             <section key={s.title} id={slug(s.title)} className="scroll-mt-24">
               <Reveal><h2 className="t-h2">{s.title}</h2></Reveal>
-              <div className="mt-5 divide-y divide-[var(--color-line)] rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-surface)]">
-                {s.items.map(([q, a]) => (
-                  <details key={q} className="faq group">
-                    <summary className="flex cursor-pointer items-center justify-between gap-4 px-5 py-4 font-semibold transition-colors hover:bg-[var(--color-canvas-2)]">
-                      {q}
-                      <span className="faq-icon grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[var(--color-brand-soft)] text-[var(--color-brand-dark)]"><IconPlus size={14} /></span>
+              <div className="mt-5 space-y-2.5">
+                {s.items.map(([q, a], i) => (
+                  // Same `name` = only one question open at a time (native accordion).
+                  <details key={q} name="faq" open={si === 0 && i === 0} className="faq">
+                    <summary className="flex cursor-pointer items-center justify-between gap-4 px-5 py-4 text-[1rem] font-semibold">
+                      <span>{q}</span>
+                      <span className="faq-icon grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[var(--color-canvas-2)] text-[var(--color-ink)]">
+                        <IconChevronDown size={16} />
+                      </span>
                     </summary>
-                    <div className="faq-body px-5 pb-5 text-[0.96rem] leading-relaxed text-[var(--color-muted)]">{a}</div>
+                    <div className="faq-body px-5 pb-5 pr-14 text-[0.97rem] leading-relaxed text-[var(--color-muted)]">{a}</div>
                   </details>
                 ))}
               </div>

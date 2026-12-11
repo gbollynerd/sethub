@@ -544,12 +544,28 @@ h1, h2, h3, h4, .font-display {
 .link:hover { color: var(--color-brand-deep); text-decoration-thickness: 2px; }
 
 /* FAQ accordion */
-.faq summary { list-style: none; }
-.faq summary::-webkit-details-marker { display: none; }
-.faq .faq-icon { transition: transform 0.3s ease; }
-.faq[open] .faq-icon { transform: rotate(45deg); }
-.faq[open] .faq-body { animation: faq-in 0.3s ease; }
-@keyframes faq-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) {
-  .faq .faq-icon, .faq[open] .faq-body { transition: none; animation: none; }
+:root { interpolate-size: allow-keywords; }
+.faq {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
+.faq:hover { border-color: var(--color-line-strong); }
+.faq[open] { border-color: var(--color-brand-strong); box-shadow: var(--shadow-card); }
+.faq summary { list-style: none; border-radius: inherit; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+.faq .faq-icon { transition: transform 0.3s var(--ease-out-quint), background-color 0.25s ease, color 0.25s ease; }
+.faq[open] .faq-icon { transform: rotate(180deg); background: var(--color-brand-strong); color: #fff; }
+/* Smooth open/close where the browser supports animating details content. */
+.faq::details-content {
+  block-size: 0;
+  overflow: clip;
+  transition: block-size 0.35s var(--ease-out-quint), content-visibility 0.35s allow-discrete;
+}
+.faq[open]::details-content { block-size: auto; }
+@media (prefers-reduced-motion: reduce) {
+  .faq .faq-icon, .faq::details-content { transition: none; }
+}
+

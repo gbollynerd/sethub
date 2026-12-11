@@ -231,9 +231,9 @@ export default function LandingPage() {
             ]}
             href="/features#money"
             visual={
-              <div className="relative">
-                <Photo name="phonesLagos" className="aspect-[5/4] shadow-[var(--shadow-card)]" />
-                <div className="absolute -bottom-8 -right-2 w-[78%] sm:-right-6">
+              <div className="relative pb-32 sm:pb-36">
+                <Photo name="phonesLagos" focus="50% 45%" className="aspect-[5/4] shadow-[var(--shadow-card)]" />
+                <div className="absolute bottom-0 right-0 w-[80%] sm:-right-6 sm:w-[72%]">
                   <FinancePreview />
                 </div>
               </div>
@@ -379,7 +379,7 @@ export default function LandingPage() {
       <section className="mx-auto max-w-[76rem] px-5 py-20 sm:px-8 sm:py-28">
         <Reveal>
           <div className="relative overflow-hidden rounded-[var(--radius-2xl)]">
-            <Photo name="graduates" className="absolute inset-0 h-full w-full" rounded="rounded-none" sizes="100vw" />
+            <Photo name="graduates" focus="50% 62%" className="absolute inset-0 h-full w-full" rounded="rounded-none" sizes="100vw" />
             <div className="absolute inset-0 bg-gradient-to-r from-[var(--color-brand-deep)]/95 via-[var(--color-brand-deep)]/80 to-[var(--color-brand-deep)]/30" />
             <div className="relative max-w-xl p-8 sm:p-14">
               <LogoMark size={44} />

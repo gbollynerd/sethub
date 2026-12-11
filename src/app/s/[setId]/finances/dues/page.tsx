@@ -37,7 +37,7 @@ export default async function DuesPage({ params, searchParams }: { params: Promi
   const collected = (sums ?? []).reduce((s, d) => s + Number(d.collected_total), 0);
 
   return (
-    <div className="mx-auto max-w-[62rem]">
+    <div className="mx-auto max-w-[76rem]">
       <PageHeader
         eyebrow={ws.set.name}
         title="Dues & levies"

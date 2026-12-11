@@ -67,7 +67,7 @@ export default async function PaymentDetailPage({
   const payer = payment.is_anonymous ? "Anonymous" : (prof?.display_name ?? payment.payer_name ?? "Member");
 
   return (
-    <div className="mx-auto max-w-[42rem]">
+    <div className="mx-auto max-w-[76rem]">
       <Link href={`/s/${setId}/finances/payments`} className="btn btn-quiet btn-sm mb-4">← All payments</Link>
 
       <PageHeader

@@ -71,7 +71,7 @@ export default async function EventPage({
   const calendarLink = buildIcsHref(event);
 
   return (
-    <div className="mx-auto max-w-[62rem]">
+    <div className="mx-auto max-w-[76rem]">
       <Link href={`/s/${setId}/events`} className="btn btn-quiet btn-sm mb-4">← All events</Link>
 
       <div className="card overflow-hidden p-0">

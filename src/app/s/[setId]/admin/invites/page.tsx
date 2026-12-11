@@ -40,7 +40,7 @@ export default async function InvitesPage({ params }: { params: Promise<{ setId:
     .map((i) => ({ id: i.id as string, label: (i.label as string | null) ?? (i.code as string | null) ?? "Invite link", autoApprove: Boolean(i.auto_approve) }));
 
   return (
-    <div className="mx-auto max-w-[62rem]">
+    <div className="mx-auto max-w-[76rem]">
       <PageHeader
         eyebrow={ws.set.name}
         title="Invite links"

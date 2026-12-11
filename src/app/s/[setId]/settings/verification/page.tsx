@@ -28,7 +28,7 @@ export default async function VerificationPage({ params }: { params: Promise<{ s
   const vouches = state.vouches ?? 0;
 
   return (
-    <div className="mx-auto max-w-[44rem] space-y-6">
+    <div className="mx-auto max-w-[76rem] space-y-6">
       <PageHeader
         eyebrow={ws.set.name}
         title="Verification"

@@ -69,7 +69,7 @@ export default async function DuesDetailPage({
   const owingCount = rows.filter((r) => r.balance > 0 && r.status !== "waived").length;
 
   return (
-    <div className="mx-auto max-w-[52rem]">
+    <div className="mx-auto max-w-[76rem]">
       <Link href={`/s/${setId}/finances/dues`} className="btn btn-quiet btn-sm mb-4">← All dues</Link>
 
       <PageHeader

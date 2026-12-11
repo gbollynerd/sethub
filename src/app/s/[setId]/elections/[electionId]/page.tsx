@@ -100,7 +100,7 @@ export default async function ElectionPage({
   const turnoutPct = election.eligible_count > 0 ? (election.turnout / election.eligible_count) * 100 : 0;
 
   return (
-    <div className="mx-auto max-w-[62rem]">
+    <div className="mx-auto max-w-[76rem]">
       <Link href={`/s/${setId}/elections`} className="btn btn-quiet btn-sm mb-4">← All elections</Link>
 
       <header className="card p-6 sm:p-7">

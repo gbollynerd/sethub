@@ -33,13 +33,16 @@ export interface PollShape {
   status: string;
   closesAt: string | null;
   voteCount: number;
+  /** 'members' (everyone) or 'exco' (current EXCO only). */
+  audience: string;
+  /** False when the poll is EXCO-only and the viewer isn't on the EXCO. */
+  canVote: boolean;
   options: Array<{ id: string; label: string; description: string | null; vote_count: number }>;
   myChoices: string[];
 }
 
 export function PollCard({
   poll,
-  membershipId,
   readOnly = false,
   canManage = false,
 }: {
@@ -59,13 +62,19 @@ export function PollCard({
   const [closesAt, setClosesAt] = useState(toLocalInput(poll.closesAt));
   const [isAnonymous, setIsAnonymous] = useState(poll.isAnonymous);
   const [showLiveResults, setShowLiveResults] = useState(poll.showLiveResults);
+  const [audience, setAudience] = useState(poll.audience);
   const [editOptions, setEditOptions] = useState<EditableOption[]>(
     poll.options.map((o) => ({ id: o.id, label: o.label, isNew: false })),
   );
   const [removedOptionIds, setRemovedOptionIds] = useState<string[]>([]);
 
+  const [changing, setChanging] = useState(false);
   const hasVoted = poll.myChoices.length > 0;
-  const showResults = hasVoted || readOnly || poll.showLiveResults;
+  // Voting is open to anyone who hasn't voted, and to voters changing their
+  // choice, until the poll closes.
+  const voting = !readOnly && poll.canVote && (!hasVoted || changing);
+  const showResults = !voting;
+  const showLiveShares = voting && poll.showLiveResults;
   const totalVotes = poll.options.reduce((s, o) => s + o.vote_count, 0);
 
   const toggle = (optionId: string) => {
@@ -86,16 +95,12 @@ export function PollCard({
     start(async () => {
       setError(null);
       const supabase = createClient();
-      const rows = choices.map((option_id) => ({
-        poll_id: poll.id,
-        option_id,
-        membership_id: membershipId,
-      }));
-      const { error: err } = await supabase.from("poll_votes").insert(rows);
+      const { error: err } = await supabase.rpc("cast_poll_vote", { p_poll: poll.id, p_options: choices });
       if (err) {
         setError(err.message);
         return;
       }
+      setChanging(false);
       router.refresh();
     });
 
@@ -109,7 +114,10 @@ export function PollCard({
         setError(err.message);
         return;
       }
-      router.refresh();
+      // On the poll's own page, go back to the list; elsewhere just refresh.
+      const here = window.location.pathname;
+      if (here.endsWith(`/polls/${poll.id}`)) router.push(here.slice(0, -(poll.id.length + 1)));
+      else router.refresh();
     });
   };
 
@@ -127,6 +135,14 @@ export function PollCard({
   const saveEdits = () =>
     start(async () => {
       setError(null);
+      if (closesAt && new Date(closesAt) <= new Date()) {
+        setError("The closing time must be in the future. Clear it for no deadline.");
+        return;
+      }
+      if (editOptions.filter((o) => o.label.trim()).length < 2) {
+        setError("A poll needs at least two options.");
+        return;
+      }
       const supabase = createClient();
 
       const { error: pollErr } = await supabase
@@ -137,6 +153,7 @@ export function PollCard({
           closes_at: closesAt ? new Date(closesAt).toISOString() : null,
           is_anonymous: isAnonymous,
           show_live_results: showLiveResults,
+          audience,
         })
         .eq("id", poll.id);
       if (pollErr) {
@@ -190,6 +207,8 @@ export function PollCard({
           ) : null}
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+          {readOnly ? <Badge>Closed</Badge> : <Badge tone="positive">Open</Badge>}
+          {poll.audience === "exco" ? <Badge tone="plum">EXCO only</Badge> : null}
           {poll.isAnonymous ? <Badge icon="lock">Anonymous</Badge> : <Badge>Open vote</Badge>}
           {hasVoted ? <Badge tone="positive" icon="check">You voted</Badge> : null}
           {canManage ? (
@@ -223,12 +242,24 @@ export function PollCard({
             <label className="field-label">Description</label>
             <input className="field" value={description} onChange={(e) => setDescription(e.target.value)} />
           </div>
-          <div>
-            <label className="field-label">Closes at</label>
-            <input
-              className="field" type="datetime-local" value={closesAt}
-              onChange={(e) => setClosesAt(e.target.value)}
-            />
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="field-label" htmlFor={`closes-${poll.id}`}>Closes at</label>
+              <input
+                id={`closes-${poll.id}`} className="field" type="datetime-local" value={closesAt}
+                onChange={(e) => setClosesAt(e.target.value)}
+              />
+              <p className="mt-1 text-xs text-[var(--color-subtle)]">
+                {readOnly ? "Set a new closing time to reopen this poll." : "Leave empty for no deadline."}
+              </p>
+            </div>
+            <div>
+              <label className="field-label" htmlFor={`aud-${poll.id}`}>Who can vote</label>
+              <select id={`aud-${poll.id}`} className="field" value={audience} onChange={(e) => setAudience(e.target.value)}>
+                <option value="members">All members</option>
+                <option value="exco">EXCO only</option>
+              </select>
+            </div>
           </div>
           <label className="flex cursor-pointer items-center gap-2 text-sm">
             <input type="checkbox" checked={isAnonymous} onChange={(e) => setIsAnonymous(e.target.checked)} className="h-4 w-4 accent-[var(--color-brand)]" />
@@ -304,8 +335,10 @@ export function PollCard({
           return (
             <li key={o.id}>
               <button
+                type="button"
                 onClick={() => toggle(o.id)}
-                disabled={readOnly}
+                disabled={readOnly || pending}
+                aria-pressed={selected}
                 className={`flex w-full items-center gap-3 rounded-[var(--radius-md)] border p-3 text-left transition ${
                   selected
                     ? "border-[var(--color-brand)] bg-[var(--color-brand-soft)]"
@@ -324,7 +357,13 @@ export function PollCard({
                   {o.description ? (
                     <span className="block truncate text-xs text-[var(--color-subtle)]">{o.description}</span>
                   ) : null}
+                  {showLiveShares ? (
+                    <span className="mt-1.5 block"><Progress value={share} tone="brand" height={4} /></span>
+                  ) : null}
                 </span>
+                {showLiveShares ? (
+                  <span className="tabular shrink-0 text-xs text-[var(--color-subtle)]">{share.toFixed(0)}%</span>
+                ) : null}
               </button>
             </li>
           );
@@ -336,16 +375,36 @@ export function PollCard({
           {num(poll.voteCount)} {poll.voteCount === 1 ? "vote" : "votes"}
           {poll.closesAt ? ` · ${countdown(poll.closesAt)}` : ""}
           {poll.kind === "multiple" ? ` · pick up to ${poll.maxChoices}` : ""}
+          {hasVoted && !readOnly && !changing ? " · You can change your vote until the poll closes" : ""}
         </p>
-        {!showResults && !readOnly ? (
-          <button onClick={submit} disabled={!choices.length || pending} className="btn btn-primary btn-sm">
-            {pending ? <><Spinner /> Submitting…</> : "Submit vote"}
-          </button>
+        {voting ? (
+          <div className="flex flex-wrap items-center gap-2">
+            {changing ? (
+              <button
+                type="button"
+                onClick={() => { setChanging(false); setChoices(poll.myChoices); setError(null); }}
+                className="btn btn-quiet btn-sm"
+              >
+                Cancel
+              </button>
+            ) : null}
+            <button type="button" onClick={submit} disabled={!choices.length || pending} className="btn btn-primary btn-sm">
+              {pending ? <><Spinner /> Saving…</> : changing ? "Save my new vote" : "Submit vote"}
+            </button>
+          </div>
         ) : readOnly ? (
           <span className="flex items-center gap-1.5 text-xs text-[var(--color-subtle)]">
             <IconLock size={13} /> Closed
           </span>
-        ) : null}
+        ) : !poll.canVote ? (
+          <span className="flex items-center gap-1.5 text-xs text-[var(--color-subtle)]">
+            <IconLock size={13} /> Only current EXCO members can vote
+          </span>
+        ) : (
+          <button type="button" onClick={() => setChanging(true)} className="btn btn-ghost btn-sm">
+            Change my vote
+          </button>
+        )}
       </div>
     </article>
   );

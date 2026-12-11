@@ -51,7 +51,7 @@ export default async function BirthdaysPage({ params }: { params: Promise<{ setI
   );
 
   return (
-    <div className="mx-auto max-w-[44rem]">
+    <div className="mx-auto max-w-[76rem]">
       <PageHeader eyebrow={ws.set.name} title="Birthdays" description="Upcoming birthdays in your set. Only members who choose to share appear here, and only the day and month." />
 
       <div className="mb-6">

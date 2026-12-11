@@ -157,7 +157,7 @@ export default async function ModerationPage({
   const reasonLabel = (r: string) => REPORT_REASONS.find((x) => x.value === r)?.label ?? titleCase(r);
 
   return (
-    <div className="mx-auto max-w-[62rem]">
+    <div className="mx-auto max-w-[76rem]">
       <PageHeader
         eyebrow={ws.set.name}
         title="Moderation"

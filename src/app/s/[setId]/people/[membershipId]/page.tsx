@@ -116,7 +116,7 @@ export default async function MemberProfilePage({
   const studentIdNote = m.student_id_visible ? "Visible to members" : "Visible to administrators";
 
   return (
-    <div className="mx-auto max-w-[62rem]">
+    <div className="mx-auto max-w-[76rem]">
       <Link href={`/s/${setId}/people`} className="btn btn-quiet btn-sm mb-4">← Back to people</Link>
 
       <div className="card overflow-hidden p-0">

@@ -29,7 +29,7 @@ export default async function SchoolStructurePage({ params }: { params: Promise<
   }
 
   return (
-    <div className="mx-auto max-w-[52rem]">
+    <div className="mx-auto max-w-[76rem]">
       <PageHeader
         eyebrow={inst.name}
         title="Houses & hostels"

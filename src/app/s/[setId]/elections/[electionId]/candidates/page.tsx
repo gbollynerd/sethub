@@ -76,7 +76,7 @@ export default async function CandidatesPage({
   });
 
   return (
-    <div className="mx-auto max-w-[52rem]">
+    <div className="mx-auto max-w-[76rem]">
       <Link href={`/s/${setId}/elections/${electionId}`} className="btn btn-quiet btn-sm mb-4">← {election.title}</Link>
       <PageHeader
         eyebrow="Election"

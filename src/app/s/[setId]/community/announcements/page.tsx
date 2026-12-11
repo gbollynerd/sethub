@@ -71,7 +71,7 @@ export default async function AnnouncementsPage({ params, searchParams }: { para
   }));
 
   return (
-    <div className="mx-auto max-w-[52rem]">
+    <div className="mx-auto max-w-[76rem]">
       <PageHeader
         eyebrow={ws.set.name}
         title="Announcements"

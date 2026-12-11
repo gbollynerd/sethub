@@ -68,7 +68,7 @@ export default async function SetSettingsPage({ params }: { params: Promise<{ se
   }
 
   return (
-    <div className="mx-auto max-w-[52rem]">
+    <div className="mx-auto max-w-[76rem]">
       <PageHeader
         eyebrow={ws.set.institution.name}
         title="Set details"

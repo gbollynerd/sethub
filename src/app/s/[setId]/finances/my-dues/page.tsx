@@ -51,7 +51,7 @@ export default async function MyDuesPage({ params }: { params: Promise<{ setId: 
   const unpaid = rows.filter((r) => r.balance > 0);
 
   return (
-    <div className="mx-auto max-w-[62rem]">
+    <div className="mx-auto max-w-[76rem]">
       <PageHeader
         eyebrow={ws.set.name}
         title="My dues"

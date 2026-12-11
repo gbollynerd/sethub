@@ -16,6 +16,7 @@ export function PollComposer({ setId, departmentId = null }: { setId: string; de
   const [maxChoices, setMaxChoices] = useState(2);
   const [anonymous, setAnonymous] = useState(true);
   const [closesAt, setClosesAt] = useState("");
+  const [audience, setAudience] = useState("members");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
@@ -23,6 +24,10 @@ export function PollComposer({ setId, departmentId = null }: { setId: string; de
     const clean = options.map((o) => o.trim()).filter(Boolean);
     if (!question.trim() || clean.length < 2) {
       setError("A poll needs a question and at least two options.");
+      return;
+    }
+    if (closesAt && new Date(closesAt) <= new Date()) {
+      setError("The closing time must be in the future.");
       return;
     }
 
@@ -41,6 +46,7 @@ export function PollComposer({ setId, departmentId = null }: { setId: string; de
           max_choices: kind === "multiple" ? maxChoices : 1,
           is_anonymous: anonymous,
           status: "open",
+          audience,
           closes_at: closesAt ? new Date(closesAt).toISOString() : null,
         })
         .select("id")
@@ -51,15 +57,21 @@ export function PollComposer({ setId, departmentId = null }: { setId: string; de
         return;
       }
 
-      await supabase.from("poll_options").insert(
+      const { error: optErr } = await supabase.from("poll_options").insert(
         clean.map((label, i) => ({ poll_id: poll.id, label, sort_order: i })),
       );
+      if (optErr) {
+        // Don't leave a poll with no options behind.
+        await supabase.from("polls").delete().eq("id", poll.id);
+        setError(optErr.message);
+        return;
+      }
 
       setQuestion("");
       setDescription("");
       setOptions(["", ""]);
       setOpen(false);
-      router.refresh();
+      router.push(`/s/${setId}/community/polls/${poll.id}`);
     });
   };
 
@@ -153,6 +165,13 @@ export function PollComposer({ setId, departmentId = null }: { setId: string; de
               id="poll-close" type="datetime-local" className="field"
               value={closesAt} onChange={(e) => setClosesAt(e.target.value)}
             />
+          </div>
+          <div>
+            <label className="field-label" htmlFor="poll-audience">Who can vote</label>
+            <select id="poll-audience" className="field" value={audience} onChange={(e) => setAudience(e.target.value)}>
+              <option value="members">All members</option>
+              <option value="exco">EXCO only</option>
+            </select>
           </div>
         </div>
 

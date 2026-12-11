@@ -8,10 +8,7 @@ import { PollCard } from "@/components/community/poll-card";
 export const metadata = { title: "Poll" };
 export const dynamic = "force-dynamic";
 
-// The dashboard's "open now" widget links straight to a single poll
-// (/community/polls/:pollId) but only the list page existed, so that link
-// 404'd. This gives each poll its own page — same PollCard used on the list,
-// so voting works exactly the same way here.
+// One poll: vote, change your vote before it closes, or see the results.
 export default async function PollPage({
   params,
 }: {
@@ -21,11 +18,11 @@ export default async function PollPage({
   const ws = await getWorkspace(setId);
   const supabase = await createClient();
 
-  const [{ data: poll }, { data: myVotes }] = await Promise.all([
+  const [{ data: poll }, { data: myVotes }, { data: myExco }] = await Promise.all([
     supabase
       .from("polls")
       .select(
-        "id, question, description, kind, max_choices, is_anonymous, show_live_results, status, opens_at, closes_at, vote_count, department_id, created_by, poll_options ( id, label, description, vote_count, sort_order )",
+        "id, question, description, kind, max_choices, is_anonymous, show_live_results, audience, status, opens_at, closes_at, vote_count, department_id, created_by, poll_options ( id, label, description, vote_count, sort_order )",
       )
       .eq("id", pollId)
       .eq("set_id", setId)
@@ -35,6 +32,14 @@ export default async function PollPage({
       .select("option_id")
       .eq("poll_id", pollId)
       .eq("membership_id", ws.membershipId),
+    // Is the viewer on the current EXCO? (EXCO-only polls)
+    supabase
+      .from("exco_appointments")
+      .select("id, exco_terms!inner ( is_current )")
+      .eq("membership_id", ws.membershipId)
+      .eq("status", "accepted")
+      .eq("exco_terms.is_current", true)
+      .limit(1),
   ]);
 
   if (!poll) notFound();
@@ -50,6 +55,8 @@ export default async function PollPage({
     status: poll.status as string,
     closesAt: poll.closes_at as string | null,
     voteCount: poll.vote_count as number,
+    audience: (poll.audience as string) ?? "members",
+    canVote: poll.audience !== "exco" || (myExco ?? []).length > 0,
     options: ((poll.poll_options ?? []) as Array<{ id: string; label: string; description: string | null; vote_count: number; sort_order: number }>)
       .slice()
       .sort((a, b) => a.sort_order - b.sort_order),
@@ -60,13 +67,13 @@ export default async function PollPage({
   const canManage = can(ws, "polls.create", poll.department_id as string | null) || poll.created_by === ws.userId;
 
   return (
-    <div className="mx-auto max-w-[52rem]">
+    <div className="mx-auto max-w-[76rem]">
       <Link href={`/s/${setId}/community/polls`} className="btn btn-quiet btn-sm mb-4">← All polls</Link>
 
       <PageHeader
-        eyebrow={ws.set.name}
-        title="Poll"
-        description="Vote in open polls and see the results."
+        eyebrow={`${ws.set.name} · Poll`}
+        title={closed ? "Results" : row.myChoices.length ? "Your vote" : "Cast your vote"}
+        description={closed ? "This poll has closed." : "You can change your vote until the poll closes."}
       />
 
       <PollCard poll={row} membershipId={ws.membershipId} readOnly={closed} canManage={canManage} />

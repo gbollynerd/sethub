@@ -82,7 +82,7 @@ export default async function SettingsHub({ params }: { params: Promise<{ setId:
   ];
 
   return (
-    <div className="mx-auto max-w-[40rem]">
+    <div className="mx-auto max-w-[76rem]">
       <PageHeader title="Settings" />
 
       <Link href={`${base}/people/${ws.membershipId}`} className="card card-hover mb-6 flex items-center gap-4 p-4">

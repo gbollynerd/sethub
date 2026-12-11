@@ -4,7 +4,7 @@ import { getCommunities, getProfile, getUser } from "@/lib/workspace";
 import { Logo } from "@/components/brand";
 import { Avatar, Badge, EmptyState } from "@/components/ui";
 import { IconArrow, IconPlus, IconUserPlus, IconWallet, IconPeople } from "@/components/icons";
-import { greeting, money } from "@/lib/format";
+import { money } from "@/lib/format";
 import { signOut } from "@/app/(auth)/actions";
 
 export const metadata = { title: "Your communities" };
@@ -57,11 +57,10 @@ export default async function CommunitiesPage({
 
       <main className="mx-auto max-w-[62rem] px-5 py-12 sm:px-8 sm:py-16">
         <div className="animate-rise">
-          <p className="t-eyebrow">{greeting()}</p>
-          <h1 className="t-h1 mt-2">{firstName}, where are you headed?</h1>
+          <p className="t-eyebrow">Your sets</p>
+          <h1 className="t-h1 mt-2">Welcome back, {firstName}</h1>
           <p className="t-lead mt-2.5 max-w-xl">
-            Each community below is its own private workspace. Nothing crosses between them —
-            except school-wide projects, which belong to the institution.
+            Choose a set to open. Each set is private to its members.
           </p>
         </div>
 

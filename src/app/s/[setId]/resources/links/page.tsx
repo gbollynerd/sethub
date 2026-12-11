@@ -76,7 +76,7 @@ export default async function LinksPage({
   }
 
   return (
-    <div className="mx-auto max-w-[62rem]">
+    <div className="mx-auto max-w-[76rem]">
       <PageHeader
         eyebrow={ws.set.name}
         title="Useful links"

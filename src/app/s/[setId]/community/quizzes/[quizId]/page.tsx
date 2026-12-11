@@ -69,7 +69,7 @@ export default async function QuizPage({
     (!quiz.closes_at || new Date(quiz.closes_at) > new Date());
 
   return (
-    <div className="mx-auto max-w-[52rem]">
+    <div className="mx-auto max-w-[76rem]">
       <Link href={`/s/${setId}/community/quizzes`} className="btn btn-quiet btn-sm mb-4">← All quizzes</Link>
 
       <PageHeader

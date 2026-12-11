@@ -379,7 +379,7 @@ export default function LandingPage() {
       <section className="mx-auto max-w-[76rem] px-5 py-20 sm:px-8 sm:py-28">
         <Reveal>
           <div className="relative overflow-hidden rounded-[var(--radius-2xl)]">
-            <Photo name="graduates" focus="50% 62%" className="absolute inset-0 h-full w-full" rounded="rounded-none" sizes="100vw" />
+            <Photo name="graduates" focus="50% 42%" className="absolute inset-0 h-full w-full" rounded="rounded-none" sizes="100vw" />
             <div className="absolute inset-0 bg-gradient-to-r from-[var(--color-brand-deep)]/95 via-[var(--color-brand-deep)]/80 to-[var(--color-brand-deep)]/30" />
             <div className="relative max-w-xl p-8 sm:p-14">
               <LogoMark size={44} />

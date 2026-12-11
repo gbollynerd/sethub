@@ -48,7 +48,7 @@ export default async function NotificationsPage({
   }
 
   return (
-    <div className="mx-auto max-w-[42rem]">
+    <div className="mx-auto max-w-[76rem]">
       <PageHeader
         eyebrow={ws.set.name}
         title="Notifications"

@@ -18,7 +18,7 @@ export default async function AutomationsPage({ params }: { params: Promise<{ se
   const raw = (data?.settings ?? {}) as Record<string, unknown>;
 
   return (
-    <div className="mx-auto max-w-[52rem]">
+    <div className="mx-auto max-w-[76rem]">
       <PageHeader
         eyebrow={ws.set.name}
         title="Automations & links"

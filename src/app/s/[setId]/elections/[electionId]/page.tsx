@@ -205,7 +205,7 @@ export default async function ElectionPage({
           </div>
           {election.is_anonymous ? (
             <p className="mt-2.5 text-xs text-[var(--color-ink-2)]">
-              Because this is a secret ballot, the receipt proves that you voted — never how you voted.
+              Because this is a secret ballot, the receipt shows that you voted, not how you voted.
               Not even an administrator can link the two.
             </p>
           ) : null}
@@ -263,7 +263,7 @@ export default async function ElectionPage({
                                 <Progress
                                   value={share}
                                   tone={winner ? "positive" : "brand"}
-                                  label={`${num(c.votes)} votes · ${pct(share)}`}
+                                  label={`${num(c.votes)} ${c.votes === 1 ? "vote" : "votes"} · ${pct(share)}`}
                                 />
                               </div>
                             ) : null}

@@ -31,14 +31,13 @@ export default async function NewAlbumPage({
   if (!can(ws, "albums.manage")) redirect(`/s/${setId}/resources/albums`);
   const supabase = await createClient();
 
-  // Events that have started, newest first: photos are usually from these.
+  // Newest first; held events come before upcoming ones in practice.
   const { data: events } = await supabase
     .from("events")
     .select("id, title, starts_at")
     .eq("set_id", setId)
-    .lte("starts_at", new Date(Date.now() + 864e5).toISOString())
     .order("starts_at", { ascending: false })
-    .limit(100);
+    .limit(200);
 
   async function createAlbum(formData: FormData) {
     "use server";

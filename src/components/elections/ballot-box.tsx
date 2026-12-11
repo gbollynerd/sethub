@@ -93,7 +93,7 @@ export function BallotBox({
           <IconVote size={22} className="shrink-0 text-[var(--color-brand-deep)]" />
           <div className="min-w-0 flex-1">
             <p className="font-display text-sm font-semibold text-[var(--color-brand-deep)]">
-              Voting is open — you get one ballot
+              Voting is open. You get one ballot.
             </p>
             <p className="text-sm text-[var(--color-brand-dark)]">
               Choose a candidate for each position, or abstain. You cannot change it afterwards.
@@ -180,7 +180,7 @@ export function BallotBox({
           <Card className="shadow-[var(--shadow-lift)]">
             <p className="flex items-center gap-2 font-display text-sm font-semibold">
               <IconLock size={16} className="text-[var(--color-brand)]" />
-              Cast your ballot — this cannot be undone
+              Cast your ballot. This cannot be undone.
             </p>
             <ul className="mt-3 space-y-1.5 text-sm">
               {races.map((r) => {

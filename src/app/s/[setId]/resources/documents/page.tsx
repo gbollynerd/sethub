@@ -7,6 +7,8 @@ import { Badge, EmptyState, PageHeader, Table, Td, Tr } from "@/components/ui";
 import { IconDocument, IconDownload, IconUpload } from "@/components/icons";
 import { first } from "@/lib/rows";
 import { formatDate, titleCase } from "@/lib/format";
+import { revalidatePath } from "next/cache";
+import { ConfirmSubmit } from "@/components/forms";
 
 export const metadata = { title: "Documents" };
 export const dynamic = "force-dynamic";
@@ -38,6 +40,18 @@ export default async function DocumentsPage({
   if (sp.category) query = query.eq("category", sp.category);
 
   const { data: documents, count: documentsTotal } = await query;
+  const canManage = can(ws, "documents.manage");
+
+  async function deleteDocument(formData: FormData) {
+    "use server";
+    const supabase = await createClient();
+    const id = String(formData.get("document_id") ?? "");
+    const { data: doc } = await supabase.from("documents").select("storage_path").eq("id", id).eq("set_id", setId).maybeSingle();
+    if (!doc) return;
+    const { error } = await supabase.from("documents").delete().eq("id", id).eq("set_id", setId);
+    if (!error && doc.storage_path) await supabase.storage.from("documents").remove([doc.storage_path as string]);
+    revalidatePath(`/s/${setId}/resources/documents`);
+  }
 
   return (
     <div className="mx-auto max-w-[76rem]">
@@ -104,7 +118,12 @@ export default async function DocumentsPage({
                   {d.byte_size ? `${(Number(d.byte_size) / 1024 / 1024).toFixed(1)} MB` : "—"}
                 </Td>
                 <Td className="text-right">
-                  <a href={`/s/${setId}/files/document/${d.id}`} className="btn btn-quiet btn-sm"><IconDownload size={14} /> Download</a>
+                  <span className="inline-flex items-center gap-1">
+                    <a href={`/s/${setId}/files/document/${d.id}`} className="btn btn-quiet btn-sm"><IconDownload size={14} /> Download</a>
+                    {canManage ? (
+                      <ConfirmSubmit action={deleteDocument} fields={{ document_id: d.id as string }} label="Delete" tone="critical" confirm={`Delete "${d.title}"? This can't be undone.`} />
+                    ) : null}
+                  </span>
                 </Td>
               </Tr>
             );

@@ -193,15 +193,15 @@ export function PollCard({
     });
 
   return (
-    <article className="card p-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
+    <article className="card min-w-0 p-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0 sm:flex-1">
           <h3 className="font-display text-[1.02rem] font-semibold leading-snug">{poll.question}</h3>
           {poll.description ? (
             <p className="mt-1.5 text-sm text-[var(--color-muted)]">{poll.description}</p>
           ) : null}
         </div>
-        <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+        <div className="flex min-w-0 flex-wrap items-center gap-1.5 sm:max-w-[55%] sm:justify-end">
           {readOnly ? <Badge>Closed</Badge> : <Badge tone="positive">Open</Badge>}
           {poll.audience === "exco" ? <Badge tone="plum">EXCO only</Badge> : null}
           {poll.isAnonymous ? <Badge icon="lock">Anonymous</Badge> : <Badge>Open vote</Badge>}

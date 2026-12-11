@@ -534,6 +534,14 @@ h1, h2, h3, h4, .font-display {
     linear-gradient(120deg, var(--color-brand-deep), var(--color-brand) 60%, #19b3a8);
 }
 
+/* On narrow phones, let long button labels wrap instead of pushing past the
+   screen edge. */
+@layer components {
+  @media (max-width: 480px) {
+    .btn { white-space: normal; text-align: center; line-height: 1.25; max-width: 100%; }
+  }
+}
+
 /* Inline text link used on public and legal pages */
 .link {
   color: var(--color-brand-strong);

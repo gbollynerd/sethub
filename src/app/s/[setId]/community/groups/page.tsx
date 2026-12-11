@@ -1,3 +1,4 @@
+import { plural } from "@/lib/format";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -114,7 +115,7 @@ export default async function GroupsPage({ params }: { params: Promise<{ setId: 
                 ) : <div className="flex-1" />}
 
                 <div className="mt-3 flex flex-wrap gap-1.5">
-                  <Badge icon="people">{g.member_count} members</Badge>
+                  <Badge icon="people">{plural(g.member_count, "member")}</Badge>
                   {dept ? <Badge tone="plum">{dept.name}</Badge> : null}
                   {role ? <Badge tone="brand">{role}</Badge> : null}
                 </div>

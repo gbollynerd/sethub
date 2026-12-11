@@ -33,9 +33,13 @@ export function ChannelRail({
   );
 
   const setChannels = visible.filter((c) => !c.department_id);
-  const byDepartment = departments
+  // Only the departments this person belongs to. Listing every department's
+  // channels (two each, mostly locked) buried the set's own channels.
+  const mine = departments.filter((d) => myDepartmentIds.includes(d.id));
+  const byDepartment = mine
     .map((d) => ({ department: d, items: visible.filter((c) => c.department_id === d.id) }))
     .filter((g) => g.items.length);
+  const otherDepartments = departments.length - mine.length;
 
   return (
     <aside
@@ -84,42 +88,58 @@ export function ChannelRail({
         </Group>
 
         {byDepartment.map(({ department, items }) => (
-          <Group
-            key={department.id}
-            title={department.name}
-            accent={department.color}
-            note={myDepartmentIds.includes(department.id) ? undefined : "Not a member"}
-          >
+          <Group key={department.id} title={department.name} accent={department.color}>
             {items.map((c) => (
               <ChannelLink
                 key={c.id}
                 setId={setId}
                 channel={c}
+                label={shortName(c.name, department)}
                 active={activeId === c.id}
                 joined={joined.has(c.id)}
-                locked={!myDepartmentIds.includes(department.id)}
               />
             ))}
           </Group>
         ))}
 
-        {departments.length && !byDepartment.length ? (
-          <div className="mt-4 rounded-[var(--radius-md)] bg-[var(--color-surface)] p-3.5">
-            <p className="flex items-center gap-2 text-xs font-semibold text-[var(--color-ink-2)]">
-              <IconDepartment size={15} className="text-[var(--color-brand)]" />
-              Department channels
-            </p>
-            <p className="mt-1.5 text-xs leading-relaxed text-[var(--color-muted)]">
-              Join a department to see its private channels.
-            </p>
-            <Link href={`/s/${setId}/departments`} className="btn btn-soft btn-sm mt-2.5 w-full">
-              Browse departments
-            </Link>
-          </div>
+        {departments.length ? (
+          mine.length ? (
+            otherDepartments > 0 ? (
+              <Link
+                href={`/s/${setId}/departments`}
+                className="nav-item mt-1 w-full text-[var(--color-muted)]"
+              >
+                <IconDepartment size={16} />
+                <span className="min-w-0 flex-1 truncate">Browse departments</span>
+              </Link>
+            ) : null
+          ) : (
+            <div className="mt-4 rounded-[var(--radius-md)] bg-[var(--color-surface)] p-3.5">
+              <p className="flex items-center gap-2 text-xs font-semibold text-[var(--color-ink-2)]">
+                <IconDepartment size={15} className="text-[var(--color-brand)]" />
+                Department channels
+              </p>
+              <p className="mt-1.5 text-xs leading-relaxed text-[var(--color-muted)]">
+                Join your department to see its channels here.
+              </p>
+              <Link href={`/s/${setId}/departments`} className="btn btn-soft btn-sm mt-2.5 w-full">
+                Browse departments
+              </Link>
+            </div>
+          )
         ) : null}
       </div>
     </aside>
   );
+}
+
+/** "computer-science-general" under the Computer Science heading reads as "general". */
+function shortName(name: string, department: SetDepartment) {
+  const prefixes = [department.slug, department.short_name, department.name]
+    .filter((p): p is string => !!p)
+    .map((p) => p.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-");
+  const hit = prefixes.find((p) => name.toLowerCase().startsWith(p) && name.length > p.length);
+  return hit ? name.slice(hit.length) : name;
 }
 
 function Group({
@@ -148,12 +168,14 @@ function Group({
 function ChannelLink({
   setId,
   channel,
+  label,
   active,
   joined,
   locked,
 }: {
   setId: string;
   channel: ChannelRow;
+  label?: string;
   active: boolean;
   joined: boolean;
   locked?: boolean;
@@ -167,7 +189,7 @@ function ChannelLink({
         className={`nav-item w-full ${locked ? "opacity-55" : ""}`}
       >
         <Icon size={16} />
-        <span className="min-w-0 flex-1 truncate">{channel.name}</span>
+        <span className="min-w-0 flex-1 truncate">{label ?? channel.name}</span>
         {!joined && !locked ? <span className="chip px-1.5 py-0.5 text-[0.6rem]">Join</span> : null}
       </Link>
     </li>

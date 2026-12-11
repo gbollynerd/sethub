@@ -4,7 +4,7 @@ import { getCommunities, getProfile, getUser } from "@/lib/workspace";
 import { Logo } from "@/components/brand";
 import { Avatar, Badge, EmptyState } from "@/components/ui";
 import { IconArrow, IconPlus, IconUserPlus, IconWallet, IconPeople } from "@/components/icons";
-import { money } from "@/lib/format";
+import { money, plural } from "@/lib/format";
 import { signOut } from "@/app/(auth)/actions";
 
 export const metadata = { title: "Your communities" };
@@ -93,7 +93,7 @@ export default async function CommunitiesPage({
 
                 <div className="mt-4 flex flex-wrap gap-1.5">
                   <Badge>{TYPE_LABEL[c.institution_type] ?? "Institution"}</Badge>
-                  <Badge icon="people">{c.member_count} members</Badge>
+                  <Badge icon="people">{plural(c.member_count, "member")}</Badge>
                   {c.is_owner ? <Badge tone="plum" icon="shield">Owner</Badge> : null}
                   {pending ? <Badge tone="caution" icon="clock">Awaiting approval</Badge> : null}
                 </div>

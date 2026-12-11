@@ -5,7 +5,7 @@ import { getCommunities } from "@/lib/workspace";
 import { Logo } from "@/components/brand";
 import { Avatar, Badge } from "@/components/ui";
 import { IconClock } from "@/components/icons";
-import { formatDate } from "@/lib/format";
+import { formatDate, plural } from "@/lib/format";
 
 export const metadata = { title: "Awaiting approval" };
 
@@ -59,7 +59,7 @@ export default async function PendingPage({ params }: { params: Promise<{ setId:
             <div className="min-w-0 flex-1">
               <p className="truncate font-display text-sm font-semibold">{institution?.name}</p>
               <p className="truncate text-xs text-[var(--color-muted)]">
-                {set?.name} · {set?.member_count} members
+                {set?.name} · {plural(set?.member_count, "member")}
               </p>
             </div>
             <Badge tone="caution">Pending</Badge>

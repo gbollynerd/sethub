@@ -1,3 +1,4 @@
+import { plural } from "@/lib/format";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -47,7 +48,7 @@ export default async function DepartmentLayout({
         </div>
         <div className="px-5 pb-5 sm:px-7 sm:pb-6">
           {/* Only the badge overlaps the coloured band; the name always sits on the card. */}
-          <div className="-mt-9">
+          <div className="relative z-10 -mt-9">
             <span
               className="grid h-[4.5rem] w-[4.5rem] place-items-center rounded-[var(--radius-lg)] text-white shadow-sm ring-4 ring-[var(--color-surface)]"
               style={{ background: department.color ?? "var(--color-brand)" }}
@@ -63,7 +64,7 @@ export default async function DepartmentLayout({
               </p>
             </div>
             <div className="flex shrink-0 flex-wrap items-center gap-2">
-              <Badge icon="people">{department.member_count} members</Badge>
+              <Badge icon="people">{plural(department.member_count, "member")}</Badge>
               {isDeptAdmin ? <Badge tone="plum" icon="shield">Department admin</Badge> : null}
               {!isMember ? (
                 <div className="w-full sm:w-48">

@@ -1,3 +1,4 @@
+import { plural } from "@/lib/format";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
@@ -164,7 +165,7 @@ export default async function PeoplePage({
   return (
     <div className="mx-auto max-w-[76rem]">
       <PageHeader
-        eyebrow={`${ws.set.name} · ${ws.set.member_count} members`}
+        eyebrow={`${ws.set.name} · ${plural(ws.set.member_count, "member")}`}
         title="People"
         description="Everyone in this set. Filter by department, house, hostel or occupation."
         action={

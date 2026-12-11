@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getWorkspace } from "@/lib/workspace";
 import { Badge, EmptyState, SectionHeader } from "@/components/ui";
 import { IconHash, IconLock, IconMegaphone, IconPlus } from "@/components/icons";
-import { relativeTime } from "@/lib/format";
+import { relativeTime, plural } from "@/lib/format";
 
 export const metadata = { title: "Department channels" };
 export const dynamic = "force-dynamic";
@@ -52,7 +52,7 @@ export default async function DepartmentChannelsPage({
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-display text-[0.96rem] font-semibold">{c.name}</p>
                   <p className="truncate text-sm text-[var(--color-muted)]">
-                    {c.topic ?? `${c.member_count} members · ${c.message_count} messages`}
+                    {c.topic ?? `${plural(c.member_count, "member")} · ${plural(c.message_count, "message")}`}
                   </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">

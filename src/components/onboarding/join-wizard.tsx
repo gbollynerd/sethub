@@ -1,5 +1,6 @@
 "use client";
 
+import { plural } from "@/lib/format";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -308,7 +309,7 @@ export function JoinWizard({ mode }: { mode: "join" | "create" }) {
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-display text-[0.96rem] font-semibold">{s.name}</p>
                       <p className="text-sm text-[var(--color-muted)]">
-                        {s.member_count} members ·{" "}
+                        {plural(s.member_count, "member")} ·{" "}
                         {s.join_policy === "open" ? "Anyone can join" : "Approval required"}
                       </p>
                     </div>

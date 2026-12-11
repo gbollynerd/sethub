@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Avatar, Badge } from "@/components/ui";
 import { IconChevronDown, IconPlus, IconSchool, IconUserPlus } from "@/components/icons";
 import type { Community, SetDepartment } from "@/lib/types";
-import { money } from "@/lib/format";
+import { money, plural } from "@/lib/format";
 
 const TYPE_LABEL: Record<string, string> = {
   secondary_school: "Secondary school",
@@ -96,7 +96,7 @@ export function WorkspaceSwitcher({
                 </p>
                 <div className="mt-2.5 flex flex-wrap gap-1.5">
                   <Badge tone="brand" icon="people">
-                    {active.member_count} members
+                    {plural(active.member_count, "member")}
                   </Badge>
                   {active.is_owner ? <Badge tone="plum" icon="shield">Owner</Badge> : null}
                   {Number(active.outstanding) > 0 ? (

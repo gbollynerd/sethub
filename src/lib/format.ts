@@ -143,3 +143,9 @@ export function greeting(now = new Date()) {
   if (hour < 17) return "Good afternoon";
   return "Good evening";
 }
+
+/** "1 member", "2 members". Pass the plural when it isn't just word + "s". */
+export function plural(n: number | null | undefined, word: string, many = `${word}s`) {
+  const count = n ?? 0;
+  return `${count.toLocaleString("en")} ${count === 1 ? word : many}`;
+}

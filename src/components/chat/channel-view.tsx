@@ -11,7 +11,7 @@ import {
   IconDocument, IconDownload,
 } from "@/components/icons";
 import { Portal, useModal } from "@/components/portal";
-import { formatDate, formatTime, relativeTime } from "@/lib/format";
+import { formatDate, formatTime, relativeTime, plural } from "@/lib/format";
 import { ReportDialog } from "@/components/moderation/report-dialog";
 
 interface Message {
@@ -501,7 +501,7 @@ export function ChannelView({
           <div className="min-w-0 flex-1">
             <h1 className="truncate font-display text-[1.02rem] font-semibold leading-tight">{channel.name}</h1>
             <p className="truncate text-xs text-[var(--color-subtle)]">
-              {channel.member_count} members
+              {plural(channel.member_count, "member")}
               {channel.topic ? ` · ${channel.topic}` : ""}
               {channel.department_name ? ` · ${channel.department_name}` : ""}
             </p>

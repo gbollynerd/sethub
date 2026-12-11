@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace, isAdmin } from "@/lib/workspace";
 import { Avatar, Badge, Card, Donut, EmptyState, PersonLink, Progress, SectionHeader, StatTile, profileHref } from "@/components/ui";
 import { Icon, IconArrow, IconDepartment, IconMegaphone, IconSparkle, IconWhatsapp } from "@/components/icons";
-import { compactMoney, formatDate, formatTime, greeting, money, num, relativeTime, titleCase } from "@/lib/format";
+import { compactMoney, formatDate, formatTime, greeting, money, num, relativeTime, titleCase, plural } from "@/lib/format";
 import type { DashboardData } from "@/lib/types";
 import { ProfileProgress, type ProfileStep } from "@/components/dashboard/profile-progress";
 import { CelebrationsCard, type BirthdayRow } from "@/components/dashboard/celebrations-card";
@@ -332,7 +332,7 @@ export default async function DashboardPage({
                       </span>
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-semibold">{dep.name}</p>
-                        <p className="text-xs text-[var(--color-subtle)]">{dep.member_count} members</p>
+                        <p className="text-xs text-[var(--color-subtle)]">{plural(dep.member_count, "member")}</p>
                       </div>
                       {dep.role !== "member" ? <Badge tone="plum">{dep.role}</Badge> : null}
                     </Link>

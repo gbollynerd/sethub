@@ -1,6 +1,7 @@
+import { plural } from "@/lib/format";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { getUser } from "@/lib/workspace";
+import { getCommunities, getUser } from "@/lib/workspace";
 import { Logo } from "@/components/brand";
 import { Avatar, Badge } from "@/components/ui";
 import { IconDepartment, IconPeople, IconSchool } from "@/components/icons";
@@ -30,6 +31,24 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
 
   const { data } = await supabase.rpc("preview_invite", { p_token: token });
   const invite = (Array.isArray(data) ? data[0] : data) as Preview | undefined;
+
+  // Already in this set? Then there is nothing to fill in.
+  const membership = user && invite ? (await getCommunities()).find((c) => c.set_id === invite.set_id) : undefined;
+  let inDepartment = false;
+  if (membership?.status === "active" && invite?.department_id) {
+    const { count } = await supabase
+      .from("department_memberships")
+      .select("id", { count: "exact", head: true })
+      .eq("membership_id", membership.membership_id)
+      .eq("department_id", invite.department_id);
+    inDepartment = (count ?? 0) > 0;
+  }
+  // Departments a new member picks from, so their department matches the admin's list.
+  const { data: deptRows } =
+    user && invite && invite.is_valid && !membership && invite.scope === "set"
+      ? await supabase.rpc("invite_departments", { p_token: token })
+      : { data: null };
+  const departments = ((deptRows ?? []) as Array<{ id: string; name: string; required: boolean }>);
 
   return (
     <div className="min-h-dvh">
@@ -78,7 +97,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
 
             <div className="p-7 sm:p-8">
               <div className="mb-6 flex flex-wrap gap-2">
-                <Badge icon="people">{invite.member_count} members</Badge>
+                <Badge icon="people">{plural(invite.member_count, "member")}</Badge>
                 <Badge icon="school">Class of {invite.graduation_year}</Badge>
                 {invite.scope === "department" ? (
                   <Badge tone="plum" icon="department">Department invite</Badge>
@@ -89,8 +108,39 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
                 <div className="rounded-[var(--radius-sm)] bg-[var(--color-critical-soft)] px-4 py-3.5 text-sm text-[var(--color-critical-ink)]">
                   {invite.reason ?? "This invite is no longer usable."}
                 </div>
+              ) : membership?.status === "active" && (!invite.department_id || inDepartment) ? (
+                <div>
+                  <p className="text-sm leading-relaxed text-[var(--color-muted)]">
+                    {invite.department_id
+                      ? `You're already in ${invite.department_name ?? "this department"}.`
+                      : `You're already a member of ${invite.set_name}.`}
+                  </p>
+                  <Link
+                    href={invite.department_id ? `/s/${invite.set_id}/departments/${invite.department_id}` : `/s/${invite.set_id}`}
+                    className="btn btn-primary mt-6 w-full"
+                  >
+                    Go to {invite.department_id ? invite.department_name ?? "the department" : invite.set_name}
+                  </Link>
+                </div>
+              ) : membership?.status === "pending" ? (
+                <div>
+                  <p className="text-sm leading-relaxed text-[var(--color-muted)]">
+                    You've already asked to join. An administrator will review your request.
+                  </p>
+                  <Link href={`/app/pending/${invite.set_id}`} className="btn btn-ghost mt-6 w-full">See your request</Link>
+                </div>
+              ) : membership?.status === "suspended" ? (
+                <div className="rounded-[var(--radius-sm)] bg-[var(--color-critical-soft)] px-4 py-3.5 text-sm text-[var(--color-critical-ink)]">
+                  Your membership in this set is suspended. Please contact the set administrators.
+                </div>
               ) : user ? (
-                <RedeemInvite token={token} departmentName={invite.department_name} />
+                <RedeemInvite
+                  token={token}
+                  departmentName={invite.department_name}
+                  existingMember={membership?.status === "active"}
+                  departments={departments}
+                  departmentRequired={departments.some((d) => d.required)}
+                />
               ) : (
                 <div>
                   <p className="text-sm leading-relaxed text-[var(--color-muted)]">

@@ -1,3 +1,4 @@
+import { plural } from "@/lib/format";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -127,7 +128,7 @@ export default async function DepartmentsPage({
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-display text-[0.98rem] font-semibold">{d.name}</p>
-                      <p className="text-sm text-[var(--color-muted)]">{d.member_count} members</p>
+                      <p className="text-sm text-[var(--color-muted)]">{plural(d.member_count, "member")}</p>
                     </div>
                     {ws.departmentAdminIds.includes(d.id) ? <Badge tone="plum" icon="shield">Admin</Badge> : null}
                   </Link>
@@ -174,7 +175,7 @@ export default async function DepartmentsPage({
                       ) : <div className="flex-1" />}
 
                       <div className="mt-3.5 flex flex-wrap gap-1.5">
-                        <Badge icon="people">{d.member_count} members</Badge>
+                        <Badge icon="people">{plural(d.member_count, "member")}</Badge>
                         {d.join_policy === "open" ? (
                           <Badge tone="positive">Open to join</Badge>
                         ) : (

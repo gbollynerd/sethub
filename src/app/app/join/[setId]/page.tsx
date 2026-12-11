@@ -39,6 +39,9 @@ export default async function JoinSetPage({
     .eq("id", setId)
     .maybeSingle();
 
+  const { data: deptRows } = set ? await supabase.rpc("set_join_departments", { p_set: setId }) : { data: null };
+  const departments = (deptRows ?? []) as Array<{ id: string; name: string; required: boolean }>;
+
   const institution = (set?.institution ?? null) as
     | { name: string; short_name: string | null; logo_url: string | null }
     | null;
@@ -87,11 +90,13 @@ export default async function JoinSetPage({
               </div>
 
               {canJoinHere ? (
-                set.department_required ? (
-                  <Link href="/onboarding/join" className="btn btn-primary mt-8">Find your set and department</Link>
-                ) : (
-                  <JoinSetButton setId={setId} open={set.join_policy === "open"} next={target} />
-                )
+                <JoinSetButton
+                  setId={setId}
+                  open={set.join_policy === "open"}
+                  next={target}
+                  departments={departments}
+                  departmentRequired={set.department_required && departments.length > 0}
+                />
               ) : null}
               {canJoinHere ? (
                 <p className="mt-4 text-xs text-[var(--color-subtle)]">

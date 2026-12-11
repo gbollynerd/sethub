@@ -43,7 +43,8 @@ export default async function ChannelPage({
       )
       .eq("channel_id", channelId)
       .is("deleted_at", null)
-      .order("created_at", { ascending: true })
+      // Newest 200, shown oldest-first below.
+      .order("created_at", { ascending: false })
       .limit(200),
     supabase
       .from("channel_members")
@@ -52,13 +53,28 @@ export default async function ChannelPage({
       .limit(150),
     supabase
       .from("message_attachments")
-      .select("id, file_name, storage_path, created_at")
+      .select("id, message_id, kind, file_name, mime_type, byte_size, storage_path, created_at")
       .eq("channel_id", channelId)
       .order("created_at", { ascending: false })
-      .limit(40),
+      .limit(300),
   ]);
 
-  const messages = (rawMessages ?? []).map((m) => {
+  // Attachments live in private storage: sign them for an hour.
+  const attachmentRows = (files ?? []) as Array<{
+    id: string; message_id: string; kind: string; file_name: string; mime_type: string | null;
+    byte_size: number | null; storage_path: string; created_at: string;
+  }>;
+  const signed = new Map<string, string>();
+  if (attachmentRows.length) {
+    const { data } = await supabase.storage.from("messages").createSignedUrls(attachmentRows.map((a) => a.storage_path), 3600);
+    for (const row of data ?? []) if (row.path && row.signedUrl) signed.set(row.path, row.signedUrl);
+  }
+  const attachments = attachmentRows.map((a) => ({
+    id: a.id, messageId: a.message_id, kind: a.kind, name: a.file_name, mime: a.mime_type,
+    size: a.byte_size, path: a.storage_path, createdAt: a.created_at, url: signed.get(a.storage_path) ?? null,
+  }));
+
+  const messages = (rawMessages ?? []).slice().reverse().map((m) => {
     const p = first(m.profiles) as { display_name: string | null; avatar_url: string | null } | null;
     return {
       id: m.id as string,
@@ -118,7 +134,7 @@ export default async function ChannelPage({
       canManageChannel={canManageChannel}
       initialMessages={messages}
       members={members}
-      files={(files ?? []) as Array<{ id: string; file_name: string; storage_path: string; created_at: string }>}
+      attachments={attachments}
     />
   );
 }

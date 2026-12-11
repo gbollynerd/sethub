@@ -8,7 +8,9 @@ import { Spinner } from "@/components/forms";
 import { useRouter } from "next/navigation";
 import {
   IconHash, IconLock, IconMegaphone, IconPin, IconSend, IconUpload, IconChevron, IconClose, IconPeople,
+  IconDocument, IconDownload,
 } from "@/components/icons";
+import { Portal, useModal } from "@/components/portal";
 import { formatDate, formatTime, relativeTime } from "@/lib/format";
 import { ReportDialog } from "@/components/moderation/report-dialog";
 
@@ -24,6 +26,26 @@ interface Message {
   kind: string;
   author_name?: string | null;
   author_avatar?: string | null;
+}
+
+export interface ChatAttachment {
+  id: string;
+  messageId: string;
+  kind: string;
+  name: string;
+  mime: string | null;
+  size: number | null;
+  path: string;
+  createdAt: string;
+  url: string | null;
+}
+
+const MAX_FILE_MB = 25;
+const MAX_FILES = 6;
+
+function fileSize(bytes: number | null) {
+  if (!bytes) return "";
+  return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
 
 interface Props {
@@ -45,7 +67,7 @@ interface Props {
   canManageChannel: boolean;
   initialMessages: Message[];
   members: Array<{ id: string; name: string; avatar: string | null }>;
-  files: Array<{ id: string; file_name: string; storage_path: string; created_at: string }>;
+  attachments: ChatAttachment[];
 }
 
 const QUICK_REACTIONS = ["👍", "❤️", "😂", "🎉", "🙏", "🔥"];
@@ -151,7 +173,7 @@ function EmojiPicker({
 }
 
 export function ChannelView({
-  setId, channel, membershipId, userId, canPost, canModerate, canManageChannel, initialMessages, members, files,
+  setId, channel, membershipId, userId, canPost, canModerate, canManageChannel, initialMessages, members, attachments: initialAttachments,
 }: Props) {
   const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
@@ -180,6 +202,26 @@ export function ChannelView({
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
   const [panel, setPanel] = useState<"none" | "members" | "files" | "pinned">("none");
+  const [attachments, setAttachments] = useState<ChatAttachment[]>(initialAttachments);
+  const [pendingFiles, setPendingFiles] = useState<File[]>([]);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const loadAttachmentsRef = useRef<((messageId: string) => void) | null>(null);
+  const closePanel = useCallback(() => setPanel("none"), []);
+  // On phones and tablets the panel opens as a sheet over the chat.
+  const [isNarrow, setIsNarrow] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 1023px)");
+    const on = () => setIsNarrow(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  useModal(isNarrow && panel !== "none", closePanel);
+  const byMessage = useMemo(() => {
+    const map = new Map<string, ChatAttachment[]>();
+    for (const a of attachments) map.set(a.messageId, [...(map.get(a.messageId) ?? []), a]);
+    return map;
+  }, [attachments]);
   const [error, setError] = useState<string | null>(null);
   const [reactionPickerFor, setReactionPickerFor] = useState<string | null>(null);
   const [showComposerEmoji, setShowComposerEmoji] = useState(false);
@@ -209,6 +251,10 @@ export function ChannelView({
           const row = payload.new as Message;
           setMessages((prev) => (prev.some((m) => m.id === row.id) ? prev : [...prev, row]));
           scrollToBottom();
+          if (row.kind === "file" || row.kind === "image") {
+            // Attachments are saved just after the message; give them a moment.
+            setTimeout(() => loadAttachmentsRef.current?.(row.id), 1500);
+          }
         },
       )
       .on(
@@ -242,26 +288,92 @@ export function ChannelView({
       .then(() => undefined);
   }, [channel.id, membershipId, messages.length, supabase]);
 
+  const loadAttachments = useCallback(async (messageId: string) => {
+    const { data } = await supabase
+      .from("message_attachments")
+      .select("id, message_id, kind, file_name, mime_type, byte_size, storage_path, created_at")
+      .eq("message_id", messageId);
+    if (!data?.length) return;
+    const { data: urls } = await supabase.storage
+      .from("messages")
+      .createSignedUrls(data.map((a) => a.storage_path as string), 3600);
+    const urlFor = new Map((urls ?? []).map((u) => [u.path, u.signedUrl]));
+    const rows: ChatAttachment[] = data.map((a) => ({
+      id: a.id as string,
+      messageId: a.message_id as string,
+      kind: a.kind as string,
+      name: a.file_name as string,
+      mime: a.mime_type as string | null,
+      size: a.byte_size as number | null,
+      path: a.storage_path as string,
+      createdAt: a.created_at as string,
+      url: urlFor.get(a.storage_path as string) ?? null,
+    }));
+    setAttachments((prev) => [...rows.filter((r) => !prev.some((p) => p.id === r.id)), ...prev]);
+  }, [supabase]);
+  loadAttachmentsRef.current = loadAttachments;
+
+  const addFiles = (list: FileList | null) => {
+    if (!list?.length) return;
+    setError(null);
+    const next = [...pendingFiles];
+    for (const f of Array.from(list)) {
+      if (f.size > MAX_FILE_MB * 1024 * 1024) { setError(`${f.name} is over ${MAX_FILE_MB} MB.`); continue; }
+      if (next.length >= MAX_FILES) { setError(`You can attach up to ${MAX_FILES} files at a time.`); break; }
+      next.push(f);
+    }
+    setPendingFiles(next);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
+
   const send = async () => {
     const body = draft.trim();
-    if (!body || sending) return;
+    const files = pendingFiles;
+    if ((!body && !files.length) || sending) return;
     setSending(true);
     setError(null);
 
+    const kind = files.length ? (files.every((f) => f.type.startsWith("image/")) ? "image" : "file") : "text";
     const optimistic: Message = {
       id: `temp-${Date.now()}`,
-      body,
+      body: body || null,
       created_at: new Date().toISOString(),
       edited_at: null,
       is_pinned: false,
       reaction_count: 0,
       author_id: userId,
       membership_id: membershipId,
-      kind: "text",
+      kind,
     };
     setMessages((prev) => [...prev, optimistic]);
     setDraft("");
+    setPendingFiles([]);
     scrollToBottom();
+
+    const restore = (message: string) => {
+      setMessages((prev) => prev.filter((m) => m.id !== optimistic.id));
+      setDraft(body);
+      setPendingFiles(files);
+      setError(message);
+      setSending(false);
+    };
+
+    // Upload first, so a failed upload doesn't leave an empty message behind.
+    const uploaded: Array<{ path: string; file: File }> = [];
+    for (const file of files) {
+      const ext = (file.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 6) || "bin";
+      const path = `${setId}/${channel.id}/${crypto.randomUUID()}.${ext}`;
+      const { error: upErr } = await supabase.storage.from("messages").upload(path, file, {
+        contentType: file.type || "application/octet-stream",
+        upsert: false,
+      });
+      if (upErr) {
+        if (uploaded.length) await supabase.storage.from("messages").remove(uploaded.map((u) => u.path));
+        restore(`Couldn't upload ${file.name}: ${upErr.message}`);
+        return;
+      }
+      uploaded.push({ path, file });
+    }
 
     const { data, error: err } = await supabase
       .from("messages")
@@ -269,19 +381,35 @@ export function ChannelView({
         channel_id: channel.id,
         membership_id: membershipId,
         author_id: userId,
-        body,
-        body_plain: body,
-        kind: "text",
+        body: body || null,
+        body_plain: body || files.map((f) => f.name).join(", "),
+        kind,
       })
       .select("id, body, created_at, edited_at, is_pinned, reaction_count, author_id, membership_id, kind")
       .single();
 
-    if (err) {
-      setMessages((prev) => prev.filter((m) => m.id !== optimistic.id));
-      setDraft(body);
-      setError(err.message);
-    } else if (data) {
-      setMessages((prev) => prev.map((m) => (m.id === optimistic.id ? (data as Message) : m)));
+    if (err || !data) {
+      if (uploaded.length) await supabase.storage.from("messages").remove(uploaded.map((u) => u.path));
+      restore(err?.message ?? "Couldn't send the message.");
+      return;
+    }
+    setMessages((prev) => prev.map((m) => (m.id === optimistic.id ? (data as Message) : m)));
+
+    if (uploaded.length) {
+      const { error: attErr } = await supabase.from("message_attachments").insert(
+        uploaded.map(({ path, file }) => ({
+          message_id: data.id,
+          channel_id: channel.id,
+          kind: file.type.startsWith("image/") ? "image" : "document",
+          storage_path: path,
+          file_name: file.name.slice(0, 200),
+          mime_type: file.type || null,
+          byte_size: file.size,
+          uploaded_by: userId,
+        })),
+      );
+      if (attErr) setError(`Message sent, but the files couldn't be attached: ${attErr.message}`);
+      else await loadAttachments(data.id as string);
     }
     setSending(false);
   };
@@ -322,8 +450,12 @@ export function ChannelView({
 
   const remove = async (m: Message) => {
     if (!window.confirm(m.author_id === userId ? "Delete this message?" : "Remove this message for everyone? This can't be undone.")) return;
-    await supabase.from("messages").delete().eq("id", m.id);
+    const paths = (byMessage.get(m.id) ?? []).map((a) => a.path);
+    const { error: delErr } = await supabase.from("messages").delete().eq("id", m.id);
+    if (delErr) { setError(delErr.message); return; }
+    if (paths.length) await supabase.storage.from("messages").remove(paths);
     setMessages((prev) => prev.filter((x) => x.id !== m.id));
+    setAttachments((prev) => prev.filter((a) => a.messageId !== m.id));
   };
 
   const pinned = messages.filter((m) => m.is_pinned);
@@ -384,7 +516,7 @@ export function ChannelView({
               onClick={() => setPanel(panel === "files" ? "none" : "files")}
               className="btn btn-quiet btn-icon" aria-label="Channel files"
             >
-              <IconUpload size={17} />
+              <IconDocument size={17} />
             </button>
             <button
               onClick={() => setPanel(panel === "members" ? "none" : "members")}
@@ -456,12 +588,15 @@ export function ChannelView({
                             {m.is_pinned ? <Badge icon="pin">Pinned</Badge> : null}
                           </div>
                         ) : null}
-                        <p className="whitespace-pre-wrap break-words text-[0.94rem] leading-relaxed text-[var(--color-ink-2)]">
-                          {m.body}
-                          {m.edited_at ? (
-                            <span className="ml-1.5 text-[0.7rem] text-[var(--color-subtle)]">(edited)</span>
-                          ) : null}
-                        </p>
+                        {m.body ? (
+                          <p className="whitespace-pre-wrap break-words text-[0.94rem] leading-relaxed text-[var(--color-ink-2)]">
+                            {m.body}
+                            {m.edited_at ? (
+                              <span className="ml-1.5 text-[0.7rem] text-[var(--color-subtle)]">(edited)</span>
+                            ) : null}
+                          </p>
+                        ) : null}
+                        <MessageAttachments items={byMessage.get(m.id) ?? []} pending={m.id.startsWith("temp-") && m.kind !== "text"} />
                         {m.reaction_count > 0 ? (
                           <div className="mt-1.5 flex gap-1.5">
                             <span className="chip">👍 {m.reaction_count}</span>
@@ -542,6 +677,25 @@ export function ChannelView({
           {error ? (
             <p className="mb-2 text-xs text-[var(--color-critical-ink)]">{error}</p>
           ) : null}
+          {canPost && pendingFiles.length ? (
+            <ul className="mb-2 flex flex-wrap gap-1.5">
+              {pendingFiles.map((f, i) => (
+                <li key={`${f.name}-${i}`} className="chip max-w-full">
+                  {f.type.startsWith("image/") ? <span aria-hidden="true">🖼️</span> : <IconDocument size={13} />}
+                  <span className="max-w-[12rem] truncate">{f.name}</span>
+                  <span className="text-[var(--color-subtle)]">{fileSize(f.size)}</span>
+                  <button
+                    type="button"
+                    onClick={() => setPendingFiles((prev) => prev.filter((_, j) => j !== i))}
+                    className="ml-0.5 rounded-full p-0.5 hover:bg-[var(--color-line)]"
+                    aria-label={`Remove ${f.name}`}
+                  >
+                    <IconClose size={12} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : null}
           {canPost ? (
             <div className="flex items-end gap-2 rounded-[var(--radius-lg)] border border-[var(--color-line-strong)] bg-[var(--color-surface)] p-2 focus-within:border-[var(--color-brand)] focus-within:shadow-[0_0_0_4px_rgba(8,152,160,0.11)]">
               <button
@@ -552,7 +706,30 @@ export function ChannelView({
               >
                 🙂
               </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                multiple
+                className="sr-only"
+                id={`chat-file-${channel.id}`}
+                accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip"
+                onChange={(e) => addFiles(e.target.files)}
+              />
+              <label
+                htmlFor={`chat-file-${channel.id}`}
+                className="btn btn-quiet btn-icon shrink-0 cursor-pointer"
+                aria-label="Attach photos or files"
+                title="Attach photos or files"
+              >
+                <IconUpload size={17} />
+              </label>
               <textarea
+                onPaste={(e) => {
+                  if (e.clipboardData.files.length) {
+                    e.preventDefault();
+                    addFiles(e.clipboardData.files);
+                  }
+                }}
                 ref={textareaRef}
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
@@ -568,7 +745,7 @@ export function ChannelView({
               />
               <button
                 onClick={send}
-                disabled={!draft.trim() || sending}
+                disabled={(!draft.trim() && !pendingFiles.length) || sending}
                 className="btn btn-primary btn-icon shrink-0"
                 aria-label="Send message"
               >
@@ -588,19 +765,19 @@ export function ChannelView({
             </div>
           ) : null}
           <p className="mt-1.5 text-center text-[0.68rem] text-[var(--color-subtle)]">
-            Enter to send · Shift + Enter for a new line
+            <span className="hidden sm:inline">Enter to send · Shift + Enter for a new line · </span>Photos and files up to {MAX_FILE_MB} MB
           </p>
         </div>
       </div>
 
-      {/* Right panel */}
-      {panel !== "none" ? (
-        <aside className="hidden w-[17rem] shrink-0 flex-col border-l border-[var(--color-line)] bg-[var(--color-canvas-2)] lg:flex">
+      {/* Side panel: beside the chat on large screens, a sheet over it on phones */}
+      {panel !== "none" && !isNarrow ? (
+        <aside className="flex w-[17rem] shrink-0 flex-col border-l border-[var(--color-line)] bg-[var(--color-canvas-2)]">
           <div className="flex items-center justify-between border-b border-[var(--color-line)] px-4 py-3.5">
             <p className="font-display text-sm font-semibold">
               {panel === "members" ? "Members" : panel === "files" ? "Files" : "Pinned"}
             </p>
-            <button onClick={() => setPanel("none")} className="btn btn-quiet btn-icon" aria-label="Close panel">
+            <button onClick={closePanel} className="btn btn-quiet btn-icon" aria-label="Close panel">
               <IconClose size={15} />
             </button>
           </div>
@@ -620,18 +797,33 @@ export function ChannelView({
                 ))}
               </ul>
             ) : panel === "files" ? (
-              files.length ? (
+              attachments.length ? (
                 <ul className="space-y-1.5">
-                  {files.map((f) => (
-                    <li key={f.id} className="rounded-[var(--radius-sm)] border border-[var(--color-line)] bg-[var(--color-surface)] p-2.5">
-                      <p className="truncate text-sm font-medium">{f.file_name}</p>
-                      <p className="text-[0.68rem] text-[var(--color-subtle)]">{relativeTime(f.created_at)}</p>
+                  {attachments.map((f) => (
+                    <li key={f.id}>
+                      <a
+                        href={f.url ?? undefined}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-2.5 rounded-[var(--radius-sm)] border border-[var(--color-line)] bg-[var(--color-surface)] p-2.5 transition hover:border-[var(--color-line-strong)]"
+                      >
+                        {f.kind === "image" && f.url ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={f.url} alt="" className="h-10 w-10 shrink-0 rounded object-cover" />
+                        ) : (
+                          <span className="grid h-10 w-10 shrink-0 place-items-center rounded bg-[var(--color-brand-soft)] text-[var(--color-brand-dark)]"><IconDocument size={17} /></span>
+                        )}
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-medium">{f.name}</span>
+                          <span className="block text-[0.68rem] text-[var(--color-subtle)]">{fileSize(f.size)} · {relativeTime(f.createdAt)}</span>
+                        </span>
+                      </a>
                     </li>
                   ))}
                 </ul>
               ) : (
                 <p className="px-2 py-6 text-center text-sm text-[var(--color-subtle)]">
-                  Files shared in this channel collect here.
+                  Photos and files shared in this channel appear here.
                 </p>
               )
             ) : pinned.length ? (
@@ -653,6 +845,129 @@ export function ChannelView({
           </div>
         </aside>
       ) : null}
+      {panel !== "none" && isNarrow ? (
+        <Portal>
+          <div className="fixed inset-0 z-[70] flex justify-end">
+            <button type="button" aria-label="Close panel" onClick={closePanel} className="absolute inset-0 bg-black/40" />
+            <aside
+              role="dialog"
+              aria-modal="true"
+              aria-label={panel === "members" ? "Members" : panel === "files" ? "Files" : "Pinned"}
+              className="relative flex h-full w-[88vw] max-w-sm flex-col bg-[var(--color-canvas-2)] shadow-[var(--shadow-lift)]"
+            >
+          <div className="flex items-center justify-between border-b border-[var(--color-line)] px-4 py-3.5">
+            <p className="font-display text-sm font-semibold">
+              {panel === "members" ? "Members" : panel === "files" ? "Files" : "Pinned"}
+            </p>
+            <button onClick={closePanel} className="btn btn-quiet btn-icon" aria-label="Close panel">
+              <IconClose size={15} />
+            </button>
+          </div>
+          <div className="scroll-slim flex-1 overflow-y-auto p-3">
+            {panel === "members" ? (
+              <ul className="space-y-1">
+                {members.map((m) => (
+                  <li key={m.id}>
+                    <Link
+                      href={`/s/${setId}/people/${m.id}`}
+                      className="flex items-center gap-2.5 rounded-[var(--radius-sm)] p-2 transition hover:bg-[var(--color-surface)]"
+                    >
+                      <Avatar name={m.name} src={m.avatar} size={28} />
+                      <span className="truncate text-sm">{m.name}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : panel === "files" ? (
+              attachments.length ? (
+                <ul className="space-y-1.5">
+                  {attachments.map((f) => (
+                    <li key={f.id}>
+                      <a
+                        href={f.url ?? undefined}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-2.5 rounded-[var(--radius-sm)] border border-[var(--color-line)] bg-[var(--color-surface)] p-2.5 transition hover:border-[var(--color-line-strong)]"
+                      >
+                        {f.kind === "image" && f.url ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={f.url} alt="" className="h-10 w-10 shrink-0 rounded object-cover" />
+                        ) : (
+                          <span className="grid h-10 w-10 shrink-0 place-items-center rounded bg-[var(--color-brand-soft)] text-[var(--color-brand-dark)]"><IconDocument size={17} /></span>
+                        )}
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-medium">{f.name}</span>
+                          <span className="block text-[0.68rem] text-[var(--color-subtle)]">{fileSize(f.size)} · {relativeTime(f.createdAt)}</span>
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="px-2 py-6 text-center text-sm text-[var(--color-subtle)]">
+                  Photos and files shared in this channel appear here.
+                </p>
+              )
+            ) : pinned.length ? (
+              <ul className="space-y-1.5">
+                {pinned.map((m) => (
+                  <li key={m.id} className="rounded-[var(--radius-sm)] border border-[var(--color-line)] bg-[var(--color-surface)] p-3">
+                    <p className="line-clamp-3 text-sm leading-relaxed">{m.body}</p>
+                    <p className="mt-1.5 text-[0.68rem] text-[var(--color-subtle)]">
+                      {relativeTime(m.created_at)}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="px-2 py-6 text-center text-sm text-[var(--color-subtle)]">
+                Pin the decisions worth keeping and they will show up here.
+              </p>
+            )}
+          </div>
+            </aside>
+          </div>
+        </Portal>
+      ) : null}
+    </div>
+  );
+}
+
+/** Photos as a small grid, other files as download rows. */
+function MessageAttachments({ items, pending }: { items: ChatAttachment[]; pending: boolean }) {
+  if (!items.length) {
+    return pending ? <p className="mt-1 text-xs text-[var(--color-subtle)]">Uploading…</p> : null;
+  }
+  const images = items.filter((a) => a.kind === "image" && a.url);
+  const others = items.filter((a) => !(a.kind === "image" && a.url));
+  return (
+    <div className="mt-1.5 space-y-1.5">
+      {images.length ? (
+        <div className={`grid max-w-md gap-1.5 ${images.length === 1 ? "grid-cols-1" : "grid-cols-2"}`}>
+          {images.map((a) => (
+            <a key={a.id} href={a.url!} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-surface-2)]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={a.url!} alt={a.name} loading="lazy" className={`w-full object-cover ${images.length === 1 ? "max-h-80" : "aspect-square"}`} />
+            </a>
+          ))}
+        </div>
+      ) : null}
+      {others.map((a) => (
+        <a
+          key={a.id}
+          href={a.url ?? undefined}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex max-w-md items-center gap-2.5 rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-surface)] p-2.5 transition hover:border-[var(--color-line-strong)]"
+        >
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded bg-[var(--color-brand-soft)] text-[var(--color-brand-dark)]"><IconDocument size={16} /></span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-medium">{a.name}</span>
+            <span className="block text-[0.7rem] text-[var(--color-subtle)]">{fileSize(a.size)}</span>
+          </span>
+          <IconDownload size={15} className="shrink-0 text-[var(--color-subtle)]" />
+        </a>
+      ))}
     </div>
   );
 }

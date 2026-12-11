@@ -534,6 +534,29 @@ h1, h2, h3, h4, .font-display {
     linear-gradient(120deg, var(--color-brand-deep), var(--color-brand) 60%, #19b3a8);
 }
 
+/* Date and time inputs: iOS Safari gives these a fixed minimum width that
+   ignores width:100%, so they spill out of cards and grid columns on phones.
+   Reset that, keep the value left-aligned, and match the other fields. */
+@layer components {
+  .field { min-width: 0; max-width: 100%; }
+  input.field[type="date"],
+  input.field[type="datetime-local"],
+  input.field[type="time"],
+  input.field[type="month"] {
+    display: block;
+    min-width: 0;
+    -webkit-appearance: none;
+    appearance: none;
+    min-height: 2.9rem;
+    text-align: left;
+  }
+  input.field::-webkit-date-and-time-value { text-align: left; min-height: 1.2em; }
+  input.field::-webkit-datetime-edit { padding: 0; }
+  /* Grid and flex children default to min-width:auto; let the ones holding a
+     field shrink to their column. */
+  :where(.grid, .flex) > :has(> .field) { min-width: 0; }
+}
+
 /* On narrow phones, let long button labels wrap instead of pushing past the
    screen edge. */
 @layer components {

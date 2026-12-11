@@ -110,7 +110,7 @@ export function Field({
       />
   );
   return (
-    <div>
+    <div className="min-w-0">
       <label className="field-label" htmlFor={name}>
         {label}
         {required ? <span className="ml-0.5 text-[var(--color-critical-ink)]">*</span> : null}
@@ -156,7 +156,7 @@ export function TextArea({
   rows?: number;
 }) {
   return (
-    <div>
+    <div className="min-w-0">
       <label className="field-label" htmlFor={name}>
         {label}
         {required ? <span className="ml-0.5 text-[var(--color-critical-ink)]">*</span> : null}
@@ -193,7 +193,7 @@ export function Select({
   placeholder?: string;
 }) {
   return (
-    <div>
+    <div className="min-w-0">
       <label className="field-label" htmlFor={name}>
         {label}
         {required ? <span className="ml-0.5 text-[var(--color-critical-ink)]">*</span> : null}

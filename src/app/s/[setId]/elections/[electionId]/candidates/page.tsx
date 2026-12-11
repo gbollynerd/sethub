@@ -33,7 +33,7 @@ export default async function CandidatesPage({
       .select(
         `id, title, seats, sort_order,
          election_candidates ( id, manifesto, statement, photo_url, status, created_at,
-           set_memberships ( id, profiles!set_memberships_user_id_fkey ( display_name, avatar_url ) ) )`,
+           set_memberships!election_candidates_membership_id_fkey ( id, profiles!set_memberships_user_id_fkey ( display_name, avatar_url ) ) )`,
       )
       .eq("election_id", electionId)
       .order("sort_order"),

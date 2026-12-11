@@ -24,7 +24,7 @@ const TYPE_LABEL: Record<string, string> = {
 export default async function CommunitiesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ go?: string }>;
+  searchParams: Promise<{ go?: string; switch?: string }>;
 }) {
   const sp = await searchParams;
   // Deep links from the installed app's shortcuts: /app?go=chat → /s/<set>/chat
@@ -34,9 +34,10 @@ export default async function CommunitiesPage({
 
   const [communities, profile] = await Promise.all([getCommunities(), getProfile()]);
 
-  // A single active community goes straight in — no lobby for most people.
+  // A single active community goes straight in, unless the person chose
+  // "Switch community" (?switch=1) and wants to see the list.
   const active = communities.filter((c) => c.status === "active");
-  if (active.length === 1 && communities.length === 1) redirect(`/s/${active[0].set_id}${go}`);
+  if (active.length === 1 && communities.length === 1 && sp.switch !== "1") redirect(`/s/${active[0].set_id}${go}`);
   if (communities.length === 0) redirect("/onboarding");
 
   const firstName = profile?.first_name ?? "there";

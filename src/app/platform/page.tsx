@@ -101,7 +101,7 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
     <div className="mx-auto min-h-dvh max-w-[60rem] px-5 py-8">
       <div className="flex items-center justify-between gap-3">
         <Logo href="/app" />
-        <Link href="/app" className="btn btn-quiet btn-sm">← My communities</Link>
+        <Link href="/app?switch=1" className="btn btn-quiet btn-sm">← My communities</Link>
       </div>
       <h1 className="t-h1 mt-8">Set verification</h1>
       <p className="t-lead mt-2">

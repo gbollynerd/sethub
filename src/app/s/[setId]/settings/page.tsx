@@ -103,7 +103,7 @@ export default async function SettingsHub({ params }: { params: Promise<{ setId:
         <p className="t-eyebrow mb-2 px-1">SetHub</p>
         <ul className="card divide-y divide-[var(--color-line)] overflow-hidden p-0">
           <li>
-            <Link href="/app" className="flex items-center gap-3.5 px-4 py-3.5 transition hover:bg-[var(--color-surface-2)]">
+            <Link href="/app?switch=1" className="flex items-center gap-3.5 px-4 py-3.5 transition hover:bg-[var(--color-surface-2)]">
               <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[var(--radius-sm)] bg-[var(--color-surface-2)] text-[var(--color-muted)]">
                 <Icon name="school" size={18} />
               </span>

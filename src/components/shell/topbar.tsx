@@ -427,7 +427,7 @@ function UserMenu({ name, avatarUrl, setId }: { name: string; avatarUrl: string 
           <Link href={`/s/${setId}/settings`} onClick={() => setOpen(false)} className="nav-item w-full">
             <IconSettings size={17} /> All settings
           </Link>
-          <Link href="/app" onClick={() => setOpen(false)} className="nav-item w-full">
+          <Link href="/app?switch=1" onClick={() => setOpen(false)} className="nav-item w-full">
             <IconChevronDown size={17} className="-rotate-90" /> All communities
           </Link>
           <div className="my-1 h-px bg-[var(--color-line)]" />

@@ -39,7 +39,7 @@ export default async function PendingPage({ params }: { params: Promise<{ setId:
       <header className="border-b border-[var(--color-line)]">
         <div className="mx-auto flex max-w-[46rem] items-center justify-between px-5 py-4 sm:px-8">
           <Logo href="/app" />
-          <Link href="/app" className="btn btn-quiet btn-sm">My communities</Link>
+          <Link href="/app?switch=1" className="btn btn-quiet btn-sm">My communities</Link>
         </div>
       </header>
 
@@ -72,7 +72,7 @@ export default async function PendingPage({ params }: { params: Promise<{ setId:
           ) : null}
 
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link href="/app" className="btn btn-ghost">Back to my communities</Link>
+            <Link href="/app?switch=1" className="btn btn-ghost">Back to my communities</Link>
             <Link href="/onboarding/join" className="btn btn-primary">Join another set</Link>
           </div>
         </div>

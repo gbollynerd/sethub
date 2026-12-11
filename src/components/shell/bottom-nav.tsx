@@ -195,7 +195,7 @@ export function BottomNav({
             ) : null}
 
             <Link
-              href="/app"
+              href="/app?switch=1"
               className="mt-4 flex items-center gap-3 rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-surface)] px-4 py-3.5 text-sm font-semibold"
             >
               <IconSchool size={19} className="text-[var(--color-brand)]" />

@@ -9,7 +9,7 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
       <header className="sticky top-0 z-30 border-b border-[var(--color-line)] bg-[var(--color-canvas)]/92 backdrop-blur">
         <div className="mx-auto flex max-w-[52rem] items-center justify-between gap-3 px-4 py-3 sm:px-8">
           <Logo href="/app" compact />
-          <Suspense fallback={<Link href="/app" className="btn btn-ghost btn-sm">← My communities</Link>}>
+          <Suspense fallback={<Link href="/app?switch=1" className="btn btn-ghost btn-sm">← My communities</Link>}>
             <BackToSet />
           </Suspense>
         </div>

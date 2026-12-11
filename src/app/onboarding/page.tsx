@@ -52,7 +52,7 @@ export default async function OnboardingPage() {
         <p className="mt-8 text-sm text-[var(--color-muted)]">
           You already belong to {communities.length}{" "}
           {communities.length === 1 ? "community" : "communities"}.{" "}
-          <Link href="/app" className="font-semibold text-[var(--color-brand-dark)]">Go to them</Link>
+          <Link href="/app?switch=1" className="font-semibold text-[var(--color-brand-dark)]">Go to them</Link>
         </p>
       ) : null}
     </div>

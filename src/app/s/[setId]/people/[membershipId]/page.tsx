@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
-import { Avatar, Badge, Card, EmptyState, SectionHeader } from "@/components/ui";
+import { Avatar, Badge, Card, EmptyState, SectionHeader, AffiliationChip } from "@/components/ui";
 import { IconBriefcase, IconGlobe, IconLink, IconPin, IconTrophy, IconWhatsapp } from "@/components/icons";
 import { first } from "@/lib/rows";
 import { formatDate, relativeTime, titleCase } from "@/lib/format";
@@ -110,7 +110,6 @@ export default async function MemberProfilePage({
 
   const isSelf = m.user_id === ws.userId;
   const showStudentId = can(ws, "members.view_student_id") || isSelf;
-  const membershipDetails = [dept?.name, house?.name, hostel?.name].filter(Boolean);
 
   return (
     <div className="mx-auto max-w-[62rem]">
@@ -173,10 +172,11 @@ export default async function MemberProfilePage({
             )}
           </div>
 
-          {membershipDetails.length ? (
-            <div className="mt-6">
-              <p className="t-eyebrow mb-1.5">Membership</p>
-              <p className="text-sm font-medium text-[var(--color-ink-2)]">{membershipDetails.join(" · ")}</p>
+          {dept || house || hostel ? (
+            <div className="mt-5 flex flex-wrap gap-1.5" aria-label="In school">
+              {house ? <AffiliationChip kind="house" name={house.name} color={house.color} /> : null}
+              {hostel ? <AffiliationChip kind="hostel" name={hostel.name} detail={m.hostel_room} /> : null}
+              {dept ? <AffiliationChip kind="department" name={dept.name} /> : null}
             </div>
           ) : null}
 

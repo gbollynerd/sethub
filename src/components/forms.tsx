@@ -1,8 +1,8 @@
 "use client";
 
 import { useFormStatus } from "react-dom";
-import type { ReactNode } from "react";
-import { IconCheck, IconClose } from "@/components/icons";
+import { useState, type ReactNode } from "react";
+import { IconCheck, IconClose, IconEye, IconEyeOff } from "@/components/icons";
 
 export function SubmitButton({
   children,
@@ -85,17 +85,15 @@ export function Field({
   pattern?: string;
   inputMode?: "text" | "email" | "tel" | "numeric" | "decimal" | "url" | "search";
 }) {
-  return (
-    <div>
-      <label className="field-label" htmlFor={name}>
-        {label}
-        {required ? <span className="ml-0.5 text-[var(--color-critical-ink)]">*</span> : null}
-      </label>
+  // Password fields get a show/hide toggle so people can check what they typed.
+  const isPassword = type === "password";
+  const [reveal, setReveal] = useState(false);
+  const input = (
       <input
         id={name}
         name={name}
-        type={type}
-        className="field"
+        type={isPassword && reveal ? "text" : type}
+        className={isPassword ? "field !pr-12" : "field"}
         placeholder={placeholder}
         required={required}
         defaultValue={defaultValue}
@@ -108,7 +106,33 @@ export function Field({
         pattern={pattern}
         inputMode={inputMode}
         aria-describedby={hint ? `${name}-hint` : undefined}
+        {...(isPassword ? { autoCapitalize: "none", autoCorrect: "off", spellCheck: false } : {})}
       />
+  );
+  return (
+    <div>
+      <label className="field-label" htmlFor={name}>
+        {label}
+        {required ? <span className="ml-0.5 text-[var(--color-critical-ink)]">*</span> : null}
+      </label>
+      {isPassword ? (
+        <div className="relative">
+          {input}
+          <button
+            type="button"
+            onClick={() => setReveal((v) => !v)}
+            aria-label={reveal ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
+            aria-pressed={reveal}
+            aria-controls={name}
+            title={reveal ? "Hide password" : "Show password"}
+            className="absolute right-1.5 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full text-[var(--color-muted)] transition hover:bg-[var(--color-surface-2)] hover:text-[var(--color-ink)]"
+          >
+            {reveal ? <IconEyeOff size={18} /> : <IconEye size={18} />}
+          </button>
+        </div>
+      ) : (
+        input
+      )}
       {hint ? <p id={`${name}-hint`} className="mt-1.5 text-xs text-[var(--color-subtle)]">{hint}</p> : null}
     </div>
   );

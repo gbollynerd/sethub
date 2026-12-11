@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
-import { Avatar, Badge, EmptyState, PageHeader } from "@/components/ui";
+import { Avatar, Badge, EmptyState, PageHeader, AffiliationChip } from "@/components/ui";
 import { IconBriefcase, IconTrophy } from "@/components/icons";
 import { LiveSearch, LiveSelect } from "@/components/filters";
 import { first } from "@/lib/rows";
@@ -186,9 +186,9 @@ export default async function PeoplePage({
                     {p?.profession ?? m.course ?? m.class_arm ?? "Member of this set"}
                   </p>
                   <div className="mt-2.5 flex flex-wrap gap-1.5">
-                    {dept ? <Badge tone="plum">{dept.name}</Badge> : null}
-                    {house ? <Badge>{house.name}</Badge> : null}
-                    {hostel ? <Badge>{hostel.name}</Badge> : null}
+                    {house ? <AffiliationChip kind="house" name={house.name} color={house.color} /> : null}
+                    {hostel ? <AffiliationChip kind="hostel" name={hostel.name} /> : null}
+                    {dept ? <AffiliationChip kind="department" name={dept.name} /> : null}
                     {m.was_prefect ? (
                       <Badge tone="caution" icon="trophy">{m.prefect_position ?? "Prefect"}</Badge>
                     ) : null}

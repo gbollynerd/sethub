@@ -510,3 +510,36 @@ export function Sparkline({
     </svg>
   );
 }
+
+/**
+ * A labelled chip for where someone belonged in school — "House · Blue",
+ * "Hostel · Moremi Hall", "Department · Computer Science" — so a list of
+ * names never leaves people guessing which is which.
+ */
+export function AffiliationChip({
+  kind,
+  name,
+  color,
+  detail,
+}: {
+  kind: "house" | "hostel" | "department";
+  name: string;
+  /** House colour, shown as a dot. */
+  color?: string | null;
+  /** e.g. a hostel room number. */
+  detail?: string | null;
+}) {
+  const label = kind === "house" ? "House" : kind === "hostel" ? "Hostel" : "Department";
+  const tone = kind === "department" ? "chip chip-plum" : "chip";
+  return (
+    <span className={`${tone} max-w-full`} title={`${label}: ${name}${detail ? ` · ${detail}` : ""}`}>
+      <span className="shrink-0 text-[0.6rem] font-bold uppercase tracking-[0.1em] opacity-75">{label}</span>
+      {kind === "house" && color ? (
+        <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-black/10" style={{ background: color }} />
+      ) : kind === "hostel" ? (
+        <Icon name="home" size={12} className="shrink-0" />
+      ) : null}
+      <span className="truncate text-[var(--color-ink-2)]">{name}{detail ? ` · ${detail}` : ""}</span>
+    </span>
+  );
+}

@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace, isAdmin } from "@/lib/workspace";
 import { Avatar, Badge, Card, Donut, EmptyState, PersonLink, Progress, SectionHeader, StatTile, profileHref } from "@/components/ui";
 import { Icon, IconArrow, IconDepartment, IconMegaphone, IconSparkle, IconWhatsapp } from "@/components/icons";
-import { compactMoney, formatDate, formatTime, greeting, money, num, relativeTime } from "@/lib/format";
+import { compactMoney, formatDate, formatTime, greeting, money, num, relativeTime, titleCase } from "@/lib/format";
 import type { DashboardData } from "@/lib/types";
 import { ProfileProgress, type ProfileStep } from "@/components/dashboard/profile-progress";
 import { CelebrationsCard, type BirthdayRow } from "@/components/dashboard/celebrations-card";
@@ -361,9 +361,11 @@ export default async function DashboardPage({
                   <li key={e.id} className="rounded-[var(--radius-md)] border border-[var(--color-line)] p-3.5">
                     <div className="flex items-start justify-between gap-2">
                       <p className="text-sm font-semibold leading-snug">{e.title}</p>
-                      <Badge tone={e.has_voted ? "positive" : "caution"}>
-                        {e.has_voted ? "Voted" : e.stage}
-                      </Badge>
+                      <span className="shrink-0 whitespace-nowrap">
+                        <Badge tone={e.has_voted ? "positive" : "caution"}>
+                          {e.has_voted ? "Voted" : titleCase(e.stage)}
+                        </Badge>
+                      </span>
                     </div>
                     {e.voting_closes_at ? (
                       <p className="mt-1 text-xs text-[var(--color-subtle)]">
@@ -379,9 +381,11 @@ export default async function DashboardPage({
                   <li key={p.id} className="rounded-[var(--radius-md)] border border-[var(--color-line)] p-3.5">
                     <div className="flex items-start justify-between gap-2">
                       <p className="text-sm font-semibold leading-snug">{p.question}</p>
-                      <Badge tone={p.has_voted ? "positive" : "brand"}>
-                        {p.has_voted ? "Voted" : `${p.vote_count} votes`}
-                      </Badge>
+                      <span className="shrink-0 whitespace-nowrap">
+                        <Badge tone={p.has_voted ? "positive" : "brand"}>
+                          {p.has_voted ? "Voted" : `${p.vote_count} ${p.vote_count === 1 ? "vote" : "votes"}`}
+                        </Badge>
+                      </span>
                     </div>
                     <Link href={`/s/${setId}/community/polls/${p.id}`} className="btn btn-soft btn-sm mt-2.5 w-full">
                       {p.has_voted ? "See results" : "Vote now"}

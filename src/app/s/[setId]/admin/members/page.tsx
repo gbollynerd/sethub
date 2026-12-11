@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
@@ -7,11 +8,16 @@ import { Avatar, Badge, EmptyState, PageHeader, StatTile, Table, Td, Tr } from "
 import { IconCheck, IconClose, IconUserPlus } from "@/components/icons";
 import { LiveSearch } from "@/components/filters";
 import { first } from "@/lib/rows";
-import { formatDate, titleCase } from "@/lib/format";
+import { formatDate, formatDateTime, relativeTime, titleCase } from "@/lib/format";
 import { ConfirmSubmit } from "@/components/forms";
 import { fillTemplate, readSettings } from "@/lib/set-settings";
 import { Pagination } from "@/components/pagination";
 import { clampPage, readPaging } from "@/lib/paging";
+import { MemberColumnPicker } from "@/components/admin/member-columns";
+
+// Optional columns, in display order. Member and Actions always show.
+const COLUMN_COOKIE = "sh_member_cols";
+const DEFAULT_COLUMNS = ["profile", "department", "joined", "last_login", "last_active", "status"];
 
 export const metadata = { title: "Manage members" };
 export const dynamic = "force-dynamic";
@@ -39,7 +45,8 @@ export default async function AdminMembersPage({
     .from("set_memberships")
     .select(
       `id, user_id, status, nickname, course, class_arm, joined_at, verification, is_founder,
-       department_id, profiles!set_memberships_user_id_fkey ( display_name, avatar_url, email, phone ), set_departments ( name )`,
+       department_id, profiles!set_memberships_user_id_fkey ( display_name, avatar_url, email, phone ), set_departments ( name ),
+       institution_houses ( name ), institution_hostels ( name )`,
     )
     .eq("set_id", setId)
     .order("joined_at", { ascending: false })
@@ -47,7 +54,7 @@ export default async function AdminMembersPage({
 
   if (status !== "all") query = query.eq("status", status);
 
-  const [{ data: members }, counts, { data: sids }] = await Promise.all([
+  const [{ data: members }, counts, { data: sids }, { data: seen }, cookieStore] = await Promise.all([
     query,
     Promise.all([
       supabase.from("set_memberships").select("id", { count: "exact", head: true }).eq("set_id", setId).eq("status", "active"),
@@ -56,7 +63,35 @@ export default async function AdminMembersPage({
       supabase.from("set_memberships").select("id", { count: "exact", head: true }).eq("set_id", setId).eq("status", "removed"),
     ]),
     supabase.rpc("member_student_ids", { p_set: setId }),
+    supabase.rpc("member_last_active", { p_set: setId }),
+    cookies(),
   ]);
+  const lastSeen = new Map(
+    ((seen ?? []) as Array<{ membership_id: string; last_sign_in_at: string | null; last_active_at: string | null }>).map((r) => [
+      r.membership_id,
+      r,
+    ]),
+  );
+
+  // Columns this admin can choose from. Department, house and hostel only
+  // appear when the set or school uses them.
+  const canSeeIds = can(ws, "members.view_student_id");
+  const columnOptions = [
+    { key: "profile", label: "Set profile" },
+    canSeeIds ? { key: "student_id", label: "Student ID" } : null,
+    { key: "phone", label: "Phone" },
+    ws.set.departments_enabled ? { key: "department", label: "Department" } : null,
+    ws.set.institution.has_houses ? { key: "house", label: "House" } : null,
+    ws.set.institution.has_hostels ? { key: "hostel", label: "Hostel" } : null,
+    { key: "joined", label: "Joined" },
+    { key: "last_login", label: "Last login" },
+    { key: "last_active", label: "Last active" },
+    { key: "status", label: "Status" },
+  ].filter((c): c is { key: string; label: string } => c !== null);
+  const saved = cookieStore.get(COLUMN_COOKIE)?.value;
+  const wanted = saved ? decodeURIComponent(saved).split(",") : DEFAULT_COLUMNS;
+  const cols = columnOptions.filter((c) => wanted.includes(c.key));
+  const show = (key: string) => cols.some((c) => c.key === key);
   const studentIds = new Map(
     ((sids ?? []) as Array<{ membership_id: string; student_id: string }>).map((r) => [r.membership_id, r.student_id]),
   );
@@ -154,6 +189,9 @@ export default async function AdminMembersPage({
         | { display_name: string | null; avatar_url: string | null; email: string; phone: string | null }
         | null;
       const dept = first(m.set_departments) as { name: string } | null;
+      const house = first(m.institution_houses) as { name: string } | null;
+      const hostel = first(m.institution_hostels) as { name: string } | null;
+      const seenRow = lastSeen.get(m.id as string);
       return {
         id: m.id as string,
         userId: m.user_id as string,
@@ -167,6 +205,10 @@ export default async function AdminMembersPage({
         studentId: studentIds.get(m.id as string) ?? null,
         joined: m.joined_at as string,
         department: dept?.name ?? null,
+        house: house?.name ?? null,
+        hostel: hostel?.name ?? null,
+        lastLogin: seenRow?.last_sign_in_at ?? null,
+        lastActive: seenRow?.last_active_at ?? null,
         verification: m.verification as string,
         isFounder: m.is_founder as boolean,
       };
@@ -218,7 +260,10 @@ export default async function AdminMembersPage({
             </Link>
           ))}
         </div>
-        <LiveSearch size="sm" placeholder="Search name, email or student number" className="w-full sm:ml-auto sm:w-72" />
+        <div className="flex w-full items-center gap-2 sm:ml-auto sm:w-auto">
+          <LiveSearch size="sm" placeholder="Search name, email or student number" className="min-w-0 flex-1 sm:w-72 sm:flex-none" />
+          <MemberColumnPicker options={columnOptions} selected={cols.map((c) => c.key)} />
+        </div>
       </div>
 
       {rows.length === 0 ? (
@@ -232,7 +277,7 @@ export default async function AdminMembersPage({
           }
         />
       ) : (
-        <Table headers={["Member", "Set profile", "Department", "Joined", "Status", "Actions"]}>
+        <Table headers={["Member", ...cols.map((c) => c.label), "Actions"]}>
           {rows.map((r) => (
             <Tr key={r.id}>
               <Td>
@@ -244,29 +289,42 @@ export default async function AdminMembersPage({
                   </span>
                 </Link>
               </Td>
-              <Td className="max-w-[12rem] truncate text-[var(--color-muted)]">
-                {r.nickname ? `“${r.nickname}”` : ""}
-                {r.course ? <span className="block truncate text-xs">{r.course}</span> : null}
-                {can(ws, "members.view_student_id") && r.studentId ? (
-                  <span className="block truncate text-xs text-[var(--color-subtle)]">ID {r.studentId}</span>
-                ) : null}
-              </Td>
-              <Td>{r.department ? <Badge tone="plum">{r.department}</Badge> : <span className="text-[var(--color-subtle)]">—</span>}</Td>
-              <Td className="whitespace-nowrap text-[var(--color-muted)]">{formatDate(r.joined)}</Td>
-              <Td>
-                <span className="flex flex-wrap gap-1.5">
-                  <Badge
-                    tone={
-                      r.status === "active" ? "positive"
-                      : r.status === "pending" ? "caution"
-                      : r.status === "suspended" || r.status === "removed" ? "critical" : "default"
-                    }
-                  >
-                    {titleCase(r.status)}
-                  </Badge>
-                  {r.isFounder ? <Badge tone="brand">Founder</Badge> : null}
-                </span>
-              </Td>
+              {show("profile") ? (
+                <Td className="max-w-[12rem] truncate text-[var(--color-muted)]">
+                  {r.nickname ? `“${r.nickname}”` : ""}
+                  {r.course ? <span className="block truncate text-xs">{r.course}</span> : null}
+                  {!show("student_id") && canSeeIds && r.studentId ? (
+                    <span className="block truncate text-xs text-[var(--color-subtle)]">ID {r.studentId}</span>
+                  ) : null}
+                  {!r.nickname && !r.course ? <span className="text-[var(--color-subtle)]">—</span> : null}
+                </Td>
+              ) : null}
+              {show("student_id") ? <Td className="whitespace-nowrap text-[var(--color-muted)]">{r.studentId ?? <Dash />}</Td> : null}
+              {show("phone") ? <Td className="whitespace-nowrap text-[var(--color-muted)]">{r.phone ?? <Dash />}</Td> : null}
+              {show("department") ? (
+                <Td>{r.department ? <Badge tone="plum">{r.department}</Badge> : <Dash />}</Td>
+              ) : null}
+              {show("house") ? <Td className="whitespace-nowrap text-[var(--color-muted)]">{r.house ?? <Dash />}</Td> : null}
+              {show("hostel") ? <Td className="whitespace-nowrap text-[var(--color-muted)]">{r.hostel ?? <Dash />}</Td> : null}
+              {show("joined") ? <Td className="whitespace-nowrap text-[var(--color-muted)]">{formatDate(r.joined)}</Td> : null}
+              {show("last_login") ? <Td className="whitespace-nowrap text-[var(--color-muted)]"><When at={r.lastLogin} /></Td> : null}
+              {show("last_active") ? <Td className="whitespace-nowrap text-[var(--color-muted)]"><When at={r.lastActive} /></Td> : null}
+              {show("status") ? (
+                <Td>
+                  <span className="flex flex-wrap gap-1.5">
+                    <Badge
+                      tone={
+                        r.status === "active" ? "positive"
+                        : r.status === "pending" ? "caution"
+                        : r.status === "suspended" || r.status === "removed" ? "critical" : "default"
+                      }
+                    >
+                      {titleCase(r.status)}
+                    </Badge>
+                    {r.isFounder ? <Badge tone="brand">Founder</Badge> : null}
+                  </span>
+                </Td>
+              ) : null}
               <Td>
                 <div className="flex flex-wrap justify-end gap-1.5">
                   {r.status === "pending" && canApprove ? (
@@ -324,4 +382,13 @@ export default async function AdminMembersPage({
       />
     </div>
   );
+}
+
+function Dash() {
+  return <span className="text-[var(--color-subtle)]">—</span>;
+}
+
+function When({ at }: { at: string | null }) {
+  if (!at) return <span className="text-[var(--color-subtle)]">Never</span>;
+  return <time dateTime={at} title={formatDateTime(at)}>{relativeTime(at)}</time>;
 }

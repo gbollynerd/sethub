@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useActionState } from "react";
+import { Suspense, useActionState, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { signUp, type AuthState } from "../actions";
 import { Alert, Field, SubmitButton } from "@/components/forms";
@@ -22,6 +22,11 @@ function SignupForm() {
   const next = invite ? `/invite/${invite}` : "/onboarding";
   const [state, action] = useActionState<AuthState, FormData>(signUp, {});
   const v = state.values ?? {};
+  // When the form first appeared. Scripts that submit instantly are turned away.
+  // Timed on this device, so a wrong phone clock doesn't matter.
+  const [shownAt, setShownAt] = useState(0);
+  const elapsedRef = useRef<HTMLInputElement>(null);
+  useEffect(() => setShownAt(performance.now()), []);
 
   return (
     <div className="animate-rise">
@@ -34,8 +39,22 @@ function SignupForm() {
         <SocialButtons next={next} mode="signup" />
       </div>
 
-      <form action={action} className="mt-4 space-y-4">
+      <form
+        action={action}
+        onSubmit={() => {
+          if (elapsedRef.current) elapsedRef.current.value = shownAt ? String(Math.round(performance.now() - shownAt)) : "";
+        }}
+        className="mt-4 space-y-4"
+      >
         <input type="hidden" name="invite" value={invite} />
+        <input ref={elapsedRef} type="hidden" name="elapsed_ms" defaultValue="" />
+        {/* Left empty by people; filled in by bots that complete every field. */}
+        <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+          <label>
+            Leave this empty
+            <input type="text" name="company_website" tabIndex={-1} autoComplete="off" defaultValue="" />
+          </label>
+        </div>
         {state.error ? <Alert tone="error">{state.error}</Alert> : null}
         {state.message ? <Alert tone="success">{state.message}</Alert> : null}
 

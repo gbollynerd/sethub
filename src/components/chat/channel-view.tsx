@@ -200,6 +200,8 @@ export function ChannelView({
   };
   const [messages, setMessages] = useState<Message[]>(initialMessages);
   const [draft, setDraft] = useState("");
+  // Phones have no hover: tapping a message shows its actions.
+  const [activeMsg, setActiveMsg] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [panel, setPanel] = useState<"none" | "members" | "files" | "pinned">("none");
   const [attachments, setAttachments] = useState<ChatAttachment[]>(initialAttachments);
@@ -563,6 +565,10 @@ export function ChannelView({
                   return (
                     <div
                       key={m.id}
+                      onClick={(e) => {
+                        if ((e.target as HTMLElement).closest("a,button,img,input,textarea")) return;
+                        setActiveMsg((cur) => (cur === m.id ? null : m.id));
+                      }}
                       className={`group relative -mx-2 flex gap-3 rounded-[var(--radius-sm)] px-2 py-1 transition hover:bg-[var(--color-surface-2)] ${
                         showHeader ? "mt-3" : ""
                       }`}
@@ -605,7 +611,7 @@ export function ChannelView({
                       </div>
 
                       {/* Hover actions */}
-                      <div className="absolute -top-3 right-2 hidden items-center gap-0.5 rounded-[var(--radius-pill)] border border-[var(--color-line)] bg-[var(--color-surface)] px-1 py-0.5 shadow-[var(--shadow-card)] group-hover:flex">
+                      <div className={`absolute -top-3 right-2 ${activeMsg === m.id ? "flex" : "hidden"} items-center gap-0.5 rounded-[var(--radius-pill)] border border-[var(--color-line)] bg-[var(--color-surface)] px-1 py-0.5 shadow-[var(--shadow-card)] group-hover:flex`}>
                         {QUICK_REACTIONS.slice(0, 3).map((e) => (
                           <button
                             key={e}

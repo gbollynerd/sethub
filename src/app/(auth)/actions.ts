@@ -71,6 +71,14 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
   const inviteToken = safeInviteToken(String(formData.get("invite") ?? ""));
   const values = { first_name: firstName, last_name: lastName, email, phone: phoneRaw.trim() };
 
+  // Bot checks: a hidden field people never see, and a form sent within
+  // three seconds of appearing. Both get the same plain message.
+  const elapsed = Number(formData.get("elapsed_ms") || 0);
+  const honeypot = String(formData.get("company_website") ?? "");
+  if (honeypot || !Number.isFinite(elapsed) || elapsed < 3000) {
+    return { error: "We couldn't create your account. Please wait a moment and try again.", values };
+  }
+
   if (!firstName || !lastName) return { error: "Tell us your first and last name.", values };
   if (!isPersonName(firstName) || !isPersonName(lastName)) {
     return { error: "Names can only use letters, spaces, hyphens and apostrophes (up to 60 characters).", values };

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DUES_STATUS, PAYMENT_STATUS } from "@/lib/payment-status";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
 import { PayDuesCard } from "@/components/finance/pay-dues-card";
@@ -25,7 +26,7 @@ export default async function MyDuesPage({ params }: { params: Promise<{ setId: 
       .order("due_date", { ascending: false }),
     supabase
       .from("payments")
-      .select("id, amount, currency, method, status, paid_at, reference, note, dues ( title )")
+      .select("id, amount, currency, method, status, paid_at, reference, note, rejected_reason, dues ( title )")
       .eq("membership_id", ws.membershipId)
       .order("paid_at", { ascending: false })
       .limit(20),
@@ -63,6 +64,8 @@ export default async function MyDuesPage({ params }: { params: Promise<{ setId: 
             setId={setId}
             currency={currency}
             outstanding={outstanding}
+            awaitingTotal={myDues.awaitingTotal}
+            allRecorded={myDues.allRecorded}
             unpaid={myDues.unpaid}
             accounts={myDues.accounts}
             canManageAccounts={canManageAccounts}
@@ -116,14 +119,8 @@ export default async function MyDuesPage({ params }: { params: Promise<{ setId: 
                       {money(Math.max(r.balance, 0), currency)}
                     </Td>
                     <Td>
-                      <Badge
-                        tone={
-                          r.status === "confirmed" ? "positive"
-                          : r.status === "partial" ? "caution"
-                          : r.status === "waived" ? "plum" : "default"
-                        }
-                      >
-                        {titleCase(r.status)}
+                      <Badge tone={(DUES_STATUS[r.status] ?? DUES_STATUS.pending).tone}>
+                        {(DUES_STATUS[r.status] ?? { label: titleCase(r.status) }).label}
                       </Badge>
                     </Td>
                   </Tr>
@@ -133,7 +130,7 @@ export default async function MyDuesPage({ params }: { params: Promise<{ setId: 
           </section>
 
           <section>
-            <SectionHeader title="Your payment history" />
+            <SectionHeader title="Your payment history" hint="“Awaiting confirmation” means the treasurer hasn’t checked it yet" />
             {payments?.length ? (
               <Table headers={["Date", "For", "Amount", "Method", "Status"]} dense>
                 {payments.map((p) => {
@@ -145,9 +142,12 @@ export default async function MyDuesPage({ params }: { params: Promise<{ setId: 
                       <Td className="tabular font-semibold">{money(p.amount, p.currency)}</Td>
                       <Td className="text-[var(--color-muted)]">{titleCase(p.method)}</Td>
                       <Td>
-                        <Badge tone={p.status === "confirmed" ? "positive" : p.status === "failed" ? "critical" : "caution"}>
-                          {titleCase(p.status)}
+                        <Badge tone={(PAYMENT_STATUS[p.status] ?? PAYMENT_STATUS.submitted).tone}>
+                          {(PAYMENT_STATUS[p.status] ?? { label: titleCase(p.status) }).label}
                         </Badge>
+                        {p.status === "failed" && p.rejected_reason ? (
+                          <span className="mt-1 block max-w-[14rem] text-xs text-[var(--color-critical-ink)]">{p.rejected_reason}</span>
+                        ) : null}
                       </Td>
                     </Tr>
                   );

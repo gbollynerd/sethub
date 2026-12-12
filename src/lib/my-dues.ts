@@ -9,6 +9,8 @@ export type UnpaidDue = {
   balance: number;
   dueDate: string | null;
   overdue: boolean;
+  /** Recorded by the member but not yet confirmed by an officer. */
+  awaiting: number;
 };
 
 export type PayAccount = {
@@ -27,7 +29,7 @@ export type PayAccount = {
  * the dashboard (banner + "You owe" card) and the Dues & payments page.
  */
 export async function getMyDues(supabase: SupabaseClient, setId: string, membershipId: string) {
-  const [{ data: rows }, { data: accounts }] = await Promise.all([
+  const [{ data: rows }, { data: accounts }, { data: submitted }] = await Promise.all([
     supabase
       .from("dues_assignments")
       .select("id, balance, status, due_date, dues ( id, title, period_label )")
@@ -43,7 +45,21 @@ export async function getMyDues(supabase: SupabaseClient, setId: string, members
       .eq("is_active", true)
       .order("is_primary", { ascending: false })
       .order("created_at"),
+    supabase
+      .from("payments")
+      .select("assignment_id, amount")
+      .eq("membership_id", membershipId)
+      .eq("status", "submitted"),
   ]);
+
+  // Payments the member has recorded that an officer hasn't confirmed yet.
+  const awaitingBy = new Map<string, number>();
+  let awaitingTotal = 0;
+  for (const p of submitted ?? []) {
+    const amt = Number(p.amount);
+    awaitingTotal += amt;
+    if (p.assignment_id) awaitingBy.set(p.assignment_id as string, (awaitingBy.get(p.assignment_id as string) ?? 0) + amt);
+  }
 
   const today = new Date().toISOString().slice(0, 10);
   const unpaid: UnpaidDue[] = (rows ?? []).map((r) => {
@@ -57,12 +73,18 @@ export async function getMyDues(supabase: SupabaseClient, setId: string, members
       balance: Number(r.balance),
       dueDate,
       overdue: Boolean(dueDate && dueDate < today),
+      awaiting: awaitingBy.get(r.id as string) ?? 0,
     };
   });
 
+  const outstanding = unpaid.reduce((s, u) => s + u.balance, 0);
   return {
     unpaid,
-    outstanding: unpaid.reduce((s, u) => s + u.balance, 0),
+    outstanding,
+    /** Recorded but unconfirmed, across all dues. */
+    awaitingTotal,
+    /** True when everything owed has been recorded and is just waiting for an officer. */
+    allRecorded: outstanding > 0 && unpaid.every((u) => u.awaiting >= u.balance),
     overdueCount: unpaid.filter((u) => u.overdue).length,
     // Accounts with something to pay into (cash needs no details).
     accounts: ((accounts ?? []) as PayAccount[]).filter((a) => a.kind === "cash" || Boolean(a.account_number)),

@@ -8,11 +8,17 @@ import type { PayAccount, UnpaidDue } from "@/lib/my-dues";
  * "You owe" card: the total, each unpaid due (overdue first), where to pay,
  * and the button to record a transfer. Same card on the dashboard and the
  * Dues & payments page, so members learn one way to pay.
+ *
+ * It goes away once every due is paid: an officer has confirmed payments
+ * covering the balance, or waived it. A payment the member has only recorded
+ * doesn't clear it; until it's confirmed the card says it's waiting.
  */
 export function PayDuesCard({
   setId,
   currency,
   outstanding,
+  awaitingTotal = 0,
+  allRecorded = false,
   unpaid,
   accounts,
   canManageAccounts,
@@ -22,6 +28,10 @@ export function PayDuesCard({
   setId: string;
   currency: string;
   outstanding: number;
+  /** Recorded by the member, not yet confirmed. */
+  awaitingTotal?: number;
+  /** Everything owed has been recorded and is waiting for an officer. */
+  allRecorded?: boolean;
   unpaid: UnpaidDue[];
   accounts: PayAccount[];
   canManageAccounts: boolean;
@@ -41,13 +51,23 @@ export function PayDuesCard({
     >
       <div className="grid gap-0 lg:grid-cols-[1.1fr_1fr]">
         {/* What you owe */}
-        <div className="bg-[var(--color-caution-soft)] p-5 sm:p-6">
-          <p className="t-eyebrow keep text-[var(--color-caution-ink)]">
-            {overdue ? `${overdue} overdue` : "Dues outstanding"}
+        <div className={`${allRecorded ? "bg-[var(--color-brand-soft)]" : "bg-[var(--color-caution-soft)]"} p-5 sm:p-6`}>
+          <p className={`t-eyebrow keep ${allRecorded ? "text-[var(--color-brand-deep)]" : "text-[var(--color-caution-ink)]"}`}>
+            {allRecorded ? "Waiting for confirmation" : overdue ? `${overdue} overdue` : "Dues outstanding"}
           </p>
           <h2 id="pay-dues-title" className="mt-1 font-display text-[1.65rem] font-semibold leading-tight text-[var(--color-ink)]">
-            You owe {money(outstanding, currency)}
+            {allRecorded ? `${money(awaitingTotal, currency)} recorded` : `You owe ${money(outstanding, currency)}`}
           </h2>
+          {allRecorded ? (
+            <p className="mt-1.5 text-sm leading-relaxed text-[var(--color-ink-2)]">
+              Thanks! The treasurer will check it against the bank statement. Your balance updates once it&apos;s
+              confirmed, and you&apos;ll be notified either way.
+            </p>
+          ) : awaitingTotal > 0 ? (
+            <p className="mt-1.5 text-sm text-[var(--color-ink-2)]">
+              {money(awaitingTotal, currency)} you recorded is awaiting confirmation.
+            </p>
+          ) : null}
           <ul className="mt-4 space-y-2">
             {shown.map((u) => (
               <li key={u.id} className="flex items-start justify-between gap-3 text-sm">
@@ -55,13 +75,16 @@ export function PayDuesCard({
                   <span className="font-medium">{u.title}</span>
                   {u.periodLabel ? <span className="text-[var(--color-muted)]"> · {u.periodLabel}</span> : null}
                   <span className="block text-xs text-[var(--color-muted)]">
-                    {u.overdue ? (
+                    {u.awaiting >= u.balance ? (
+                      <span className="font-semibold text-[var(--color-brand-deep)]">Recorded · awaiting confirmation</span>
+                    ) : u.overdue ? (
                       <span className="font-semibold text-[var(--color-critical-ink)]">Overdue since {formatDate(u.dueDate!)}</span>
                     ) : u.dueDate ? (
                       `Due ${formatDate(u.dueDate)}`
                     ) : (
                       "No due date"
                     )}
+                    {u.awaiting > 0 && u.awaiting < u.balance ? ` · ${money(u.awaiting, currency)} awaiting confirmation` : ""}
                   </span>
                 </span>
                 <span className="tabular shrink-0 font-semibold">{money(u.balance, currency)}</span>
@@ -72,7 +95,9 @@ export function PayDuesCard({
             <p className="mt-2 text-xs text-[var(--color-muted)]">+ {sorted.length - shown.length} more</p>
           ) : null}
           <div className="mt-5 flex flex-wrap gap-2">
-            <Link href={recordHref} className="btn btn-primary btn-sm">I&apos;ve paid — record it</Link>
+            <Link href={recordHref} className={`btn btn-sm ${allRecorded ? "btn-ghost" : "btn-primary"}`}>
+              {allRecorded ? "Record another payment" : "I've paid — record it"}
+            </Link>
             {showDetailsLink ? (
               <Link href={`/s/${setId}/finances/my-dues`} className="btn btn-ghost btn-sm">See all dues</Link>
             ) : null}
@@ -135,9 +160,11 @@ export function PayDuesCard({
               The treasurer hasn&apos;t added the account details yet. Ask in your set&apos;s chat.
             </p>
           )}
-          <p className="mt-3 text-xs leading-relaxed text-[var(--color-subtle)]">
-            After paying, record it with the bank reference. The financial secretary confirms it against the statement.
-          </p>
+          <ol className="mt-4 space-y-1.5 text-xs leading-relaxed text-[var(--color-muted)]">
+            <li><strong className="text-[var(--color-ink-2)]">1. Transfer</strong> to an account above from your bank app.</li>
+            <li><strong className="text-[var(--color-ink-2)]">2. Record it here</strong> with the bank reference. This doesn&apos;t move money; it tells the treasurer to look for it.</li>
+            <li><strong className="text-[var(--color-ink-2)]">3. The treasurer confirms</strong> it against the bank statement. Only then does your balance go down and the payment join the set ledger. If it&apos;s rejected, you&apos;re told why.</li>
+          </ol>
         </div>
       </div>
     </section>

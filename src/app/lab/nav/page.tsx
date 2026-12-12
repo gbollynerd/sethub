@@ -9,7 +9,6 @@ import { SetLogoSettings } from "@/components/admin/set-logo-settings";
 import { SchoolSuggestionReview } from "@/components/platform/school-suggestion-review";
 import { PaymentAccountsManager } from "@/components/finance/payment-accounts-manager";
 import { PayDuesCard } from "@/components/finance/pay-dues-card";
-import { DuesReminderBanner } from "@/components/dashboard/dues-reminder-banner";
 
 /**
  * Navigation lab: the real sidebar, phone tab bar and event headers with
@@ -36,17 +35,18 @@ export default function NavLab() {
           <SectionTabs setId="lab" canAdminister departmentsEnabled />
           <div className="mx-auto max-w-[76rem] space-y-8 pb-16">
             <section data-testid="dues">
-              <DuesReminderBanner setId="lab" amount="₦25,000" overdueCount={1} dueCount={2} payHref="#pay" />
               <PayDuesCard
                 setId="lab"
                 currency="NGN"
                 outstanding={25000}
+                awaitingTotal={15000}
+                allRecorded={false}
                 canManageAccounts={false}
                 recordHref="#record"
                 showDetailsLink
                 unpaid={[
-                  { id: "u1", duesId: "d1", title: "Annual dues", periodLabel: "2026", balance: 15000, dueDate: "2026-11-30", overdue: true },
-                  { id: "u2", duesId: "d2", title: "Reunion levy", periodLabel: null, balance: 10000, dueDate: "2027-01-31", overdue: false },
+                  { id: "u1", duesId: "d1", title: "Annual dues", periodLabel: "2026", balance: 15000, dueDate: "2026-11-30", overdue: true, awaiting: 15000 },
+                  { id: "u2", duesId: "d2", title: "Reunion levy", periodLabel: null, balance: 10000, dueDate: "2027-01-31", overdue: false, awaiting: 0 },
                 ]}
                 accounts={[
                   { id: "a1", name: "Main account", kind: "bank", bank_name: "GTBank", account_name: "Mayflower Class of 2008", account_number: "0123456789", currency: "NGN", is_primary: true },

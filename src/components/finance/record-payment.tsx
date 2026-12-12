@@ -65,7 +65,7 @@ export function RecordPayment({
       });
 
       if (err) {
-        setError(err.message);
+        setError(/row-level|permission/i.test(err.message) ? "You can't record payments in this set. Ask the treasurer." : "That didn't save. Please try again.");
         return;
       }
       setDone(true);
@@ -78,10 +78,12 @@ export function RecordPayment({
         <span className="mx-auto grid h-11 w-11 place-items-center rounded-full bg-[var(--color-positive)] text-white">
           <IconCheck size={20} />
         </span>
-        <p className="mt-3 font-display text-sm font-semibold">Payment submitted</p>
+        <p className="mt-3 font-display text-sm font-semibold">Recorded — awaiting confirmation</p>
         <p className="mt-1 text-sm leading-relaxed text-[var(--color-ink-2)]">
-          The financial secretary will confirm it against the bank statement. You will get a
-          notification once it clears.
+          The treasurer or financial secretary will check your transfer against the bank statement. Until they
+          confirm it, it shows as &ldquo;Awaiting confirmation&rdquo; and your balance doesn&apos;t change. Once
+          confirmed, your balance goes down and the payment is added to the set ledger. If they reject it, you&apos;ll
+          be notified with the reason.
         </p>
         <button onClick={() => setDone(false)} className="btn btn-ghost btn-sm mt-3">
           Record another
@@ -93,6 +95,11 @@ export function RecordPayment({
   return (
     <div className="space-y-3.5">
       {error ? <Alert tone="error">{error}</Alert> : null}
+
+      <Alert tone="info">
+        Pay first, then record it. Recording doesn&apos;t move money or mark the due as paid: it goes to the
+        treasurer to confirm against the bank statement.
+      </Alert>
 
       <div>
         <label className="field-label" htmlFor="pay-for">What are you paying?</label>
@@ -154,11 +161,11 @@ export function RecordPayment({
       </div>
 
       <button onClick={submit} disabled={pending} className="btn btn-primary w-full">
-        {pending ? <><Spinner /> Submitting…</> : <><IconUpload size={16} /> Record my payment</>}
+        {pending ? <><Spinner /> Sending for confirmation…</> : <><IconUpload size={16} /> Send for confirmation</>}
       </button>
 
       <p className="text-center text-xs text-[var(--color-subtle)]">
-        Recording a payment does not move money. It tells the treasurer to check for your transfer.
+        Your balance updates only after the treasurer confirms the payment.
       </p>
     </div>
   );

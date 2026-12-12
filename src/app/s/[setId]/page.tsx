@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { getMyDues } from "@/lib/my-dues";
 import { PayDuesCard } from "@/components/finance/pay-dues-card";
-import { DuesReminderBanner } from "@/components/dashboard/dues-reminder-banner";
 import { WelcomeBanner } from "@/components/dashboard/welcome-banner";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace, isAdmin } from "@/lib/workspace";
@@ -96,15 +95,6 @@ export default async function DashboardPage({
 
   return (
     <div className="mx-auto max-w-[76rem]">
-      {owes ? (
-        <DuesReminderBanner
-          setId={setId}
-          amount={money(myDues.outstanding, ws.set.currency)}
-          overdueCount={myDues.overdueCount}
-          dueCount={myDues.unpaid.length}
-          payHref="#pay"
-        />
-      ) : null}
       {!(ws.isOwner || can(ws, "settings.manage")) ? (
         <VerificationNotice setId={setId} manager={false} status={ws.set.status} />
       ) : null}
@@ -149,6 +139,8 @@ export default async function DashboardPage({
             setId={setId}
             currency={ws.set.currency}
             outstanding={myDues.outstanding}
+            awaitingTotal={myDues.awaitingTotal}
+            allRecorded={myDues.allRecorded}
             unpaid={myDues.unpaid}
             accounts={myDues.accounts}
             canManageAccounts={ws.isOwner || can(ws, "finance.statements")}

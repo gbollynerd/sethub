@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PAYMENT_STATUS } from "@/lib/payment-status";
 import { Pagination } from "@/components/pagination";
 import { readPaging } from "@/lib/paging";
 import { createClient } from "@/lib/supabase/server";
@@ -117,14 +118,8 @@ export default async function PaymentsPage({
               <Td className="whitespace-nowrap text-[var(--color-muted)]">{titleCase(r.method)}</Td>
               <Td className="whitespace-nowrap text-[var(--color-muted)]">{formatDate(r.paidAt)}</Td>
               <Td>
-                <Badge
-                  tone={
-                    r.status === "confirmed" ? "positive"
-                    : r.status === "failed" ? "critical"
-                    : r.status === "waived" ? "plum" : "caution"
-                  }
-                >
-                  {titleCase(r.status)}
+                <Badge tone={(PAYMENT_STATUS[r.status] ?? PAYMENT_STATUS.submitted).tone}>
+                  {(PAYMENT_STATUS[r.status] ?? { label: titleCase(r.status) }).label}
                 </Badge>
               </Td>
               <Td className="text-right">

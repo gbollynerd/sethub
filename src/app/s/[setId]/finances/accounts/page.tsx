@@ -27,7 +27,7 @@ export default async function PaymentAccountsPage({ params }: { params: Promise<
     .order("created_at");
 
   return (
-    <div className="mx-auto max-w-[52rem]">
+    <div className="mx-auto max-w-[76rem]">
       <PageHeader
         eyebrow={`Manage set · Finances · ${ws.set.name}`}
         title="Payment accounts"

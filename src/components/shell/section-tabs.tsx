@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { navigation } from "@/lib/nav";
+import { bestMatch, navigation } from "@/lib/nav";
 
 /**
  * On phones, sections with sub-pages (Community, Finances, Events, Resources,
@@ -24,22 +24,17 @@ export function SectionTabs({
   const pathname = usePathname();
   const stripRef = useRef<HTMLElement>(null);
 
-  const items = navigation(setId, { departments: departmentsEnabled, permissions })
-    .filter((s) => s.title !== "Administration" || canAdminister)
-    .flatMap((s) => s.items)
-    .filter((i) => i.children?.length);
-
-  const section = items.find(
-    (i) =>
-      pathname === i.href ||
-      pathname.startsWith(i.href + "/") ||
-      i.children!.some((c) => pathname === c.href || pathname.startsWith(c.href + "/")),
+  const sections = navigation(setId, { departments: departmentsEnabled, permissions }).filter(
+    (s) => s.title !== "Administration" || canAdminister,
   );
-
-  // Longest matching child is the active tab (so /finances/dues beats /finances).
-  const active = section?.children
-    ?.filter((c) => pathname === c.href || pathname.startsWith(c.href + "/"))
-    .sort((a, b) => b.href.length - a.href.length)[0]?.href;
+  // The closest menu link to this page decides the section (so /finances/dues
+  // shows Manage set's tabs, not Finances').
+  const current = bestMatch(sections, pathname, `/s/${setId}`);
+  const section = sections
+    .flatMap((s) => s.items)
+    .filter((i) => i.children?.length)
+    .find((i) => i.href === current || i.children!.some((c) => c.href === current));
+  const active = section?.children?.some((c) => c.href === current) ? current ?? undefined : undefined;
 
   useEffect(() => {
     stripRef.current?.querySelector<HTMLElement>("[data-active='true']")?.scrollIntoView({ inline: "center", block: "nearest" });

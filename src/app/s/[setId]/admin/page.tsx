@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { getWorkspace, isAdmin } from "@/lib/workspace";
+import { can, getWorkspace, isAdmin } from "@/lib/workspace";
 import { Badge, Card, PageHeader, SectionHeader, StatTile } from "@/components/ui";
 import { Icon, IconArrow } from "@/components/icons";
 import { relativeTime } from "@/lib/format";
@@ -35,6 +35,15 @@ export default async function AdminPage({ params }: { params: Promise<{ setId: s
     { href: `/s/${setId}/excos`, icon: "exco", title: "EXCO", body: "Appoint the executive, manage terms and keep the history of past administrations." },
     { href: `/s/${setId}/admin/roles`, icon: "shield", title: "Roles & permissions", body: "Choose what each officer can do." },
     { href: `/s/${setId}/admin/invites`, icon: "user-plus", title: "Invite links", body: "Shareable links, short codes and QR codes for WhatsApp, email or a printed flyer." },
+    ...(ws.isOwner || can(ws, "finance.statements")
+      ? [{ href: `/s/${setId}/finances/accounts`, icon: "wallet", title: "Payment accounts", body: "The bank details, wallets and payment links members pay into." }]
+      : []),
+    ...(ws.isOwner || can(ws, "finance.dues_manage")
+      ? [{ href: `/s/${setId}/finances/dues`, icon: "finance", title: "Dues & levies", body: "Create dues and levies, track who has paid and send reminders." }]
+      : []),
+    ...(ws.isOwner || can(ws, "finance.payments_confirm")
+      ? [{ href: `/s/${setId}/finances/payments`, icon: "chart", title: "Payments", body: "Match payments members record against the bank statement and confirm them." }]
+      : []),
     { href: `/s/${setId}/admin/integrations`, icon: "whatsapp", title: "Integrations", body: "Push announcements and events into your WhatsApp group, Telegram, SMS or a webhook." },
     { href: `/s/${setId}/admin/audit`, icon: "document", title: "Audit log", body: "Every administrative action, permanently recorded and searchable." },
     { href: `/s/${setId}/settings`, icon: "settings", title: "Set settings", body: "Name, branding, join policy, departments and ownership transfer." },

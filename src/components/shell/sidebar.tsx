@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ICONS, IconChevronDown, IconClose, IconMenu } from "@/components/icons";
 import { WorkspaceSwitcher } from "@/components/shell/workspace-switcher";
-import { navigation, type NavChild } from "@/lib/nav";
+import { bestMatch, navigation, type NavChild } from "@/lib/nav";
 import { ShareInviteButton, type ShareInviteData } from "@/components/invite/share-invite";
 import type { Community, SetDepartment } from "@/lib/types";
 import { Logo, LogoMark } from "@/components/brand";
@@ -86,6 +86,12 @@ function SidebarBody({
 }: Props & { onNavigate?: () => void; collapsed?: boolean }) {
   const pathname = usePathname();
   const sections = navigation(setId, { departments: departmentsEnabled, permissions });
+  // One link is "current": the closest match among the menus this viewer sees.
+  const current = bestMatch(
+    sections.filter((s) => s.title !== "Administration" || canAdminister),
+    pathname,
+    `/s/${setId}`,
+  );
 
   return (
     <div className="scroll-slim flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-6 pt-3">
@@ -113,9 +119,7 @@ function SidebarBody({
               <ul className="space-y-0.5">
                 {section.items.map((item) => {
                   const Icon = ICONS[item.icon];
-                  const onPath = (href: string) =>
-                    pathname === href || (href !== `/s/${setId}` && pathname.startsWith(`${href}/`));
-                  const active = onPath(item.href) || (item.children ?? []).some((c) => onPath(c.href));
+                  const active = current === item.href || (item.children ?? []).some((c) => c.href === current);
                   const badge =
                     item.badge === "unread" ? counts.unread
                     : item.badge === "dues" ? counts.dues
@@ -131,7 +135,7 @@ function SidebarBody({
                         icon={<Icon size={19} />}
                         badge={badge}
                         childrenLinks={item.children}
-                        pathname={pathname}
+                        current={current}
                         onNavigate={onNavigate}
                         collapsed={collapsed}
                       />
@@ -185,7 +189,7 @@ function NavRow({
   active,
   badge,
   childrenLinks,
-  pathname,
+  current,
   onNavigate,
   collapsed = false,
 }: {
@@ -195,7 +199,7 @@ function NavRow({
   active: boolean;
   badge: number;
   childrenLinks?: NavChild[];
-  pathname: string;
+  current: string | null;
   onNavigate?: () => void;
   collapsed?: boolean;
 }) {
@@ -212,7 +216,7 @@ function NavRow({
           href={href}
           onClick={onNavigate}
           data-active={active}
-          aria-current={pathname === href ? "page" : undefined}
+          aria-current={current === href ? "page" : undefined}
           aria-label={collapsed ? (badge > 0 ? `${label}, ${badge} new` : label) : undefined}
           className={`nav-item min-w-0 flex-1 ${collapsed ? "justify-center px-0" : ""}`}
           title={collapsed ? label : undefined}
@@ -250,8 +254,8 @@ function NavRow({
               <Link
                 href={c.href}
                 onClick={onNavigate}
-                data-active={pathname === c.href}
-                aria-current={pathname === c.href ? "page" : undefined}
+                data-active={current === c.href}
+                aria-current={current === c.href ? "page" : undefined}
                 className="block rounded-[var(--radius-xs)] px-2 py-1.5 text-[0.83rem] font-medium text-[var(--color-muted)] transition hover:bg-[var(--color-surface)] hover:text-[var(--color-ink)] data-[active=true]:font-semibold data-[active=true]:text-[var(--color-brand-deep)]"
               >
                 {c.label}

@@ -39,7 +39,7 @@ export default async function DuesPage({ params, searchParams }: { params: Promi
   return (
     <div className="mx-auto max-w-[76rem]">
       <PageHeader
-        eyebrow={`Whole set · ${ws.set.name}`}
+        eyebrow={`Manage set · Finances · ${ws.set.name}`}
         title="Dues & levies"
         description="Dues and levies for this set, with the collection rate for each."
         action={

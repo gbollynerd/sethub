@@ -74,8 +74,8 @@ export default async function FinancesPage({ params }: { params: Promise<{ setId
   return (
     <div className="mx-auto max-w-[76rem]">
       <PageHeader
-        eyebrow={`Whole set · ${ws.set.name}`}
-        title="Finances"
+        eyebrow={`Set finances · ${ws.set.name}`}
+        title="Set overview"
         description="Confirmed payments and approved expenses for the set, visible to all members."
         action={
           <>

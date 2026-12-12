@@ -42,7 +42,17 @@ export default async function SetLayout({
   };
 
   // The owner can do everything, even if a permission wasn't listed for them.
-  const navPermissions = ws.isOwner ? [...ws.permissions, "finance.statements"] : ws.permissions;
+  const navPermissions = ws.isOwner
+    ? [
+        ...ws.permissions,
+        "finance.dues_manage",
+        "finance.payments_confirm",
+        "finance.expenses_record",
+        "finance.expenses_approve",
+        "finance.export",
+        "finance.statements",
+      ]
+    : ws.permissions;
 
   return (
     <div className="flex min-h-dvh">
@@ -87,6 +97,7 @@ export default async function SetLayout({
         setName={`${ws.set.institution.short_name ?? ws.set.institution.name} · ${ws.set.name}`}
         counts={counts}
         canAdminister={isAdmin(ws)}
+        permissions={navPermissions}
         departmentsEnabled={ws.set.departments_enabled}
         shareInvite={shareInvite}
         canInvite={canInvite}

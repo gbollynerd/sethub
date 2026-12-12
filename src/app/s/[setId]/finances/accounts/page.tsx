@@ -29,7 +29,7 @@ export default async function PaymentAccountsPage({ params }: { params: Promise<
   return (
     <div className="mx-auto max-w-[52rem]">
       <PageHeader
-        eyebrow={`Whole set · ${ws.set.name}`}
+        eyebrow={`Manage set · Finances · ${ws.set.name}`}
         title="Payment accounts"
         description="Where members send dues, levies and donations. Every member sees the active accounts on their My dues & payments page."
         action={

@@ -38,7 +38,7 @@ export default async function ReportsPage({ params }: { params: Promise<{ setId:
   return (
     <div className="mx-auto max-w-[76rem]">
       <PageHeader
-        eyebrow={`Whole set · ${ws.set.name}`}
+        eyebrow={`Manage set · Finances · ${ws.set.name}`}
         title="Reports & export"
         description="Download financial records as CSV files for meetings, audits or members."
       />

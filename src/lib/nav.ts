@@ -15,13 +15,37 @@ export interface NavChild {
   href: string;
   /** Heading shown above this link when it differs from the previous link's. */
   group?: string;
-  /** Hide the link unless the viewer has this permission. */
-  permission?: string;
+  /** Hide the link unless the viewer has this permission (or any of these). */
+  permission?: string | string[];
 }
 
 /** Sub-links the viewer may see (permission-gated ones dropped). */
 export function visibleChildren(children: NavChild[] | undefined, permissions: string[] = []) {
-  return (children ?? []).filter((c) => !c.permission || permissions.includes(c.permission));
+  return (children ?? []).filter((c) => {
+    if (!c.permission) return true;
+    const need = Array.isArray(c.permission) ? c.permission : [c.permission];
+    return need.some((p) => permissions.includes(p));
+  });
+}
+
+/**
+ * The menu link that best matches the current page: an exact match, else the
+ * longest link the path sits under. /finances/dues/123 picks "Dues & levies"
+ * (under Manage set), not "Finances". The set home only matches exactly.
+ */
+export function bestMatch(sections: NavSection[], pathname: string, setHome: string): string | null {
+  let best: string | null = null;
+  const consider = (href: string) => {
+    const hit = pathname === href || (href !== setHome && pathname.startsWith(href + "/"));
+    if (hit && (!best || href.length > best.length)) best = href;
+  };
+  for (const s of sections) {
+    for (const item of s.items) {
+      consider(item.href);
+      for (const c of item.children ?? []) consider(c.href);
+    }
+  }
+  return best;
 }
 
 export interface NavSection {
@@ -89,13 +113,8 @@ export function navigation(
           icon: "finance",
           badge: "dues",
           children: [
-            { label: "My dues & payments", href: `${base}/finances/my-dues`, group: "Just for you" },
-            { label: "Overview", href: `${base}/finances`, group: "Whole set" },
-            { label: "Dues & levies", href: `${base}/finances/dues`, group: "Whole set" },
-            { label: "All payments", href: `${base}/finances/payments`, group: "Whole set" },
-            { label: "Expenses", href: `${base}/finances/expenses`, group: "Whole set" },
-            { label: "Reports & export", href: `${base}/finances/reports`, group: "Whole set" },
-            { label: "Payment accounts", href: `${base}/finances/accounts`, group: "Whole set", permission: "finance.statements" },
+            { label: "My dues & payments", href: `${base}/finances/my-dues` },
+            { label: "Set overview", href: `${base}/finances` },
           ],
         },
         {
@@ -119,15 +138,21 @@ export function navigation(
           icon: "shield",
           badge: "pending",
           children: [
-            { label: "Members", href: `${base}/admin/members` },
-            { label: "Houses & hostels", href: `${base}/admin/school` },
-            { label: "EXCO", href: `${base}/excos` },
-            { label: "Roles & permissions", href: `${base}/admin/roles` },
-            { label: "Invites", href: `${base}/admin/invites` },
-            { label: "Moderation", href: `${base}/admin/moderation` },
-            { label: "Automations", href: `${base}/admin/automations` },
-            { label: "Integrations", href: `${base}/admin/integrations` },
-            { label: "Audit log", href: `${base}/admin/audit` },
+            { label: "Members", href: `${base}/admin/members`, group: "Members & roles" },
+            { label: "Houses & hostels", href: `${base}/admin/school`, group: "Members & roles" },
+            { label: "EXCO", href: `${base}/excos`, group: "Members & roles" },
+            { label: "Roles & permissions", href: `${base}/admin/roles`, group: "Members & roles" },
+            { label: "Invites", href: `${base}/admin/invites`, group: "Members & roles" },
+            // Finance setup and admin: each link only for roles that can use it.
+            { label: "Dues & levies", href: `${base}/finances/dues`, group: "Finances", permission: "finance.dues_manage" },
+            { label: "Payments", href: `${base}/finances/payments`, group: "Finances", permission: "finance.payments_confirm" },
+            { label: "Expenses", href: `${base}/finances/expenses`, group: "Finances", permission: ["finance.expenses_record", "finance.expenses_approve"] },
+            { label: "Reports & export", href: `${base}/finances/reports`, group: "Finances", permission: ["finance.export", "finance.statements"] },
+            { label: "Payment accounts", href: `${base}/finances/accounts`, group: "Finances", permission: "finance.statements" },
+            { label: "Moderation", href: `${base}/admin/moderation`, group: "Safety & tools" },
+            { label: "Automations", href: `${base}/admin/automations`, group: "Safety & tools" },
+            { label: "Integrations", href: `${base}/admin/integrations`, group: "Safety & tools" },
+            { label: "Audit log", href: `${base}/admin/audit`, group: "Safety & tools" },
           ],
         },
       ],

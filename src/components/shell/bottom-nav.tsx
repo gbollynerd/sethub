@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { ICONS, IconClose, IconMore, IconSchool, IconChevron, IconUserPlus } from "@/components/icons";
 import { ShareInviteButton, type ShareInviteData } from "@/components/invite/share-invite";
 import type { IconName } from "@/components/icons";
-import { navigation } from "@/lib/nav";
+import { bestMatch, navigation } from "@/lib/nav";
 import { Portal } from "@/components/portal";
 
 interface Counts {
@@ -36,6 +36,7 @@ export function BottomNav({
   counts,
   canAdminister,
   departmentsEnabled = true,
+  permissions = [],
   shareInvite = null,
   canInvite = false,
 }: {
@@ -46,6 +47,8 @@ export function BottomNav({
   counts: Counts;
   canAdminister: boolean;
   departmentsEnabled?: boolean;
+  /** For permission-gated menu links. */
+  permissions?: string[];
 }) {
   const pathname = usePathname();
   const [moreOpen, setMoreOpen] = useState(false);
@@ -75,10 +78,11 @@ export function BottomNav({
   const moreBadge = counts.dues + (canAdminister ? counts.pending : 0);
 
   // Everything not already on the tab bar, flattened into tiles.
-  const tiles = navigation(setId, { departments: departmentsEnabled })
-    .filter((s) => s.title !== "Administration" || canAdminister)
-    .flatMap((s) => s.items)
-    .filter((i) => !tabs.some((t) => t.href === i.href));
+  const navSections = navigation(setId, { departments: departmentsEnabled, permissions }).filter(
+    (s) => s.title !== "Administration" || canAdminister,
+  );
+  const current = bestMatch(navSections, pathname, base);
+  const tiles = navSections.flatMap((s) => s.items).filter((i) => !tabs.some((t) => t.href === i.href));
 
   return (
     <>
@@ -151,9 +155,7 @@ export function BottomNav({
             <ul className="grid grid-cols-3 gap-2.5">
               {tiles.map((item) => {
                 const I = ICONS[item.icon];
-                const active = [item.href, ...(item.children ?? []).map((c) => c.href)].some(
-                  (h) => pathname === h || pathname.startsWith(h + "/"),
-                );
+                const active = current === item.href || (item.children ?? []).some((c) => c.href === current);
                 const badge =
                   item.badge === "dues" ? counts.dues : item.badge === "pending" ? counts.pending : 0;
                 return (

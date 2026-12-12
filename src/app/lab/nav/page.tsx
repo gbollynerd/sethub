@@ -28,7 +28,7 @@ export default function NavLab() {
   const counts = { unread: 3, dues: 1, pending: 2 };
   return (
     <div className="flex min-h-dvh">
-      <Sidebar setId="lab" communities={[]} departments={[]} counts={counts} canAdminister permissions={["finance.statements"]} departmentsEnabled shareInvite={null} canInvite setLabel="Mayflower 2008" />
+      <Sidebar setId="lab" communities={[]} departments={[]} counts={counts} canAdminister permissions={["finance.statements", "finance.dues_manage", "finance.payments_confirm", "finance.expenses_record", "finance.export"]} departmentsEnabled shareInvite={null} canInvite setLabel="Mayflower 2008" />
       <div className="flex min-w-0 flex-1 flex-col">
         <main id="main" className="app-main min-w-0 flex-1 px-4 pt-5 sm:px-7 sm:pt-8 lg:pb-8">
           <SectionTabs setId="lab" canAdminister departmentsEnabled />

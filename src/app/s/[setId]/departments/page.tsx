@@ -107,7 +107,7 @@ export default async function DepartmentsPage({
           {canCreate || ws.isOwner ? (
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] bg-[var(--color-brand-soft)] px-4 py-3">
               <p className="text-sm text-[var(--color-brand-dark)]">
-                Add departments from {ws.set.institution.name}&apos;s list, or remove ones your class didn&apos;t have.
+                Add departments from the school&apos;s list, or remove ones your class didn&apos;t have.
               </p>
               <Link href={`/s/${setId}/departments/manage`} className="btn btn-primary btn-sm">Manage departments</Link>
             </div>

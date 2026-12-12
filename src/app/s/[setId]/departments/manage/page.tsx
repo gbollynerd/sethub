@@ -143,13 +143,16 @@ export default async function ManageDepartmentsPage({
       />
 
       <div className="space-y-6">
+        <p className="text-sm text-[var(--color-muted)] sm:hidden">
+          Removing a department hides it from lists and sign-up. Its channels and records are kept, and you can bring it back.
+        </p>
         {sp.done ? <Alert tone="success">{sp.done}</Alert> : null}
         {sp.error ? <Alert tone="error">{sp.error}</Alert> : null}
 
         <Card>
           <SectionHeader
-            title={`Add from ${schoolName}'s list`}
-            hint={missing.length ? `${plural(missing.length, "department")} not in your set yet` : undefined}
+            title="Add from the school's list"
+            hint={missing.length ? `${schoolName} · ${plural(missing.length, "department")} not in your set yet` : schoolName}
           />
           {!missing.length ? (
             <p className="text-sm text-[var(--color-muted)]">

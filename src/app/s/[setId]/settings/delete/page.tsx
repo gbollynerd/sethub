@@ -55,6 +55,10 @@ export default async function DeleteSetPage({
       />
 
       <div className="max-w-2xl space-y-4">
+        <p className="rounded-[var(--radius-md)] bg-[var(--color-critical-soft)] px-4 py-3 text-sm text-[var(--color-critical-ink)] sm:hidden">
+          Deleting removes the set for everyone: channels, posts, photos, events, elections, dues and payment records.
+          Members keep their SetHub accounts.
+        </p>
         {sp.error ? <Alert tone="error">{sp.error}</Alert> : null}
         {sp.sent ? <Alert tone="success">Request sent. SetHub will review it and let you know.</Alert> : null}
 

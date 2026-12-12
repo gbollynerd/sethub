@@ -244,6 +244,7 @@ function OmniSearch({ setId }: { setId: string }) {
 }
 
 function NotificationBell({ setId }: { setId: string }) {
+  const [panelTop, setPanelTop] = useState(64);
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<Notification[]>([]);
   const ref = useRef<HTMLDivElement>(null);
@@ -317,7 +318,12 @@ function NotificationBell({ setId }: { setId: string }) {
     <div ref={ref} className="relative">
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          // On phones the panel spans the screen just below the bell.
+          const r = ref.current?.getBoundingClientRect();
+          if (r) setPanelTop(Math.round(r.bottom + 8));
+          setOpen((v) => !v);
+        }}
         className="btn btn-ghost btn-icon relative"
         aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`}
       >
@@ -330,7 +336,10 @@ function NotificationBell({ setId }: { setId: string }) {
       </button>
 
       {open ? (
-        <div className="animate-pop absolute right-0 top-[calc(100%+0.55rem)] z-50 w-[22rem] max-w-[calc(100vw-2rem)] overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-surface)] shadow-[var(--shadow-lift)]">
+        <div
+          style={{ ["--panel-top" as string]: `${panelTop}px` }}
+          className="animate-pop fixed inset-x-3 top-[var(--panel-top)] z-50 overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-surface)] shadow-[var(--shadow-lift)] sm:absolute sm:inset-x-auto sm:right-0 sm:top-[calc(100%+0.55rem)] sm:w-[22rem] sm:max-w-[calc(100vw-2rem)]"
+        >
           <div className="flex items-center justify-between border-b border-[var(--color-line)] px-4 py-3">
             <p className="font-display text-sm font-semibold">Notifications</p>
             {unread > 0 ? (

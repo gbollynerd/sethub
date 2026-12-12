@@ -46,8 +46,10 @@ export function Sidebar(props: Props) {
       {/* Desktop rail */}
       <aside
         data-collapsed={collapsed}
-        className="sticky top-0 hidden h-dvh w-[17.5rem] shrink-0 flex-col border-r border-[var(--color-line)] bg-[var(--color-canvas-2)] transition-[width] duration-300 ease-out data-[collapsed=true]:w-[5.4rem] lg:flex"
+        className="hidden w-[17.5rem] shrink-0 self-stretch border-r border-[var(--color-line)] bg-[var(--color-canvas-2)] transition-[width] duration-300 ease-out data-[collapsed=true]:w-[5.4rem] lg:block"
       >
+        {/* The tinted column runs the full page height; the menu itself stays put while the page scrolls. */}
+        <div className="sticky top-0 flex h-dvh max-h-[100lvh] flex-col">
         <div
           className="flex items-center justify-between gap-2 px-4 pb-1 pt-5 data-[collapsed=true]:justify-center"
           data-collapsed={collapsed}
@@ -64,6 +66,7 @@ export function Sidebar(props: Props) {
           </button>
         </div>
         <SidebarBody {...props} collapsed={collapsed} />
+        </div>
       </aside>
     </>
   );

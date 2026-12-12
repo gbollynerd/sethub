@@ -24,7 +24,7 @@ export default async function SetLayout({
   const [{ data: shareRaw }, user, { data: seenRow }, { count: pending }] = await Promise.all([
     supabase.rpc("member_share_invite", { p_set: setId }),
     getUser(),
-    supabase.from("set_memberships").select("invite_prompt_seen_key").eq("id", ws.membershipId).maybeSingle(),
+    supabase.rpc("my_invite_prompt_seen", { p_set: setId }),
     supabase.from("set_memberships").select("id", { count: "exact", head: true }).eq("set_id", setId).eq("status", "pending"),
   ]);
   const shareInvite = (shareRaw ?? null) as ShareInviteData | null;
@@ -100,7 +100,7 @@ export default async function SetLayout({
       />
       <PwaManager />
       {shareInvite ? (
-        <InvitePrompt setId={setId} invite={shareInvite} setLabel={setLabel} signInKey={user?.last_sign_in_at ?? ""} seenKey={(seenRow?.invite_prompt_seen_key as string | null) ?? null} />
+        <InvitePrompt setId={setId} invite={shareInvite} setLabel={setLabel} signInKey={user?.last_sign_in_at ?? ""} seenKey={(seenRow as string | null) ?? null} />
       ) : null}
     </div>
   );

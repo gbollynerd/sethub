@@ -1,5 +1,6 @@
 "use client";
 
+import { useDialog } from "@/lib/use-dialog";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
@@ -211,6 +212,7 @@ export function ChannelView({
   const closePanel = useCallback(() => setPanel("none"), []);
   // On phones and tablets the panel opens as a sheet over the chat.
   const [isNarrow, setIsNarrow] = useState(false);
+  const panelRef = useDialog<HTMLElement>(panel !== "none" && isNarrow, closePanel);
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 1023px)");
     const on = () => setIsNarrow(mq.matches);
@@ -565,11 +567,21 @@ export function ChannelView({
                   return (
                     <div
                       key={m.id}
+                      tabIndex={0}
                       onClick={(e) => {
                         if ((e.target as HTMLElement).closest("a,button,img,input,textarea")) return;
                         setActiveMsg((cur) => (cur === m.id ? null : m.id));
                       }}
-                      className={`group relative -mx-2 flex gap-3 rounded-[var(--radius-sm)] px-2 py-1 transition hover:bg-[var(--color-surface-2)] ${
+                      onKeyDown={(e) => {
+                        // Keyboard users open the message's actions with Enter, close with Escape.
+                        if (e.target !== e.currentTarget) {
+                          if (e.key === "Escape") { setActiveMsg(null); e.currentTarget.focus(); }
+                          return;
+                        }
+                        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setActiveMsg((cur) => (cur === m.id ? null : m.id)); }
+                        if (e.key === "Escape") setActiveMsg(null);
+                      }}
+                      className={`group relative -mx-2 flex gap-3 rounded-[var(--radius-sm)] px-2 py-1 outline-none transition hover:bg-[var(--color-surface-2)] focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] ${
                         showHeader ? "mt-3" : ""
                       }`}
                     >
@@ -611,7 +623,7 @@ export function ChannelView({
                       </div>
 
                       {/* Hover actions */}
-                      <div className={`absolute -top-3 right-2 ${activeMsg === m.id ? "flex" : "hidden"} items-center gap-0.5 rounded-[var(--radius-pill)] border border-[var(--color-line)] bg-[var(--color-surface)] px-1 py-0.5 shadow-[var(--shadow-card)] group-hover:flex`}>
+                      <div className={`absolute -top-3 right-2 ${activeMsg === m.id ? "flex" : "hidden"} group-focus-within:flex items-center gap-0.5 rounded-[var(--radius-pill)] border border-[var(--color-line)] bg-[var(--color-surface)] px-1 py-0.5 shadow-[var(--shadow-card)] group-hover:flex`}>
                         {QUICK_REACTIONS.slice(0, 3).map((e) => (
                           <button
                             key={e}
@@ -854,8 +866,9 @@ export function ChannelView({
       {panel !== "none" && isNarrow ? (
         <Portal>
           <div className="fixed inset-0 z-[70] flex justify-end">
-            <button type="button" aria-label="Close panel" onClick={closePanel} className="absolute inset-0 bg-black/40" />
+            <button type="button" tabIndex={-1} aria-label="Close panel" onClick={closePanel} className="absolute inset-0 bg-black/40" />
             <aside
+              ref={panelRef}
               role="dialog"
               aria-modal="true"
               aria-label={panel === "members" ? "Members" : panel === "files" ? "Files" : "Pinned"}

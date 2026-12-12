@@ -1,5 +1,6 @@
 "use client";
 
+import { useDialog } from "@/lib/use-dialog";
 import { useEffect, useState } from "react";
 import { IconCheck, IconClose, IconCopy, IconUserPlus, IconWhatsapp } from "@/components/icons";
 import { Portal, useModal } from "@/components/portal";
@@ -33,6 +34,7 @@ export function ShareInviteSheet({
   intro?: string;
 }) {
   const url = useInviteUrl(invite.token);
+  const dialogRef = useDialog(true, onClose);
   const [copied, setCopied] = useState(false);
   useModal(true, onClose);
   const message = `Join our ${setLabel} community on SetHub — class directory, events, dues and birthdays in one place.\n\n${url}${invite.code ? `\n\nOr enter the code ${invite.code} after signing up.` : ""}`;
@@ -57,8 +59,8 @@ export function ShareInviteSheet({
 
   return (
     <Portal>
-<div className="text-[var(--color-ink)] fixed inset-0 z-[85] flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={headline}>
-      <button aria-label="Close" onClick={onClose} className="absolute inset-0 bg-[var(--color-ink)]/45 backdrop-blur-sm" />
+<div ref={dialogRef} className="text-[var(--color-ink)] fixed inset-0 z-[85] flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={headline}>
+      <button tabIndex={-1} aria-label="Close" onClick={onClose} className="absolute inset-0 bg-[var(--color-ink)]/45 backdrop-blur-sm" />
       <div
         className="sheet-up relative w-full max-w-md rounded-t-[1.6rem] bg-[var(--color-canvas)] p-5 shadow-2xl sm:rounded-[var(--radius-xl)] sm:p-6"
         style={{ paddingBottom: "calc(1.25rem + env(safe-area-inset-bottom))" }}

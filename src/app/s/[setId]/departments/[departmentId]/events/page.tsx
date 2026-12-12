@@ -23,14 +23,14 @@ export default async function DepartmentEventsPage({
   const [{ data: upcoming }, { data: past }] = await Promise.all([
     supabase
       .from("events")
-      .select("id, title, description, starts_at, ends_at, location_name, is_virtual, category, going_count")
+      .select("id, title, description, starts_at, ends_at, location_name, is_virtual, category, going_count, cover_style, cover_url")
       .eq("department_id", departmentId)
       .gte("starts_at", now)
       .order("starts_at")
       .limit(30),
     supabase
       .from("events")
-      .select("id, title, description, starts_at, ends_at, location_name, is_virtual, category, going_count")
+      .select("id, title, description, starts_at, ends_at, location_name, is_virtual, category, going_count, cover_style, cover_url")
       .eq("department_id", departmentId)
       .lt("starts_at", now)
       .order("starts_at", { ascending: false })

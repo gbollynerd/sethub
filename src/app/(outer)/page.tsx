@@ -3,7 +3,7 @@ import { LogoMark } from "@/components/brand";
 import { Reveal } from "@/components/reveal";
 import { Photo } from "@/components/site/photo";
 import {
-  IconArrow, IconCalendar, IconChat, IconCheck, IconDepartment, IconFinance, IconHeart,
+  IconArrow, IconCalendar, IconChat, IconCheck, IconDepartment, IconFinance, IconHeart, IconCake,
   IconPeople, IconProject, IconResources, IconShield, IconVote, IconWhatsapp, IconQuiz, IconLock,
 } from "@/components/icons";
 
@@ -134,7 +134,7 @@ export default function LandingPage() {
 
             <FloatCard className="float-slow right-2 top-[6%] w-[13rem] sm:left-[58%] sm:right-auto sm:w-[15rem]">
               <div className="flex items-center gap-2.5">
-                <span className="grid h-9 w-9 place-items-center rounded-full bg-[var(--color-caution-soft)] text-[var(--color-caution-ink)]"><IconHeart size={17} /></span>
+                <span className="grid h-9 w-9 place-items-center rounded-full bg-[var(--color-caution-soft)] text-[var(--color-caution-ink)]"><IconCake size={17} /></span>
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold">Tolu&apos;s birthday is today</p>
                   <p className="text-xs text-[var(--color-muted)]">23 classmates signed her card</p>
@@ -360,18 +360,20 @@ export default function LandingPage() {
             <p className="t-eyebrow">Getting started</p>
             <h2 className="t-h1 mt-3 max-w-xl text-balance">How to get started</h2>
           </Reveal>
-          <ol className="relative mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-            <div aria-hidden="true" className="absolute left-0 right-0 top-[2.15rem] hidden h-px bg-gradient-to-r from-transparent via-[var(--color-line-strong)] to-transparent lg:block" />
+          <div className="relative mt-12">
+          <div aria-hidden="true" className="absolute left-0 right-0 top-[2.15rem] hidden h-px bg-gradient-to-r from-transparent via-[var(--color-line-strong)] to-transparent lg:block" />
+          <ol className="relative grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             {FLOW.map((s, i) => (
-              <Reveal key={s.step} delay={i * 90}>
-                <li className="card relative h-full p-6">
+              <Reveal key={s.step} delay={i * 90} as="li">
+                <div className="card relative h-full p-6">
                   <span className="grid h-9 w-9 place-items-center rounded-full bg-[var(--color-brand-strong)] font-display text-sm font-semibold text-white shadow-sm">{s.step}</span>
                   <h3 className="t-h3 mt-4">{s.title}</h3>
                   <p className="mt-2 text-[0.92rem] leading-relaxed text-[var(--color-muted)]">{s.body}</p>
-                </li>
+                </div>
               </Reveal>
             ))}
           </ol>
+          </div>
         </div>
       </section>
 

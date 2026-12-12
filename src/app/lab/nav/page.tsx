@@ -1,0 +1,54 @@
+import { notFound } from "next/navigation";
+import { Sidebar } from "@/components/shell/sidebar";
+import { BottomNav } from "@/components/shell/bottom-nav";
+import { SectionTabs } from "@/components/shell/section-tabs";
+import { EventList } from "@/components/lists";
+import { EventCoverPicker } from "@/components/events/event-cover-picker";
+import { EmptyState, PageHeader } from "@/components/ui";
+
+/**
+ * Navigation lab: the real sidebar, phone tab bar and event headers with
+ * sample data, for checking menus, icons and focus without a signed-in set.
+ * Off unless LAYOUT_LAB=1.
+ */
+export const dynamic = "force-dynamic";
+export const metadata = { title: "Navigation lab", robots: { index: false } };
+
+const day = 86_400_000;
+// Stand-in for an uploaded photo (no network needed).
+const LAB_PHOTO =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 100'%3E%3Crect width='300' height='100' fill='%23264653'/%3E%3Ccircle cx='240' cy='30' r='18' fill='%23e9c46a'/%3E%3Cpath d='M0 80 L80 40 L150 75 L220 35 L300 70 V100 H0Z' fill='%232a9d8f'/%3E%3C/svg%3E";
+const iso = (d: number) => new Date(Date.now() + d * day).toISOString();
+
+export default function NavLab() {
+  if (process.env.LAYOUT_LAB !== "1") notFound();
+  const counts = { unread: 3, dues: 1, pending: 2 };
+  return (
+    <div className="flex min-h-dvh">
+      <Sidebar setId="lab" communities={[]} departments={[]} counts={counts} canAdminister departmentsEnabled shareInvite={null} canInvite setLabel="Mayflower 2008" />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <main id="main" className="app-main min-w-0 flex-1 px-4 pt-5 sm:px-7 sm:pt-8 lg:pb-8">
+          <SectionTabs setId="lab" canAdminister departmentsEnabled />
+          <div className="mx-auto max-w-[76rem] space-y-8 pb-16">
+            <PageHeader eyebrow="Mayflower School, Ikenne · Class of 2008" title="Events" description="Reunions, AGMs and meetups." />
+            <section data-testid="events">
+              <EventList
+                setId="lab"
+                items={[
+                  { id: "e1", title: "Class of 2008 reunion dinner", starts_at: iso(9), location_name: "Sheraton, Ikeja", is_virtual: false, category: "reunion", going_count: 23, cover_style: "sunset" },
+                  { id: "e2", title: "AGM and EXCO handover", starts_at: iso(30), location_name: null, is_virtual: true, category: "agm", going_count: 41, cover_style: "photo", cover_url: LAB_PHOTO },
+                  { id: "e3", title: "Monthly check-in call", starts_at: iso(40), location_name: null, is_virtual: true, category: "meeting", going_count: 5 },
+                ]}
+              />
+            </section>
+            <section className="card p-5" data-testid="cover-picker">
+              <EventCoverPicker setId="lab" eventId="lab" initialStyle="ocean" initialUrl={null} />
+            </section>
+            <EmptyState icon="cake" title="No birthdays this week" description="Members choose whether their birthday is shown." />
+          </div>
+        </main>
+      </div>
+      <BottomNav setId="lab" setName="Mayflower 2008" counts={counts} canAdminister departmentsEnabled shareInvite={null} canInvite />
+    </div>
+  );
+}

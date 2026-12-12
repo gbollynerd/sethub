@@ -12,18 +12,18 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
   return (
     <div className="grid min-h-dvh lg:grid-cols-[1fr_1.05fr]">
       <div className="flex flex-col px-5 py-8 sm:px-10 lg:px-14">
-        <Logo href="/" />
-        <div className="flex flex-1 items-center justify-center py-10">
+        <header><Logo href="/" /></header>
+        <main id="main" className="flex flex-1 items-center justify-center py-10">
           <div className="w-full max-w-md">{children}</div>
-        </div>
-        <p className="text-center text-xs text-[var(--color-subtle)] lg:text-left">
+        </main>
+        <footer className="text-center text-xs text-[var(--color-subtle)] lg:text-left">
           © {new Date().getFullYear()} SetHub ·{" "}
           <Link href="/" className="hover:text-[var(--color-ink)]">Back to home</Link> ·{" "}
           <Link href="/privacy" className="hover:text-[var(--color-ink)]">Privacy</Link> ·{" "}
           <Link href="/terms" className="hover:text-[var(--color-ink)]">Terms</Link> ·{" "}
           <Link href="/cookies" className="hover:text-[var(--color-ink)]">Cookies</Link> ·{" "}
           <CookieSettingsLink className="hover:text-[var(--color-ink)]" />
-        </p>
+        </footer>
       </div>
 
       <aside className="relative hidden overflow-hidden bg-[var(--color-brand-deep)] lg:block">

@@ -1,4 +1,5 @@
 import { safeHttpUrl } from "@/lib/validate";
+import { ensureSaved } from "@/lib/form-errors";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getUser } from "@/lib/workspace";
@@ -53,9 +54,9 @@ export default async function BusinessPage() {
       .from("businesses").select("id").eq("owner_id", me.id).maybeSingle();
 
     if (existing) {
-      await supabase.from("businesses").update(payload).eq("id", existing.id);
+      ensureSaved(await supabase.from("businesses").update(payload).eq("id", existing.id).select("id"), "/account/business", { expectRows: true });
     } else {
-      await supabase.from("businesses").insert(payload);
+      ensureSaved(await supabase.from("businesses").insert(payload), "/account/business");
     }
 
     redirect("/account/business?saved=1");

@@ -78,13 +78,13 @@ export function MemberColumnPicker({
             </label>
           ))}
           <div className="mt-1 border-t border-[var(--color-line)] px-2 pt-2">
-            <button type="button" className="text-xs font-medium text-[var(--color-brand)]" onClick={() => save([])}>
+            <button type="button" className="text-xs font-medium text-[var(--color-brand-deep)]" onClick={() => save([])}>
               Hide all
             </button>
             <span className="mx-2 text-xs text-[var(--color-subtle)]">·</span>
             <button
               type="button"
-              className="text-xs font-medium text-[var(--color-brand)]"
+              className="text-xs font-medium text-[var(--color-brand-deep)]"
               onClick={() => save(options.map((o) => o.key))}
             >
               Show all

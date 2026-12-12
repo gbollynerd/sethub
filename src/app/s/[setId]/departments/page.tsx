@@ -1,4 +1,5 @@
 import { plural } from "@/lib/format";
+import { ensureSaved } from "@/lib/form-errors";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -50,13 +51,13 @@ export default async function DepartmentsPage({
     const name = String(formData.get("name") ?? "").trim();
     if (!name) return;
 
-    await supabase.from("set_departments").insert({
+    ensureSaved(await supabase.from("set_departments").insert({
       set_id: setId,
       name,
       slug: slugify(name),
       description: String(formData.get("description") ?? "").trim() || null,
       created_by: workspace.userId,
-    });
+    }), `/s/${setId}/departments`);
 
     redirect(`/s/${setId}/departments`);
   }

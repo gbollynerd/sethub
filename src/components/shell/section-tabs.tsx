@@ -12,7 +12,7 @@ import { navigation } from "@/lib/nav";
  */
 export function SectionTabs({ setId, canAdminister, departmentsEnabled = true }: { setId: string; canAdminister: boolean; departmentsEnabled?: boolean }) {
   const pathname = usePathname();
-  const stripRef = useRef<HTMLDivElement>(null);
+  const stripRef = useRef<HTMLElement>(null);
 
   const items = navigation(setId, { departments: departmentsEnabled })
     .filter((s) => s.title !== "Administration" || canAdminister)
@@ -44,11 +44,10 @@ export function SectionTabs({ setId, canAdminister, departmentsEnabled = true }:
   const activeHref = active ?? (pathname === section.href ? section.href : undefined);
 
   return (
-    <div
+    <nav
       ref={stripRef}
       className="no-scrollbar -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:hidden"
-      role="tablist"
-      aria-label={section.label}
+      aria-label={`${section.label} sections`}
     >
       {tabs.map((t) => {
         const on = t.href === activeHref;
@@ -56,8 +55,7 @@ export function SectionTabs({ setId, canAdminister, departmentsEnabled = true }:
           <Link
             key={t.href}
             href={t.href}
-            role="tab"
-            aria-selected={on}
+            aria-current={on ? "page" : undefined}
             data-active={on}
             className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-2 text-[0.82rem] font-semibold transition ${
               on
@@ -69,6 +67,6 @@ export function SectionTabs({ setId, canAdminister, departmentsEnabled = true }:
           </Link>
         );
       })}
-    </div>
+    </nav>
   );
 }

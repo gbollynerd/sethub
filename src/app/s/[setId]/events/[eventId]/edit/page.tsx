@@ -1,4 +1,9 @@
 import { safeHttpUrl } from "@/lib/validate";
+import { eventCoverFromForm } from "@/lib/event-cover";
+import { EventCoverPicker } from "@/components/events/event-cover-picker";
+import { FormErrorBanner } from "@/components/form-error-banner";
+import { Suspense } from "react";
+import { ensureSaved } from "@/lib/form-errors";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { isoToWallTime, wallTimeToIso } from "@/lib/datetime";
@@ -45,7 +50,7 @@ export default async function EditEventPage({
   const { data: event } = await supabase
     .from("events")
     .select(
-      "id, title, description, category, starts_at, ends_at, location_name, address, city, is_virtual, meeting_url, capacity, ticket_amount, requires_rsvp, department_id",
+      "id, title, description, category, cover_style, cover_url, starts_at, ends_at, location_name, address, city, is_virtual, meeting_url, capacity, ticket_amount, requires_rsvp, department_id",
     )
     .eq("id", eventId)
     .eq("set_id", setId)
@@ -76,7 +81,7 @@ export default async function EditEventPage({
 
     const isVirtual = Boolean(formData.get("is_virtual"));
 
-    await supabase
+    ensureSaved(await supabase
       .from("events")
       .update({
         department_id: String(formData.get("department_id") ?? "") || null,
@@ -94,9 +99,10 @@ export default async function EditEventPage({
         capacity: Number(formData.get("capacity")) || null,
         ticket_amount: Number(formData.get("ticket_amount")) || 0,
         requires_rsvp: Boolean(formData.get("requires_rsvp")),
+        ...eventCoverFromForm(formData),
       })
       .eq("id", eventId)
-      .eq("set_id", setId);
+      .eq("set_id", setId).select("id"), `/s/${setId}/events/${eventId}/edit`, { expectRows: true });
 
     redirect(`/s/${setId}/events/${eventId}`);
   }
@@ -107,8 +113,15 @@ export default async function EditEventPage({
       <h1 className="t-h1">Edit event</h1>
       <p className="t-lead mb-7 mt-2">Changes apply immediately and show up on the calendar right away.</p>
 
+      <Suspense fallback={null}><div className="mt-6"><FormErrorBanner /></div></Suspense>
       <Card>
         <form action={updateEvent} className="space-y-4">
+          <EventCoverPicker
+            setId={setId}
+            eventId={eventId}
+            initialStyle={(event.cover_style as string | null) ?? null}
+            initialUrl={(event.cover_url as string | null) ?? null}
+          />
           <Field label="Event title" name="title" required defaultValue={event.title} placeholder="AGM 2026" />
           <TextArea
             label="Description" name="description" rows={4}

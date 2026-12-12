@@ -3,7 +3,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
 import { Avatar, Badge, EmptyState, PageHeader, AffiliationChip } from "@/components/ui";
-import { IconBriefcase, IconTrophy } from "@/components/icons";
+import { IconBriefcase, IconExco } from "@/components/icons";
 import { LiveSearch, LiveSelect } from "@/components/filters";
 import { first } from "@/lib/rows";
 import { Pagination } from "@/components/pagination";
@@ -176,8 +176,8 @@ export default async function PeoplePage({
             <Link href={`/s/${setId}/people/businesses`} className="btn btn-ghost btn-sm">
               <IconBriefcase size={15} /> Businesses
             </Link>
-            <Link href={`/s/${setId}/admin/exco`} className="btn btn-ghost btn-sm">
-              <IconTrophy size={15} /> EXCO
+            <Link href={`/s/${setId}/excos`} className="btn btn-ghost btn-sm">
+              <IconExco size={15} /> EXCO
             </Link>
           </>
         }

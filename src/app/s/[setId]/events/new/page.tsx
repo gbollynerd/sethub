@@ -1,4 +1,9 @@
 import { safeHttpUrl } from "@/lib/validate";
+import { FormErrorBanner } from "@/components/form-error-banner";
+import { Suspense } from "react";
+import { failBack, friendlyDbError } from "@/lib/form-errors";
+import { eventCoverFromForm } from "@/lib/event-cover";
+import { EventCoverPicker } from "@/components/events/event-cover-picker";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { isoToWallTime, wallTimeToIso } from "@/lib/datetime";
@@ -67,12 +72,13 @@ export default async function NewEventPage({
         capacity: Number(formData.get("capacity")) || null,
         ticket_amount: Number(formData.get("ticket_amount")) || 0,
         requires_rsvp: Boolean(formData.get("requires_rsvp")),
+        ...eventCoverFromForm(formData),
         created_by: workspace.userId,
       })
       .select("id")
       .single();
 
-    if (error || !data) redirect(`/s/${setId}/events`);
+    if (error || !data) failBack(`/s/${setId}/events/new`, error ? friendlyDbError(error) : "That didn't save. Please try again.");
     redirect(`/s/${setId}/events/${data.id}`);
   }
 
@@ -85,8 +91,10 @@ export default async function NewEventPage({
         WhatsApp group or mailing list.
       </p>
 
+      <Suspense fallback={null}><div className="mt-6"><FormErrorBanner /></div></Suspense>
       <Card>
         <form action={createEvent} className="space-y-4">
+          <EventCoverPicker setId={setId} initialStyle={null} initialUrl={null} />
           <Field label="Event title" name="title" required placeholder="AGM 2026" />
           <TextArea label="Description" name="description" rows={4} placeholder="Agenda, dress code, what to bring…" />
 

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ensureSaved } from "@/lib/form-errors";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
@@ -38,7 +39,7 @@ export default async function SetSettingsPage({ params }: { params: Promise<{ se
     const workspace = await getWorkspace(setId);
     if (!can(workspace, "settings.manage")) return;
 
-    await supabase
+    ensureSaved(await supabase
       .from("sets")
       .update({
         name: String(formData.get("name") ?? "").trim(),
@@ -50,7 +51,7 @@ export default async function SetSettingsPage({ params }: { params: Promise<{ se
         departments_enabled: Boolean(formData.get("departments_enabled")),
         department_required: Boolean(formData.get("department_required")),
       })
-      .eq("id", setId);
+      .eq("id", setId).select("id"), `/s/${setId}/settings/set`, { expectRows: true });
 
     await supabase.rpc("log_audit", {
       p_set: setId,

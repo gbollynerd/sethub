@@ -3,6 +3,11 @@ import { Badge, EmptyState, PersonLink, Progress } from "@/components/ui";
 import { IconGlobe, IconMegaphone } from "@/components/icons";
 import { formatDate, formatTime, money, relativeTime } from "@/lib/format";
 import { dateParts } from "@/lib/format";
+import { coverBackground } from "@/lib/profile-page";
+
+/** An event with its own header shows it behind the date tile. */
+const hasCover = (e: { cover_style?: string | null; cover_url?: string | null }) =>
+  Boolean(e.cover_style ? e.cover_style !== "brand" && (e.cover_style !== "photo" || e.cover_url) : e.cover_url);
 import { SendDuesRemindersButton } from "@/components/finance/send-dues-reminders-button";
 import { AnnouncementActions } from "@/components/community/announcement-actions";
 
@@ -117,6 +122,8 @@ export interface EventItem {
   category: string;
   going_count: number;
   department?: { name: string } | null;
+  cover_style?: string | null;
+  cover_url?: string | null;
 }
 
 export function EventList({ setId, items }: { setId: string; items: EventItem[] }) {
@@ -135,8 +142,12 @@ export function EventList({ setId, items }: { setId: string; items: EventItem[] 
       {items.map((e) => (
         <li key={e.id}>
           <Link href={`/s/${setId}/events/${e.id}`} className="card card-hover flex flex-wrap items-center gap-4 p-4 sm:p-5">
-            <div className="grid h-16 w-16 shrink-0 place-items-center rounded-[var(--radius-md)] bg-[var(--color-brand-soft)] text-center">
-              <span className="font-display leading-none text-[var(--color-brand-deep)]">
+            <div
+              className={`relative grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-[var(--radius-md)] text-center ${hasCover(e) ? "" : "bg-[var(--color-brand-soft)]"}`}
+              style={hasCover(e) ? { background: coverBackground(e.cover_style ?? "photo", e.cover_url) } : undefined}
+            >
+              {hasCover(e) ? <span className="absolute inset-0 bg-black/35" aria-hidden="true" /> : null}
+              <span className={`relative font-display leading-none ${hasCover(e) ? "text-white" : "text-[var(--color-brand-deep)]"}`}>
                 <span className="block text-[1.35rem] font-semibold">
                   {dateParts(e.starts_at).day}
                 </span>

@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { ensureSaved } from "@/lib/form-errors";
 import { Pagination } from "@/components/pagination";
 import { readPaging } from "@/lib/paging";
 import { createClient } from "@/lib/supabase/server";
@@ -42,7 +43,7 @@ export default async function ExpensesPage({ params, searchParams }: { params: P
     const workspace = await getWorkspace(setId);
     if (!can(workspace, "finance.expenses_record")) return;
 
-    await supabase.from("expenses").insert({
+    ensureSaved(await supabase.from("expenses").insert({
       set_id: setId,
       title: String(formData.get("title") ?? "").trim(),
       description: String(formData.get("description") ?? "").trim() || null,
@@ -57,7 +58,7 @@ export default async function ExpensesPage({ params, searchParams }: { params: P
       approved_by: can(workspace, "finance.expenses_approve") ? workspace.userId : null,
       approved_at: can(workspace, "finance.expenses_approve") ? new Date().toISOString() : null,
       recorded_by: workspace.userId,
-    });
+    }), `/s/${setId}/finances/expenses`);
 
     redirect(`/s/${setId}/finances/expenses`);
   }

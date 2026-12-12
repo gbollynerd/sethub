@@ -19,7 +19,7 @@ export function DepartmentTabs({ setId, departmentId }: { setId: string; departm
   const base = `/s/${setId}/departments/${departmentId}`;
 
   return (
-    <nav className="no-scrollbar mt-5 flex gap-1.5 overflow-x-auto border-b border-[var(--color-line)] pb-px">
+    <nav aria-label="Department sections" className="no-scrollbar mt-5 flex gap-1.5 overflow-x-auto border-b border-[var(--color-line)] pb-px">
       {TABS.map((t) => {
         const href = `${base}${t.suffix}`;
         const active = pathname === href;
@@ -29,6 +29,7 @@ export function DepartmentTabs({ setId, departmentId }: { setId: string; departm
             key={t.label}
             href={href}
             data-active={active}
+            aria-current={active ? "page" : undefined}
             className="flex shrink-0 items-center gap-2 rounded-t-[var(--radius-sm)] border-b-2 border-transparent px-3.5 py-2.5 text-sm font-medium text-[var(--color-muted)] transition hover:text-[var(--color-ink)] data-[active=true]:border-[var(--color-brand)] data-[active=true]:font-semibold data-[active=true]:text-[var(--color-brand-deep)]"
           >
             <Icon size={16} />

@@ -1,5 +1,6 @@
 "use client";
 
+import { useDialog } from "@/lib/use-dialog";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -117,6 +118,7 @@ export function CardStudio({
   const router = useRouter();
   const first = recipientName.split(" ")[0];
   const [open, setOpen] = useState(false);
+  const dialogRef = useDialog(open, () => setOpen(false));
   const [occasion, setOccasion] = useState(defaultOccasion);
   const [design, setDesign] = useState<string>(occasionFor(defaultOccasion).design);
   const [message, setMessage] = useState((SUGGESTED[defaultOccasion]?.[0] ?? "").replace("{first}", first));
@@ -162,8 +164,8 @@ export function CardStudio({
 
       {open ? (
         <Portal>
-<div className="text-[var(--color-ink)] fixed inset-0 z-[80] flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="Card studio">
-          <button aria-label="Close" onClick={() => setOpen(false)} className="absolute inset-0 bg-[var(--color-ink)]/45 backdrop-blur-sm" />
+<div ref={dialogRef} className="text-[var(--color-ink)] fixed inset-0 z-[80] flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="Card studio">
+          <button tabIndex={-1} aria-label="Close" onClick={() => setOpen(false)} className="absolute inset-0 bg-[var(--color-ink)]/45 backdrop-blur-sm" />
           <div
             className="sheet-up relative max-h-[92dvh] w-full max-w-2xl overflow-y-auto rounded-t-[1.6rem] bg-[var(--color-canvas)] p-5 shadow-2xl sm:rounded-[var(--radius-xl)] sm:p-6"
             style={{ paddingBottom: "calc(1.25rem + env(safe-area-inset-bottom))" }}

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ensureSaved } from "@/lib/form-errors";
 import { notFound, redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
@@ -68,7 +69,7 @@ export default async function AlbumPage({
     const supabase = await createClient();
     const title = String(formData.get("title") ?? "").trim().slice(0, 120);
     if (!title) return;
-    await supabase
+    ensureSaved(await supabase
       .from("albums")
       .update({
         title,
@@ -78,7 +79,7 @@ export default async function AlbumPage({
         allow_uploads: Boolean(formData.get("allow_uploads")),
       })
       .eq("id", albumId)
-      .eq("set_id", setId);
+      .eq("set_id", setId).select("id"), `/s/${setId}/resources/albums/${albumId}`, { expectRows: true });
     revalidatePath(`/s/${setId}/resources/albums/${albumId}`);
     redirect(`/s/${setId}/resources/albums/${albumId}`);
   }

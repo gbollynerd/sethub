@@ -32,7 +32,7 @@ export default async function AdminPage({ params }: { params: Promise<{ setId: s
 
   const cards = [
     { href: `/s/${setId}/admin/members`, icon: "people", title: "Members", body: "Approve requests, edit set profiles, suspend or remove members." },
-    { href: `/s/${setId}/admin/exco`, icon: "trophy", title: "EXCO", body: "Appoint the executive, manage terms and keep the history of past administrations." },
+    { href: `/s/${setId}/excos`, icon: "exco", title: "EXCO", body: "Appoint the executive, manage terms and keep the history of past administrations." },
     { href: `/s/${setId}/admin/roles`, icon: "shield", title: "Roles & permissions", body: "Choose what each officer can do." },
     { href: `/s/${setId}/admin/invites`, icon: "user-plus", title: "Invite links", body: "Shareable links, short codes and QR codes for WhatsApp, email or a printed flyer." },
     { href: `/s/${setId}/admin/integrations`, icon: "whatsapp", title: "Integrations", body: "Push announcements and events into your WhatsApp group, Telegram, SMS or a webhook." },

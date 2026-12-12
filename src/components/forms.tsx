@@ -43,7 +43,7 @@ export function Alert({ tone, children }: { tone: "error" | "success" | "info"; 
     info: "bg-[var(--color-brand-soft)] text-[var(--color-brand-deep)]",
   }[tone];
   return (
-    <div className={`flex items-start gap-2.5 rounded-[var(--radius-sm)] px-3.5 py-3 text-sm ${styles}`} role="status">
+    <div className={`flex items-start gap-2.5 rounded-[var(--radius-sm)] px-3.5 py-3 text-sm ${styles}`} role={tone === "error" ? "alert" : "status"}>
       <span className="mt-0.5 shrink-0">
         {tone === "error" ? <IconClose size={15} /> : <IconCheck size={15} />}
       </span>

@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { FormErrorBanner } from "@/components/form-error-banner";
+import { Suspense } from "react";
+import { ensureSaved } from "@/lib/form-errors";
 import { notFound, redirect } from "next/navigation";
 import { isoToWallTime, wallTimeToIso } from "@/lib/datetime";
 import { createClient } from "@/lib/supabase/server";
@@ -61,7 +64,7 @@ export default async function EditQuizPage({
     const opensAtRaw = String(formData.get("opens_at") ?? "");
     const closesAtRaw = String(formData.get("closes_at") ?? "");
 
-    await supabase
+    ensureSaved(await supabase
       .from("quizzes")
       .update({
         department_id: String(formData.get("department_id") ?? "") || null,
@@ -79,7 +82,7 @@ export default async function EditQuizPage({
         closes_at: wallTimeToIso(closesAtRaw),
       })
       .eq("id", quizId)
-      .eq("set_id", setId);
+      .eq("set_id", setId).select("id"), `/s/${setId}/community/quizzes/${quizId}/edit`, { expectRows: true });
 
     redirect(`/s/${setId}/community/quizzes/${quizId}`);
   }
@@ -90,6 +93,7 @@ export default async function EditQuizPage({
       <h1 className="t-h1">Edit quiz</h1>
       <p className="t-lead mb-7 mt-2">Changes apply immediately.</p>
 
+      <Suspense fallback={null}><div className="mt-6"><FormErrorBanner /></div></Suspense>
       <Card>
         <form action={updateQuiz} className="space-y-6">
           <section className="space-y-4">

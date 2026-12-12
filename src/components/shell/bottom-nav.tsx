@@ -1,9 +1,10 @@
 "use client";
 
+import { useDialog } from "@/lib/use-dialog";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ICONS, IconClose, IconGrid, IconSchool, IconChevron, IconUserPlus } from "@/components/icons";
+import { ICONS, IconClose, IconMore, IconSchool, IconChevron, IconUserPlus } from "@/components/icons";
 import { ShareInviteButton, type ShareInviteData } from "@/components/invite/share-invite";
 import type { IconName } from "@/components/icons";
 import { navigation } from "@/lib/nav";
@@ -18,7 +19,7 @@ interface Counts {
 function Badge({ n }: { n: number }) {
   if (n <= 0) return null;
   return (
-    <span className="absolute -right-2 -top-1.5 grid h-[1.05rem] min-w-[1.05rem] place-items-center rounded-full bg-[var(--color-critical)] px-1 text-[0.6rem] font-bold leading-none text-white ring-2 ring-[var(--color-surface)]">
+    <span className="absolute -right-2 -top-1.5 grid h-[1.05rem] min-w-[1.05rem] place-items-center rounded-full bg-[var(--color-critical-ink)] px-1 text-[0.6rem] font-bold leading-none text-white ring-2 ring-[var(--color-surface)]">
       {n > 99 ? "99+" : n}
     </span>
   );
@@ -48,6 +49,7 @@ export function BottomNav({
 }) {
   const pathname = usePathname();
   const [moreOpen, setMoreOpen] = useState(false);
+  const sheetRef = useDialog(moreOpen, () => setMoreOpen(false));
   const base = `/s/${setId}`;
 
   // Close the sheet whenever the route changes.
@@ -64,7 +66,7 @@ export function BottomNav({
   }, [moreOpen]);
 
   const tabs: Array<{ label: string; href: string; icon: IconName; match: (p: string) => boolean; badge?: number }> = [
-    { label: "Home", href: base, icon: "dashboard", match: (p) => p === base },
+    { label: "Home", href: base, icon: "home", match: (p) => p === base },
     { label: "People", href: `${base}/people`, icon: "people", match: (p) => p.startsWith(`${base}/people`) },
     { label: "Chat", href: `${base}/chat`, icon: "chat", match: (p) => p.startsWith(`${base}/chat`), badge: counts.unread },
     { label: "Community", href: `${base}/community`, icon: "community", match: (p) => p.startsWith(`${base}/community`) },
@@ -114,7 +116,7 @@ export function BottomNav({
               aria-expanded={moreOpen}
             >
               <span className="relative">
-                <IconGrid size={23} />
+                <IconMore size={23} />
                 <Badge n={moreBadge} />
               </span>
               <span>More</span>
@@ -125,7 +127,7 @@ export function BottomNav({
 
       {moreOpen ? (
         <Portal>
-<div className="text-[var(--color-ink)] fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="More">
+<div ref={sheetRef} className="text-[var(--color-ink)] fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="More">
           <button
             aria-label="Close"
             onClick={() => setMoreOpen(false)}
@@ -149,7 +151,9 @@ export function BottomNav({
             <ul className="grid grid-cols-3 gap-2.5">
               {tiles.map((item) => {
                 const I = ICONS[item.icon];
-                const active = pathname === item.href || pathname.startsWith(item.href + "/");
+                const active = [item.href, ...(item.children ?? []).map((c) => c.href)].some(
+                  (h) => pathname === h || pathname.startsWith(h + "/"),
+                );
                 const badge =
                   item.badge === "dues" ? counts.dues : item.badge === "pending" ? counts.pending : 0;
                 return (

@@ -1,4 +1,7 @@
 import { redirect } from "next/navigation";
+import { FormErrorBanner } from "@/components/form-error-banner";
+import { Suspense } from "react";
+import { ensureSaved } from "@/lib/form-errors";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getWorkspace } from "@/lib/workspace";
@@ -49,7 +52,7 @@ export default async function DepartmentSettingsPage({
       workspace.permissions.includes("departments.edit");
     if (!allowed) return;
 
-    await supabase
+    ensureSaved(await supabase
       .from("set_departments")
       .update({
         name: String(formData.get("name") ?? "").trim(),
@@ -59,7 +62,7 @@ export default async function DepartmentSettingsPage({
         join_policy: String(formData.get("join_policy") ?? "open"),
         is_visible_to_set: Boolean(formData.get("is_visible_to_set")),
       })
-      .eq("id", departmentId);
+      .eq("id", departmentId).select("id"), `/s/${setId}/departments/${departmentId}/settings`, { expectRows: true });
 
     redirect(`/s/${setId}/departments/${departmentId}/settings?saved=1`);
   }
@@ -76,6 +79,7 @@ export default async function DepartmentSettingsPage({
 
   return (
     <div className="space-y-7">
+      <Suspense fallback={null}><div className="mt-6"><FormErrorBanner /></div></Suspense>
       <Card>
         <SectionHeader title="Department details" hint="How this sub-community appears inside the set" />
         <form action={save} className="space-y-4">

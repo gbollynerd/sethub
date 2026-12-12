@@ -105,7 +105,7 @@ export default async function CalendarPage({
         day,
         starts_at: null,
         href: `/s/${setId}/people/${b.membership_id}`,
-        icon: "heart",
+        icon: "cake",
         color: colorOf("birthday"),
       });
     }

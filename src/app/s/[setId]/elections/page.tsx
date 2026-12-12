@@ -74,7 +74,7 @@ export default async function ElectionsPage({ params }: { params: Promise<{ setI
                 {term.ends_on ? ` · term ends ${formatDate(term.ends_on)}` : ""}
               </p>
             </div>
-            <Link href={`/s/${setId}/admin/exco`} className="btn btn-ghost btn-sm">View EXCO</Link>
+            <Link href={`/s/${setId}/excos`} className="btn btn-ghost btn-sm">View EXCO</Link>
           </div>
         </Card>
       ) : null}

@@ -42,6 +42,9 @@ export default async function SetLayout({
 
   return (
     <div className="flex min-h-dvh">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-full focus:bg-[var(--color-ink)] focus:px-4 focus:py-2 focus:text-white">
+        Skip to content
+      </a>
       <Sidebar
         setId={setId}
         communities={ws.communities}
@@ -64,7 +67,7 @@ export default async function SetLayout({
           avatarUrl={ws.profile.avatar_url}
           shortName={ws.set.institution.short_name ?? ws.set.institution.name}
         />
-        <main className="app-main min-w-0 flex-1 px-4 pt-5 sm:px-7 sm:pt-8 lg:pb-8">
+        <main id="main" tabIndex={-1} className="app-main min-w-0 flex-1 outline-none px-4 pt-5 sm:px-7 sm:pt-8 lg:pb-8">
           <SectionTabs setId={setId} canAdminister={isAdmin(ws)} departmentsEnabled={ws.set.departments_enabled} />
           {ws.isOwner || can(ws, "settings.manage") ? (
             <VerificationNotice setId={setId} manager status={ws.set.status} />

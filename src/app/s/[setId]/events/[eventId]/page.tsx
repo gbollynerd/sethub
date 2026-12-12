@@ -1,10 +1,11 @@
 import { safeHref } from "@/lib/validate";
+import { coverBackground } from "@/lib/profile-page";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
 import { Avatar, Badge, Card, SectionHeader, PersonLink, profileHref } from "@/components/ui";
-import { IconClock, IconGlobe, IconPin, IconPeople, IconDownload } from "@/components/icons";
+import { IconClock, IconGlobe, IconPin, IconPeople, IconDownload, IconPhoto } from "@/components/icons";
 import { RsvpControl } from "@/components/events/rsvp-control";
 import { first } from "@/lib/rows";
 import { signAlbumPaths } from "@/lib/album-photos";
@@ -26,7 +27,7 @@ export default async function EventPage({
   const { data: event } = await supabase
     .from("events")
     .select(
-      `id, title, description, category, cover_url, starts_at, ends_at, all_day, location_name,
+      `id, title, description, category, cover_style, cover_url, starts_at, ends_at, all_day, location_name,
        address, city, state, is_virtual, meeting_url, meeting_provider, capacity, requires_rsvp,
        rsvp_deadline, ticket_amount, going_count, status, department_id, created_by,
        set_departments ( name, color ), profiles!events_created_by_fkey ( display_name, avatar_url )`,
@@ -69,6 +70,10 @@ export default async function EventPage({
   const department = first(event.set_departments) as { name: string; color: string | null } | null;
   const organiser = first(event.profiles) as { display_name: string | null; avatar_url: string | null } | null;
   const upcoming = new Date(event.starts_at) > new Date();
+  // Older events may have a photo but no style yet.
+  const coverStyle = (event.cover_style as string | null) ?? (event.cover_url ? "photo" : "brand");
+  const hasPhoto = coverStyle === "photo" && Boolean(event.cover_url);
+  const canEditEvent = can(ws, "events.manage", event.department_id as string | null);
 
   const calendarLink = buildIcsHref(event);
 
@@ -102,8 +107,25 @@ export default async function EventPage({
       <Link href={`/s/${setId}/events`} className="btn btn-quiet btn-sm mb-4">← All events</Link>
 
       <div className="card overflow-hidden p-0">
-        <div className="relative h-32 bg-gradient-to-br from-[var(--color-brand-deep)] via-[var(--color-brand)] to-[#14b3ba] sm:h-40">
-          <div className="pointer-events-none absolute -right-10 -top-10 h-48 w-48 rounded-full bg-white/12 blur-2xl" />
+        <div
+          className={`relative ${hasPhoto ? "h-44 sm:h-64" : "h-32 sm:h-40"}`}
+          style={{ background: coverBackground(coverStyle, event.cover_url as string | null) }}
+          role={hasPhoto ? "img" : undefined}
+          aria-label={hasPhoto ? `Header photo for ${event.title}` : undefined}
+        >
+          {hasPhoto ? (
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/45 to-transparent" />
+          ) : (
+            <div className="pointer-events-none absolute -right-10 -top-10 h-48 w-48 rounded-full bg-white/12 blur-2xl" />
+          )}
+          {canEditEvent ? (
+            <Link
+              href={`/s/${setId}/events/${eventId}/edit`}
+              className="btn btn-sm absolute right-3 top-3 bg-white/90 text-[var(--color-ink)] shadow-sm hover:bg-white"
+            >
+              <IconPhoto size={15} /> Change header
+            </Link>
+          ) : null}
           <div className="absolute bottom-4 left-5 flex flex-wrap gap-2 sm:left-7">
             <Badge tone="brand">{titleCase(String(event.category))}</Badge>
             {department ? <Badge tone="plum">{department.name}</Badge> : null}

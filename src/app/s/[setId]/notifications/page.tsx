@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ensureSaved } from "@/lib/form-errors";
 import { redirect } from "next/navigation";
 import { Pagination } from "@/components/pagination";
 import { readPaging } from "@/lib/paging";
@@ -43,7 +44,7 @@ export default async function NotificationsPage({
     const supabase = await createClient();
     const workspace = await getWorkspace(setId);
     if (!workspace.userId) return;
-    await supabase.from("notifications").update({ read_at: new Date().toISOString() }).is("read_at", null);
+    ensureSaved(await supabase.from("notifications").update({ read_at: new Date().toISOString() }).is("read_at", null), `/s/${setId}/notifications`);
     redirect(`/s/${setId}/notifications${unreadOnly ? "?filter=unread" : ""}`);
   }
 

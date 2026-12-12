@@ -50,8 +50,16 @@ export function navigation(setId: string, opts: { departments?: boolean } = {}):
             { label: "Quizzes & trivia", href: `${base}/community/quizzes` },
           ],
         },
-        { label: "Birthdays", href: `${base}/birthdays`, icon: "heart" },
-        { label: "Elections", href: `${base}/elections`, icon: "vote" },
+        { label: "Birthdays", href: `${base}/birthdays`, icon: "cake" },
+        {
+          label: "EXCOs",
+          href: `${base}/excos`,
+          icon: "exco",
+          children: [
+            { label: "Current EXCO", href: `${base}/excos` },
+            { label: "Elections", href: `${base}/elections` },
+          ],
+        },
         { label: "Projects", href: `${base}/projects`, icon: "project" },
       ],
     },
@@ -95,7 +103,7 @@ export function navigation(setId: string, opts: { departments?: boolean } = {}):
           children: [
             { label: "Members", href: `${base}/admin/members` },
             { label: "Houses & hostels", href: `${base}/admin/school` },
-            { label: "EXCO", href: `${base}/admin/exco` },
+            { label: "EXCO", href: `${base}/excos` },
             { label: "Roles & permissions", href: `${base}/admin/roles` },
             { label: "Invites", href: `${base}/admin/invites` },
             { label: "Moderation", href: `${base}/admin/moderation` },
@@ -115,7 +123,7 @@ export function navigation(setId: string, opts: { departments?: boolean } = {}):
           icon: "settings",
           children: [
             { label: "All settings", href: `${base}/settings` },
-            { label: "My set profile", href: `${base}/settings/profile` },
+            { label: "Edit my set profile", href: `${base}/settings/profile` },
           ],
         },
       ],

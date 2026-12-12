@@ -1,4 +1,5 @@
 import { safeHttpUrl } from "@/lib/validate";
+import { ensureSaved } from "@/lib/form-errors";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getCommunities, getUser } from "@/lib/workspace";
@@ -69,7 +70,7 @@ export default async function AccountPage() {
     const me = await getUser();
     if (!me) return;
 
-    await supabase
+    ensureSaved(await supabase
       .from("profiles")
       .update({
         first_name: String(formData.get("first_name") ?? "").trim(),
@@ -94,7 +95,7 @@ export default async function AccountPage() {
         website_url: safeHttpUrl(String(formData.get("website_url") ?? "")),
         onboarded_at: new Date().toISOString(),
       })
-      .eq("id", me.id);
+      .eq("id", me.id).select("id"), "/account", { expectRows: true });
 
     redirect("/account?saved=1");
   }
@@ -105,7 +106,7 @@ export default async function AccountPage() {
     const me = await getUser();
     if (!me) return;
 
-    await supabase.from("profile_privacy").upsert({
+    ensureSaved(await supabase.from("profile_privacy").upsert({
       user_id: me.id,
       date_of_birth: String(formData.get("date_of_birth") ?? "set_members"),
       phone: String(formData.get("phone") ?? "set_members"),
@@ -116,7 +117,7 @@ export default async function AccountPage() {
       location: String(formData.get("location") ?? "set_members"),
       hostel: String(formData.get("hostel") ?? "set_members"),
       house: String(formData.get("house") ?? "set_members"),
-    });
+    }), "/account");
 
     redirect("/account?privacy=1");
   }

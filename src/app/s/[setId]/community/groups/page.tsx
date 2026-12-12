@@ -1,4 +1,5 @@
 import { plural } from "@/lib/format";
+import { failBack, friendlyDbError } from "@/lib/form-errors";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -52,7 +53,7 @@ export default async function GroupsPage({ params }: { params: Promise<{ setId: 
     const name = String(formData.get("name") ?? "").trim();
     if (!name) return;
 
-    const { data: created } = await supabase.from("groups").insert({
+    const { data: created, error: createError } = await supabase.from("groups").insert({
       set_id: setId,
       name,
       slug: slugify(name),
@@ -62,6 +63,7 @@ export default async function GroupsPage({ params }: { params: Promise<{ setId: 
       auto_channel: true,
       created_by: workspace.userId,
     }).select("id").single();
+    if (createError) failBack(`/s/${setId}/community/groups`, friendlyDbError(createError));
     // The creator chairs the new group.
     if (created) {
       await supabase.from("group_members").insert({ group_id: created.id, membership_id: workspace.membershipId, role: "chair" });

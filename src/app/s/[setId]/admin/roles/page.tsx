@@ -146,7 +146,7 @@ export default async function RolesPage({ params }: { params: Promise<{ setId: s
                   {people.length ? (
                     <div className="mt-4 flex flex-wrap items-center gap-1.5">
                       {people.slice(0, 6).map((p) => (
-                        <Link key={p.id} href={`/s/${setId}/people/${p.membershipId}`} title={p.name}>
+                        <Link key={p.id} href={`/s/${setId}/people/${p.membershipId}`} title={p.name} aria-label={p.name}>
                           <Avatar name={p.name} src={p.avatar} size={28} ring />
                         </Link>
                       ))}

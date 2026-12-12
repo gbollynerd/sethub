@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Avatar, Badge } from "@/components/ui";
-import { IconBell, IconChevronDown, IconLogout, IconSearch, IconSettings, IconClose } from "@/components/icons";
+import { IconBell, IconChevronDown, IconLogout, IconSearch, IconSettings, IconClose, IconUserEdit } from "@/components/icons";
 import { relativeTime } from "@/lib/format";
 import { LogoMark } from "@/components/brand";
 import { inQuietHours, setAppBadge, showBrowserNotification, type QuietHours } from "@/lib/pwa";
@@ -317,7 +317,7 @@ function NotificationBell({ setId }: { setId: string }) {
       >
         <IconBell size={19} />
         {unread > 0 ? (
-          <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-[var(--color-critical)] px-1 text-[0.6rem] font-bold text-white">
+          <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-[var(--color-critical-ink)] px-1 text-[0.6rem] font-bold text-white">
             {unread > 9 ? "9+" : unread}
           </span>
         ) : null}
@@ -422,7 +422,7 @@ function UserMenu({ name, avatarUrl, setId }: { name: string; avatarUrl: string 
           </div>
           <div className="my-1 h-px bg-[var(--color-line)]" />
           <Link href={`/s/${setId}/settings/profile`} onClick={() => setOpen(false)} className="nav-item w-full">
-            <IconSettings size={17} /> Edit my set profile
+            <IconUserEdit size={17} /> Edit my set profile
           </Link>
           <Link href={`/s/${setId}/settings`} onClick={() => setOpen(false)} className="nav-item w-full">
             <IconSettings size={17} /> All settings

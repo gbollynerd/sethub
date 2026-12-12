@@ -78,7 +78,7 @@ export default async function SettingsHub({ params }: { params: Promise<{ setId:
     ...(can(ws, "settings.manage") || ws.isOwner ? [{ href: `${base}/admin/school`, icon: "home", title: "Houses & hostels", hint: "Your school's real house and hostel names" }] : []),
     ...(can(ws, "members.approve") || can(ws, "members.remove") || can(ws, "members.suspend") ? [{ href: `${base}/admin/members`, icon: "people", title: "Members", hint: "Approve, suspend or remove members" }] : []),
     ...(can(ws, "roles.manage") || can(ws, "roles.assign") ? [{ href: `${base}/admin/roles`, icon: "shield", title: "Roles & permissions", hint: "What each role can do" }] : []),
-    ...(can(ws, "exco.assign") || can(ws, "exco.manage_terms") ? [{ href: `${base}/admin/exco`, icon: "trophy", title: "EXCO", hint: "Positions, terms and who holds office" }] : []),
+    ...(can(ws, "exco.assign") || can(ws, "exco.manage_terms") ? [{ href: `${base}/excos`, icon: "exco", title: "EXCO", hint: "Positions, terms and who holds office" }] : []),
   ];
 
   return (

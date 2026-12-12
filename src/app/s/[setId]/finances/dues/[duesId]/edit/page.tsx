@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { FormErrorBanner } from "@/components/form-error-banner";
+import { Suspense } from "react";
+import { ensureSaved } from "@/lib/form-errors";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
@@ -58,7 +61,7 @@ export default async function EditDuesPage({
     const title = String(formData.get("title") ?? "").trim();
     if (!title) return;
 
-    await supabase
+    ensureSaved(await supabase
       .from("dues")
       .update({
         title,
@@ -72,7 +75,7 @@ export default async function EditDuesPage({
         allow_partial: Boolean(formData.get("allow_partial")),
       })
       .eq("id", duesId)
-      .eq("set_id", setId);
+      .eq("set_id", setId).select("id"), `/s/${setId}/finances/dues/${duesId}/edit`, { expectRows: true });
 
     redirect(`/s/${setId}/finances/dues/${duesId}`);
   }
@@ -85,6 +88,7 @@ export default async function EditDuesPage({
         This updates the due's own details. Existing member assignments keep the amount they were originally given — record individual payments or waivers from the due's page.
       </p>
 
+      <Suspense fallback={null}><div className="mt-6"><FormErrorBanner /></div></Suspense>
       <Card>
         <form action={updateDues} className="space-y-6">
           <section className="space-y-4">

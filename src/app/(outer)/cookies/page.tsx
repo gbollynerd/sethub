@@ -41,7 +41,7 @@ export default function CookiePolicyPage() {
         </p>
       </div>
 
-      <div className="mt-8 overflow-x-auto rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-surface)]">
+      <div tabIndex={0} role="region" aria-label="Cookies we use" className="mt-8 overflow-x-auto rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-surface)]">
         <table className="w-full min-w-[40rem] text-left text-sm">
           <thead className="bg-[var(--color-surface-2)] text-xs uppercase tracking-wide text-[var(--color-muted)]">
             <tr>

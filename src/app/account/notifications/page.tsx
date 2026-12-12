@@ -1,4 +1,5 @@
 import { DeviceNotifications } from "@/components/pwa/device-notifications";
+import { ensureSaved } from "@/lib/form-errors";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getUser } from "@/lib/workspace";
@@ -55,7 +56,7 @@ export default async function NotificationPreferencesPage() {
       payload[t.name] = Boolean(formData.get(t.name));
     }
 
-    await supabase.from("notification_preferences").upsert(payload, { onConflict: "user_id" });
+    ensureSaved(await supabase.from("notification_preferences").upsert(payload, { onConflict: "user_id" }), "/account/notifications");
 
     redirect("/account/notifications?saved=1");
   }

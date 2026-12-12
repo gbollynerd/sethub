@@ -18,8 +18,8 @@
   /* Ink */
   --color-ink: #1b1b2f;
   --color-ink-2: #3c3a56;
-  --color-muted: #6e6b8f;
-  --color-subtle: #6b6d78; /* was #8b8d97 — 3.0:1 on canvas, now 4.7:1 (WCAG AA) */
+  --color-muted: #625f84;
+  --color-subtle: #5f616b; /* 5.6:1 on canvas, 5.4:1 on brand-soft (WCAG AA) */
 
   /* Brand */
   --color-brand: #0898a0;
@@ -29,7 +29,7 @@
   --color-brand-mid: #9fdce1;
   --color-brand-tint: #cdecee;
   /* Button fill: white text on --color-brand is only 3.5:1; this is 5:1. */
-  --color-brand-strong: #087c83;
+  --color-brand-strong: #077279;
 
   /* Semantic */
   --color-positive: #0f9d74;
@@ -41,7 +41,7 @@
   --color-critical-soft: #fdecec;
   --color-info: #1e88e5;
   --color-info-soft: #e7f3ff;
-  --color-plum: #6e6b8f;
+  --color-plum: #625f84;
   --color-plum-soft: #f7f5ff;
 
   /* Text-safe versions of the semantic colours (≥ 5:1 on white and on their
@@ -608,4 +608,20 @@ h1, h2, h3, h4, .font-display {
   .flex-wrap > .min-w-0.flex-1 {
     flex: 1 1 11rem;
   }
+}
+
+/* Coloured icons: on solid, dark or brand-filled surfaces the accent fill
+   turns muddy, so icons there fall back to a single colour. */
+.btn-primary, .btn-ink, .btn-danger:hover, .icon-mono,
+[class*="text-white"] {
+  --icon-accent: currentColor;
+  --icon-accent-opacity: 0.22;
+}
+
+/* One visible keyboard focus ring for links, menu items and custom controls
+   (mouse clicks don't show it). Buttons and form fields keep their own. */
+:where(a, summary, [role="button"], [tabindex]:not([tabindex="-1"]), .nav-item, .tabbar-item):focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs, 6px);
 }

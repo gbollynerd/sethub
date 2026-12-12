@@ -5,7 +5,7 @@ import { Photo } from "@/components/site/photo";
 import type { PhotoKey } from "@/lib/photos";
 import {
   IconArrow, IconBell, IconBriefcase, IconCalendar, IconChat, IconCheck, IconCommunity, IconDepartment,
-  IconDocument, IconDownload, IconFinance, IconHeart, IconLock, IconMegaphone, IconPeople, IconPhoto,
+  IconDocument, IconDownload, IconFinance, IconHeart, IconCake, IconLock, IconMegaphone, IconPeople, IconPhoto,
   IconPoll, IconProject, IconQuiz, IconSchool, IconShield, IconTrophy, IconVote, IconWallet, IconWhatsapp,
 } from "@/components/icons";
 
@@ -40,7 +40,7 @@ const GROUPS: Group[] = [
     lead: "Make sure important days are remembered by the whole class.",
     photo: "phoneLaugh",
     features: [
-      { icon: IconHeart, title: "Birthdays", body: "See birthdays this week and this month. Members choose whether theirs is shown." },
+      { icon: IconCake, title: "Birthdays", body: "See birthdays this week and this month. Members choose whether theirs is shown." },
       { icon: IconHeart, title: "Group greeting cards", body: "Send a card that the whole set can sign, then download it as an image." },
       { icon: IconCalendar, title: "Set celebrations", body: "Add yearly dates such as Founders' Day, with a countdown on everyone's dashboard." },
       { icon: IconPhoto, title: "Albums", body: "Shared photo albums for reunions and events." },

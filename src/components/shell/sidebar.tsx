@@ -95,7 +95,7 @@ function SidebarBody({
         />
       ) : null}
 
-      <nav className="flex flex-col gap-5">
+      <nav aria-label="Main" className="flex flex-col gap-5">
         {sections.map((section, si) => {
           if (section.title === "Administration" && !canAdminister) return null;
           return (
@@ -110,9 +110,9 @@ function SidebarBody({
               <ul className="space-y-0.5">
                 {section.items.map((item) => {
                   const Icon = ICONS[item.icon];
-                  const active =
-                    pathname === item.href ||
-                    (item.href !== `/s/${setId}` && pathname.startsWith(`${item.href}/`));
+                  const onPath = (href: string) =>
+                    pathname === href || (href !== `/s/${setId}` && pathname.startsWith(`${href}/`));
+                  const active = onPath(item.href) || (item.children ?? []).some((c) => onPath(c.href));
                   const badge =
                     item.badge === "unread" ? counts.unread
                     : item.badge === "dues" ? counts.dues
@@ -197,6 +197,10 @@ function NavRow({
   collapsed?: boolean;
 }) {
   const [expanded, setExpanded] = useState(active);
+  // Open the sub-menu when you land on one of its pages.
+  useEffect(() => {
+    if (active) setExpanded(true);
+  }, [active]);
 
   return (
     <>
@@ -205,6 +209,8 @@ function NavRow({
           href={href}
           onClick={onNavigate}
           data-active={active}
+          aria-current={pathname === href ? "page" : undefined}
+          aria-label={collapsed ? (badge > 0 ? `${label}, ${badge} new` : label) : undefined}
           className={`nav-item min-w-0 flex-1 ${collapsed ? "justify-center px-0" : ""}`}
           title={collapsed ? label : undefined}
         >
@@ -219,7 +225,8 @@ function NavRow({
         {childrenLinks?.length && !collapsed ? (
           <button
             type="button"
-            aria-label={expanded ? `Collapse ${label}` : `Expand ${label}`}
+            aria-label={`${label} sub-menu`}
+            aria-expanded={expanded}
             onClick={() => setExpanded((v) => !v)}
             className="ml-0.5 rounded-md p-1 text-[var(--color-subtle)] transition hover:bg-[var(--color-surface)] hover:text-[var(--color-ink)]"
           >
@@ -236,6 +243,7 @@ function NavRow({
                 href={c.href}
                 onClick={onNavigate}
                 data-active={pathname === c.href}
+                aria-current={pathname === c.href ? "page" : undefined}
                 className="block rounded-[var(--radius-xs)] px-2 py-1.5 text-[0.83rem] font-medium text-[var(--color-muted)] transition hover:bg-[var(--color-surface)] hover:text-[var(--color-ink)] data-[active=true]:font-semibold data-[active=true]:text-[var(--color-brand-deep)]"
               >
                 {c.label}

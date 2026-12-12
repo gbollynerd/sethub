@@ -2,7 +2,7 @@
 
 export const LAYERS = [
   { key: "event", label: "Events", color: "#0898A0", icon: "calendar" },
-  { key: "birthday", label: "Birthdays", color: "#E0457B", icon: "heart" },
+  { key: "birthday", label: "Birthdays", color: "#E0457B", icon: "cake" },
   { key: "celebration", label: "Set celebrations", color: "#D9A21B", icon: "sparkle" },
   { key: "election", label: "Elections", color: "#6E4BD8", icon: "vote" },
   { key: "poll", label: "Polls", color: "#1E88E5", icon: "poll" },

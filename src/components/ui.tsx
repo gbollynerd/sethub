@@ -1,11 +1,12 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
+import { FormErrorBanner } from "@/components/form-error-banner";
 import { initials, tintFor } from "@/lib/format";
 import { Icon, IconArrow } from "@/components/icons";
 
 /* ── Layout primitives ──────────────────────────────────────────────────── */
 
-export function PageHeader({
+function PageHeaderBlock({
   eyebrow,
   title,
   description,
@@ -27,6 +28,18 @@ export function PageHeader({
       </div>
       {action ? <div className="flex flex-wrap gap-2 sm:shrink-0">{action}</div> : null}
     </header>
+  );
+}
+
+/** Page title block plus the banner for a failed save. */
+export function PageHeader(props: Parameters<typeof PageHeaderBlock>[0]) {
+  return (
+    <>
+      <PageHeaderBlock {...props} />
+      <Suspense fallback={null}>
+        <FormErrorBanner />
+      </Suspense>
+    </>
   );
 }
 

@@ -117,7 +117,7 @@ export default async function DashboardPage({
             </Link>
           ) : null}
           <Link href={`/s/${setId}/settings/profile`} className="btn btn-ghost btn-sm">
-            <Icon name="settings" size={15} /> Edit my set profile
+            <Icon name="user-edit" size={15} /> Edit my set profile
           </Link>
           {admin ? (
             <Link href={`/s/${setId}/admin/invites`} className="btn btn-primary btn-sm">
@@ -431,13 +431,13 @@ export default async function DashboardPage({
             )}
           </Card>
 
-          <Link href={`/s/${setId}/resources/albums`} className="card card-hover flex items-center gap-3.5 p-5">
+          <Link href={`/s/${setId}/resources`} className="card card-hover flex items-center gap-3.5 p-5">
             <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[var(--color-plum-soft)] text-[var(--color-plum)]">
-              <Icon name="photo" size={20} />
+              <Icon name="resources" size={20} />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="font-display text-sm font-semibold">Throwback albums</p>
-              <p className="text-xs text-[var(--color-muted)]">Graduation, reunions, school visits</p>
+              <p className="font-display text-sm font-semibold">Albums & resources</p>
+              <p className="text-xs text-[var(--color-muted)]">Photos, documents and useful links</p>
             </div>
             <IconArrow size={17} className="shrink-0 text-[var(--color-subtle)]" />
           </Link>

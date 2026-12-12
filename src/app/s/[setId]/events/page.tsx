@@ -23,7 +23,7 @@ export default async function EventsPage({
   const now = new Date().toISOString();
 
   const select =
-    "id, title, description, starts_at, ends_at, location_name, is_virtual, category, going_count, department_id, set_departments ( name )";
+    "id, title, description, starts_at, ends_at, location_name, is_virtual, category, going_count, department_id, cover_style, cover_url, set_departments ( name )";
 
   let upcomingQuery = supabase
     .from("events").select(select).eq("set_id", setId)
@@ -85,6 +85,7 @@ export default async function EventsPage({
           <Link
             key={label}
             href={value ? `/s/${setId}/events?category=${value}` : `/s/${setId}/events`}
+            aria-current={(sp.category ?? "") === value ? "page" : undefined}
             className={`chip transition ${
               (sp.category ?? "") === value ? "chip-brand" : "hover:border-[var(--color-ink)]"
             }`}

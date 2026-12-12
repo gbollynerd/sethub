@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { FormErrorBanner } from "@/components/form-error-banner";
+import { Suspense } from "react";
+import { ensureSaved } from "@/lib/form-errors";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
@@ -60,7 +63,7 @@ export default async function EditProjectPage({
     const title = String(formData.get("title") ?? "").trim();
     if (!title) return;
 
-    await supabase
+    ensureSaved(await supabase
       .from("projects")
       .update({
         title,
@@ -78,7 +81,7 @@ export default async function EditProjectPage({
         school_liaison_phone: String(formData.get("school_liaison_phone") ?? "").trim() || null,
         school_liaison_email: String(formData.get("school_liaison_email") ?? "").trim() || null,
       })
-      .eq("id", projectId);
+      .eq("id", projectId).select("id"), `/s/${setId}/projects/${projectId}/edit`, { expectRows: true });
 
     redirect(`/s/${setId}/projects/${projectId}`);
   }
@@ -89,6 +92,7 @@ export default async function EditProjectPage({
       <h1 className="t-h1">Edit project</h1>
       <p className="t-lead mb-7 mt-2">Changes apply immediately across every set participating in this project.</p>
 
+      <Suspense fallback={null}><div className="mt-6"><FormErrorBanner /></div></Suspense>
       <Card>
         <form action={updateProject} className="space-y-6">
           <section className="space-y-4">

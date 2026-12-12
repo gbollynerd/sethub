@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { FormErrorBanner } from "@/components/form-error-banner";
+import { Suspense } from "react";
+import { ensureSaved } from "@/lib/form-errors";
 import { notFound, redirect } from "next/navigation";
 import { isoToWallTime, wallTimeToIso } from "@/lib/datetime";
 import { createClient } from "@/lib/supabase/server";
@@ -87,7 +90,7 @@ export default async function EditElectionPage({
     if (!nominationsOpenAt || !nominationsCloseAt || !votingOpensAt || !votingClosesAt || new Set(dates).size !== dates.length) return;
     if (!(nominationsOpenAt < nominationsCloseAt && nominationsCloseAt <= votingOpensAt && votingOpensAt < votingClosesAt)) return;
 
-    await supabase
+    ensureSaved(await supabase
       .from("elections")
       .update({
         department_id: departmentId,
@@ -104,7 +107,7 @@ export default async function EditElectionPage({
         min_dues_paid: eligibility === "paid_up_members",
       })
       .eq("id", electionId)
-      .eq("set_id", setId);
+      .eq("set_id", setId).select("id"), `/s/${setId}/elections/${electionId}/edit`, { expectRows: true });
 
     redirect(`/s/${setId}/elections/${electionId}`);
   }
@@ -115,6 +118,7 @@ export default async function EditElectionPage({
       <h1 className="t-h1">Edit election</h1>
       <p className="t-lead mb-7 mt-2">Changes apply immediately to the election record.</p>
 
+      <Suspense fallback={null}><div className="mt-6"><FormErrorBanner /></div></Suspense>
       <Card>
         <form action={updateElection} className="space-y-6">
           <section className="space-y-4">

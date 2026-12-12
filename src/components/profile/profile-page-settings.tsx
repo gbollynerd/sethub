@@ -132,6 +132,7 @@ export function ProfilePageSettings({
         <div
           className="mb-3 h-24 rounded-[var(--radius-md)] border border-[var(--color-line)]"
           style={{ background: coverBackground(coverStyle, coverUrl) }}
+          role="img"
           aria-label="Cover preview"
         />
         <div className="grid grid-cols-4 gap-2 sm:grid-cols-8">

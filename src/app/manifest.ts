@@ -20,7 +20,7 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     shortcuts: [
       { name: "Chat", url: "/app?go=chat", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
-      { name: "My dues", url: "/app?go=finances/my-dues", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: "Dues & payments", url: "/app?go=finances/my-dues", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
       { name: "Notifications", url: "/app?go=notifications", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
     ],
   };

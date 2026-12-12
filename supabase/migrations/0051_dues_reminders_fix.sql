@@ -6,7 +6,7 @@
 --   * for "remind everyone owing", skips anyone reminded in the last 24 hours,
 --     so a double click doesn't notify people twice (a reminder to one person
 --     from their row still goes straight away);
---   * links the reminder to the member's My dues & payments page, where they
+--   * links the reminder to the member's Dues & payments page, where they
 --     can see the balance and where to pay.
 
 create or replace function public.send_dues_reminders(p_dues_id uuid, p_membership_ids uuid[] default null)

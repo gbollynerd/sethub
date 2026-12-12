@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
-import { CopyText } from "@/components/finance/copy-text";
+import { PayDuesCard } from "@/components/finance/pay-dues-card";
+import { getMyDues } from "@/lib/my-dues";
 import { Badge, Card, EmptyState, PageHeader, Progress, SectionHeader, StatTile, Table, Td, Tr } from "@/components/ui";
 import { RecordPayment } from "@/components/finance/record-payment";
 import { first } from "@/lib/rows";
 import { formatDate, money, titleCase } from "@/lib/format";
 
-export const metadata = { title: "My dues & payments" };
+export const metadata = { title: "Dues & payments" };
 export const dynamic = "force-dynamic";
 
 export default async function MyDuesPage({ params }: { params: Promise<{ setId: string }> }) {
@@ -16,7 +17,7 @@ export default async function MyDuesPage({ params }: { params: Promise<{ setId: 
   const supabase = await createClient();
   const currency = ws.set.currency;
 
-  const [{ data: assignments }, { data: payments }, { data: accounts }] = await Promise.all([
+  const [{ data: assignments }, { data: payments }, myDues] = await Promise.all([
     supabase
       .from("dues_assignments")
       .select("id, amount_due, amount_paid, balance, status, due_date, dues ( id, title, period_label, frequency, currency, department_id )")
@@ -28,12 +29,7 @@ export default async function MyDuesPage({ params }: { params: Promise<{ setId: 
       .eq("membership_id", ws.membershipId)
       .order("paid_at", { ascending: false })
       .limit(20),
-    supabase
-      .from("finance_accounts")
-      .select("id, name, kind, bank_name, account_name, account_number, currency, is_primary")
-      .eq("set_id", setId)
-      .eq("is_active", true)
-      .order("is_primary", { ascending: false }),
+    getMyDues(supabase, setId, ws.membershipId),
   ]);
 
   const canManageAccounts = ws.isOwner || can(ws, "finance.statements");
@@ -57,9 +53,23 @@ export default async function MyDuesPage({ params }: { params: Promise<{ setId: 
     <div className="mx-auto max-w-[76rem]">
       <PageHeader
         eyebrow={`Just for you · ${ws.set.name}`}
-        title="My dues & payments"
-        description="What you owe this set, what you've already paid, and where to pay. Only you can see this page."
+        title="Dues & payments"
+        description="What you owe this set, where to pay, and what you've already paid. Only you can see this page."
       />
+
+      {unpaid.length ? (
+        <div className="mb-7">
+          <PayDuesCard
+            setId={setId}
+            currency={currency}
+            outstanding={outstanding}
+            unpaid={myDues.unpaid}
+            accounts={myDues.accounts}
+            canManageAccounts={canManageAccounts}
+            recordHref="#record"
+          />
+        </div>
+      ) : null}
 
       <div className="grid gap-4 sm:grid-cols-3">
         <StatTile
@@ -151,8 +161,9 @@ export default async function MyDuesPage({ params }: { params: Promise<{ setId: 
 
         <div className="space-y-6">
           {unpaid.length ? (
+            <div id="record" className="scroll-mt-24">
             <Card>
-              <SectionHeader title="Settle up" hint="Record a transfer and an officer will confirm it" />
+              <SectionHeader title="Record a payment" hint="After you transfer, record it here and an officer will confirm it" />
               <RecordPayment
                 setId={setId}
                 membershipId={ws.membershipId}
@@ -165,61 +176,9 @@ export default async function MyDuesPage({ params }: { params: Promise<{ setId: 
                 }))}
               />
             </Card>
+            </div>
           ) : null}
 
-          {accounts?.length || canManageAccounts ? (
-            <Card>
-              <SectionHeader
-                title="Where to pay"
-                href={canManageAccounts ? `/s/${setId}/finances/accounts` : undefined}
-                linkLabel="Manage"
-              />
-              <ul className="space-y-3">
-                {(accounts ?? []).map((a) => (
-                  <li key={a.id} className="rounded-[var(--radius-md)] border border-[var(--color-line)] p-3.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="font-display text-sm font-semibold">{a.name}</p>
-                      {a.is_primary && (accounts?.length ?? 0) > 1 ? <Badge tone="brand">Primary</Badge> : null}
-                    </div>
-                    {a.kind === "cash" ? (
-                      <p className="mt-1 text-sm text-[var(--color-muted)]">Pay in person to the financial secretary.</p>
-                    ) : (
-                      <>
-                        {a.bank_name ? <p className="mt-1 text-sm text-[var(--color-muted)]">{a.bank_name}</p> : null}
-                        {a.account_name ? <p className="text-sm">{a.account_name}</p> : null}
-                        {a.account_number && a.kind === "gateway" ? (
-                          <a href={a.account_number} target="_blank" rel="noopener noreferrer" className="btn btn-soft btn-sm mt-2">
-                            Pay online
-                          </a>
-                        ) : a.account_number ? (
-                          <div className="mt-1 flex items-center justify-between gap-2">
-                            <p className="tabular font-mono text-sm tracking-wider">
-                              {a.account_number}
-                              {a.currency && a.currency !== "NGN" ? <span className="ml-2 font-sans text-xs text-[var(--color-muted)]">{a.currency}</span> : null}
-                            </p>
-                            <CopyText text={a.account_number} label={`${a.name} account number`} />
-                          </div>
-                        ) : canManageAccounts ? (
-                          <Link href={`/s/${setId}/finances/accounts`} className="mt-1 inline-block text-sm font-semibold text-[var(--color-brand-deep)] underline-offset-2 hover:underline">
-                            Add the account details →
-                          </Link>
-                        ) : (
-                          <p className="mt-1 text-xs text-[var(--color-subtle)]">
-                            The treasurer hasn&apos;t added the account details yet.
-                          </p>
-                        )}
-                      </>
-                    )}
-                  </li>
-                ))}
-                {!accounts?.length && canManageAccounts ? (
-                  <li>
-                    <Link href={`/s/${setId}/finances/accounts`} className="btn btn-ghost btn-sm w-full">Add a payment account</Link>
-                  </li>
-                ) : null}
-              </ul>
-            </Card>
-          ) : null}
 
           <Card>
             <p className="font-display text-sm font-semibold">How payments are confirmed</p>

@@ -41,7 +41,7 @@ const blank = (currency: string): PaymentAccount => ({
 });
 
 /**
- * Where members send money. Members see active accounts on My dues & payments,
+ * Where members send money. Members see active accounts on Dues & payments,
  * primary first. Only the owner and finance officers can change them
  * (enforced by the database too).
  */
@@ -169,7 +169,7 @@ function AccountCard({
   };
 
   const setActive = (on: boolean) => {
-    if (!on && !window.confirm(`Hide “${a.name}” from members? They'll stop seeing it on My dues & payments. You can show it again later.`)) return;
+    if (!on && !window.confirm(`Hide “${a.name}” from members? They'll stop seeing it on Dues & payments. You can show it again later.`)) return;
     run(async () => {
       const supabase = createClient();
       const { error } = await supabase
@@ -276,7 +276,7 @@ function AccountCard({
             )}
             <dt className="text-[var(--color-muted)]">Currency</dt><dd>{a.currency}</dd>
           </dl>
-          {saved ? <Alert tone="success">Saved. Members see the update on My dues & payments.</Alert> : null}
+          {saved ? <Alert tone="success">Saved. Members see the update on Dues & payments.</Alert> : null}
           {error ? <Alert tone="error">{error}</Alert> : null}
           <div className="flex flex-wrap gap-2">
             <button type="button" className="btn btn-ghost btn-sm" disabled={pending} onClick={() => setEditing(true)}>Edit</button>

@@ -117,7 +117,7 @@ export function navigation(
           icon: "finance",
           badge: "dues",
           children: [
-            { label: "My dues & payments", href: `${base}/finances/my-dues` },
+            { label: "Dues & payments", href: `${base}/finances/my-dues` },
             { label: "Set overview", href: `${base}/finances` },
           ],
         },

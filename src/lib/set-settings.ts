@@ -61,7 +61,7 @@ export const DEFAULT_TEMPLATES: MessageTemplate[] = [
     id: "dues",
     kind: "announcement",
     title: "Dues reminder",
-    body: "Hello {set}! A friendly reminder that this year's dues are open. You can pay and upload proof under Finances → My dues. Thank you for keeping our projects going.",
+    body: "Hello {set}! A friendly reminder that this year's dues are open. You can pay and upload proof under Finances → Dues & payments. Thank you for keeping our projects going.",
   },
   {
     id: "condolence",

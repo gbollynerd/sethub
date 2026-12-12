@@ -8,6 +8,8 @@ import { EmptyState, PageHeader } from "@/components/ui";
 import { SetLogoSettings } from "@/components/admin/set-logo-settings";
 import { SchoolSuggestionReview } from "@/components/platform/school-suggestion-review";
 import { PaymentAccountsManager } from "@/components/finance/payment-accounts-manager";
+import { PayDuesCard } from "@/components/finance/pay-dues-card";
+import { DuesReminderBanner } from "@/components/dashboard/dues-reminder-banner";
 
 /**
  * Navigation lab: the real sidebar, phone tab bar and event headers with
@@ -33,6 +35,25 @@ export default function NavLab() {
         <main id="main" className="app-main min-w-0 flex-1 px-4 pt-5 sm:px-7 sm:pt-8 lg:pb-8">
           <SectionTabs setId="lab" canAdminister departmentsEnabled />
           <div className="mx-auto max-w-[76rem] space-y-8 pb-16">
+            <section data-testid="dues">
+              <DuesReminderBanner setId="lab" amount="₦25,000" overdueCount={1} dueCount={2} payHref="#pay" />
+              <PayDuesCard
+                setId="lab"
+                currency="NGN"
+                outstanding={25000}
+                canManageAccounts={false}
+                recordHref="#record"
+                showDetailsLink
+                unpaid={[
+                  { id: "u1", duesId: "d1", title: "Annual dues", periodLabel: "2026", balance: 15000, dueDate: "2026-11-30", overdue: true },
+                  { id: "u2", duesId: "d2", title: "Reunion levy", periodLabel: null, balance: 10000, dueDate: "2027-01-31", overdue: false },
+                ]}
+                accounts={[
+                  { id: "a1", name: "Main account", kind: "bank", bank_name: "GTBank", account_name: "Mayflower Class of 2008", account_number: "0123456789", currency: "NGN", is_primary: true },
+                  { id: "a2", name: "Diaspora account", kind: "bank", bank_name: "Chase", account_name: "Mayflower 2008 Assoc.", account_number: "000123456789", currency: "USD", is_primary: false },
+                ]}
+              />
+            </section>
             <PageHeader eyebrow="Mayflower School, Ikenne · Class of 2008" title="Events" description="Reunions, AGMs and meetups." />
             <section data-testid="events">
               <EventList

@@ -9,7 +9,7 @@ export const metadata = { title: "Payment accounts" };
 export const dynamic = "force-dynamic";
 
 /**
- * Where members send money. Shown to members on My dues & payments; changed
+ * Where members send money. Shown to members on Dues & payments; changed
  * here by the owner and finance officers (treasurer, financial secretary).
  */
 export default async function PaymentAccountsPage({ params }: { params: Promise<{ setId: string }> }) {
@@ -31,7 +31,7 @@ export default async function PaymentAccountsPage({ params }: { params: Promise<
       <PageHeader
         eyebrow={`Manage set · Finances · ${ws.set.name}`}
         title="Payment accounts"
-        description="Where members send dues, levies and donations. Every member sees the active accounts on their My dues & payments page."
+        description="Where members send dues, levies and donations. Every member sees the active accounts on their Dues & payments page."
         action={
           <Link href={`/s/${setId}/finances/my-dues`} className="btn btn-ghost btn-sm">See what members see</Link>
         }

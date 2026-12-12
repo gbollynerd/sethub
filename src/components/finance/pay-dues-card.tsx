@@ -1,0 +1,145 @@
+import Link from "next/link";
+import { CopyText } from "@/components/finance/copy-text";
+import { Badge } from "@/components/ui";
+import { formatDate, money } from "@/lib/format";
+import type { PayAccount, UnpaidDue } from "@/lib/my-dues";
+
+/**
+ * "You owe" card: the total, each unpaid due (overdue first), where to pay,
+ * and the button to record a transfer. Same card on the dashboard and the
+ * Dues & payments page, so members learn one way to pay.
+ */
+export function PayDuesCard({
+  setId,
+  currency,
+  outstanding,
+  unpaid,
+  accounts,
+  canManageAccounts,
+  recordHref,
+  showDetailsLink = false,
+}: {
+  setId: string;
+  currency: string;
+  outstanding: number;
+  unpaid: UnpaidDue[];
+  accounts: PayAccount[];
+  canManageAccounts: boolean;
+  /** Where "I've paid — record it" goes. */
+  recordHref: string;
+  showDetailsLink?: boolean;
+}) {
+  const overdue = unpaid.filter((u) => u.overdue).length;
+  const sorted = [...unpaid].sort((a, b) => Number(b.overdue) - Number(a.overdue));
+  const shown = sorted.slice(0, 4);
+
+  return (
+    <section
+      id="pay"
+      aria-labelledby="pay-dues-title"
+      className="card scroll-mt-24 overflow-hidden border-[var(--color-caution)]/40 p-0"
+    >
+      <div className="grid gap-0 lg:grid-cols-[1.1fr_1fr]">
+        {/* What you owe */}
+        <div className="bg-[var(--color-caution-soft)] p-5 sm:p-6">
+          <p className="t-eyebrow keep text-[var(--color-caution-ink)]">
+            {overdue ? `${overdue} overdue` : "Dues outstanding"}
+          </p>
+          <h2 id="pay-dues-title" className="mt-1 font-display text-[1.65rem] font-semibold leading-tight text-[var(--color-ink)]">
+            You owe {money(outstanding, currency)}
+          </h2>
+          <ul className="mt-4 space-y-2">
+            {shown.map((u) => (
+              <li key={u.id} className="flex items-start justify-between gap-3 text-sm">
+                <span className="min-w-0">
+                  <span className="font-medium">{u.title}</span>
+                  {u.periodLabel ? <span className="text-[var(--color-muted)]"> · {u.periodLabel}</span> : null}
+                  <span className="block text-xs text-[var(--color-muted)]">
+                    {u.overdue ? (
+                      <span className="font-semibold text-[var(--color-critical-ink)]">Overdue since {formatDate(u.dueDate!)}</span>
+                    ) : u.dueDate ? (
+                      `Due ${formatDate(u.dueDate)}`
+                    ) : (
+                      "No due date"
+                    )}
+                  </span>
+                </span>
+                <span className="tabular shrink-0 font-semibold">{money(u.balance, currency)}</span>
+              </li>
+            ))}
+          </ul>
+          {sorted.length > shown.length ? (
+            <p className="mt-2 text-xs text-[var(--color-muted)]">+ {sorted.length - shown.length} more</p>
+          ) : null}
+          <div className="mt-5 flex flex-wrap gap-2">
+            <Link href={recordHref} className="btn btn-primary btn-sm">I&apos;ve paid — record it</Link>
+            {showDetailsLink ? (
+              <Link href={`/s/${setId}/finances/my-dues`} className="btn btn-ghost btn-sm">See all dues</Link>
+            ) : null}
+          </div>
+        </div>
+
+        {/* Where to pay */}
+        <div className="p-5 sm:p-6">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="font-display text-sm font-semibold">Where to pay</h3>
+            {canManageAccounts ? (
+              <Link href={`/s/${setId}/finances/accounts`} className="text-xs font-semibold text-[var(--color-brand-deep)] underline-offset-2 hover:underline">
+                Manage accounts
+              </Link>
+            ) : null}
+          </div>
+          {accounts.length ? (
+            <ul className="mt-3 space-y-3">
+              {accounts.map((a) => (
+                <li key={a.id} className="rounded-[var(--radius-md)] border border-[var(--color-line)] p-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-sm font-semibold">{a.name}</p>
+                    {a.is_primary && accounts.length > 1 ? <Badge tone="brand">Primary</Badge> : null}
+                  </div>
+                  {a.kind === "cash" ? (
+                    <p className="mt-1 text-sm text-[var(--color-muted)]">Pay in person to the financial secretary.</p>
+                  ) : a.kind === "gateway" ? (
+                    <>
+                      {a.bank_name ? <p className="mt-0.5 text-sm text-[var(--color-muted)]">{a.bank_name}</p> : null}
+                      <a href={a.account_number!} target="_blank" rel="noopener noreferrer" className="btn btn-soft btn-sm mt-2">Pay online</a>
+                    </>
+                  ) : (
+                    <>
+                      <p className="mt-0.5 text-sm text-[var(--color-muted)]">
+                        {[a.bank_name, a.account_name].filter(Boolean).join(" · ")}
+                      </p>
+                      <div className="mt-1 flex items-center justify-between gap-2">
+                        <p className="tabular font-mono text-base font-semibold tracking-wider">
+                          {a.account_number}
+                          {a.currency && a.currency !== currency ? (
+                            <span className="ml-2 font-sans text-xs font-normal text-[var(--color-muted)]">{a.currency}</span>
+                          ) : null}
+                        </p>
+                        <CopyText text={a.account_number!} label={`${a.name} account number`} />
+                      </div>
+                    </>
+                  )}
+                </li>
+              ))}
+            </ul>
+          ) : canManageAccounts ? (
+            <p className="mt-3 text-sm text-[var(--color-muted)]">
+              Members can&apos;t see where to pay yet.{" "}
+              <Link href={`/s/${setId}/finances/accounts`} className="font-semibold text-[var(--color-brand-deep)] underline-offset-2 hover:underline">
+                Add the account details
+              </Link>
+            </p>
+          ) : (
+            <p className="mt-3 text-sm text-[var(--color-muted)]">
+              The treasurer hasn&apos;t added the account details yet. Ask in your set&apos;s chat.
+            </p>
+          )}
+          <p className="mt-3 text-xs leading-relaxed text-[var(--color-subtle)]">
+            After paying, record it with the bank reference. The financial secretary confirms it against the statement.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}

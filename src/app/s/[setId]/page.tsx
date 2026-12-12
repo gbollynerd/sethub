@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { getMyDues } from "@/lib/my-dues";
+import { PayDuesCard } from "@/components/finance/pay-dues-card";
+import { DuesReminderBanner } from "@/components/dashboard/dues-reminder-banner";
 import { WelcomeBanner } from "@/components/dashboard/welcome-banner";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace, isAdmin } from "@/lib/workspace";
@@ -25,7 +28,7 @@ export default async function DashboardPage({
   const ws = await getWorkspace(setId);
   const supabase = await createClient();
 
-  const [{ data: dashboardRaw }, { data: myDepartments }, { data: me }, { data: myMembership }, { data: setRow }] = await Promise.all([
+  const [{ data: dashboardRaw }, { data: myDepartments }, { data: me }, { data: myMembership }, { data: setRow }, myDues] = await Promise.all([
     supabase.rpc("set_dashboard", { p_set_id: setId, p_department_id: ws.primaryDepartmentId }),
     supabase
       .from("department_memberships")
@@ -43,6 +46,7 @@ export default async function DashboardPage({
       .eq("id", ws.membershipId)
       .maybeSingle(),
     supabase.from("sets").select("settings").eq("id", setId).maybeSingle(),
+    getMyDues(supabase, setId, ws.membershipId),
   ]);
 
   const settings = readSettings(setRow?.settings);
@@ -88,8 +92,19 @@ export default async function DashboardPage({
     })
     .filter((x): x is DeptRef & { role: string } => Boolean(x?.id));
 
+  const owes = myDues.outstanding > 0;
+
   return (
     <div className="mx-auto max-w-[76rem]">
+      {owes ? (
+        <DuesReminderBanner
+          setId={setId}
+          amount={money(myDues.outstanding, ws.set.currency)}
+          overdueCount={myDues.overdueCount}
+          dueCount={myDues.unpaid.length}
+          payHref="#pay"
+        />
+      ) : null}
       {!(ws.isOwner || can(ws, "settings.manage")) ? (
         <VerificationNotice setId={setId} manager={false} status={ws.set.status} />
       ) : null}
@@ -127,6 +142,22 @@ export default async function DashboardPage({
         </div>
       </header>
 
+      {/* Money owed comes before everything else on the dashboard. */}
+      {owes ? (
+        <div className="mb-7">
+          <PayDuesCard
+            setId={setId}
+            currency={ws.set.currency}
+            outstanding={myDues.outstanding}
+            unpaid={myDues.unpaid}
+            accounts={myDues.accounts}
+            canManageAccounts={ws.isOwner || can(ws, "finance.statements")}
+            recordHref={`/s/${setId}/finances/my-dues#record`}
+            showDetailsLink
+          />
+        </div>
+      ) : null}
+
       <ProfileProgress steps={steps} />
 
       {/* Stat row */}
@@ -142,7 +173,7 @@ export default async function DashboardPage({
           icon="wallet"
           tone={Number(d.my_outstanding ?? 0) > 0 ? "caution" : "positive"}
           sub={Number(d.my_outstanding ?? 0) > 0 ? "Tap to settle up" : "You are fully paid up"}
-          href={`/s/${setId}/finances/my-dues`}
+          href={owes ? "#pay" : `/s/${setId}/finances/my-dues`}
         />
         <StatTile
           label={canSeeMoney ? "Set balance" : "Unread messages"}

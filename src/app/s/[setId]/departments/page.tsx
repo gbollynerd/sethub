@@ -32,7 +32,7 @@ export default async function DepartmentsPage({
     .from("institution_faculties")
     .select("id, name")
     .eq("institution_id", ws.set.institution.id)
-    .order("name");
+    .order("sort_order");
 
   const facultyName = new Map((faculties ?? []).map((f) => [f.id, f.name]));
 
@@ -103,6 +103,15 @@ export default async function DepartmentsPage({
               <p className="tabular mt-1.5 font-display text-2xl font-semibold">{ws.departmentAdminIds.length}</p>
             </Card>
           </div>
+
+          {canCreate || ws.isOwner ? (
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] bg-[var(--color-brand-soft)] px-4 py-3">
+              <p className="text-sm text-[var(--color-brand-dark)]">
+                Add departments from {ws.set.institution.name}&apos;s list, or remove ones your class didn&apos;t have.
+              </p>
+              <Link href={`/s/${setId}/departments/manage`} className="btn btn-primary btn-sm">Manage departments</Link>
+            </div>
+          ) : null}
 
           <div className="card mb-5 flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
         <LiveSearch placeholder="Search departments…" className="flex-1" />
@@ -201,7 +210,7 @@ export default async function DepartmentsPage({
           </section>
 
           {canCreate ? (
-            <section className="mt-10">
+            <section id="add" className="mt-10 scroll-mt-20">
               <h2 className="t-h3 mb-1">Add a department</h2>
               <p className="mb-4 text-sm text-[var(--color-muted)]">
                 Creating one automatically sets up its private channels and department roles.

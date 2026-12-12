@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/lib/confirm-dialog";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -66,8 +67,8 @@ export function LinkManager({ links }: { links: LinkRow[] }) {
                 </button>
                 <button
                   type="button" disabled={pending}
-                  onClick={() => {
-                    if (!window.confirm(`Delete “${l.title}”?`)) return;
+                  onClick={async () => {
+                    if (!(await confirmDialog(`Delete “${l.title}”?`))) return;
                     setItems((prev) => prev.filter((x) => x.id !== l.id));
                     act(() => createClient().from("useful_links").delete().eq("id", l.id));
                   }}

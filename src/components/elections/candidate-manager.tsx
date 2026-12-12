@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/lib/confirm-dialog";
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -24,7 +25,7 @@ export interface PositionRow {
 }
 
 /** Approve / reject nominations and add candidates directly. */
-export function CandidateManager({
+export async function CandidateManager({
   positions,
   members,
   locked,
@@ -141,7 +142,7 @@ export function CandidateManager({
                         {c.status !== "rejected" ? (
                           <button
                             type="button" disabled={pending}
-                            onClick={() => window.confirm(`Reject ${c.name}'s nomination?`) && review(c.id, "rejected")}
+                            onClick={async () => (await confirmDialog(`Reject ${c.name}'s nomination?`)) && review(c.id, "rejected")}
                             className="btn btn-quiet btn-sm text-[var(--color-critical-ink)]"
                           >
                             <IconClose size={14} /> Reject

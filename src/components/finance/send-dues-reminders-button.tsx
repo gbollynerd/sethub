@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/lib/confirm-dialog";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -15,9 +16,9 @@ export function SendDuesRemindersButton({ duesId, owingCount }: { duesId: string
   const [pending, start] = useTransition();
   const [result, setResult] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
 
-  const send = () => {
+  const send = async () => {
     const who = owingCount ? `${owingCount} member${owingCount === 1 ? "" : "s"} who still owe` : "everyone who still owes";
-    if (!window.confirm(`Send a reminder to ${who}? Anyone reminded in the last 24 hours is skipped.`)) return;
+    if (!(await confirmDialog(`Send a reminder to ${who}? Anyone reminded in the last 24 hours is skipped.`))) return;
     start(async () => {
       setResult(null);
       const { data, error } = await createClient().rpc("send_dues_reminders", { p_dues_id: duesId });

@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { currencyFrom, currencyOptions } from "@/lib/currencies";
+import { DueDateCheck } from "@/components/finance/due-date-check";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
@@ -87,7 +89,7 @@ export default async function NewDuesPage({ params }: { params: Promise<{ setId:
         description: String(formData.get("description") ?? "").trim() || null,
         frequency: String(formData.get("frequency") ?? "annual"),
         amount,
-        currency: String(formData.get("currency") ?? workspace.set.currency).trim() || workspace.set.currency,
+        currency: currencyFrom(formData.get("currency"), workspace.set.currency || "NGN"),
         period_label: String(formData.get("period_label") ?? "").trim() || null,
         due_date: dueDate,
         is_mandatory: Boolean(formData.get("is_mandatory")),
@@ -146,9 +148,13 @@ export default async function NewDuesPage({ params }: { params: Promise<{ setId:
           <section className="space-y-4 border-t border-[var(--color-line)] pt-6">
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Amount per member" name="amount" type="number" min={0} step="0.01" required />
-              <Field label="Currency" name="currency" defaultValue={ws.set.currency} />
+              <Select label="Currency" name="currency" defaultValue={ws.set.currency || "NGN"} options={currencyOptions(ws.set.currency)} />
             </div>
-            <Field label="Due date" name="due_date" type="date" />
+            <Field
+              label="Due date (recommended)" name="due_date" type="date"
+              hint="After this date members see it as overdue and get nudged to pay. Leave it empty only for open-ended collections."
+            />
+            <DueDateCheck action="Create" />
             <div className="grid gap-3 sm:grid-cols-2">
               <Toggle label="Mandatory" name="is_mandatory" defaultChecked hint="Shown as required, not optional, to members." />
               <Toggle label="Allow partial payments" name="allow_partial" defaultChecked />

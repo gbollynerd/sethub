@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/lib/confirm-dialog";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -239,8 +240,8 @@ export function ExcoManager({
       setEditTerm(null);
     }, "Administration updated.");
 
-  const makeCurrent = (t: ExcoTerm) => {
-    if (!window.confirm(`Make “${t.name}” the current administration? Officers of the current term lose the permissions linked to their positions, and ${t.name}'s officers gain theirs.`)) return;
+  const makeCurrent = async (t: ExcoTerm) => {
+    if (!(await confirmDialog(`Make “${t.name}” the current administration? Officers of the current term lose the permissions linked to their positions, and ${t.name}'s officers gain theirs.`))) return;
     run(async () => {
       const { error: e } = await supabase.rpc("set_current_exco_term", { p_term_id: t.id });
       return e?.message;
@@ -253,13 +254,13 @@ export function ExcoManager({
       return e?.message;
     }, t.is_hidden ? `${t.name} is visible again.` : `${t.name} is hidden from members.`);
 
-  const deleteTerm = (t: ExcoTerm) => {
+  const deleteTerm = async (t: ExcoTerm) => {
     const count = holders.filter((h) => h.termId === t.id).length;
     if (t.is_current) {
       setError("Make another administration current before deleting this one.");
       return;
     }
-    if (!window.confirm(`Delete “${t.name}”${count ? ` and its ${count} recorded officer${count === 1 ? "" : "s"}` : ""}? This can't be undone. To keep the record but stop members seeing it, hide it instead.`)) return;
+    if (!(await confirmDialog(`Delete “${t.name}”${count ? ` and its ${count} recorded officer${count === 1 ? "" : "s"}` : ""}? This can't be undone. To keep the record but stop members seeing it, hide it instead.`))) return;
     run(async () => {
       if (count) {
         const { error: e1 } = await supabase.from("exco_appointments").delete().eq("term_id", t.id);
@@ -315,11 +316,11 @@ export function ExcoManager({
       setEditFor(null);
     }, "Position saved.");
 
-  const deletePosition = (p: Position) => {
+  const deletePosition = async (p: Position) => {
     const msg = p.everHeld
       ? `Retire "${p.name}"? It has been held before, so it will be archived — past administrations keep their record, but nobody can be appointed to it again. Current holders lose the post.`
       : `Delete the "${p.name}" position? This can't be undone.`;
-    if (!window.confirm(msg)) return;
+    if (!(await confirmDialog(msg))) return;
     run(async () => {
       if (p.everHeld) {
         const now = new Date().toISOString();
@@ -398,9 +399,9 @@ export function ExcoManager({
       closePicker();
     });
 
-  const removeHolder = (h: ExcoHolder) => {
+  const removeHolder = async (h: ExcoHolder) => {
     const past = !terms.find((t) => t.id === h.termId)?.is_current;
-    if (!window.confirm(past ? `Remove ${h.name} from the ${h.position} record for this administration?` : `Remove ${h.name} from ${h.position}? They lose any permissions that come with it.`)) return;
+    if (!(await confirmDialog(past ? `Remove ${h.name} from the ${h.position} record for this administration?` : `Remove ${h.name} from ${h.position}? They lose any permissions that come with it.`))) return;
     run(async () => {
       // Past records are corrections — delete. Current office is a removal — keep the history.
       const { error: e } = past

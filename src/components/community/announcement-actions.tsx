@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/lib/confirm-dialog";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -63,8 +64,8 @@ export function AnnouncementActions({ item, setId }: { item: EditableAnnouncemen
     });
   };
 
-  const remove = () => {
-    if (!window.confirm(`Delete "${item.title}"? Members will no longer see it. This can't be undone.`)) return;
+  const remove = async () => {
+    if (!(await confirmDialog(`Delete "${item.title}"? Members will no longer see it. This can't be undone.`))) return;
     start(async () => {
       setError(null);
       const supabase = createClient();

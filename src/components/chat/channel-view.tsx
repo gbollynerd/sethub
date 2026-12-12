@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/lib/confirm-dialog";
 import { useDialog } from "@/lib/use-dialog";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -185,7 +186,7 @@ export function ChannelView({
   // null, so archiving here is enough to make the channel disappear
   // everywhere without touching its message history.
   const archiveChannel = async () => {
-    if (!window.confirm(`Delete #${channel.name}? Members will lose access; messages are kept but hidden.`)) return;
+    if (!(await confirmDialog(`Delete #${channel.name}? Members will lose access; messages are kept but hidden.`))) return;
     setArchiving(true);
     const { error } = await supabase
       .from("channels")
@@ -453,7 +454,7 @@ export function ChannelView({
   const [reportFor, setReportFor] = useState<Message | null>(null);
 
   const remove = async (m: Message) => {
-    if (!window.confirm(m.author_id === userId ? "Delete this message?" : "Remove this message for everyone? This can't be undone.")) return;
+    if (!(await confirmDialog(m.author_id === userId ? "Delete this message?" : "Remove this message for everyone? This can't be undone."))) return;
     const paths = (byMessage.get(m.id) ?? []).map((a) => a.path);
     const { error: delErr } = await supabase.from("messages").delete().eq("id", m.id);
     if (delErr) { setError(delErr.message); return; }

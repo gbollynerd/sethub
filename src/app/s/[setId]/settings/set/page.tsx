@@ -6,7 +6,7 @@ import { can, getWorkspace } from "@/lib/workspace";
 import { Badge, Card, PageHeader, SectionHeader } from "@/components/ui";
 import { Alert, Field, Select, SubmitButton, TextArea, Toggle } from "@/components/forms";
 import { SetLogoSettings } from "@/components/admin/set-logo-settings";
-import { IconDepartment, IconLock, IconShield } from "@/components/icons";
+import { IconDepartment, IconLock, IconShield, IconTrash } from "@/components/icons";
 
 export const metadata = { title: "Set details" };
 export const dynamic = "force-dynamic";
@@ -210,6 +210,22 @@ export default async function SetSettingsPage({
                   <Badge>Owner only</Badge>
                 )}
               </div>
+
+              {ws.isOwner ? (
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[color-mix(in_srgb,var(--color-critical-ink)_25%,transparent)] p-4">
+                  <div className="min-w-0">
+                    <p className="flex items-center gap-2 font-display text-sm font-semibold text-[var(--color-critical-ink)]">
+                      <IconTrash size={15} /> Delete this set
+                    </p>
+                    <p className="mt-0.5 text-sm text-[var(--color-muted)]">
+                      Ask SetHub to delete the set and everything in it. You&apos;ll give a reason, and SetHub reviews it first.
+                    </p>
+                  </div>
+                  <Link href={`/s/${setId}/settings/delete`} className="btn btn-ghost btn-sm shrink-0 text-[var(--color-critical-ink)]">
+                    Ask to delete
+                  </Link>
+                </div>
+              ) : null}
             </div>
           </Card>
         </div>

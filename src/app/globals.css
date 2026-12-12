@@ -633,3 +633,7 @@ h1, h2, h3, h4, .font-display {
   .reorder-steps { flex-direction: row; gap: 0.25rem; }
   .reorder-step { height: 2.5rem !important; width: 2.5rem !important; }
 }
+
+/* Solid red for the confirm button of a destructive dialog. */
+.btn-danger-solid { background: var(--color-critical-ink); color: #fff; --icon-accent: currentColor; }
+.btn-danger-solid:hover:not(:disabled) { filter: brightness(0.92); }

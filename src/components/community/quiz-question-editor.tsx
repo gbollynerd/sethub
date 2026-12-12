@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/lib/confirm-dialog";
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -56,8 +57,8 @@ export function QuizQuestionEditor({
   const saveQuestion = (id: string, patch: Record<string, unknown>) =>
     run(() => supabase.from("quiz_questions").update(patch).eq("id", id));
 
-  const removeQuestion = (id: string) => {
-    if (!window.confirm("Remove this question and its answers?")) return;
+  const removeQuestion = async (id: string) => {
+    if (!(await confirmDialog("Remove this question and its answers?"))) return;
     run(() => supabase.from("quiz_questions").delete().eq("id", id));
   };
 

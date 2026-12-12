@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/lib/confirm-dialog";
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -12,8 +13,8 @@ export function RemoveCardButton({ cardId, mine }: { cardId: string; mine: boole
     <button
       type="button"
       disabled={pending}
-      onClick={() => {
-        if (!window.confirm(mine ? "Take this card back?" : "Remove this card from the wall?")) return;
+      onClick={async () => {
+        if (!(await confirmDialog(mine ? "Take this card back?" : "Remove this card from the wall?"))) return;
         start(async () => {
           await createClient().from("greeting_cards").delete().eq("id", cardId);
           router.refresh();

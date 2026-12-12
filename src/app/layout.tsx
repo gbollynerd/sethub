@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { ConfirmHost } from "@/components/confirm-host";
 import localFont from "next/font/local";
 import "./globals.css";
 import { CookieBanner } from "@/components/consent/cookie-banner";
@@ -63,6 +64,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {children}
         <CookieBanner />
+        <ConfirmHost />
       </body>
     </html>
   );

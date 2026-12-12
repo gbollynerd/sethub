@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/lib/confirm-dialog";
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -142,11 +143,11 @@ export function RoleEditor({ setId, role, catalogue }: { setId: string; role: Ed
       router.refresh();
     });
 
-  const remove = () => {
+  const remove = async () => {
     const warn = role.holders
       ? `${role.holders} ${role.holders === 1 ? "person holds" : "people hold"} this role and will lose its permissions. `
       : "";
-    if (!window.confirm(`Delete the "${role.name}" role? ${warn}This can't be undone.`)) return;
+    if (!(await confirmDialog(`Delete the "${role.name}" role? ${warn}This can't be undone.`))) return;
     start(async () => {
       setError(null);
       const supabase = createClient();

@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/lib/confirm-dialog";
 import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Alert, Spinner } from "@/components/forms";
@@ -97,7 +98,7 @@ export function InviteManager({
     });
 
   const revoke = async (id: string) => {
-    if (!window.confirm("Revoke this link? Anyone who hasn't used it yet won't be able to join with it.")) return;
+    if (!(await confirmDialog("Revoke this link? Anyone who hasn't used it yet won't be able to join with it."))) return;
     const { error: err } = await supabase.from("invites").update({ revoked_at: new Date().toISOString() }).eq("id", id);
     if (err) setError(err.message);
     load();
@@ -114,7 +115,7 @@ export function InviteManager({
       ids.length === 1
         ? "Delete this invite link? It disappears from the list; members who joined with it are not affected."
         : `Delete ${ids.length} expired or revoked links? Members who joined with them are not affected.`;
-    if (!window.confirm(msg)) return;
+    if (!(await confirmDialog(msg))) return;
     setError(null);
     const { error: err } = await supabase.from("invites").delete().in("id", ids);
     if (err) setError(err.message);

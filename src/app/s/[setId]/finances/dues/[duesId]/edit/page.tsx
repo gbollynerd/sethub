@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { currencyFrom, currencyOptions } from "@/lib/currencies";
+import { DueDateCheck } from "@/components/finance/due-date-check";
 import { FormErrorBanner } from "@/components/form-error-banner";
 import { Suspense } from "react";
 import { ensureSaved } from "@/lib/form-errors";
@@ -68,7 +70,7 @@ export default async function EditDuesPage({
         description: String(formData.get("description") ?? "").trim() || null,
         frequency: String(formData.get("frequency") ?? "annual"),
         amount: Number(formData.get("amount")) || 0,
-        currency: String(formData.get("currency") ?? "NGN").trim() || "NGN",
+        currency: currencyFrom(formData.get("currency"), "NGN"),
         period_label: String(formData.get("period_label") ?? "").trim() || null,
         due_date: String(formData.get("due_date") ?? "") || null,
         is_mandatory: Boolean(formData.get("is_mandatory")),
@@ -103,9 +105,13 @@ export default async function EditDuesPage({
           <section className="space-y-4 border-t border-[var(--color-line)] pt-6">
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Amount per member" name="amount" type="number" min={0} step="0.01" defaultValue={due.amount} hint="Only applies to new assignments." />
-              <Field label="Currency" name="currency" defaultValue={due.currency} />
+              <Select label="Currency" name="currency" defaultValue={due.currency || "NGN"} options={currencyOptions(due.currency)} />
             </div>
-            <Field label="Due date" name="due_date" type="date" defaultValue={due.due_date ?? ""} />
+            <Field
+              label="Due date (recommended)" name="due_date" type="date" defaultValue={due.due_date ?? ""}
+              hint="After this date members see it as overdue and get nudged to pay."
+            />
+            <DueDateCheck action="Save" />
             <div className="grid gap-3 sm:grid-cols-2">
               <Toggle label="Mandatory" name="is_mandatory" defaultChecked={due.is_mandatory} />
               <Toggle label="Allow partial payments" name="allow_partial" defaultChecked={due.allow_partial} />

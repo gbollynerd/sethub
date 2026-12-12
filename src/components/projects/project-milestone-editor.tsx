@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/lib/confirm-dialog";
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -37,8 +38,8 @@ export function ProjectMilestoneEditor({
       router.refresh();
     });
 
-  const remove = (id: string) => {
-    if (!window.confirm("Remove this milestone?")) return;
+  const remove = async (id: string) => {
+    if (!(await confirmDialog("Remove this milestone?"))) return;
     start(async () => {
       setError(null);
       const { error: err } = await supabase.from("project_milestones").delete().eq("id", id);

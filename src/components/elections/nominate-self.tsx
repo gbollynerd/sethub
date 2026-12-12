@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/lib/confirm-dialog";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -49,8 +50,8 @@ export function NominateSelf({
       router.refresh();
     });
 
-  const withdraw = (id: string) => {
-    if (!window.confirm("Withdraw this nomination?")) return;
+  const withdraw = async (id: string) => {
+    if (!(await confirmDialog("Withdraw this nomination?"))) return;
     start(async () => {
       const supabase = createClient();
       const { error: err } = await supabase.from("election_candidates").delete().eq("id", id);

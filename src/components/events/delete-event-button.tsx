@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/lib/confirm-dialog";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -14,8 +15,8 @@ export function DeleteEventButton({ setId, eventId }: { setId: string; eventId: 
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
-  const remove = () => {
-    if (!window.confirm("Delete this event? This can't be undone.")) return;
+  const remove = async () => {
+    if (!(await confirmDialog("Delete this event? This can't be undone."))) return;
     start(async () => {
       setError(null);
       const supabase = createClient();

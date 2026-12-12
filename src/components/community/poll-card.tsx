@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/lib/confirm-dialog";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -99,8 +100,8 @@ export function PollCard({
       router.refresh();
     });
 
-  const removePoll = () => {
-    if (!window.confirm("Delete this poll? This can't be undone.")) return;
+  const removePoll = async () => {
+    if (!(await confirmDialog("Delete this poll? This can't be undone."))) return;
     start(async () => {
       setError(null);
       const supabase = createClient();

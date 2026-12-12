@@ -5,7 +5,7 @@ import { Logo } from "@/components/brand";
 import { Badge, Card, SectionHeader } from "@/components/ui";
 import { formatDate } from "@/lib/format";
 import { REPORT_KINDS } from "@/components/verification/types";
-import { ReportControls, VerifyControls } from "@/components/platform/platform-actions";
+import { DeletionRequestControls, ReportControls, SetAdminTools, VerifyControls } from "@/components/platform/platform-actions";
 import { SchoolSuggestionReview, type SimilarSchool } from "@/components/platform/school-suggestion-review";
 import { similarSchools } from "@/lib/school-match";
 
@@ -26,7 +26,7 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
   const { data: isAdmin } = await supabase.rpc("am_platform_admin");
   if (!isAdmin) notFound();
 
-  const [{ data: sets }, { data: requests }, { data: reports }, { data: vouchRows }, { data: suggestions }, { data: institutions }] = await Promise.all([
+  const [{ data: sets }, { data: requests }, { data: reports }, { data: vouchRows }, { data: suggestions }, { data: institutions }, { data: deletions }] = await Promise.all([
     supabase
       .from("sets")
       .select("id, name, status, member_count, created_at, verified_at, owner_id, institution:institutions ( name ), owner:profiles!sets_owner_id_fkey ( display_name, email )")
@@ -52,6 +52,11 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
       .order("created_at", { ascending: false })
       .limit(200),
     supabase.from("institutions").select("id, name, city, state, type").limit(5000),
+    supabase
+      .from("set_deletion_requests")
+      .select("id, set_id, set_name, institution_name, member_count, reason, status, review_note, created_at, reviewed_at, requested_by")
+      .order("created_at", { ascending: false })
+      .limit(60),
   ]);
 
   const reqBySet = new Map((requests ?? []).map((r) => [r.set_id as string, r]));
@@ -70,13 +75,24 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
   const reviewedSchools = (suggestions ?? []).filter((r) => r.status === "verified" || r.status === "rejected").slice(0, 30);
   const schoolList = (institutions ?? []) as SimilarSchool[];
 
+  const pendingDeletions = (deletions ?? []).filter((d) => d.status === "pending");
+  // requested_by points at auth.users, so look the requesters' names up separately.
+  const requesterIds = [...new Set(pendingDeletions.map((d) => d.requested_by as string).filter(Boolean))];
+  const { data: requesterRows } = requesterIds.length
+    ? await supabase.from("profiles").select("id, display_name, email").in("id", requesterIds)
+    : { data: [] as Row[] };
+  const requesters = new Map((requesterRows ?? []).map((r) => [r.id as string, r as Row]));
+  const pastDeletions = (deletions ?? []).filter((d) => d.status !== "pending").slice(0, 30);
+  const deletionBySet = new Set(pendingDeletions.map((d) => d.set_id as string));
+
   const tab =
-    show === "verified" ? "verified" : show === "reports" ? "reports" : show === "schools" ? "schools" : "unverified";
+    show === "verified" ? "verified" : show === "reports" ? "reports" : show === "schools" ? "schools" : show === "deletions" ? "deletions" : "unverified";
   const tabs = [
     { key: "schools", label: `School suggestions (${pendingSchools.length})`, href: "/platform?show=schools" },
     { key: "unverified", label: `To verify (${unverified.length})`, href: "/platform" },
     { key: "verified", label: `Verified (${verified.length})`, href: "/platform?show=verified" },
     { key: "reports", label: `Reports & claims (${reports?.length ?? 0})`, href: "/platform?show=reports" },
+    { key: "deletions", label: `Deletion requests (${pendingDeletions.length})`, href: "/platform?show=deletions" },
   ];
 
   const setCard = (s: Row) => {
@@ -109,6 +125,14 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
         <div className="mt-4 border-t border-[var(--color-line)] pt-4">
           <VerifyControls setId={s.id as string} setName={String(s.name)} verified={isVerified} hasRequest={Boolean(req)} />
         </div>
+        <div className="mt-4 border-t border-[var(--color-line)] pt-4">
+          {deletionBySet.has(s.id as string) ? (
+            <Link href="/platform?show=deletions" className="mb-3 inline-block text-sm font-semibold text-[var(--color-critical-ink)]">
+              The owner has asked for this set to be deleted →
+            </Link>
+          ) : null}
+          <SetAdminTools setId={s.id as string} setName={`${String(inst?.name ?? "")} · ${String(s.name ?? "")}`} />
+        </div>
       </Card>
     );
   };
@@ -127,6 +151,11 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
       {pendingSchools.length && tab !== "schools" ? (
         <Link href="/platform?show=schools" className="mt-4 inline-flex items-center gap-2 rounded-full bg-[var(--color-caution-soft)] px-3.5 py-1.5 text-sm font-semibold text-[var(--color-caution-ink)]">
           {pendingSchools.length} school suggestion{pendingSchools.length === 1 ? "" : "s"} waiting →
+        </Link>
+      ) : null}
+      {pendingDeletions.length && tab !== "deletions" ? (
+        <Link href="/platform?show=deletions" className="mt-4 ml-2 inline-flex items-center gap-2 rounded-full bg-[var(--color-critical-soft)] px-3.5 py-1.5 text-sm font-semibold text-[var(--color-critical-ink)]">
+          {pendingDeletions.length} deletion request{pendingDeletions.length === 1 ? "" : "s"} waiting →
         </Link>
       ) : null}
 
@@ -198,6 +227,56 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
                       </li>
                     );
                   })}
+                </ul>
+              </div>
+            ) : null}
+          </>
+        ) : null}
+
+        {tab === "deletions" ? (
+          <>
+            <SectionHeader title="Waiting for a decision" hint="Owners can't delete a set themselves" />
+            {!pendingDeletions.length ? <p className="text-sm text-[var(--color-muted)]">No deletion requests waiting.</p> : null}
+            {pendingDeletions.map((d) => {
+              const who = requesters.get(d.requested_by as string) ?? null;
+              const label = `${d.institution_name ? `${String(d.institution_name)} · ` : ""}${String(d.set_name)}`;
+              return (
+                <Card key={d.id as string}>
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <p className="font-display font-semibold">{label}</p>
+                    <Badge tone="critical">Delete requested</Badge>
+                  </div>
+                  <p className="mt-1 text-sm text-[var(--color-muted)]">
+                    From {String(who?.display_name ?? "the owner")}{who?.email ? ` · ${String(who.email)}` : ""} · {String(d.member_count ?? 0)} members · {formatDate(d.created_at as string)}
+                  </p>
+                  <p className="mt-3 whitespace-pre-wrap text-sm">{d.reason as string}</p>
+                  <div className="mt-4 border-t border-[var(--color-line)] pt-2">
+                    {d.set_id ? <DeletionRequestControls requestId={d.id as string} setId={d.set_id as string} setName={label} /> : null}
+                  </div>
+                </Card>
+              );
+            })}
+
+            {pastDeletions.length ? (
+              <div className="pt-6">
+                <SectionHeader title="History" />
+                <ul className="card divide-y divide-[var(--color-line)] overflow-hidden p-0">
+                  {pastDeletions.map((d) => (
+                    <li key={d.id as string} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
+                      <div className="min-w-0">
+                        <p className="font-display text-sm font-semibold">
+                          {d.institution_name ? `${String(d.institution_name)} · ` : ""}{String(d.set_name)}
+                        </p>
+                        <p className="text-xs text-[var(--color-subtle)]">
+                          {formatDate((d.reviewed_at ?? d.created_at) as string)}
+                          {d.review_note ? ` · ${String(d.review_note)}` : ""}
+                        </p>
+                      </div>
+                      <Badge tone={d.status === "approved" ? "critical" : "default"}>
+                        {d.status === "approved" ? "Deleted" : d.status === "declined" ? "Declined" : "Withdrawn"}
+                      </Badge>
+                    </li>
+                  ))}
                 </ul>
               </div>
             ) : null}

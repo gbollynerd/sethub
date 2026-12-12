@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/lib/confirm-dialog";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -71,18 +72,18 @@ export function SchoolSuggestionReview({
       router.refresh();
     });
 
-  const approve = () => {
+  const approve = async () => {
     if (!name.trim()) return setError("The school needs a name.");
-    if (!window.confirm(`Add “${name.trim()}” to the directory? Members can find it and start sets straight away.`)) return;
+    if (!(await confirmDialog(`Add “${name.trim()}” to the directory? Members can find it and start sets straight away.`))) return;
     review("approve", { p_name: name.trim(), p_type: type, p_city: city, p_state: state }, `${name.trim()} is now in the directory. The member has been told.`);
   };
-  const reject = () => {
+  const reject = async () => {
     if (note.trim().length < 5) return setError("Add a short reason for the member before rejecting (at least 5 characters).");
-    if (!window.confirm(`Reject the suggestion for “${s.name}”? The member sees your note.`)) return;
+    if (!(await confirmDialog(`Reject the suggestion for “${s.name}”? The member sees your note.`))) return;
     review("reject", {}, "Suggestion rejected. The member has been told why.");
   };
-  const link = (school: SimilarSchool) => {
-    if (!window.confirm(`Mark this as “${school.name}”, which is already listed? Nothing new is added.`)) return;
+  const link = async (school: SimilarSchool) => {
+    if (!(await confirmDialog(`Mark this as “${school.name}”, which is already listed? Nothing new is added.`))) return;
     review("link", { p_institution: school.id }, `Linked to ${school.name}. The member has been pointed to it.`);
   };
 

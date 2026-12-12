@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/lib/confirm-dialog";
 import { useCallback, useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -32,8 +33,8 @@ export function PhotoGrid({ photos, allowDownload = true }: { photos: GridPhoto[
     return () => window.removeEventListener("keydown", onKey);
   }, [open, photos.length]);
 
-  const remove = (p: GridPhoto) => {
-    if (!window.confirm("Delete this photo?")) return;
+  const remove = async (p: GridPhoto) => {
+    if (!(await confirmDialog("Delete this photo?"))) return;
     start(async () => {
       const supabase = createClient();
       const { error } = await supabase.from("album_media").delete().eq("id", p.id);

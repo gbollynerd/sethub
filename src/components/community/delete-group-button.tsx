@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/lib/confirm-dialog";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -14,8 +15,8 @@ export function DeleteGroupButton({ groupId, groupName }: { groupId: string; gro
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
-  const remove = () => {
-    if (!window.confirm(`Delete "${groupName}"? Members will lose access; this can't be undone from here.`)) return;
+  const remove = async () => {
+    if (!(await confirmDialog(`Delete "${groupName}"? Members will lose access; this can't be undone from here.`))) return;
     start(async () => {
       setError(null);
       const supabase = createClient();

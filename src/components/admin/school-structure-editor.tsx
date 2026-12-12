@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/lib/confirm-dialog";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -128,8 +129,8 @@ export function SchoolStructureEditor({
       if (data) setHouses((prev) => [...prev, { ...data, members: 0 } as HouseRow]);
       return { error };
     });
-  const deleteHouse = (h: HouseRow) => {
-    if (!window.confirm(`Delete ${h.name}?${h.members ? ` ${h.members} member${h.members === 1 ? " has" : "s have"} it on their profile and will be left without a house.` : ""}`)) return;
+  const deleteHouse = async (h: HouseRow) => {
+    if (!(await confirmDialog(`Delete ${h.name}?${h.members ? ` ${h.members} member${h.members === 1 ? " has" : "s have"} it on their profile and will be left without a house.` : ""}`))) return;
     run(async () => {
       const res = await supabase.from("institution_houses").delete().eq("id", h.id);
       if (!res.error) setHouses((prev) => prev.filter((x) => x.id !== h.id));
@@ -153,8 +154,8 @@ export function SchoolStructureEditor({
       if (data) setHostels((prev) => [...prev, { ...data, members: 0 } as HostelRow]);
       return { error };
     });
-  const deleteHostel = (h: HostelRow) => {
-    if (!window.confirm(`Delete ${h.name}?${h.members ? ` ${h.members} member${h.members === 1 ? " has" : "s have"} it on their profile and will be left without a hostel.` : ""}`)) return;
+  const deleteHostel = async (h: HostelRow) => {
+    if (!(await confirmDialog(`Delete ${h.name}?${h.members ? ` ${h.members} member${h.members === 1 ? " has" : "s have"} it on their profile and will be left without a hostel.` : ""}`))) return;
     run(async () => {
       const res = await supabase.from("institution_hostels").delete().eq("id", h.id);
       if (!res.error) setHostels((prev) => prev.filter((x) => x.id !== h.id));

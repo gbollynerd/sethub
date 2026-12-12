@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/lib/confirm-dialog";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -168,8 +169,8 @@ function AccountCard({
     });
   };
 
-  const setActive = (on: boolean) => {
-    if (!on && !window.confirm(`Hide “${a.name}” from members? They'll stop seeing it on Dues & payments. You can show it again later.`)) return;
+  const setActive = async (on: boolean) => {
+    if (!on && !(await confirmDialog(`Hide “${a.name}” from members? They'll stop seeing it on Dues & payments. You can show it again later.`))) return;
     run(async () => {
       const supabase = createClient();
       const { error } = await supabase

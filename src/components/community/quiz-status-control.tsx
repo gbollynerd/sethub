@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/lib/confirm-dialog";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -11,8 +12,8 @@ export function QuizStatusControl({ quizId, status, questionCount }: { quizId: s
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
-  const set = (next: string, confirmText: string) => {
-    if (!window.confirm(confirmText)) return;
+  const set = async (next: string, confirmText: string) => {
+    if (!(await confirmDialog(confirmText))) return;
     start(async () => {
       setError(null);
       const supabase = createClient();

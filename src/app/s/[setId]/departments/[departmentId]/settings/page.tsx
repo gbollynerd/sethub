@@ -4,9 +4,9 @@ import { Suspense } from "react";
 import { ensureSaved } from "@/lib/form-errors";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { getWorkspace } from "@/lib/workspace";
+import { can, getWorkspace } from "@/lib/workspace";
 import { Card, EmptyState, SectionHeader } from "@/components/ui";
-import { Field, Select, SubmitButton, TextArea, Toggle } from "@/components/forms";
+import { ConfirmForm, Field, Select, SubmitButton, TextArea, Toggle } from "@/components/forms";
 import { InviteManager } from "@/components/admin/invite-manager";
 import { IconDepartment, IconLock } from "@/components/icons";
 
@@ -65,6 +65,20 @@ export default async function DepartmentSettingsPage({
       .eq("id", departmentId).select("id"), `/s/${setId}/departments/${departmentId}/settings`, { expectRows: true });
 
     redirect(`/s/${setId}/departments/${departmentId}/settings?saved=1`);
+  }
+
+  const canRemove = ws.isOwner || can(ws, "departments.create");
+
+  async function remove() {
+    "use server";
+    const workspace = await getWorkspace(setId);
+    if (!(workspace.isOwner || can(workspace, "departments.create"))) return;
+    const supabase = await createClient();
+    ensureSaved(await supabase
+      .from("set_departments")
+      .update({ archived_at: new Date().toISOString() })
+      .eq("id", departmentId).eq("set_id", setId).select("id"), `/s/${setId}/departments/${departmentId}/settings`, { expectRows: true });
+    redirect(`/s/${setId}/departments/manage?done=${encodeURIComponent("Department removed. You can bring it back below.")}`);
   }
 
   if (!canEdit) {
@@ -145,6 +159,23 @@ export default async function DepartmentSettingsPage({
           Back to all departments
         </Link>
       </Card>
+
+      {canRemove ? (
+        <Card>
+          <SectionHeader title="Remove this department" />
+          <p className="text-sm text-[var(--color-muted)]">
+            It disappears from lists and sign-up. Members who chose it keep it on their profile, and its channels
+            and records are kept. You can bring it back from Manage departments.
+          </p>
+          <ConfirmForm
+            action={remove}
+            className="mt-4"
+            confirm={{ title: `Remove ${department.name}?`, message: "You can bring it back from Manage departments.", confirmLabel: "Remove department", tone: "danger" }}
+          >
+            <SubmitButton className="btn btn-ghost btn-sm text-[var(--color-critical-ink)]" pendingLabel="Removing…">Remove department</SubmitButton>
+          </ConfirmForm>
+        </Card>
+      ) : null}
     </div>
   );
 }

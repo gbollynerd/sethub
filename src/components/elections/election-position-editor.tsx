@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/lib/confirm-dialog";
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -42,8 +43,8 @@ export function ElectionPositionEditor({
       router.refresh();
     });
 
-  const remove = (id: string) => {
-    if (!window.confirm("Remove this position? Any candidates for it will be removed too.")) return;
+  const remove = async (id: string) => {
+    if (!(await confirmDialog("Remove this position? Any candidates for it will be removed too."))) return;
     start(async () => {
       setError(null);
       const { error: err } = await supabase.from("election_positions").delete().eq("id", id);

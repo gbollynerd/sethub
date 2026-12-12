@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/lib/confirm-dialog";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -48,8 +49,8 @@ export function ElectionControls({
   const idx = STAGES.findIndex((s) => s.key === stage);
   const next = idx >= 0 && idx < STAGES.length - 1 ? STAGES[idx + 1] : null;
 
-  const move = (to: Stage, confirmText: string) => {
-    if (!window.confirm(confirmText)) return;
+  const move = async (to: Stage, confirmText: string) => {
+    if (!(await confirmDialog(confirmText))) return;
     start(async () => {
       setError(null);
       const supabase = createClient();

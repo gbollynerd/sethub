@@ -1,5 +1,6 @@
 "use client";
 
+import { promptDialog } from "@/lib/confirm-dialog";
 import { DUES_STATUS } from "@/lib/payment-status";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -61,8 +62,14 @@ export function DuesAssignmentRow({
       router.refresh();
     });
 
-  const waive = () => {
-    const reason = window.prompt("Reason for waiving this due (shown to admins only):");
+  const waive = async () => {
+    const reason = await promptDialog({
+      title: `Waive this due for ${assignment.name}?`,
+      message: "They won't owe it any more and it won't count as unpaid. Only admins see the reason.",
+      label: "Reason",
+      placeholder: "Hardship agreed by the EXCO",
+      confirmLabel: "Waive due",
+    });
     if (reason === null) return;
     start(async () => {
       setError(null);

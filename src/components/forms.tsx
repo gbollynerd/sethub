@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog } from "@/lib/confirm-dialog";
 import { useFormStatus } from "react-dom";
 import { useState, type ReactNode } from "react";
 import { IconCheck, IconClose, IconEye, IconEyeOff } from "@/components/icons";
@@ -260,7 +261,19 @@ export function ConfirmSubmit({
     <form
       action={action}
       onSubmit={(e) => {
-        if (!window.confirm(confirm)) e.preventDefault();
+        // Ask in-app first; once confirmed, submit for real (flagged so this doesn't ask again).
+        const form = e.currentTarget;
+        if (form.dataset.confirmed === "1") {
+          delete form.dataset.confirmed;
+          return;
+        }
+        e.preventDefault();
+        const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLElement | null;
+        void confirmDialog(confirm).then((ok) => {
+          if (!ok) return;
+          form.dataset.confirmed = "1";
+          form.requestSubmit(submitter as HTMLButtonElement | null ?? undefined);
+        });
       }}
     >
       {Object.entries(fields).map(([k, v]) => (
@@ -274,6 +287,42 @@ export function ConfirmSubmit({
       >
         {label}
       </SubmitButton>
+    </form>
+  );
+}
+
+/** A form that asks in-app before it submits (any fields, any buttons). */
+export function ConfirmForm({
+  action,
+  confirm,
+  className,
+  children,
+}: {
+  action: (formData: FormData) => void | Promise<void>;
+  confirm: string | { title: string; message?: string; confirmLabel?: string; tone?: "danger" | "default" };
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <form
+      action={action}
+      className={className}
+      onSubmit={(e) => {
+        const form = e.currentTarget;
+        if (form.dataset.confirmed === "1") {
+          delete form.dataset.confirmed;
+          return;
+        }
+        e.preventDefault();
+        const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
+        void confirmDialog(confirm).then((ok) => {
+          if (!ok) return;
+          form.dataset.confirmed = "1";
+          form.requestSubmit(submitter ?? undefined);
+        });
+      }}
+    >
+      {children}
     </form>
   );
 }

@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui";
 import { IconDepartment, IconLock } from "@/components/icons";
 import { DepartmentTabs } from "@/components/departments/department-tabs";
 import { JoinDepartmentButton } from "@/components/departments/join-department-button";
+import { LeaveDepartmentButton } from "@/components/departments/leave-department-button";
 
 export default async function DepartmentLayout({
   children,
@@ -70,7 +71,9 @@ export default async function DepartmentLayout({
                 <div className="w-full sm:w-48">
                   <JoinDepartmentButton departmentId={departmentId} setId={setId} name="department" />
                 </div>
-              ) : null}
+              ) : (
+                <LeaveDepartmentButton departmentId={departmentId} setId={setId} name={department.name as string} isAdmin={isDeptAdmin} />
+              )}
             </div>
           </div>
 

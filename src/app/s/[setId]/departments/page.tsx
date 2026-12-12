@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
 import { Badge, Card, EmptyState, PageHeader } from "@/components/ui";
+import { Alert } from "@/components/forms";
 import { IconDepartment, IconLock, IconPlus } from "@/components/icons";
 import { LiveSearch, LiveSelect } from "@/components/filters";
 import { JoinDepartmentButton } from "@/components/departments/join-department-button";
@@ -18,7 +19,7 @@ export default async function DepartmentsPage({
   searchParams,
 }: {
   params: Promise<{ setId: string }>;
-  searchParams: Promise<{ q?: string; faculty?: string }>;
+  searchParams: Promise<{ q?: string; faculty?: string; left?: string }>;
 }) {
   const { setId } = await params;
   const sp = await searchParams;
@@ -69,6 +70,12 @@ export default async function DepartmentsPage({
         title="Departments"
         description="Each department has its own channels, announcements, events and dues. The set-wide space is shared by everyone."
       />
+
+      {sp.left ? (
+        <div className="mb-5">
+          <Alert tone="success">You left {String(sp.left).slice(0, 80)}. You can join again from its page if it&rsquo;s open.</Alert>
+        </div>
+      ) : null}
 
       {!ws.set.departments_enabled ? (
         <EmptyState

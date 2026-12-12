@@ -124,7 +124,7 @@ export default async function PaymentsPage({
               </Td>
               <Td className="text-right">
                 <span className="flex items-center justify-end gap-2">
-                  {canConfirm && r.status !== "confirmed" ? <ConfirmPaymentButton paymentId={r.id} /> : null}
+                  {canConfirm && (r.status === "submitted" || r.status === "pending") ? <ConfirmPaymentButton paymentId={r.id} /> : null}
                   <Link href={`/s/${setId}/finances/payments/${r.id}`} className="btn btn-quiet btn-sm">
                     View
                   </Link>

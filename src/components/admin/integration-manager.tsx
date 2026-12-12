@@ -97,13 +97,15 @@ export function IntegrationManager({
 
   const toggleActive = async (i: Integration) => {
     const supabase = createClient();
-    await supabase.from("integrations").update({ is_active: !i.isActive }).eq("id", i.id);
+    const { error: e } = await supabase.from("integrations").update({ is_active: !i.isActive }).eq("id", i.id).select("id").single();
+    if (e) return setError("That didn't save. You may not have permission.");
     router.refresh();
   };
 
   const remove = async (id: string) => {
     const supabase = createClient();
-    await supabase.from("integrations").delete().eq("id", id);
+    const { error: e } = await supabase.from("integrations").delete().eq("id", id);
+    if (e) return setError("Couldn't remove it. You may not have permission.");
     router.refresh();
   };
 
@@ -111,6 +113,7 @@ export function IntegrationManager({
 
   return (
     <div>
+      {error && !open ? <div className="mb-3"><Alert tone="error">{error}</Alert></div> : null}
       {existing.length ? (
         <ul className="mb-5 space-y-2.5">
           {existing.map((i) => {

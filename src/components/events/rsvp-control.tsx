@@ -25,11 +25,13 @@ export function RsvpControl({
   const [status, setStatus] = useState(current?.status ?? null);
   const [guests, setGuests] = useState(current?.guests ?? 0);
   const [pending, start] = useTransition();
+  const [error, setError] = useState<string | null>(null);
 
   const respond = (value: string, guestCount = guests) =>
     start(async () => {
+      setError(null);
       const supabase = createClient();
-      await supabase.from("event_rsvps").upsert(
+      const { error: e } = await supabase.from("event_rsvps").upsert(
         {
           event_id: eventId,
           membership_id: membershipId,
@@ -39,12 +41,14 @@ export function RsvpControl({
         },
         { onConflict: "event_id,membership_id" },
       );
+      if (e) return setError("Your reply didn't save. Please try again.");
       setStatus(value);
       router.refresh();
     });
 
   return (
     <div className="flex flex-wrap items-center gap-2">
+      {error ? <p role="alert" className="w-full text-xs text-[var(--color-critical-ink)]">{error}</p> : null}
       {OPTIONS.map((o) => (
         <button
           key={o.value}

@@ -125,9 +125,15 @@ export default async function PaymentDetailPage({
         </dl>
 
         {canConfirm && payment.status !== "confirmed" && payment.status !== "failed" ? (
-          <div className="mt-4 flex gap-2 border-t border-[var(--color-line)] pt-4">
+          <div className="mt-4 border-t border-[var(--color-line)] pt-4">
+            <p className="mb-3 text-sm text-[var(--color-muted)]">
+              Check the bank statement for this amount and reference. Confirming lowers the member&apos;s balance and adds it
+              to the set ledger; rejecting tells them why. Either way they&apos;re notified.
+            </p>
+            <div className="flex flex-wrap items-start gap-2">
             <ConfirmPaymentButton paymentId={payment.id} />
             <RejectPaymentButton paymentId={payment.id} />
+            </div>
           </div>
         ) : null}
       </Card>

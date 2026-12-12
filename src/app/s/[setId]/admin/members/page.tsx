@@ -242,7 +242,7 @@ export default async function AdminMembersPage({
         }
       />
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-3">
+      <div className="stat-grid mb-6 grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3">
         <StatTile label="Active" value={activeCount} icon="people" tone="brand" />
         <StatTile label="Awaiting approval" value={pendingCount} icon="clock" tone={pendingCount ? "critical" : "positive"} />
         <StatTile label="Suspended" value={suspendedCount} icon="lock" tone="caution" />

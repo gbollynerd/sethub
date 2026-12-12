@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/brand";
 import { IconClose, IconMenu } from "@/components/icons";
+import { createClient } from "@/lib/supabase/client";
 
 export const SITE_NAV = [
   { label: "Features", href: "/features" },
@@ -23,6 +24,15 @@ export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  // Signed-in visitors get one way back into the app instead of Sign in / Get started.
+  const [signedIn, setSignedIn] = useState(false);
+
+  useEffect(() => {
+    const supabase = createClient();
+    supabase.auth.getSession().then(({ data }) => setSignedIn(Boolean(data.session)));
+    const { data } = supabase.auth.onAuthStateChange((_e, session) => setSignedIn(Boolean(session)));
+    return () => data.subscription.unsubscribe();
+  }, []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -71,8 +81,14 @@ export function SiteHeader() {
           })}
         </nav>
         <div className="ml-auto flex items-center gap-1.5 sm:gap-2 lg:ml-4">
-          <Link href="/login" className="btn btn-quiet btn-sm hidden sm:inline-flex">Sign in</Link>
-          <Link href="/signup" className="btn btn-primary btn-sm">Get started</Link>
+          {signedIn ? (
+            <Link href="/app" className="btn btn-primary btn-sm">Open SetHub</Link>
+          ) : (
+            <>
+              <Link href="/login" className="btn btn-quiet btn-sm hidden sm:inline-flex">Sign in</Link>
+              <Link href="/signup" className="btn btn-primary btn-sm">Get started</Link>
+            </>
+          )}
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
@@ -102,8 +118,14 @@ export function SiteHeader() {
               </Link>
             ))}
             <div className="mt-3 grid grid-cols-2 gap-2 border-t border-[var(--color-line)] pt-4">
-              <Link href="/login" className="btn btn-ghost">Sign in</Link>
-              <Link href="/signup" className="btn btn-primary">Get started</Link>
+              {signedIn ? (
+                <Link href="/app" className="btn btn-primary">Open SetHub</Link>
+              ) : (
+                <>
+                  <Link href="/login" className="btn btn-ghost">Sign in</Link>
+                  <Link href="/signup" className="btn btn-primary">Get started</Link>
+                </>
+              )}
             </div>
           </nav>
         </div>

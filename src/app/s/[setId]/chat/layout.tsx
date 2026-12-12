@@ -23,16 +23,22 @@ export default async function ChatLayout({
     .order("is_default", { ascending: false })
     .order("name");
 
-  const { data: myChannels } = await supabase
-    .from("channel_members")
-    .select("channel_id, last_read_at, notify_level")
-    .eq("membership_id", ws.membershipId);
+  const [{ data: myChannels }, { data: groupNames }] = await Promise.all([
+    supabase
+      .from("channel_members")
+      .select("channel_id, last_read_at, notify_level")
+      .eq("membership_id", ws.membershipId),
+    supabase.from("groups").select("channel_id, name").eq("set_id", setId).not("channel_id", "is", null),
+  ]);
+  // Committee channels show the committee's name, not the address-style slug.
+  const groupName = new Map((groupNames ?? []).map((g) => [g.channel_id as string, g.name as string]));
+  const named = (channels ?? []).map((c) => (c.group_id && groupName.get(c.id) ? { ...c, name: groupName.get(c.id)! } : c));
 
   return (
     <div className="chat-frame -mx-4 -mt-5 flex sm:-mx-7 sm:-mt-8">
       <ChannelRail
         setId={setId}
-        channels={channels ?? []}
+        channels={named}
         departments={ws.departments}
         myDepartmentIds={ws.myDepartments.map((d) => d.id)}
         membership={(myChannels ?? []).map((c) => ({

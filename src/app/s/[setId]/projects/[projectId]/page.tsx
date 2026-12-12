@@ -88,7 +88,7 @@ export default async function ProjectPage({
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="stat-grid grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatTile label="Estimated cost" value={compactMoney(cost, project.currency)} icon="chart" tone="brand" />
         <StatTile label="Raised" value={compactMoney(raised, project.currency)} icon="finance" tone="positive" sub={`${pct(funded)} of target`} />
         <StatTile label="Still needed" value={compactMoney(stillNeeded, project.currency)} icon="clock" tone={stillNeeded > 0 ? "caution" : "positive"} />

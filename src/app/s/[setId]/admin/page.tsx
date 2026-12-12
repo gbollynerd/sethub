@@ -58,7 +58,7 @@ export default async function AdminPage({ params }: { params: Promise<{ setId: s
         description="Manage members, roles, EXCO, invites and settings for this set."
       />
 
-      <div className="mb-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="stat-grid mb-7 grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatTile label="Active members" value={members.count ?? 0} icon="people" tone="brand" href={`/s/${setId}/admin/members`} />
         <StatTile
           label="Pending approvals" value={pending.count ?? 0} icon="clock"

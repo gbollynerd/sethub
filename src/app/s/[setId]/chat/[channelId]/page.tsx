@@ -51,9 +51,9 @@ export default async function ChannelPage({
       )
       .eq("channel_id", channelId)
       .is("deleted_at", null)
-      // Newest 200, shown oldest-first below.
+      // Newest 50, shown oldest-first below; older ones load on request.
       .order("created_at", { ascending: false })
-      .limit(200),
+      .limit(50),
     supabase
       .from("channel_members")
       .select("membership_id, role, set_memberships ( id, profiles!set_memberships_user_id_fkey ( display_name, avatar_url ) )")
@@ -64,7 +64,7 @@ export default async function ChannelPage({
       .select("id, message_id, kind, file_name, mime_type, byte_size, storage_path, created_at")
       .eq("channel_id", channelId)
       .order("created_at", { ascending: false })
-      .limit(300),
+      .limit(100),
   ]);
 
   // Attachments live in private storage: sign them for an hour.
@@ -128,7 +128,7 @@ export default async function ChannelPage({
       setId={setId}
       channel={{
         id: channel.id as string,
-        name: channel.name as string,
+        name: (linkedGroup?.name as string | undefined) ?? (channel.name as string),
         topic: channel.topic as string | null,
         visibility: channel.visibility as string,
         is_announcement: channel.is_announcement as boolean,
@@ -144,6 +144,7 @@ export default async function ChannelPage({
       canModerate={canModerate}
       canManageChannel={canManageChannel}
       initialMessages={messages}
+      hasEarlier={(rawMessages ?? []).length === 50}
       members={members}
       attachments={attachments}
     />

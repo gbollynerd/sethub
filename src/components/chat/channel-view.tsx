@@ -71,6 +71,8 @@ interface Props {
   canModerate: boolean;
   canManageChannel: boolean;
   initialMessages: Message[];
+  /** True when older messages exist beyond the first page. */
+  hasEarlier?: boolean;
   members: PanelMember[];
   attachments: ChatAttachment[];
 }
@@ -178,7 +180,7 @@ function EmojiPicker({
 }
 
 export function ChannelView({
-  setId, channel, membershipId, userId, canPost, canModerate, canManageChannel, initialMessages, members, attachments: initialAttachments,
+  setId, channel, membershipId, userId, canPost, canModerate, canManageChannel, initialMessages, hasEarlier = false, members, attachments: initialAttachments,
 }: Props) {
   const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
@@ -361,6 +363,38 @@ export function ChannelView({
     setAttachments((prev) => [...rows.filter((r) => !prev.some((p) => p.id === r.id)), ...prev]);
   }, [supabase]);
   loadAttachmentsRef.current = loadAttachments;
+
+  /* Older messages, 50 at a time, keeping the reader's place in the list. */
+  const [earlier, setEarlier] = useState<"idle" | "loading" | "none">(hasEarlier ? "idle" : "none");
+  const loadEarlier = async () => {
+    const oldest = messages.find((m) => !m.id.startsWith("temp-"));
+    if (!oldest || earlier === "loading") return;
+    setEarlier("loading");
+    const { data } = await supabase
+      .from("messages")
+      .select("id, body, created_at, edited_at, is_pinned, reaction_count, author_id, membership_id, kind, profiles!messages_author_id_fkey ( display_name, avatar_url )")
+      .eq("channel_id", channel.id)
+      .is("deleted_at", null)
+      .lt("created_at", oldest.created_at)
+      .order("created_at", { ascending: false })
+      .limit(50);
+    const rows = (data ?? []).slice().reverse().map((m) => {
+      const p = (Array.isArray(m.profiles) ? m.profiles[0] : m.profiles) as { display_name: string | null; avatar_url: string | null } | null;
+      return {
+        id: m.id as string, body: m.body as string | null, created_at: m.created_at as string,
+        edited_at: m.edited_at as string | null, is_pinned: m.is_pinned as boolean,
+        reaction_count: m.reaction_count as number, author_id: m.author_id as string | null,
+        membership_id: m.membership_id as string | null, kind: m.kind as string,
+        author_name: p?.display_name ?? null, author_avatar: p?.avatar_url ?? null,
+      } as Message;
+    });
+    const el = listRef.current;
+    const before = el ? el.scrollHeight - el.scrollTop : 0;
+    setMessages((prev) => [...rows.filter((r) => !prev.some((x) => x.id === r.id)), ...prev]);
+    requestAnimationFrame(() => { if (el) el.scrollTop = el.scrollHeight - before; });
+    rows.filter((r) => r.kind === "file" || r.kind === "image").forEach((r) => void loadAttachments(r.id));
+    setEarlier(rows.length < 50 ? "none" : "idle");
+  };
 
   const addFiles = (list: FileList | null) => {
     if (!list?.length) return;
@@ -561,7 +595,7 @@ export function ChannelView({
           <Link href={`/s/${setId}/chat`} className="btn btn-quiet btn-icon shrink-0 sm:hidden" aria-label="Back to channels">
             <IconChevron size={17} className="rotate-180" />
           </Link>
-          <Icon size={20} className="shrink-0 text-[var(--color-brand)]" />
+          <Icon size={20} className="shrink-0 text-[var(--color-brand-dark)]" />
           <div className="min-w-0 flex-1">
             <h1 className="truncate font-display text-[1.02rem] font-semibold leading-tight">{channel.name}</h1>
             <p className="truncate text-xs text-[var(--color-subtle)]">
@@ -607,7 +641,7 @@ export function ChannelView({
         <div ref={listRef} className="scroll-slim min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6">
           {messages.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center text-center">
-              <span className="grid h-14 w-14 place-items-center rounded-full bg-[var(--color-brand-soft)] text-[var(--color-brand)]">
+              <span className="grid h-14 w-14 place-items-center rounded-full bg-[var(--color-brand-soft)] text-[var(--color-brand-dark)]">
                 <Icon size={26} />
               </span>
               <h2 className="t-h3 mt-4">This is the beginning of #{channel.name}</h2>
@@ -616,7 +650,15 @@ export function ChannelView({
               </p>
             </div>
           ) : (
-            grouped.map((day) => (
+            <>
+            {earlier !== "none" ? (
+              <div className="mb-2 flex justify-center">
+                <button type="button" onClick={loadEarlier} disabled={earlier === "loading"} className="btn btn-ghost btn-sm">
+                  {earlier === "loading" ? <><Spinner /> Loading…</> : "Load earlier messages"}
+                </button>
+              </div>
+            ) : null}
+            {grouped.map((day) => (
               <div key={day.date}>
                 <div className="my-5 flex items-center gap-3">
                   <span className="h-px flex-1 bg-[var(--color-line)]" />
@@ -768,7 +810,8 @@ export function ChannelView({
                   );
                 })}
               </div>
-            ))
+            ))}
+            </>
           )}
           <div ref={bottomRef} />
         </div>

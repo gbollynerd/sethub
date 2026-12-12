@@ -100,7 +100,7 @@ export default async function InvitesPage({ params }: { params: Promise<{ setId:
       {myDeptAdminships.length ? (
         <div className="space-y-5">
           <div className="flex items-center gap-2.5">
-            <IconDepartment size={19} className="text-[var(--color-brand)]" />
+            <IconDepartment size={19} className="text-[var(--color-brand-dark)]" />
             <h2 className="t-h3">Department invites you can issue</h2>
           </div>
           {myDeptAdminships.map((d) => (
@@ -128,7 +128,7 @@ export default async function InvitesPage({ params }: { params: Promise<{ setId:
             </span>
           </li>
           <li className="flex gap-3">
-            <IconLock size={17} className="mt-0.5 shrink-0 text-[var(--color-brand)]" />
+            <IconLock size={17} className="mt-0.5 shrink-0 text-[var(--color-brand-dark)]" />
             <span>
               <strong className="text-[var(--color-ink)]">Auto-approve or review.</strong> Turn
               auto-approve off and every arrival still needs an administrator to say yes.

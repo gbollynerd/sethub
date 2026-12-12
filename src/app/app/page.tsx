@@ -87,7 +87,7 @@ export default async function CommunitiesPage({
                   </div>
                   <IconArrow
                     size={18}
-                    className="mt-1 shrink-0 text-[var(--color-subtle)] transition-transform group-hover:translate-x-1 group-hover:text-[var(--color-brand)]"
+                    className="mt-1 shrink-0 text-[var(--color-subtle)] transition-transform group-hover:translate-x-1 group-hover:text-[var(--color-brand-dark)]"
                   />
                 </div>
 

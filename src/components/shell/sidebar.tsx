@@ -155,7 +155,7 @@ function SidebarBody({
       {/* Members share the admin-approved link; admins also manage links.
           Hidden for members when sharing is off, so there are no dead ends. */}
       {!collapsed && (shareInvite || canInvite) ? (
-        <div className="mt-auto rounded-[var(--radius-lg)] bg-gradient-to-br from-[var(--color-brand-deep)] to-[var(--color-brand)] p-4 text-white">
+        <div className="mt-auto rounded-[var(--radius-lg)] bg-[var(--color-brand-deep)] p-4 text-white">
           <p className="font-display text-sm font-semibold">Bring the whole set in</p>
           <p className="mt-1 text-xs leading-relaxed text-white/90">
             Share an invite link on WhatsApp and your classmates land straight in this community.
@@ -230,7 +230,7 @@ function NavRow({
           {icon}
           {!collapsed ? <span className="min-w-0 flex-1 truncate">{label}</span> : null}
           {badge > 0 && !collapsed ? (
-            <span className="tabular grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-[var(--color-brand)] px-1.5 text-[0.66rem] font-bold text-white">
+            <span className="tabular grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-[var(--color-brand-strong)] px-1.5 text-[0.66rem] font-bold text-white">
               {badge > 99 ? "99+" : badge}
             </span>
           ) : null}

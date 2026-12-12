@@ -197,7 +197,7 @@ export function JoinWizard({ mode }: { mode: "join" | "create" }) {
             <li key={label} className="flex flex-1 items-center gap-2">
               <span
                 className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-xs font-bold transition ${
-                  done ? "bg-[var(--color-brand)] text-white"
+                  done ? "bg-[var(--color-brand-strong)] text-white"
                   : step === n ? "bg-[var(--color-brand-soft)] text-[var(--color-brand-deep)] ring-2 ring-[var(--color-brand)]"
                   : "bg-[var(--color-surface-2)] text-[var(--color-subtle)]"
                 }`}
@@ -367,7 +367,7 @@ export function JoinWizard({ mode }: { mode: "join" | "create" }) {
       {step === 3 && institution && chosenSet ? (
         <div className="animate-rise">
           <div className="card mb-6 flex items-center gap-4 p-4">
-            <IconSchool size={22} className="shrink-0 text-[var(--color-brand)]" />
+            <IconSchool size={22} className="shrink-0 text-[var(--color-brand-dark)]" />
             <div className="min-w-0 flex-1">
               <p className="truncate font-display text-[0.96rem] font-semibold">
                 {institution.name} · {chosenSet.name}

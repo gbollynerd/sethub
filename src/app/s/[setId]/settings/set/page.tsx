@@ -148,7 +148,7 @@ export default async function SetSettingsPage({
 
               <div className="rounded-[var(--radius-md)] border border-[var(--color-line)] p-4">
                 <p className="flex items-center gap-2 font-display text-sm font-semibold">
-                  <IconDepartment size={16} className="text-[var(--color-brand)]" /> Departments
+                  <IconDepartment size={16} className="text-[var(--color-brand-dark)]" /> Departments
                 </p>
                 <p className="mt-1.5 text-sm leading-relaxed text-[var(--color-muted)]">
                   University, polytechnic and college sets usually want these on: each department
@@ -195,7 +195,7 @@ export default async function SetSettingsPage({
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--color-line)] p-4">
                 <div className="min-w-0">
                   <p className="flex items-center gap-2 font-display text-sm font-semibold">
-                    <IconShield size={15} className="text-[var(--color-brand)]" /> Ownership
+                    <IconShield size={15} className="text-[var(--color-brand-dark)]" /> Ownership
                   </p>
                   <p className="mt-0.5 text-sm text-[var(--color-muted)]">
                     Each set has one owner. You can transfer ownership to someone else, for example

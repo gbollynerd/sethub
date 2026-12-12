@@ -74,7 +74,7 @@ export default async function EventsPage({
         }
       />
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-3">
+      <div className="stat-grid mb-6 grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3">
         <StatTile label="Upcoming" value={(upcoming ?? []).length} icon="calendar" tone="brand" />
         <StatTile label="You are attending" value={(myRsvps ?? []).length} icon="check" tone="positive" />
         <StatTile label="Held so far" value={(past ?? []).length} icon="clock" tone="info" />

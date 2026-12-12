@@ -14,6 +14,8 @@
   --color-surface-2: #fbfaf5;
   --color-line: #e4e1d4;
   --color-line-strong: #d9d5c4;
+  /* Form-field borders: 3.2:1 on white, the WCAG minimum for controls. */
+  --color-line-input: #948f7f;
 
   /* Ink */
   --color-ink: #1b1b2f;
@@ -91,6 +93,11 @@ html {
      below the page when its toolbar collapses or you scroll past the end. */
   background: var(--color-canvas);
 }
+
+/* Paragraphs avoid a single orphaned word on the last line. */
+p, li, blockquote { text-wrap: pretty; }
+/* Digits line up in money, counts and tables. */
+table, .tabular, .stat-grid, [data-money] { font-variant-numeric: tabular-nums; }
 
 body {
   background: var(--color-canvas);
@@ -219,7 +226,7 @@ h1, h2, h3, h4, .font-display {
 .card-flat { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-lg); }
 .card-tint { background: var(--color-surface-2); border: 1px solid var(--color-line); border-radius: var(--radius-lg); }
 .card-brand {
-  background: linear-gradient(140deg, var(--color-brand-deep) 0%, var(--color-brand) 62%, #14b3ba 100%);
+  background: var(--color-brand-deep);
   color: #fff;
   border-radius: var(--radius-xl);
   border: none;
@@ -258,7 +265,7 @@ h1, h2, h3, h4, .font-display {
   .field {
     width: 100%;
     background: var(--color-surface);
-    border: 1px solid var(--color-line-strong);
+    border: 1px solid var(--color-line-input);
     border-radius: var(--radius-sm);
     padding: 0.82rem 1rem;
     font-size: 0.94rem;
@@ -345,7 +352,7 @@ h1, h2, h3, h4, .font-display {
 .animate-rise { animation: rise-in 0.62s var(--ease-out-quint) both; }
 .animate-fade { animation: fade-in 0.5s ease both; }
 .animate-pop { animation: scale-in 0.42s var(--ease-spring) both; }
-.animate-drift { animation: drift 13s ease-in-out infinite; }
+.animate-drift { animation: none; }
 .animate-ring { animation: pulse-ring 2.4s ease-out infinite; }
 .stagger > * { animation: rise-in 0.6s var(--ease-out-quint) both; }
 .stagger > *:nth-child(1) { animation-delay: 0.02s; }
@@ -357,8 +364,9 @@ h1, h2, h3, h4, .font-display {
 .stagger > *:nth-child(7) { animation-delay: 0.32s; }
 .stagger > *:nth-child(8) { animation-delay: 0.37s; }
 
-.reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.8s var(--ease-out-quint), transform 0.8s var(--ease-out-quint); }
-.reveal[data-shown="true"] { opacity: 1; transform: none; }
+/* Sections are visible from the first paint: no fade-up on scroll, so nothing is
+   blank while scripts load (Unvibe: animate only what shows a change). */
+.reveal { opacity: 1; transform: none; }
 
 .marquee-track { display: flex; width: max-content; animation: marquee 42s linear infinite; }
 .marquee:hover .marquee-track { animation-play-state: paused; }
@@ -392,7 +400,7 @@ h1, h2, h3, h4, .font-display {
   content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.4;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
 }
-.rule { height: 1px; background: linear-gradient(90deg, var(--color-line), transparent); }
+.rule { height: 1px; background: var(--color-line); }
 .scroll-slim { scrollbar-width: thin; scrollbar-color: var(--color-line-strong) transparent; }
 .scroll-slim::-webkit-scrollbar { width: 7px; height: 7px; }
 .scroll-slim::-webkit-scrollbar-thumb { background: var(--color-line-strong); border-radius: 99px; }
@@ -414,12 +422,12 @@ h1, h2, h3, h4, .font-display {
 @keyframes underline-in { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes word-in { from { opacity: 0; transform: translateY(0.35em); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
 
-.float-slow { animation: float-y 7s ease-in-out infinite; }
-.float-slower { animation: float-y-alt 9s ease-in-out infinite; }
+/* Ambient floating removed: motion only where something changes. */
+.float-slow, .float-slower { animation: none; }
 
 /* Photos ease in from a gentle zoom when their Reveal wrapper is shown,
    and drift a touch on hover. */
-.photo-frame .photo-img { transform: scale(1.06); transition: transform 1.6s var(--ease-out-quint), filter 0.6s ease; }
+.photo-frame .photo-img { transform: scale(1); transition: transform 0.4s var(--ease-out-quint), filter 0.4s ease; }
 .reveal[data-shown="true"] .photo-frame .photo-img,
 .photo-frame[data-static] .photo-img { transform: scale(1); }
 .photo-frame:hover .photo-img { transform: scale(1.025); }
@@ -516,8 +524,9 @@ h1, h2, h3, h4, .font-display {
 
 @media (max-width: 639.98px) {
   .app-main .page-header .t-eyebrow.keep { display: block; }
-  /* Two-up stat tiles on Home */
+  /* Two-up stat tiles on phones; a lone last tile spans the row. */
   .stat-grid > * { padding: 0.95rem !important; }
+  .stat-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
   .stat-grid p.tabular { font-size: 1.4rem; margin-top: 0.55rem; }
   .stat-grid p.text-sm { font-size: 0.74rem; line-height: 1.35; }
   .stat-grid p.uppercase { font-size: 0.66rem; letter-spacing: 0.07em; }
@@ -534,7 +543,7 @@ h1, h2, h3, h4, .font-display {
     radial-gradient(circle at 12% 20%, rgba(240, 200, 117, 0.55) 0 6px, transparent 7px),
     radial-gradient(circle at 86% 30%, rgba(255, 255, 255, 0.35) 0 4px, transparent 5px),
     radial-gradient(circle at 70% 85%, rgba(240, 200, 117, 0.45) 0 5px, transparent 6px),
-    linear-gradient(120deg, var(--color-brand-deep), var(--color-brand) 60%, #19b3a8);
+    var(--color-brand-deep);
 }
 
 /* Date and time inputs: iOS Safari gives these a fixed minimum width that
@@ -629,12 +638,15 @@ h1, h2, h3, h4, .font-display {
   border-radius: var(--radius-xs, 6px);
 }
 
-/* Touch screens: make small controls easy to hit (about 40px or more). */
+/* Touch screens: every control at least 44 x 44 px (WCAG 2.5.5 / Apple HIG). */
 @media (pointer: coarse) {
-  .chip { min-height: 2.5rem; padding-inline: 0.9rem; }
-  .btn-sm { min-height: 2.5rem; }
+  .btn, .btn-sm { min-height: 2.75rem; }
+  .btn-icon { min-height: 2.75rem; min-width: 2.75rem; }
+  a.chip, button.chip, label.chip { min-height: 2.75rem; padding-inline: 0.95rem; display: inline-flex; align-items: center; }
+  .field { min-height: 2.75rem; }
+  .nav-item, .tabbar-item { min-height: 2.75rem; }
   .reorder-steps { flex-direction: row; gap: 0.25rem; }
-  .reorder-step { height: 2.5rem !important; width: 2.5rem !important; }
+  .reorder-step { height: 2.75rem !important; width: 2.75rem !important; }
 }
 
 /* Solid red for the confirm button of a destructive dialog. */

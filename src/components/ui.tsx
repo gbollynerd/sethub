@@ -6,8 +6,9 @@ import { Icon, IconArrow } from "@/components/icons";
 
 /* ── Layout primitives ──────────────────────────────────────────────────── */
 
+// `eyebrow` is accepted but not shown: in the app the top bar already names the
+// set, so there's no small-caps label over the heading (Unvibe rule 2).
 function PageHeaderBlock({
-  eyebrow,
   title,
   description,
   action,
@@ -20,7 +21,6 @@ function PageHeaderBlock({
   return (
     <header className="page-header mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
-        {eyebrow ? <p className="t-eyebrow mb-2">{eyebrow}</p> : null}
         <h1 className="t-h1 text-balance">{title}</h1>
         {description ? (
           <p className="t-lead mt-2 max-w-2xl">{description}</p>
@@ -63,7 +63,7 @@ export function SectionHeader({
       {href ? (
         <Link
           href={href}
-          className="group -my-2 inline-flex min-h-10 shrink-0 items-center gap-1.5 py-2 text-sm font-semibold text-[var(--color-brand-dark)] hover:text-[var(--color-brand-deep)]"
+          className="group -my-2 inline-flex min-h-11 shrink-0 items-center gap-1.5 py-2 text-sm font-semibold text-[var(--color-ink)] underline decoration-[var(--color-brand)] decoration-2 underline-offset-4 hover:decoration-[var(--color-ink)]"
         >
           {linkLabel}
           <IconArrow size={15} className="transition-transform group-hover:translate-x-0.5" />
@@ -98,7 +98,7 @@ export function EmptyState({
 }) {
   return (
     <div className="card-tint flex flex-col items-center justify-center gap-3 px-6 py-14 text-center">
-      <span className="grid h-14 w-14 place-items-center rounded-full bg-[var(--color-brand-soft)] text-[var(--color-brand)]">
+      <span className="grid h-14 w-14 place-items-center rounded-full bg-[var(--color-brand-soft)] text-[var(--color-brand-dark)]">
         <Icon name={icon} size={26} />
       </span>
       <h3 className="t-h3">{title}</h3>

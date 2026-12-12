@@ -96,7 +96,7 @@ export default async function DepartmentOverviewPage({
 
   return (
     <div className="space-y-7">
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="stat-grid grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatTile label="Members" value={memberCards.length >= 12 ? "12+" : memberCards.length} icon="people" tone="brand" href={`/s/${setId}/departments/${departmentId}/members`} />
         <StatTile label="Channels" value={(channels ?? []).length} icon="chat" tone="info" href={`/s/${setId}/departments/${departmentId}/channels`} />
         <StatTile label="Upcoming events" value={(events ?? []).length} icon="calendar" tone="caution" href={`/s/${setId}/departments/${departmentId}/events`} />

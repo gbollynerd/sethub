@@ -42,10 +42,9 @@ export default async function DepartmentLayout({
         <div
           className="relative h-24"
           style={{
-            background: `linear-gradient(130deg, ${department.color ?? "#0898A0"} 0%, var(--color-brand-deep) 100%)`,
+            background: department.color ?? "var(--color-brand-deep)",
           }}
         >
-          <div className="pointer-events-none absolute -right-8 -top-8 h-36 w-36 rounded-full bg-white/12 blur-2xl" />
         </div>
         <div className="px-5 pb-5 sm:px-7 sm:pb-6">
           {/* Only the badge overlaps the coloured band; the name always sits on the card. */}
@@ -92,7 +91,7 @@ export default async function DepartmentLayout({
         </>
       ) : (
         <div className="card mt-6 flex flex-col items-center gap-3 px-6 py-14 text-center">
-          <span className="grid h-14 w-14 place-items-center rounded-full bg-[var(--color-brand-soft)] text-[var(--color-brand)]">
+          <span className="grid h-14 w-14 place-items-center rounded-full bg-[var(--color-brand-soft)] text-[var(--color-brand-dark)]">
             <IconLock size={26} />
           </span>
           <h2 className="t-h3">This is a closed community</h2>

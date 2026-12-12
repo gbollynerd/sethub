@@ -54,7 +54,7 @@ export default async function DuesPage({ params, searchParams }: { params: Promi
         }
       />
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-3">
+      <div className="stat-grid mb-6 grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3">
         <StatTile label="Expected" value={money(expected, ws.set.currency)} icon="chart" tone="brand" />
         <StatTile label="Collected" value={money(collected, ws.set.currency)} icon="check" tone="positive" />
         <StatTile

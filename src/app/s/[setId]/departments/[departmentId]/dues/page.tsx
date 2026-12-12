@@ -41,7 +41,7 @@ export default async function DepartmentDuesPage({
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="stat-grid grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3">
         <StatTile
           label="Your department dues"
           value={money(myOutstanding, ws.set.currency)}

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { bestMatch, navigation } from "@/lib/nav";
 
 /**
@@ -36,9 +36,23 @@ export function SectionTabs({
     .find((i) => i.href === current || i.children!.some((c) => c.href === current));
   const active = section?.children?.some((c) => c.href === current) ? current ?? undefined : undefined;
 
+  // Fade whichever edge has more tabs hidden past it, so it's clear the strip scrolls.
+  const [edges, setEdges] = useState({ left: false, right: false });
+  const measure = useCallback(() => {
+    const el = stripRef.current;
+    if (!el) return;
+    setEdges({ left: el.scrollLeft > 4, right: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 });
+  }, []);
+
   useEffect(() => {
     stripRef.current?.querySelector<HTMLElement>("[data-active='true']")?.scrollIntoView({ inline: "center", block: "nearest" });
-  }, [active]);
+    measure();
+  }, [active, measure]);
+
+  useEffect(() => {
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [measure]);
 
   if (!section) return null;
 
@@ -51,6 +65,11 @@ export function SectionTabs({
   return (
     <nav
       ref={stripRef}
+      onScroll={measure}
+      style={{
+        maskImage: `linear-gradient(to right, ${edges.left ? "transparent, #000 2.5rem" : "#000, #000"}, ${edges.right ? "#000 calc(100% - 2.5rem), transparent" : "#000, #000"})`,
+        WebkitMaskImage: `linear-gradient(to right, ${edges.left ? "transparent, #000 2.5rem" : "#000, #000"}, ${edges.right ? "#000 calc(100% - 2.5rem), transparent" : "#000, #000"})`,
+      }}
       className="no-scrollbar -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:hidden"
       aria-label={`${section.altLabel ?? section.label} sections`}
     >

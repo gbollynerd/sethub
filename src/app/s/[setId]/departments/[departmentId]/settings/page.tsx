@@ -141,14 +141,14 @@ export default async function DepartmentSettingsPage({
         <SectionHeader title="How departments fit together" />
         <ul className="space-y-3 text-sm leading-relaxed text-[var(--color-muted)]">
           <li className="flex gap-3">
-            <IconLock size={17} className="mt-0.5 shrink-0 text-[var(--color-brand)]" />
+            <IconLock size={17} className="mt-0.5 shrink-0 text-[var(--color-brand-dark)]" />
             <span>
               <strong className="text-[var(--color-ink)]">Closed by default.</strong> Channels,
               announcements, events and dues created here are invisible to other departments.
             </span>
           </li>
           <li className="flex gap-3">
-            <IconDepartment size={17} className="mt-0.5 shrink-0 text-[var(--color-brand)]" />
+            <IconDepartment size={17} className="mt-0.5 shrink-0 text-[var(--color-brand-dark)]" />
             <span>
               <strong className="text-[var(--color-ink)]">Still part of the set.</strong> Everyone here
               keeps full access to set-wide channels, the member directory and school projects.

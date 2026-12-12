@@ -117,7 +117,7 @@ export function ChannelRail({
           ) : (
             <div className="mt-4 rounded-[var(--radius-md)] bg-[var(--color-surface)] p-3.5">
               <p className="flex items-center gap-2 text-xs font-semibold text-[var(--color-ink-2)]">
-                <IconDepartment size={15} className="text-[var(--color-brand)]" />
+                <IconDepartment size={15} className="text-[var(--color-brand-dark)]" />
                 Department channels
               </p>
               <p className="mt-1.5 text-xs leading-relaxed text-[var(--color-muted)]">

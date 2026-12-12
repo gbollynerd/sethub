@@ -1,6 +1,8 @@
 import { plural } from "@/lib/format";
 import { ensureSaved } from "@/lib/form-errors";
 import Link from "next/link";
+import { Pagination } from "@/components/pagination";
+import { readPaging } from "@/lib/paging";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
@@ -19,7 +21,7 @@ export default async function DepartmentsPage({
   searchParams,
 }: {
   params: Promise<{ setId: string }>;
-  searchParams: Promise<{ q?: string; faculty?: string; left?: string }>;
+  searchParams: Promise<{ q?: string; faculty?: string; left?: string; page?: string }>;
 }) {
   const { setId } = await params;
   const sp = await searchParams;
@@ -42,6 +44,9 @@ export default async function DepartmentsPage({
     if (sp.q && !d.name.toLowerCase().includes(sp.q.toLowerCase())) return false;
     return true;
   });
+  // Big universities have dozens of departments: show them a page at a time.
+  const pg = readPaging(sp, { allowed: [24], defaultPer: 24 });
+  const shown = departments.slice(pg.from, pg.to + 1);
 
   async function createDepartment(formData: FormData) {
     "use server";
@@ -166,7 +171,7 @@ export default async function DepartmentsPage({
               />
             ) : (
               <div className="stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {departments.map((d) => {
+                {shown.map((d) => {
                   const mine = myIds.has(d.id);
                   return (
                     <article key={d.id} className="card flex flex-col p-5">
@@ -214,6 +219,7 @@ export default async function DepartmentsPage({
                 })}
               </div>
             )}
+            <Pagination path={`/s/${setId}/departments`} searchParams={sp as Record<string, string | undefined>} page={pg.page} per={pg.per} total={departments.length} noun="departments" />
           </section>
 
           {canCreate ? (

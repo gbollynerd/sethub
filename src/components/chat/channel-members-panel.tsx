@@ -184,7 +184,7 @@ export function ChannelMembersPanel({
         )
       ) : null}
 
-      {error ? <p role="alert" className="px-1 text-[0.78rem] text-[var(--color-critical)]">{error}</p> : null}
+      {error ? <p role="alert" className="px-1 text-[0.78rem] text-[var(--color-critical-ink)]">{error}</p> : null}
 
       <ul className="space-y-0.5">
         {members.map((m) => (

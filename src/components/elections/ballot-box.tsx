@@ -140,7 +140,7 @@ export function BallotBox({
                       </span>
                       <span
                         className={`mt-1 grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 ${
-                          selected ? "border-[var(--color-brand)] bg-[var(--color-brand)] text-white" : "border-[var(--color-line-strong)]"
+                          selected ? "border-[var(--color-brand)] bg-[var(--color-brand-strong)] text-white" : "border-[var(--color-line-strong)]"
                         }`}
                       >
                         {selected ? <IconCheck size={12} /> : null}
@@ -179,7 +179,7 @@ export function BallotBox({
         ) : (
           <Card className="shadow-[var(--shadow-lift)]">
             <p className="flex items-center gap-2 font-display text-sm font-semibold">
-              <IconLock size={16} className="text-[var(--color-brand)]" />
+              <IconLock size={16} className="text-[var(--color-brand-dark)]" />
               Cast your ballot. This cannot be undone.
             </p>
             <ul className="mt-3 space-y-1.5 text-sm">

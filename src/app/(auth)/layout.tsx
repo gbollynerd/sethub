@@ -27,8 +27,6 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       </div>
 
       <aside className="relative hidden overflow-hidden bg-[var(--color-brand-deep)] lg:block">
-        <div className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-[var(--color-brand)] opacity-50 blur-3xl animate-drift" />
-        <div className="pointer-events-none absolute -bottom-32 -left-20 h-96 w-96 rounded-full bg-[var(--color-gold)] opacity-25 blur-3xl" />
         <div className="grain relative flex h-full flex-col justify-between p-12 xl:p-16">
           <div />
           <div className="max-w-lg">

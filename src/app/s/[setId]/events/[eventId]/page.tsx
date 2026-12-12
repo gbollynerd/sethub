@@ -117,10 +117,8 @@ export default async function EventPage({
             alt={hasPhoto ? `Header photo for ${event.title}` : ""}
           />
           {hasPhoto ? (
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/45 to-transparent" />
-          ) : (
-            <div className="pointer-events-none absolute -right-10 -top-10 h-48 w-48 rounded-full bg-white/12 blur-2xl" />
-          )}
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-black/35" />
+          ) : null}
           {canEditEvent ? (
             <Link
               href={`/s/${setId}/events/${eventId}/edit`}

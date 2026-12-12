@@ -370,9 +370,6 @@ export default async function MemberProfilePage({
       <div className="card overflow-hidden p-0">
         <div className="relative h-32 overflow-hidden sm:h-40">
           <CoverLayer style={p?.cover_style ?? (p?.cover_url ? "photo" : "brand")} url={p?.cover_url} position={p?.cover_position} />
-          {p?.cover_style === "photo" && p?.cover_url ? null : (
-            <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
-          )}
         </div>
         <div className="relative px-6 pb-6 sm:px-8">
           <div className="-mt-10">

@@ -8,7 +8,7 @@ import {
 } from "@/components/icons";
 
 export const metadata = {
-  title: "SetHub — the private home for your school set",
+  title: { absolute: "SetHub — the private home for your school set" },
   description:
     "Find classmates, celebrate birthdays, plan reunions, run fair elections and keep dues transparent. One account for every school you attended.",
 };
@@ -85,7 +85,6 @@ export default function LandingPage() {
       {/* ── Hero ────────────────────────────────────────────────────────── */}
       <section className="relative overflow-hidden">
         <div className="dot-grid pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_at_top_left,black,transparent_65%)]" />
-        <div className="pointer-events-none absolute -right-40 -top-40 h-[34rem] w-[34rem] rounded-full bg-[var(--color-brand-mid)] opacity-20 blur-3xl animate-drift" />
 
         <div className="relative mx-auto grid max-w-[76rem] items-center gap-14 px-5 pb-20 pt-12 sm:px-8 sm:pt-16 lg:grid-cols-[1.02fr_0.98fr] lg:pb-28">
           <div>
@@ -118,11 +117,9 @@ export default function LandingPage() {
               </Link>
               <Link href="/login" className="btn btn-ghost btn-lg">I have an invite link</Link>
             </div>
-            <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-[var(--color-muted)] animate-fade" style={{ animationDelay: "0.6s" }}>
-              {["Free to start", "Works on any phone", "Keep your WhatsApp group"].map((t) => (
-                <li key={t} className="flex items-center gap-1.5"><IconCheck size={14} className="text-[var(--color-positive)]" /> {t}</li>
-              ))}
-            </ul>
+            <p className="mt-8 max-w-md text-sm leading-relaxed text-[var(--color-muted)] animate-fade text-pretty" style={{ animationDelay: "0.6s" }}>
+              Free to start, and it works in any phone&rsquo;s browser. Your WhatsApp group stays for the banter; SetHub keeps the directory, the dues and the decisions.
+            </p>
           </div>
 
           {/* Photo collage with live-looking product moments */}
@@ -361,7 +358,7 @@ export default function LandingPage() {
             <h2 className="t-h1 mt-3 max-w-xl text-balance">How to get started</h2>
           </Reveal>
           <div className="relative mt-12">
-          <div aria-hidden="true" className="absolute left-0 right-0 top-[2.15rem] hidden h-px bg-gradient-to-r from-transparent via-[var(--color-line-strong)] to-transparent lg:block" />
+          <div aria-hidden="true" className="absolute left-0 right-0 top-[2.15rem] hidden h-px bg-[var(--color-line-strong)] lg:block" />
           <ol className="relative grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             {FLOW.map((s, i) => (
               <Reveal key={s.step} delay={i * 90} as="li">
@@ -382,7 +379,7 @@ export default function LandingPage() {
         <Reveal>
           <div className="relative overflow-hidden rounded-[var(--radius-2xl)]">
             <Photo name="graduates" focus="50% 42%" className="absolute inset-0 h-full w-full" rounded="rounded-none" sizes="100vw" />
-            <div className="absolute inset-0 bg-gradient-to-r from-[var(--color-brand-deep)]/95 via-[var(--color-brand-deep)]/80 to-[var(--color-brand-deep)]/30" />
+            <div className="absolute inset-0 bg-[var(--color-brand-deep)]/85" />
             <div className="relative max-w-xl p-8 sm:p-14">
               <LogoMark size={44} />
               <h2 className="t-h1 mt-6 text-white text-balance">Start your set on SetHub</h2>

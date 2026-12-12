@@ -111,7 +111,7 @@ export default async function DuesDetailPage({
         );
       })()}
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-3">
+      <div className="stat-grid mb-6 grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3">
         <StatTile label="Expected" value={money(expected, due.currency)} icon="chart" tone="brand" />
         <StatTile label="Collected" value={money(collected, due.currency)} icon="check" tone="positive" />
         <StatTile label="Collection rate" value={pct(rate)} icon="finance" tone={rate >= 80 ? "positive" : "caution"} />

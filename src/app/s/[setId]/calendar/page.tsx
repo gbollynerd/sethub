@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { getWorkspace } from "@/lib/workspace";
+import { getWorkspace, viewerHref } from "@/lib/workspace";
 import { Badge, Card, EmptyState, PageHeader } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import { formatDate, formatTime, relativeTime } from "@/lib/format";
@@ -89,7 +89,7 @@ export default async function CalendarPage({
       title: e.title as string,
       day: ymd.d,
       starts_at: e.all_day ? null : (e.starts_at as string),
-      href: e.href as string | null,
+      href: viewerHref(ws, e.href as string | null),
       icon: (e.icon as string | null) ?? "calendar",
       color: colorOf(layer),
     });

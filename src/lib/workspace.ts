@@ -206,3 +206,16 @@ export const FINANCE_ADMIN_PERMS = [
 export function isAdmin(ws: Workspace) {
   return ws.isOwner || ws.permissions.length > 1 || ws.departmentAdminIds.length > 0;
 }
+
+/**
+ * Feed items (calendar, dashboard) store the admin link for a due. Members
+ * can't open admin finance pages, so send them to their own dues instead of
+ * a silent redirect.
+ */
+export function viewerHref(ws: Workspace, href: string | null): string | null {
+  if (!href) return href;
+  if (/\/finances\/(dues|payments|reports|expenses)(\/|$|\?)/.test(href) && !canAny(ws, FINANCE_ADMIN_PERMS)) {
+    return href.replace(/\/finances\/.*$/, "/finances/my-dues");
+  }
+  return href;
+}

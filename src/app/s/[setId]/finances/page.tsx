@@ -79,9 +79,11 @@ export default async function FinancesPage({ params }: { params: Promise<{ setId
         description="Confirmed payments and approved expenses for the set, visible to all members."
         action={
           <>
-            <Link href={`/s/${setId}/finances/reports`} className="btn btn-ghost btn-sm">
-              <IconDownload size={15} /> Export
-            </Link>
+            {canAny(ws, FINANCE_ADMIN_PERMS) ? (
+              <Link href={`/s/${setId}/finances/reports`} className="btn btn-ghost btn-sm">
+                <IconDownload size={15} /> Export
+              </Link>
+            ) : null}
             {ws.isOwner || can(ws, "finance.statements") ? (
               <Link href={`/s/${setId}/finances/accounts`} className="btn btn-ghost btn-sm">
                 <IconWallet size={15} /> Payment accounts
@@ -96,7 +98,7 @@ export default async function FinancesPage({ params }: { params: Promise<{ setId
         }
       />
 
-      <div className="stagger grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="stat-grid stagger grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatTile label="Set balance" value={compactMoney(balance, currency)} icon="finance" tone="brand" sub="Income minus expenses" />
         <StatTile label="Total income" value={compactMoney(income, currency)} icon="chart" tone="positive" sub="Dues, donations, events" />
         <StatTile label="Total spent" value={compactMoney(expense, currency)} icon="wallet" tone="caution" sub="Approved expenses only" />
@@ -124,7 +126,7 @@ export default async function FinancesPage({ params }: { params: Promise<{ setId
           </Card>
 
           <section>
-            <SectionHeader title="Recent transactions" href={`/s/${setId}/finances/payments`} linkLabel="All payments" />
+            <SectionHeader title="Recent transactions" href={canAny(ws, FINANCE_ADMIN_PERMS) ? `/s/${setId}/finances/payments` : undefined} linkLabel="All payments" />
             {ledger?.length ? (
               <Table headers={["Date", "Description", "Category", "Type", "Amount"]}>
                 {ledger.map((e) => {
@@ -213,7 +215,7 @@ export default async function FinancesPage({ params }: { params: Promise<{ setId
 
           {canSeeDetail ? (
             <Card>
-              <SectionHeader title="Published statements" href={`/s/${setId}/finances/reports`} />
+              <SectionHeader title="Published statements" href={canAny(ws, FINANCE_ADMIN_PERMS) ? `/s/${setId}/finances/reports` : undefined} />
               {statements?.length ? (
                 <ul className="space-y-2">
                   {statements.map((s) => (

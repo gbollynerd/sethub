@@ -275,7 +275,7 @@ export function QuizPlayer({ quizId, title }: { quizId: string; title: string })
                         : "border-[var(--color-line)] bg-[var(--color-surface)] hover:border-[var(--color-line-strong)]"
                     }`}
                   >
-                    <span className={`grid h-5 w-5 shrink-0 place-items-center border-2 ${multi ? "rounded-md" : "rounded-full"} ${on ? "border-[var(--color-brand)] bg-[var(--color-brand)] text-white" : "border-[var(--color-line-strong)]"}`}>
+                    <span className={`grid h-5 w-5 shrink-0 place-items-center border-2 ${multi ? "rounded-md" : "rounded-full"} ${on ? "border-[var(--color-brand)] bg-[var(--color-brand-strong)] text-white" : "border-[var(--color-line-strong)]"}`}>
                       {on ? <IconCheck size={12} /> : null}
                     </span>
                     {a.label}

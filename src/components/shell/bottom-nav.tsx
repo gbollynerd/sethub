@@ -183,7 +183,7 @@ export function BottomNav({
               <ShareInviteButton
                 invite={shareInvite}
                 setLabel={setName}
-                className="mt-4 flex w-full items-center gap-3 rounded-[var(--radius-md)] bg-[var(--color-brand)] px-4 py-3.5 text-left text-sm font-semibold text-white"
+                className="mt-4 flex w-full items-center gap-3 rounded-[var(--radius-md)] bg-[var(--color-brand-strong)] px-4 py-3.5 text-left text-sm font-semibold text-white"
               >
                 <IconUserPlus size={19} />
                 <span className="flex-1">Invite classmates</span>
@@ -192,7 +192,7 @@ export function BottomNav({
             ) : canInvite ? (
               <Link
                 href={`${base}/admin/invites`}
-                className="mt-4 flex items-center gap-3 rounded-[var(--radius-md)] bg-[var(--color-brand)] px-4 py-3.5 text-sm font-semibold text-white"
+                className="mt-4 flex items-center gap-3 rounded-[var(--radius-md)] bg-[var(--color-brand-strong)] px-4 py-3.5 text-sm font-semibold text-white"
               >
                 <IconUserPlus size={19} />
                 <span className="flex-1">Invite classmates</span>
@@ -204,7 +204,7 @@ export function BottomNav({
               href="/app?switch=1"
               className="mt-4 flex items-center gap-3 rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-surface)] px-4 py-3.5 text-sm font-semibold"
             >
-              <IconSchool size={19} className="text-[var(--color-brand)]" />
+              <IconSchool size={19} className="text-[var(--color-brand-dark)]" />
               <span className="flex-1">Switch community</span>
               <IconChevron size={16} className="text-[var(--color-subtle)]" />
             </Link>

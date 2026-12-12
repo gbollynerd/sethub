@@ -74,8 +74,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
           </div>
         ) : (
           <div className="card animate-rise overflow-hidden p-0">
-            <div className="relative overflow-hidden bg-gradient-to-br from-[var(--color-brand-deep)] to-[var(--color-brand)] px-8 py-10 text-center text-white">
-              <div className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full bg-white/10 blur-2xl" />
+            <div className="relative overflow-hidden bg-[var(--color-brand-deep)] px-8 py-10 text-center text-white">
               <div className="relative">
                 <Avatar
                   name={invite.institution_name}
@@ -174,7 +173,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
                   { i: IconDepartment, t: "Open books", d: "Dues, expenses and project spending in plain view." },
                 ].map((f) => (
                   <div key={f.t}>
-                    <f.i size={18} className="text-[var(--color-brand)]" />
+                    <f.i size={18} className="text-[var(--color-brand-dark)]" />
                     <p className="mt-2 text-sm font-semibold">{f.t}</p>
                     <p className="mt-0.5 text-xs leading-relaxed text-[var(--color-muted)]">{f.d}</p>
                   </div>

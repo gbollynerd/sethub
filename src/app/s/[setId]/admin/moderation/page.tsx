@@ -164,7 +164,7 @@ export default async function ModerationPage({
         description="Reports from members about messages and cards. Reporters stay anonymous to the people they report."
       />
 
-      <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4">
+      <div className="stat-grid mb-6 grid grid-cols-2 gap-3 sm:gap-4">
         <StatTile label="Waiting for review" value={openCount ?? 0} icon="shield" tone={openCount ? "critical" : "positive"} />
         <StatTile label="Handled" value={closedCount ?? 0} icon="check" tone="brand" />
       </div>
@@ -194,7 +194,7 @@ export default async function ModerationPage({
                   <span className="ml-auto text-xs text-[var(--color-subtle)]">{relativeTime(r.created_at)}</span>
                 </div>
 
-                <blockquote className="mt-3 rounded-[var(--radius-sm)] border-l-4 border-[var(--color-critical)]/50 bg-[var(--color-surface-2)] px-3.5 py-2.5 text-sm">
+                <blockquote className="mt-3 rounded-[var(--radius-sm)] bg-[var(--color-surface-2)] px-3.5 py-2.5 text-sm italic text-[var(--color-ink-2)]">
                   {gone ? (
                     <span className="italic text-[var(--color-subtle)]">Already deleted.</span>
                   ) : (

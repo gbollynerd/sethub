@@ -100,7 +100,7 @@ export default function WhySetHubPage() {
         <Reveal>
           <div className="relative overflow-hidden rounded-[var(--radius-xl)]">
             <Photo name="dancing" rounded="" className="absolute inset-0 h-full w-full" sizes="100vw" />
-            <div className="absolute inset-0 bg-gradient-to-r from-[rgba(4,40,44,0.92)] to-[rgba(4,40,44,0.55)]" />
+            <div className="absolute inset-0 bg-[rgba(4,40,44,0.78)]" />
             <div className="relative max-w-xl p-8 sm:p-12">
               <h2 className="t-h1 text-white text-balance">Start your set today</h2>
               <p className="mt-4 text-white/85">It&apos;s free to create a set and invite your classmates.</p>

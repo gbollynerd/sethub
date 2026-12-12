@@ -2,9 +2,9 @@
 
 import { useDialog } from "@/lib/use-dialog";
 import { useEffect, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
 import { IconCheck, IconClose, IconCopy, IconUserPlus, IconWhatsapp } from "@/components/icons";
 import { Portal, useModal } from "@/components/portal";
-import { prefLocal } from "@/lib/consent";
 
 export interface ShareInviteData {
   token: string;
@@ -139,34 +139,29 @@ export function InvitePrompt({
   invite,
   setLabel,
   signInKey,
+  seenKey,
 }: {
   setId: string;
   invite: ShareInviteData;
   setLabel: string;
   signInKey: string;
+  /** The sign-in this prompt was last shown for, stored on the membership. */
+  seenKey: string | null;
 }) {
   const [open, setOpen] = useState(false);
-  const storageKey = `sethub-invite-prompt:${setId}`;
 
   useEffect(() => {
-    if (!invite.prompt_on_login || !signInKey) return;
-    try {
-      if (prefLocal.get(storageKey) === signInKey) return;
-    } catch {
-      /* storage unavailable: still show once this page view */
-    }
-    const t = setTimeout(() => setOpen(true), 1500);
+    if (!invite.prompt_on_login || !signInKey || seenKey === signInKey) return;
+    const t = setTimeout(() => {
+      setOpen(true);
+      // Shown once per sign-in: record it as soon as it appears, on the server,
+      // so moving to another page (or declining cookies) doesn't bring it back.
+      void createClient().rpc("mark_invite_prompt_seen", { p_set: setId, p_key: signInKey });
+    }, 1500);
     return () => clearTimeout(t);
-  }, [invite.prompt_on_login, signInKey, storageKey]);
+  }, [invite.prompt_on_login, signInKey, seenKey, setId]);
 
-  const close = () => {
-    try {
-      prefLocal.set(storageKey, signInKey);
-    } catch {
-      /* ignore */
-    }
-    setOpen(false);
-  };
+  const close = () => setOpen(false);
 
   if (!open) return null;
   return (

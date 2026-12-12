@@ -35,7 +35,7 @@ export function visibleChildren(children: NavChild[] | undefined, permissions: s
 /**
  * The menu link that best matches the current page: an exact match, else the
  * longest link the path sits under. /finances/dues/123 picks "Dues & levies"
- * (under Manage set), not "Finances". The set home only matches exactly.
+ * (under Finances), not "Set overview". The set home only matches exactly.
  */
 export function bestMatch(sections: NavSection[], pathname: string, setHome: string): string | null {
   let best: string | null = null;
@@ -116,9 +116,16 @@ export function navigation(
           href: `${base}/finances`,
           icon: "finance",
           badge: "dues",
+          // One Finances menu for everyone. The officer pages below only show to
+          // roles that can use them.
           children: [
             { label: "Dues & payments", href: `${base}/finances/my-dues` },
             { label: "Set overview", href: `${base}/finances` },
+            { label: "Dues & levies", href: `${base}/finances/dues`, permission: ["finance.dues_manage", "finance.view"] },
+            { label: "Payments", href: `${base}/finances/payments`, permission: ["finance.payments_confirm", "finance.view"] },
+            { label: "Expenses", href: `${base}/finances/expenses`, permission: ["finance.expenses_record", "finance.expenses_approve", "finance.view"] },
+            { label: "Reports & export", href: `${base}/finances/reports`, permission: ["finance.export", "finance.statements", "finance.view"] },
+            { label: "Payment accounts", href: `${base}/finances/accounts`, permission: "finance.statements" },
           ],
         },
         {
@@ -147,23 +154,6 @@ export function navigation(
             { label: "EXCO", href: `${base}/excos` },
             { label: "Roles & permissions", href: `${base}/admin/roles` },
             { label: "Invites", href: `${base}/admin/invites` },
-          ],
-        },
-        {
-          // Finance setup and admin. Each link only for roles that can use it;
-          // the menu opens on the first one the viewer may see, and is hidden
-          // for anyone who can see none.
-          label: "Finances",
-          altLabel: "Finances (admin)",
-          href: `${base}/finances/dues`,
-          icon: "wallet",
-          hrefFromFirstChild: true,
-          children: [
-            { label: "Dues & levies", href: `${base}/finances/dues`, permission: ["finance.dues_manage", "finance.view"] },
-            { label: "Payments", href: `${base}/finances/payments`, permission: ["finance.payments_confirm", "finance.view"] },
-            { label: "Expenses", href: `${base}/finances/expenses`, permission: ["finance.expenses_record", "finance.expenses_approve", "finance.view"] },
-            { label: "Reports & export", href: `${base}/finances/reports`, permission: ["finance.export", "finance.statements", "finance.view"] },
-            { label: "Payment accounts", href: `${base}/finances/accounts`, permission: "finance.statements" },
           ],
         },
         {

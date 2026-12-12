@@ -31,7 +31,7 @@ export const PREFERENCE_KEYS = [
   "sethub-install-dismissed-at",
   "sethub-notify-asked-at",
 ];
-export const PREFERENCE_PREFIXES = ["sethub-invite-prompt:"];
+export const PREFERENCE_PREFIXES: string[] = ["sethub-invite-prompt:"]; // legacy key, still cleared
 export const PREFERENCE_SESSION_KEYS = ["sethub-settings-return"];
 
 export function readConsent(): Consent | null {

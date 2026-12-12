@@ -76,12 +76,8 @@ export default async function MyDuesPage({ params }: { params: Promise<{ setId: 
         </div>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <StatTile
-          label="Outstanding" value={money(outstanding, currency)} icon="clock"
-          tone={outstanding > 0 ? "critical" : "positive"}
-          sub={outstanding > 0 ? `${unpaid.length} unpaid` : "All settled"}
-        />
+      {/* The balance to pay is already the headline of the card above. */}
+      <div className="stat-grid grid grid-cols-2 gap-3 sm:gap-4">
         <StatTile label="Paid to date" value={money(paidTotal, currency)} icon="check" tone="positive" />
         <StatTile label="Assigned in total" value={money(expected, currency)} icon="wallet" tone="brand" />
       </div>

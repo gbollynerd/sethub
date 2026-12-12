@@ -1,9 +1,10 @@
 import Link from "next/link";
+import { after } from "next/server";
 import { getMyDues } from "@/lib/my-dues";
 import { PayDuesCard } from "@/components/finance/pay-dues-card";
 import { WelcomeBanner } from "@/components/dashboard/welcome-banner";
 import { createClient } from "@/lib/supabase/server";
-import { can, getWorkspace, isAdmin } from "@/lib/workspace";
+import { can, getWorkspace, isAdmin, viewerHref } from "@/lib/workspace";
 import { Avatar, Badge, Card, Donut, EmptyState, PersonLink, Progress, SectionHeader, StatTile, profileHref } from "@/components/ui";
 import { Icon, IconArrow, IconDepartment, IconMegaphone, IconSparkle, IconWhatsapp } from "@/components/icons";
 import { compactMoney, formatDate, formatTime, greeting, money, num, relativeTime, titleCase, plural } from "@/lib/format";
@@ -27,7 +28,7 @@ export default async function DashboardPage({
   const ws = await getWorkspace(setId);
   const supabase = await createClient();
 
-  const [{ data: dashboardRaw }, { data: myDepartments }, { data: me }, { data: myMembership }, { data: setRow }, myDues] = await Promise.all([
+  const [{ data: dashboardRaw }, { data: myDepartments }, { data: me }, { data: myMembership }, { data: setRow }, myDues, { data: bdays }] = await Promise.all([
     supabase.rpc("set_dashboard", { p_set_id: setId, p_department_id: ws.primaryDepartmentId }),
     supabase
       .from("department_memberships")
@@ -46,15 +47,18 @@ export default async function DashboardPage({
       .maybeSingle(),
     supabase.from("sets").select("settings").eq("id", setId).maybeSingle(),
     getMyDues(supabase, setId, ws.membershipId),
+    supabase.rpc("set_birthdays", { p_set: setId, p_days: 7 }),
   ]);
 
   const settings = readSettings(setRow?.settings);
 
   // Birthday shout-outs: the first visit of the day notifies the set (idempotent).
+  // Runs after the page is sent, so nobody waits on it.
   if (settings.automations.birthdayShoutouts) {
-    await supabase.rpc("celebrate_birthdays_today", { p_set: setId }).then(() => undefined, () => undefined);
+    after(async () => {
+      await supabase.rpc("celebrate_birthdays_today", { p_set: setId }).then(() => undefined, () => undefined);
+    });
   }
-  const { data: bdays } = await supabase.rpc("set_birthdays", { p_set: setId, p_days: 7 });
   const birthdays = ((bdays ?? []) as BirthdayRow[]).slice(0, 8);
   const setDates = settings.automations.celebrationReminders
     ? settings.celebrations
@@ -104,11 +108,10 @@ export default async function DashboardPage({
 
       <header className="page-header mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="animate-rise">
-          <p className="t-eyebrow keep">{greeting()}</p>
-          <h1 className="t-h1 mt-1.5">{firstName}</h1>
+          <h1 className="t-h1 text-balance">{greeting()}, {firstName}</h1>
           <p className="mt-2 text-[0.95rem] text-[var(--color-muted)]">
-            {ws.set.institution.name} · {ws.set.name}
-            {ws.myDepartments.length ? ` · ${ws.myDepartments[0].name}` : ""}
+            {ws.set.name} at {ws.set.institution.name}
+            {ws.myDepartments.length ? `, ${ws.myDepartments[0].name}` : ""}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -220,7 +223,7 @@ export default async function DashboardPage({
               <ul className="stagger space-y-2">
                 {d.calendar.slice(0, 5).map((c) => (
                   <li key={`${c.source_type}-${c.source_id}`}>
-                    <Link href={c.href ?? "#"} className="card card-hover flex items-center gap-4 p-4">
+                    <Link href={viewerHref(ws, c.href) ?? "#"} className="card card-hover flex items-center gap-4 p-4">
                       <span
                         className="grid h-12 w-12 shrink-0 place-items-center rounded-[var(--radius-md)] text-white"
                         style={{ background: c.color ?? "var(--color-brand)" }}

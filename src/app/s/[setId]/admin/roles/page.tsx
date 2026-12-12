@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
 import { Avatar, Badge, Card, EmptyState, PageHeader, SectionHeader } from "@/components/ui";
-import { IconShield, IconLock } from "@/components/icons";
+import { FilterList } from "@/components/admin/filter-list";
+import { IconShield } from "@/components/icons";
 import { first } from "@/lib/rows";
 import { NewRoleForm, RoleEditor, RoleOrder } from "@/components/admin/role-editor";
 
@@ -65,6 +66,16 @@ export default async function RolesPage({ params }: { params: Promise<{ setId: s
   const categories = Array.from(new Set((permissions ?? []).map((p) => p.category)));
   const setRoles = (roles ?? []).filter((r) => !r.department_id);
   const deptRoles = (roles ?? []).filter((r) => r.department_id);
+  const deptMap = new Map<string, { name: string; holders: number; roles: Array<{ id: string; name: string; perms: number; holders: number }> }>();
+  for (const r of deptRoles) {
+    const name = (first(r.set_departments) as { name: string } | null)?.name ?? "Department";
+    const n = byRole.get(r.id as string)?.length ?? 0;
+    const g = deptMap.get(name) ?? { name, holders: 0, roles: [] };
+    g.roles.push({ id: r.id as string, name: r.name as string, perms: (r.permissions as string[]).length, holders: n });
+    g.holders += n;
+    deptMap.set(name, g);
+  }
+  const deptGroups = [...deptMap.values()].sort((a, b) => a.name.localeCompare(b.name));
 
   return (
     <div className="mx-auto max-w-[76rem]">
@@ -97,7 +108,7 @@ export default async function RolesPage({ params }: { params: Promise<{ setId: s
           ].map((x) => (
             <div key={x.t}>
               <p className="flex items-center gap-2 font-display text-sm font-semibold">
-                <IconShield size={15} className="text-[var(--color-brand)]" /> {x.t}
+                <IconShield size={15} className="text-[var(--color-brand-dark)]" /> {x.t}
               </p>
               <p className="mt-1 text-sm leading-relaxed text-[var(--color-muted)]">{x.d}</p>
             </div>
@@ -195,29 +206,27 @@ export default async function RolesPage({ params }: { params: Promise<{ setId: s
 
       {deptRoles.length ? (
         <section className="mb-9">
-          <SectionHeader title="Department roles" hint="Only apply inside their own department" />
-          <div className="grid gap-3 lg:grid-cols-2">
-            {deptRoles.map((r) => {
-              const dept = first(r.set_departments) as { name: string } | null;
-              const people = byRole.get(r.id) ?? [];
-              return (
-                <article key={r.id} className="card flex items-center gap-3.5 p-4">
-                  <span
-                    className="grid h-9 w-9 shrink-0 place-items-center rounded-[var(--radius-sm)] text-white"
-                    style={{ background: r.color ?? "var(--color-plum)" }}
-                  >
-                    <IconLock size={16} />
+          <SectionHeader title="Department roles" hint={`${deptGroups.length} departments · only apply inside their own department`} />
+          <FilterList placeholder="Find a department" targetId="dept-roles" />
+          <div id="dept-roles" className="card divide-y divide-[var(--color-line)] overflow-hidden p-0">
+            {deptGroups.map((g) => (
+              <details key={g.name} data-filter={g.name.toLowerCase()} className="group">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 py-2.5 text-sm hover:bg-[var(--color-surface-2)]">
+                  <span className="min-w-0 truncate font-semibold">{g.name}</span>
+                  <span className="shrink-0 text-xs text-[var(--color-subtle)]">
+                    {g.roles.length} {g.roles.length === 1 ? "role" : "roles"} · {g.holders} {g.holders === 1 ? "holder" : "holders"}
                   </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold">{r.name}</p>
-                    <p className="truncate text-xs text-[var(--color-subtle)]">
-                      {dept?.name ?? "Department"} · {r.permissions.length} permissions
-                    </p>
-                  </div>
-                  <Badge>{people.length} holders</Badge>
-                </article>
-              );
-            })}
+                </summary>
+                <ul className="space-y-1 px-4 pb-3 text-sm">
+                  {g.roles.map((r) => (
+                    <li key={r.id} className="flex items-center justify-between gap-3">
+                      <span className="truncate">{r.name}</span>
+                      <span className="shrink-0 text-xs text-[var(--color-subtle)]">{r.perms} permissions · {r.holders} holding</span>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ))}
           </div>
         </section>
       ) : null}

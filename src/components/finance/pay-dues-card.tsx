@@ -97,7 +97,6 @@ export function PayDuesCard({
       <div className="grid lg:grid-cols-[1.15fr_1fr]">
         {/* Your dues */}
         <div className="relative p-5 sm:p-6">
-          <span aria-hidden="true" className={`absolute inset-y-0 left-0 w-1 ${allRecorded ? "bg-[var(--color-brand)]" : overdue ? "bg-[var(--color-caution)]" : "bg-[var(--color-brand)]/60"}`} />
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="flex items-center gap-2 font-display text-sm font-semibold text-[var(--color-ink-2)]">
               <span className="grid h-8 w-8 place-items-center rounded-full bg-[var(--color-brand-soft)] text-[var(--color-brand-deep)]">

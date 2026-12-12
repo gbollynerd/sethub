@@ -73,7 +73,7 @@ export default async function ProjectsPage({
         }
       />
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="stat-grid mb-6 grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatTile label="Projects" value={num(all.length)} icon="project" tone="brand" />
         <StatTile label="Active now" value={num(live.length)} icon="clock" tone="caution" />
         <StatTile label="Raised across the school" value={compactMoney(totalRaised, ws.set.currency)} icon="finance" tone="positive" />

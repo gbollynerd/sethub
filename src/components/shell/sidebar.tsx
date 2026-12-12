@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ICONS, IconChevronDown, IconClose, IconMenu } from "@/components/icons";
 import { WorkspaceSwitcher } from "@/components/shell/workspace-switcher";
-import { navigation } from "@/lib/nav";
+import { navigation, type NavChild } from "@/lib/nav";
 import { ShareInviteButton, type ShareInviteData } from "@/components/invite/share-invite";
 import type { Community, SetDepartment } from "@/lib/types";
 import { Logo, LogoMark } from "@/components/brand";
@@ -18,6 +18,8 @@ interface Props {
   activeDepartmentId?: string | null;
   counts: { unread: number; dues: number; pending: number };
   canAdminister: boolean;
+  /** The viewer's permissions in this set, for permission-gated sub-links. */
+  permissions?: string[];
   departmentsEnabled?: boolean;
   shareInvite?: ShareInviteData | null;
   canInvite?: boolean;
@@ -74,6 +76,7 @@ function SidebarBody({
   activeDepartmentId,
   counts,
   canAdminister,
+  permissions = [],
   departmentsEnabled = true,
   shareInvite = null,
   canInvite = false,
@@ -82,7 +85,7 @@ function SidebarBody({
   collapsed = false,
 }: Props & { onNavigate?: () => void; collapsed?: boolean }) {
   const pathname = usePathname();
-  const sections = navigation(setId, { departments: departmentsEnabled });
+  const sections = navigation(setId, { departments: departmentsEnabled, permissions });
 
   return (
     <div className="scroll-slim flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-6 pt-3">
@@ -191,7 +194,7 @@ function NavRow({
   icon: React.ReactNode;
   active: boolean;
   badge: number;
-  childrenLinks?: Array<{ label: string; href: string }>;
+  childrenLinks?: NavChild[];
   pathname: string;
   onNavigate?: () => void;
   collapsed?: boolean;
@@ -237,8 +240,13 @@ function NavRow({
 
       {childrenLinks?.length && expanded && !collapsed ? (
         <ul className="ml-[1.65rem] mt-0.5 space-y-0.5 border-l border-[var(--color-line)] pl-3">
-          {childrenLinks.map((c) => (
+          {childrenLinks.map((c, i) => (
             <li key={c.href}>
+              {c.group && c.group !== childrenLinks[i - 1]?.group ? (
+                <p className={`px-2 pb-0.5 text-[0.66rem] font-semibold uppercase tracking-[0.08em] text-[var(--color-subtle)] ${i > 0 ? "pt-2.5" : "pt-1"}`}>
+                  {c.group}
+                </p>
+              ) : null}
               <Link
                 href={c.href}
                 onClick={onNavigate}

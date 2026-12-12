@@ -64,8 +64,8 @@ export default async function PaymentsPage({
   return (
     <div className="mx-auto max-w-[76rem]">
       <PageHeader
-        eyebrow={ws.set.name}
-        title="Payments"
+        eyebrow={`Whole set · ${ws.set.name}`}
+        title="All payments"
         description={
           canConfirm
             ? "Match submitted payments against the bank statement, then confirm them into the ledger."

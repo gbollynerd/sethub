@@ -41,6 +41,9 @@ export default async function SetLayout({
     pending: pending ?? 0,
   };
 
+  // The owner can do everything, even if a permission wasn't listed for them.
+  const navPermissions = ws.isOwner ? [...ws.permissions, "finance.statements"] : ws.permissions;
+
   return (
     <div className="flex min-h-dvh">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-full focus:bg-[var(--color-ink)] focus:px-4 focus:py-2 focus:text-white">
@@ -54,6 +57,7 @@ export default async function SetLayout({
         activeDepartmentId={null}
         counts={counts}
         canAdminister={isAdmin(ws)}
+        permissions={navPermissions}
         shareInvite={shareInvite}
         canInvite={canInvite}
         setLabel={setLabel}
@@ -70,7 +74,7 @@ export default async function SetLayout({
           logoUrl={resolveSetLogo(ws.set.logo_choice, ws.set.logo_url, ws.set.institution.logo_url)}
         />
         <main id="main" tabIndex={-1} className="app-main min-w-0 flex-1 outline-none px-4 pt-5 sm:px-7 sm:pt-8 lg:pb-8">
-          <SectionTabs setId={setId} canAdminister={isAdmin(ws)} departmentsEnabled={ws.set.departments_enabled} />
+          <SectionTabs setId={setId} canAdminister={isAdmin(ws)} departmentsEnabled={ws.set.departments_enabled} permissions={navPermissions} />
           {ws.isOwner || can(ws, "settings.manage") ? (
             <VerificationNotice setId={setId} manager status={ws.set.status} />
           ) : null}

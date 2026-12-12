@@ -7,7 +7,21 @@ export interface NavItem {
   /** Permission required to see the item at all. */
   permission?: string;
   badge?: "unread" | "dues" | "pending";
-  children?: Array<{ label: string; href: string }>;
+  children?: NavChild[];
+}
+
+export interface NavChild {
+  label: string;
+  href: string;
+  /** Heading shown above this link when it differs from the previous link's. */
+  group?: string;
+  /** Hide the link unless the viewer has this permission. */
+  permission?: string;
+}
+
+/** Sub-links the viewer may see (permission-gated ones dropped). */
+export function visibleChildren(children: NavChild[] | undefined, permissions: string[] = []) {
+  return (children ?? []).filter((c) => !c.permission || permissions.includes(c.permission));
 }
 
 export interface NavSection {
@@ -15,7 +29,10 @@ export interface NavSection {
   items: NavItem[];
 }
 
-export function navigation(setId: string, opts: { departments?: boolean } = {}): NavSection[] {
+export function navigation(
+  setId: string,
+  opts: { departments?: boolean; permissions?: string[] } = {},
+): NavSection[] {
   const base = `/s/${setId}`;
   const showDepartments = opts.departments ?? true;
   const sections: NavSection[] = [
@@ -72,12 +89,13 @@ export function navigation(setId: string, opts: { departments?: boolean } = {}):
           icon: "finance",
           badge: "dues",
           children: [
-            { label: "Overview", href: `${base}/finances` },
-            { label: "My dues", href: `${base}/finances/my-dues` },
-            { label: "Dues & levies", href: `${base}/finances/dues` },
-            { label: "Payments", href: `${base}/finances/payments` },
-            { label: "Expenses", href: `${base}/finances/expenses` },
-            { label: "Reports & export", href: `${base}/finances/reports` },
+            { label: "My dues & payments", href: `${base}/finances/my-dues`, group: "Just for you" },
+            { label: "Overview", href: `${base}/finances`, group: "Whole set" },
+            { label: "Dues & levies", href: `${base}/finances/dues`, group: "Whole set" },
+            { label: "All payments", href: `${base}/finances/payments`, group: "Whole set" },
+            { label: "Expenses", href: `${base}/finances/expenses`, group: "Whole set" },
+            { label: "Reports & export", href: `${base}/finances/reports`, group: "Whole set" },
+            { label: "Payment accounts", href: `${base}/finances/accounts`, group: "Whole set", permission: "finance.statements" },
           ],
         },
         {
@@ -130,6 +148,12 @@ export function navigation(setId: string, opts: { departments?: boolean } = {}):
     },
   ];
   // Sets that don't use departments shouldn't see the menu item at all.
+  // Drop sub-links the viewer isn't allowed to use.
+  for (const section of sections) {
+    for (const item of section.items) {
+      if (item.children) item.children = visibleChildren(item.children, opts.permissions);
+    }
+  }
   return sections.map((sec) => ({
     ...sec,
     items: sec.items.filter((i) => showDepartments || !i.href.endsWith("/departments")),

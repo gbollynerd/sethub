@@ -82,7 +82,7 @@ export default async function ExpensesPage({ params, searchParams }: { params: P
   return (
     <div className="mx-auto max-w-[76rem]">
       <PageHeader
-        eyebrow={ws.set.name}
+        eyebrow={`Whole set · ${ws.set.name}`}
         title="Expenses"
         description="Money the set has spent, with the vendor, category and approver for each item."
       />

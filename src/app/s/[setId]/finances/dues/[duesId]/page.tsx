@@ -82,7 +82,7 @@ export default async function DuesDetailPage({
               <Link href={`/s/${setId}/finances/dues/${duesId}/edit`} className="btn btn-ghost btn-sm">
                 Edit
               </Link>
-              {owingCount > 0 ? <SendDuesRemindersButton duesId={duesId} /> : null}
+              {owingCount > 0 ? <SendDuesRemindersButton duesId={duesId} owingCount={owingCount} /> : null}
             </div>
           ) : undefined
         }

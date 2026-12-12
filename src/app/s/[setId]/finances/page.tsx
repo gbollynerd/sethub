@@ -2,7 +2,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
 import { BarPair, Card, Donut, EmptyState, PageHeader, Progress, SectionHeader, StatTile, Table, Td, Tr } from "@/components/ui";
-import { IconDownload, IconPlus } from "@/components/icons";
+import { IconDownload, IconPlus, IconWallet } from "@/components/icons";
 import { first } from "@/lib/rows";
 import { compactMoney, formatDate, money, num, pct, titleCase } from "@/lib/format";
 
@@ -74,7 +74,7 @@ export default async function FinancesPage({ params }: { params: Promise<{ setId
   return (
     <div className="mx-auto max-w-[76rem]">
       <PageHeader
-        eyebrow={ws.set.name}
+        eyebrow={`Whole set · ${ws.set.name}`}
         title="Finances"
         description="Confirmed payments and approved expenses for the set, visible to all members."
         action={
@@ -82,6 +82,11 @@ export default async function FinancesPage({ params }: { params: Promise<{ setId
             <Link href={`/s/${setId}/finances/reports`} className="btn btn-ghost btn-sm">
               <IconDownload size={15} /> Export
             </Link>
+            {ws.isOwner || can(ws, "finance.statements") ? (
+              <Link href={`/s/${setId}/finances/accounts`} className="btn btn-ghost btn-sm">
+                <IconWallet size={15} /> Payment accounts
+              </Link>
+            ) : null}
             {can(ws, "finance.dues_manage") ? (
               <Link href={`/s/${setId}/finances/dues/new`} className="btn btn-primary btn-sm">
                 <IconPlus size={15} /> Create dues

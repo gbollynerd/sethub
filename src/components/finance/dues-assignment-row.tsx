@@ -55,11 +55,15 @@ export function DuesAssignmentRow({
     start(async () => {
       setError(null);
       const supabase = createClient();
-      const { error: err } = await supabase.rpc("send_dues_reminders", {
+      const { data, error: err } = await supabase.rpc("send_dues_reminders", {
         p_dues_id: duesId,
         p_membership_ids: [assignment.membershipId],
       });
       if (err) { setError(err.message); return; }
+      if (!data) {
+        setError("Not sent: this member has turned off dues notifications (or it's your own due).");
+        return;
+      }
       router.refresh();
     });
 

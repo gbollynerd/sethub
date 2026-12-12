@@ -7,6 +7,7 @@ import { EventCoverPicker } from "@/components/events/event-cover-picker";
 import { EmptyState, PageHeader } from "@/components/ui";
 import { SetLogoSettings } from "@/components/admin/set-logo-settings";
 import { SchoolSuggestionReview } from "@/components/platform/school-suggestion-review";
+import { PaymentAccountsManager } from "@/components/finance/payment-accounts-manager";
 
 /**
  * Navigation lab: the real sidebar, phone tab bar and event headers with
@@ -27,7 +28,7 @@ export default function NavLab() {
   const counts = { unread: 3, dues: 1, pending: 2 };
   return (
     <div className="flex min-h-dvh">
-      <Sidebar setId="lab" communities={[]} departments={[]} counts={counts} canAdminister departmentsEnabled shareInvite={null} canInvite setLabel="Mayflower 2008" />
+      <Sidebar setId="lab" communities={[]} departments={[]} counts={counts} canAdminister permissions={["finance.statements"]} departmentsEnabled shareInvite={null} canInvite setLabel="Mayflower 2008" />
       <div className="flex min-w-0 flex-1 flex-col">
         <main id="main" className="app-main min-w-0 flex-1 px-4 pt-5 sm:px-7 sm:pt-8 lg:pb-8">
           <SectionTabs setId="lab" canAdminister departmentsEnabled />
@@ -48,6 +49,16 @@ export default function NavLab() {
             </section>
             <section className="card p-5" data-testid="logo-settings">
               <SetLogoSettings setId="lab" schoolName="Mayflower School, Ikenne" initialSetLogo={null} initialSchoolLogo={LAB_PHOTO} initialChoice="school" />
+            </section>
+            <section data-testid="accounts">
+              <PaymentAccountsManager
+                setId="lab"
+                currency="NGN"
+                accounts={[
+                  { id: "a1", name: "Main account", kind: "bank", bank_name: null, account_name: null, account_number: null, currency: "NGN", is_primary: true, is_active: true },
+                  { id: "a2", name: "Diaspora account", kind: "bank", bank_name: "Chase", account_name: "Mayflower 2008 Assoc.", account_number: "000123456789", currency: "USD", is_primary: false, is_active: true },
+                ]}
+              />
             </section>
             <section className="card p-5" data-testid="school-suggestion">
               <SchoolSuggestionReview

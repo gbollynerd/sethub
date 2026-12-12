@@ -258,7 +258,7 @@ export function DuesList({ setId, items, manage }: { setId: string; items: DuesI
                 <Link href={`/s/${setId}/finances/dues/${d.id}`} className="btn btn-ghost btn-sm">
                   View ledger
                 </Link>
-                <SendDuesRemindersButton duesId={d.id} />
+                <SendDuesRemindersButton duesId={d.id} owingCount={Math.max(0, d.assigned_count - d.paid_count)} />
               </div>
             ) : null}
           </li>

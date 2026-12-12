@@ -10,11 +10,21 @@ import { navigation } from "@/lib/nav";
  * Manage set) get a swipeable tab strip under the top bar — the same sub-nav
  * the desktop sidebar shows as nested links.
  */
-export function SectionTabs({ setId, canAdminister, departmentsEnabled = true }: { setId: string; canAdminister: boolean; departmentsEnabled?: boolean }) {
+export function SectionTabs({
+  setId,
+  canAdminister,
+  departmentsEnabled = true,
+  permissions = [],
+}: {
+  setId: string;
+  canAdminister: boolean;
+  departmentsEnabled?: boolean;
+  permissions?: string[];
+}) {
   const pathname = usePathname();
   const stripRef = useRef<HTMLElement>(null);
 
-  const items = navigation(setId, { departments: departmentsEnabled })
+  const items = navigation(setId, { departments: departmentsEnabled, permissions })
     .filter((s) => s.title !== "Administration" || canAdminister)
     .flatMap((s) => s.items)
     .filter((i) => i.children?.length);
@@ -37,7 +47,7 @@ export function SectionTabs({ setId, canAdminister, departmentsEnabled = true }:
 
   if (!section) return null;
 
-  const tabs = [
+  const tabs: Array<{ label: string; href: string; group?: string }> = [
     ...(section.children!.some((c) => c.href === section.href) ? [] : [{ label: "Overview", href: section.href }]),
     ...section.children!,
   ];
@@ -49,11 +59,17 @@ export function SectionTabs({ setId, canAdminister, departmentsEnabled = true }:
       className="no-scrollbar -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:hidden"
       aria-label={`${section.label} sections`}
     >
-      {tabs.map((t) => {
+      {tabs.map((t, i) => {
         const on = t.href === activeHref;
+        const heading = t.group && t.group !== tabs[i - 1]?.group ? t.group : null;
         return (
+          <span key={t.href} className="flex shrink-0 items-center gap-2">
+            {heading ? (
+              <span className={`shrink-0 text-[0.66rem] font-semibold uppercase tracking-[0.08em] text-[var(--color-subtle)] ${i > 0 ? "ml-2 border-l border-[var(--color-line)] pl-3" : ""}`}>
+                {heading}
+              </span>
+            ) : null}
           <Link
-            key={t.href}
             href={t.href}
             aria-current={on ? "page" : undefined}
             data-active={on}
@@ -65,6 +81,7 @@ export function SectionTabs({ setId, canAdminister, departmentsEnabled = true }:
           >
             {t.label}
           </Link>
+          </span>
         );
       })}
     </nav>

@@ -8,6 +8,8 @@ import { AnnouncementComposer } from "@/components/community/announcement-compos
 import { first } from "@/lib/rows";
 import { WeeklyDigest } from "@/components/community/weekly-digest";
 import { headers } from "next/headers";
+import Link from "next/link";
+import { IconMegaphone } from "@/components/icons";
 
 export const metadata = { title: "Announcements" };
 export const dynamic = "force-dynamic";
@@ -26,6 +28,19 @@ export default async function AnnouncementsPage({ params, searchParams }: { para
     .order("is_pinned", { ascending: false })
     .order("publish_at", { ascending: false })
     .range(pg.from, pg.to);
+
+  // The set-wide #announcements channel, where notices can be discussed live.
+  const { data: annChannel } = await supabase
+    .from("channels")
+    .select("id, name")
+    .eq("set_id", setId)
+    .eq("is_announcement", true)
+    .is("department_id", null)
+    .is("group_id", null)
+    .is("archived_at", null)
+    .order("created_at")
+    .limit(1)
+    .maybeSingle();
 
   // Weekly round-up for the WhatsApp group (PRO / anyone who can post).
   let digest: string | null = null;
@@ -76,6 +91,13 @@ export default async function AnnouncementsPage({ params, searchParams }: { para
         eyebrow={ws.set.name}
         title="Announcements"
         description="Official notices for your set. After posting, you can share an announcement to WhatsApp."
+        action={
+          annChannel ? (
+            <Link href={`/s/${setId}/chat/${annChannel.id}`} className="btn btn-soft btn-sm">
+              <IconMegaphone size={15} /> Open #{annChannel.name as string}
+            </Link>
+          ) : undefined
+        }
       />
       {digest ? <WeeklyDigest text={digest} /> : null}
       {can(ws, "announcements.create") ? (

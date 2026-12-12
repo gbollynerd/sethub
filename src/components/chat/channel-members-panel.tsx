@@ -125,15 +125,9 @@ export function ChannelMembersPanel({
   return (
     <div className="space-y-3">
       {linkedGroup ? (
-        <div className="rounded-[var(--radius-sm)] border border-[var(--color-line)] bg-[var(--color-surface)] p-3 text-[0.82rem] leading-relaxed">
-          <p>
-            Members come from <span className="font-semibold">{linkedGroup.name}</span>. Anyone added to the
-            committee joins this channel, and anyone who leaves it is taken out.
-          </p>
-          <Link href={`/s/${setId}/community/groups/${linkedGroup.id}`} className="btn btn-soft btn-sm mt-2.5">
-            {canManage ? "Manage committee members" : "View committee"}
-          </Link>
-        </div>
+        <Link href={`/s/${setId}/community/groups/${linkedGroup.id}`} className="btn btn-soft btn-sm w-full">
+          {canManage ? "Manage committee members" : "View committee"}
+        </Link>
       ) : visibility !== "private" ? (
         <p className="px-1 text-[0.78rem] text-[var(--color-subtle)]">Everyone in the set can open this channel.</p>
       ) : null}

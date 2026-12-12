@@ -2,6 +2,7 @@ import { plural } from "@/lib/format";
 import { failBack, friendlyDbError } from "@/lib/form-errors";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
 import { Avatar, Badge, EmptyState, PageHeader, SectionHeader } from "@/components/ui";
@@ -28,10 +29,10 @@ export default async function GroupsPage({
   searchParams,
 }: {
   params: Promise<{ setId: string }>;
-  searchParams: Promise<{ left?: string }>;
+  searchParams: Promise<{ left?: string; joined?: string }>;
 }) {
   const { setId } = await params;
-  const { left } = await searchParams;
+  const { left, joined } = await searchParams;
   const ws = await getWorkspace(setId);
   const supabase = await createClient();
   const canManage = can(ws, "groups.create");
@@ -51,6 +52,122 @@ export default async function GroupsPage({
   ]);
 
   const myGroups = new Map((mine ?? []).map((g) => [g.group_id as string, g.role as string]));
+  type GroupRow = NonNullable<typeof groups>[number];
+  const all = (groups ?? []) as GroupRow[];
+  const mineList = all.filter((g) => myGroups.has(g.id));
+  const openList = all.filter((g) => !myGroups.has(g.id) && g.visibility !== "private");
+  const privateOthers = all.filter((g) => !myGroups.has(g.id) && g.visibility === "private");
+
+  // The set's #general, plus the general channel of each department the member is in.
+  const myDeptIds = ws.set.departments_enabled ? ws.myDepartments.map((d) => d.id) : [];
+  const [{ data: generalRows }, { data: deptRows }] = await Promise.all([
+    supabase
+      .from("channels")
+      .select("id, name")
+      .eq("set_id", setId)
+      .eq("is_default", true)
+      .is("department_id", null)
+      .is("archived_at", null)
+      .limit(1),
+    myDeptIds.length
+      ? supabase
+          .from("channels")
+          .select("id, name, department_id")
+          .in("department_id", myDeptIds)
+          .eq("is_announcement", false)
+          .is("group_id", null)
+          .is("archived_at", null)
+          .like("name", "%general")
+      : Promise.resolve({ data: [] as Array<{ id: string; name: string; department_id: string }> }),
+  ]);
+  const setChannels = [
+    ...(generalRows ?? []).map((c) => ({
+      id: c.id as string, name: c.name as string,
+      blurb: `Everyone in ${ws.set.name}. Say hello, share news, ask anything.`,
+    })),
+    ...(deptRows ?? []).map((c) => ({
+      id: c.id as string, name: c.name as string,
+      blurb: `Everyone in ${ws.myDepartments.find((d) => d.id === c.department_id)?.name ?? "your department"}.`,
+    })),
+  ];
+
+  async function joinGroup(formData: FormData) {
+    "use server";
+    const supabase = await createClient();
+    const w = await getWorkspace(setId);
+    const groupId = String(formData.get("group_id") ?? "");
+    const name = String(formData.get("group_name") ?? "the group");
+    const { error } = await supabase.from("group_members").upsert(
+      { group_id: groupId, membership_id: w.membershipId, role: "member", status: "active" },
+      { onConflict: "group_id,membership_id" },
+    );
+    if (error) failBack(`/s/${setId}/community/groups`, friendlyDbError(error));
+    revalidatePath(`/s/${setId}/community/groups`);
+    redirect(`/s/${setId}/community/groups?joined=${encodeURIComponent(name)}`);
+  }
+
+  function renderCard(g: GroupRow) {
+    const role = myGroups.get(g.id);
+    const dept = first(g.set_departments) as { name: string } | null;
+    const canDelete =
+      can(ws, "groups.create", g.department_id as string | null) ||
+      can(ws, "groups.manage", g.department_id as string | null);
+    const isOpen = g.visibility !== "private";
+    return (
+      <article key={g.id} className="card flex flex-col p-5">
+        <div className="flex items-start gap-3">
+          <span
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-[var(--radius-md)] font-display text-sm font-bold text-white"
+            style={{ background: g.color ?? "var(--color-brand)" }}
+          >
+            {g.name.split(" ").map((w: string) => w[0]).join("").slice(0, 2).toUpperCase()}
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 className="truncate font-display text-[0.98rem] font-semibold">
+              <Link href={`/s/${setId}/community/groups/${g.id}`} className="hover:underline">{g.name}</Link>
+            </h2>
+            <p className="text-sm capitalize text-[var(--color-muted)]">{g.kind.replace(/_/g, " ")}</p>
+          </div>
+          {!isOpen ? <IconLock size={16} className="shrink-0 text-[var(--color-subtle)]" aria-label="Private" /> : null}
+        </div>
+
+        {g.description ? (
+          <p className="mt-3 line-clamp-2 flex-1 text-sm text-[var(--color-muted)]">{g.description}</p>
+        ) : <div className="flex-1" />}
+
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          <Badge icon="people">{plural(g.member_count, "member")}</Badge>
+          {dept ? <Badge tone="plum">{dept.name}</Badge> : null}
+          {role ? <Badge tone="brand">{role === "member" ? "You're a member" : role}</Badge> : null}
+        </div>
+
+        <div className="mt-4 flex gap-2">
+          {role ? (
+            <>
+              <Link href={`/s/${setId}/community/groups/${g.id}`} className="btn btn-ghost btn-sm flex-1">View group</Link>
+              {g.channel_id ? (
+                <Link href={`/s/${setId}/chat/${g.channel_id}`} className="btn btn-soft btn-sm flex-1">
+                  <IconHash size={14} /> Channel
+                </Link>
+              ) : null}
+            </>
+          ) : isOpen ? (
+            <>
+              <Link href={`/s/${setId}/community/groups/${g.id}`} className="btn btn-ghost btn-sm flex-1">View</Link>
+              <form action={joinGroup} className="flex-1">
+                <input type="hidden" name="group_id" value={g.id} />
+                <input type="hidden" name="group_name" value={g.name} />
+                <button className="btn btn-primary btn-sm w-full">Join</button>
+              </form>
+            </>
+          ) : (
+            <Link href={`/s/${setId}/community/groups/${g.id}`} className="btn btn-ghost btn-sm flex-1">Manage members</Link>
+          )}
+        </div>
+        {canDelete ? <DeleteGroupButton groupId={g.id} groupName={g.name} /> : null}
+      </article>
+    );
+  }
 
   async function createGroup(formData: FormData) {
     "use server";
@@ -85,7 +202,7 @@ export default async function GroupsPage({
       <PageHeader
         eyebrow={ws.set.name}
         title="Groups & committees"
-        description="Committees and groups, each with a member list and an optional private channel."
+        description="Committees and interest groups in your set. Join an open group, or open a committee you've been added to."
       />
 
       {left ? (
@@ -93,65 +210,74 @@ export default async function GroupsPage({
           <Alert tone="success">You left {left.slice(0, 80)}. An admin or its chair can add you back any time.</Alert>
         </div>
       ) : null}
-
-      {!groups?.length ? (
-        <EmptyState
-          icon="community"
-          title="No groups yet"
-          description="Create the first committee or group below."
-        />
-      ) : (
-        <div className="stagger mb-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {groups.map((g) => {
-            const role = myGroups.get(g.id);
-            const dept = first(g.set_departments) as { name: string } | null;
-            const canDelete =
-              can(ws, "groups.create", g.department_id as string | null) ||
-              can(ws, "groups.manage", g.department_id as string | null);
-            return (
-              <article key={g.id} className="card flex flex-col p-5">
-                <div className="flex items-start gap-3">
-                  <span
-                    className="grid h-11 w-11 shrink-0 place-items-center rounded-[var(--radius-md)] font-display text-sm font-bold text-white"
-                    style={{ background: g.color ?? "var(--color-brand)" }}
-                  >
-                    {g.name.split(" ").map((w: string) => w[0]).join("").slice(0, 2).toUpperCase()}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <h2 className="truncate font-display text-[0.98rem] font-semibold">
-                      <Link href={`/s/${setId}/community/groups/${g.id}`} className="hover:underline">{g.name}</Link>
-                    </h2>
-                    <p className="text-sm capitalize text-[var(--color-muted)]">{g.kind.replace(/_/g, " ")}</p>
-                  </div>
-                  {g.visibility === "private" ? <IconLock size={16} className="shrink-0 text-[var(--color-subtle)]" /> : null}
-                </div>
-
-                {g.description ? (
-                  <p className="mt-3 line-clamp-2 flex-1 text-sm text-[var(--color-muted)]">{g.description}</p>
-                ) : <div className="flex-1" />}
-
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  <Badge icon="people">{plural(g.member_count, "member")}</Badge>
-                  {dept ? <Badge tone="plum">{dept.name}</Badge> : null}
-                  {role ? <Badge tone="brand">{role}</Badge> : null}
-                </div>
-
-                <div className="mt-4 flex gap-2">
-                  <Link href={`/s/${setId}/community/groups/${g.id}`} className="btn btn-ghost btn-sm flex-1">
-                    {role ? "View group" : "View and join"}
-                  </Link>
-                  {g.channel_id && role ? (
-                    <Link href={`/s/${setId}/chat/${g.channel_id}`} className="btn btn-soft btn-sm flex-1">
-                      <IconHash size={14} /> Channel
-                    </Link>
-                  ) : null}
-                </div>
-                {canDelete ? <DeleteGroupButton groupId={g.id} groupName={g.name} /> : null}
-              </article>
-            );
-          })}
+      {joined ? (
+        <div className="mb-5">
+          <Alert tone="success">You joined {joined.slice(0, 80)}. Its channel is now in your Chat.</Alert>
         </div>
-      )}
+      ) : null}
+
+      {/* Everyone's channels: no list of members needed, the whole set is in them. */}
+      {setChannels.length ? (
+        <section className="mb-8">
+          <div className="grid gap-3 sm:grid-cols-2">
+            {setChannels.map((c) => (
+              <Link
+                key={c.id}
+                href={`/s/${setId}/chat/${c.id}`}
+                className="card group flex items-center gap-3.5 p-4 transition hover:border-[var(--color-line-strong)]"
+              >
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[var(--radius-md)] bg-[var(--color-brand-soft)] text-[var(--color-brand-dark)]">
+                  <IconHash size={20} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-display text-[0.98rem] font-semibold">#{c.name}</span>
+                  <span className="block text-sm text-[var(--color-muted)]">{c.blurb}</span>
+                </span>
+                <span className="btn btn-soft btn-sm shrink-0">Open</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {mineList.length ? (
+        <section className="mb-10">
+          <SectionHeader title="Your groups" hint={plural(mineList.length, "group")} />
+          <div className="stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {mineList.map((g) => renderCard(g))}
+          </div>
+        </section>
+      ) : null}
+
+      <section className="mb-10">
+        <SectionHeader title="Open groups" hint="Anyone in the set can join these" />
+        {openList.length ? (
+          <div className="stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {openList.map((g) => renderCard(g))}
+          </div>
+        ) : (
+          <EmptyState
+            icon="community"
+            title={(groups ?? []).length ? "No other open groups right now" : "No groups yet"}
+            description={
+              canManage
+                ? "Create a committee or group below. Leave it open so members can join, or make it private and add people yourself."
+                : mineList.length
+                  ? "You're in every open group. New ones will show up here when your EXCO creates them."
+                  : "When your EXCO creates a group that's open to join, it shows up here. Committees you're added to appear under Your groups."
+            }
+          />
+        )}
+      </section>
+
+      {privateOthers.length ? (
+        <section className="mb-10">
+          <SectionHeader title="Private groups" hint="Only you as an admin and their members can see these" />
+          <div className="stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {privateOthers.map((g) => renderCard(g))}
+          </div>
+        </section>
+      ) : null}
 
       {canManage ? (
         <section>

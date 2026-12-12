@@ -6,8 +6,10 @@ import { Badge, Card, SectionHeader } from "@/components/ui";
 import { formatDate } from "@/lib/format";
 import { REPORT_KINDS } from "@/components/verification/types";
 import { ReportControls, VerifyControls } from "@/components/platform/platform-actions";
+import { SchoolSuggestionReview, type SimilarSchool } from "@/components/platform/school-suggestion-review";
+import { similarSchools } from "@/lib/school-match";
 
-export const metadata = { title: "SetHub admin · Verification" };
+export const metadata = { title: "SetHub admin" };
 export const dynamic = "force-dynamic";
 
 type Row = Record<string, unknown>;
@@ -24,7 +26,7 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
   const { data: isAdmin } = await supabase.rpc("am_platform_admin");
   if (!isAdmin) notFound();
 
-  const [{ data: sets }, { data: requests }, { data: reports }, { data: vouchRows }] = await Promise.all([
+  const [{ data: sets }, { data: requests }, { data: reports }, { data: vouchRows }, { data: suggestions }, { data: institutions }] = await Promise.all([
     supabase
       .from("sets")
       .select("id, name, status, member_count, created_at, verified_at, owner_id, institution:institutions ( name ), owner:profiles!sets_owner_id_fkey ( display_name, email )")
@@ -42,6 +44,14 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
       .order("created_at")
       .limit(100),
     supabase.from("set_vouches").select("set_id"),
+    supabase
+      .from("school_recommendations")
+      .select(
+        "id, name, type, city, state, country, website, founded_year, notes, status, created_at, reviewed_at, review_note, submitter:profiles!school_recommendations_submitted_by_fkey ( display_name, email ), institution:institutions ( name )",
+      )
+      .order("created_at", { ascending: false })
+      .limit(200),
+    supabase.from("institutions").select("id, name, city, state, type").limit(5000),
   ]);
 
   const reqBySet = new Map((requests ?? []).map((r) => [r.set_id as string, r]));
@@ -56,8 +66,14 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
   const verified = all.filter((s) => s.status === "verified");
   const kindLabel = (k: string) => REPORT_KINDS.find((x) => x.value === k)?.label ?? k;
 
-  const tab = show === "verified" ? "verified" : show === "reports" ? "reports" : "unverified";
+  const pendingSchools = (suggestions ?? []).filter((r) => r.status === "pending" || r.status === "unverified");
+  const reviewedSchools = (suggestions ?? []).filter((r) => r.status === "verified" || r.status === "rejected").slice(0, 30);
+  const schoolList = (institutions ?? []) as SimilarSchool[];
+
+  const tab =
+    show === "verified" ? "verified" : show === "reports" ? "reports" : show === "schools" ? "schools" : "unverified";
   const tabs = [
+    { key: "schools", label: `School suggestions (${pendingSchools.length})`, href: "/platform?show=schools" },
     { key: "unverified", label: `To verify (${unverified.length})`, href: "/platform" },
     { key: "verified", label: `Verified (${verified.length})`, href: "/platform?show=verified" },
     { key: "reports", label: `Reports & claims (${reports?.length ?? 0})`, href: "/platform?show=reports" },
@@ -103,11 +119,16 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
         <Logo href="/app" />
         <Link href="/app?switch=1" className="btn btn-quiet btn-sm">← My communities</Link>
       </div>
-      <h1 className="t-h1 mt-8">Set verification</h1>
+      <h1 className="t-h1 mt-8">SetHub admin</h1>
       <p className="t-lead mt-2">
-        Visible only to SetHub admins. Verify a set once you&apos;re satisfied the owner represents the class. A request
-        from the owner and classmates&apos; vouches help, but neither is required.
+        Visible only to SetHub admins. Add schools members suggest, then verify sets once you&apos;re satisfied the
+        owner represents the class. A request from the owner and classmates&apos; vouches help, but neither is required.
       </p>
+      {pendingSchools.length && tab !== "schools" ? (
+        <Link href="/platform?show=schools" className="mt-4 inline-flex items-center gap-2 rounded-full bg-[var(--color-caution-soft)] px-3.5 py-1.5 text-sm font-semibold text-[var(--color-caution-ink)]">
+          {pendingSchools.length} school suggestion{pendingSchools.length === 1 ? "" : "s"} waiting →
+        </Link>
+      ) : null}
 
       <nav className="mt-6 flex flex-wrap gap-2" aria-label="Sections">
         {tabs.map((t) => (
@@ -125,6 +146,62 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
 
         {tab === "verified" ? (
           verified.length ? verified.map(setCard) : <p className="text-sm text-[var(--color-muted)]">No verified sets yet.</p>
+        ) : null}
+
+        {tab === "schools" ? (
+          <>
+            <SectionHeader title="Waiting for review" hint="Approving adds the school to the directory straight away" />
+            {!pendingSchools.length ? <p className="text-sm text-[var(--color-muted)]">No school suggestions waiting.</p> : null}
+            {pendingSchools.map((r) => {
+              const who = one(r.submitter as Row | Row[]);
+              return (
+                <Card key={r.id as string}>
+                  <SchoolSuggestionReview
+                    suggestion={{
+                      id: r.id as string,
+                      name: r.name as string,
+                      type: r.type as string,
+                      city: (r.city as string | null) ?? "",
+                      state: (r.state as string | null) ?? "",
+                      country: (r.country as string | null) ?? null,
+                      website: (r.website as string | null) ?? null,
+                      foundedYear: (r.founded_year as number | null) ?? null,
+                      notes: (r.notes as string | null) ?? null,
+                      submittedBy: `${String(who?.display_name ?? "A member")}${who?.email ? ` · ${String(who.email)}` : ""}`,
+                      submittedOn: formatDate(r.created_at as string),
+                    }}
+                    similar={similarSchools(r.name as string, r.city as string | null, schoolList)}
+                  />
+                </Card>
+              );
+            })}
+
+            {reviewedSchools.length ? (
+              <div className="pt-6">
+                <SectionHeader title="Recently reviewed" />
+                <ul className="card divide-y divide-[var(--color-line)] overflow-hidden p-0">
+                  {reviewedSchools.map((r) => {
+                    const inst = one(r.institution as Row | Row[]);
+                    return (
+                      <li key={r.id as string} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
+                        <div className="min-w-0">
+                          <p className="font-display text-sm font-semibold">{r.name as string}</p>
+                          <p className="text-xs text-[var(--color-subtle)]">
+                            {r.reviewed_at ? `Reviewed ${formatDate(r.reviewed_at as string)}` : ""}
+                            {inst?.name && inst.name !== r.name ? ` · listed as ${String(inst.name)}` : ""}
+                            {r.review_note ? ` · ${r.review_note as string}` : ""}
+                          </p>
+                        </div>
+                        <Badge tone={r.status === "verified" ? "positive" : "critical"}>
+                          {r.status === "verified" ? "Added" : "Not added"}
+                        </Badge>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ) : null}
+          </>
         ) : null}
 
         {tab === "reports" ? (

@@ -1,5 +1,8 @@
 import Link from "next/link";
-import { revalidatePath } from "next/cache";
+import { Suspense } from "react";
+import { redirect } from "next/navigation";
+import { ensureSaved } from "@/lib/form-errors";
+import { FormErrorBanner } from "@/components/form-error-banner";
 import { createClient } from "@/lib/supabase/server";
 import { getUser } from "@/lib/workspace";
 import { Alert, Field, Select, SubmitButton, TextArea } from "@/components/forms";
@@ -26,25 +29,31 @@ async function submitRecommendation(formData: FormData) {
   const user = await getUser();
   if (!user) return;
 
-  await supabase.from("school_recommendations").insert({
+  const name = String(formData.get("name") ?? "").trim();
+  if (!name) return;
+  ensureSaved(await supabase.from("school_recommendations").insert({
     submitted_by: user.id,
-    name: String(formData.get("name") ?? "").trim(),
+    name,
     type: String(formData.get("type") ?? "other"),
     city: String(formData.get("city") ?? "").trim() || null,
     state: String(formData.get("state") ?? "").trim() || null,
     website: String(formData.get("website") ?? "").trim() || null,
     founded_year: Number(formData.get("founded_year")) || null,
     notes: String(formData.get("notes") ?? "").trim() || null,
-  });
+  }), "/onboarding/recommend");
 
-  revalidatePath("/onboarding/recommend");
+  redirect("/onboarding/recommend?sent=1");
 }
 
-export default async function RecommendPage() {
+export default async function RecommendPage({ searchParams }: { searchParams: Promise<{ sent?: string }> }) {
+  const { sent } = await searchParams;
   const supabase = await createClient();
+  const user = await getUser();
   const { data: mine } = await supabase
     .from("school_recommendations")
     .select("id, name, type, status, created_at, review_note")
+    // Only your own (SetHub admins can read everyone's).
+    .eq("submitted_by", user?.id ?? "")
     .order("created_at", { ascending: false })
     .limit(6);
 
@@ -56,6 +65,12 @@ export default async function RecommendPage() {
         appears in the directory.
       </p>
 
+      <Suspense fallback={null}><FormErrorBanner /></Suspense>
+      {sent ? (
+        <div className="mb-6">
+          <Alert tone="success">Thanks! We&apos;ll review it and let you know here and in your notifications.</Alert>
+        </div>
+      ) : null}
       <form action={submitRecommendation} className="card space-y-4 p-6">
         <Field label="School name" name="name" required placeholder="Federal Government College, Odogbolu" />
         <div className="grid gap-4 sm:grid-cols-2">
@@ -92,6 +107,9 @@ export default async function RecommendPage() {
                 >
                   {r.status === "verified" ? "Approved" : r.status === "rejected" ? "Not approved" : "Under review"}
                 </Badge>
+                {r.status === "verified" ? (
+                  <Link href="/onboarding/join" className="btn btn-soft btn-sm">Find your set</Link>
+                ) : null}
               </li>
             ))}
           </ul>

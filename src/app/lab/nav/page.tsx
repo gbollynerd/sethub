@@ -6,6 +6,7 @@ import { EventList } from "@/components/lists";
 import { EventCoverPicker } from "@/components/events/event-cover-picker";
 import { EmptyState, PageHeader } from "@/components/ui";
 import { SetLogoSettings } from "@/components/admin/set-logo-settings";
+import { SchoolSuggestionReview } from "@/components/platform/school-suggestion-review";
 
 /**
  * Navigation lab: the real sidebar, phone tab bar and event headers with
@@ -47,6 +48,12 @@ export default function NavLab() {
             </section>
             <section className="card p-5" data-testid="logo-settings">
               <SetLogoSettings setId="lab" schoolName="Mayflower School, Ikenne" initialSetLogo={null} initialSchoolLogo={LAB_PHOTO} initialChoice="school" />
+            </section>
+            <section className="card p-5" data-testid="school-suggestion">
+              <SchoolSuggestionReview
+                suggestion={{ id: "lab", name: "Kings College Lagos", type: "secondary_school", city: "Lagos", state: "Lagos", country: "Nigeria", website: "https://kingscollege.edu.ng", foundedYear: 1909, notes: "Boys only. Has six houses.", submittedBy: "Ada Tester · ada@example.com", submittedOn: "20 Aug 2026" }}
+                similar={[{ id: "k", name: "Kings College, Lagos", city: "Lagos Island", state: "Lagos", type: "secondary_school" }]}
+              />
             </section>
             <EmptyState icon="cake" title="No birthdays this week" description="Members choose whether their birthday is shown." />
           </div>

@@ -68,18 +68,7 @@ export default async function SetSettingsPage({
         department_required: Boolean(formData.get("department_required")),
       })
       .eq("id", setId).select("id"), `/s/${setId}/settings/set`, { expectRows: true });
-
-    await supabase.rpc("log_audit", {
-      p_set: setId,
-      p_action: "set.settings_updated",
-      p_entity_type: "set",
-      p_entity_id: setId,
-      p_label: null,
-      p_summary: "Set settings changed",
-      p_dept: null,
-      p_before: null,
-      p_after: null,
-    });
+    // Logged by the audit trigger on this table (migration 0066).
 
     redirect(`/s/${setId}/settings/set?saved=1`);
   }

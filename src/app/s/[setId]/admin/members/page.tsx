@@ -167,18 +167,7 @@ export default async function AdminMembersPage({
         }
       }
     }
-
-    await supabase.rpc("log_audit", {
-      p_set: setId,
-      p_action: `member.${next}`,
-      p_entity_type: "membership",
-      p_entity_id: membershipId,
-      p_label: null,
-      p_summary: `Membership set to ${next}`,
-      p_dept: null,
-      p_before: null,
-      p_after: null,
-    });
+    // Logged by the audit trigger on this table (migration 0066).
 
     revalidatePath(`/s/${setId}/admin/members`);
   }

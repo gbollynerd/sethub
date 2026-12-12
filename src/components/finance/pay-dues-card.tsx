@@ -160,9 +160,17 @@ export function PayDuesCard({
           </ul>
 
           <div className="mt-5 flex flex-wrap gap-2">
-            <Link href={recordHref} className={`btn btn-sm ${allRecorded ? "btn-ghost" : "btn-primary"}`}>
-              {allRecorded ? "Record another payment" : "I've made a payment"}
-            </Link>
+            {/* Same-page jumps use a plain link so the browser's hash change fires
+                and ScrollToHash can bring the form into view and focus it. */}
+            {recordHref.startsWith("#") ? (
+              <a href={recordHref} className={`btn btn-sm ${allRecorded ? "btn-ghost" : "btn-primary"}`}>
+                {allRecorded ? "Record another payment" : "I've made a payment"}
+              </a>
+            ) : (
+              <Link href={recordHref} className={`btn btn-sm ${allRecorded ? "btn-ghost" : "btn-primary"}`}>
+                {allRecorded ? "Record another payment" : "I've made a payment"}
+              </Link>
+            )}
             {showDetailsLink ? (
               <Link href={`/s/${setId}/finances/my-dues`} className="btn btn-ghost btn-sm">See all dues</Link>
             ) : null}

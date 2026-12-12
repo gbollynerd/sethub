@@ -7,6 +7,7 @@ import { getMyDues } from "@/lib/my-dues";
 import { accountLabel } from "@/lib/payment-accounts";
 import { Badge, Card, EmptyState, PageHeader, Progress, SectionHeader, StatTile, Table, Td, Tr } from "@/components/ui";
 import { RecordPayment } from "@/components/finance/record-payment";
+import { ScrollToHash } from "@/components/scroll-to-hash";
 import { first } from "@/lib/rows";
 import { formatDate, money, titleCase } from "@/lib/format";
 
@@ -157,9 +158,11 @@ export default async function MyDuesPage({ params }: { params: Promise<{ setId: 
           </section>
         </div>
 
-        <div className="space-y-6">
+        {/* On phones the record form comes first: it's what this page is for. */}
+        <div className="order-first space-y-6 lg:order-none">
           {unpaid.length ? (
             <div id="record" className="scroll-mt-24">
+            <ScrollToHash id="record" />
             <Card>
               <SectionHeader title="Record a payment" hint="After you transfer, record it here and an officer will confirm it" />
               <RecordPayment

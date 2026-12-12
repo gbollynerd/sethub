@@ -156,7 +156,8 @@ export function InvitePrompt({
       setOpen(true);
       // Shown once per sign-in: record it as soon as it appears, on the server,
       // so moving to another page (or declining cookies) doesn't bring it back.
-      void createClient().rpc("mark_invite_prompt_seen", { p_set: setId, p_key: signInKey });
+      // Supabase requests only send once awaited or then-ed.
+      createClient().rpc("mark_invite_prompt_seen", { p_set: setId, p_key: signInKey }).then(() => undefined, () => undefined);
     }, 1500);
     return () => clearTimeout(t);
   }, [invite.prompt_on_login, signInKey, seenKey, setId]);

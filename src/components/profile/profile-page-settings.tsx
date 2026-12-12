@@ -1,5 +1,7 @@
 "use client";
 
+import { DEFAULT_POSITION, toPosition, type CoverPosition } from "@/lib/cover-position";
+import { CoverPositioner } from "@/components/cover/cover-positioner";
 import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -33,6 +35,7 @@ export function ProfilePageSettings({
   initial: {
     coverStyle: string | null;
     coverUrl: string | null;
+    coverPosition?: unknown;
     cardWall: "everyone" | "me";
     pinnedCardId: string | null;
     layout: ProfileLayout;
@@ -46,6 +49,7 @@ export function ProfilePageSettings({
   const router = useRouter();
   const [coverStyle, setCoverStyle] = useState(initial.coverStyle ?? "brand");
   const [coverUrl, setCoverUrl] = useState(initial.coverUrl);
+  const [coverPosition, setCoverPosition] = useState<CoverPosition>(toPosition(initial.coverPosition));
   const [cardWall, setCardWall] = useState(initial.cardWall);
   const [pinned, setPinned] = useState(initial.pinnedCardId ?? "");
   const [sections, setSections] = useState(orderedSections(initial.layout));
@@ -72,7 +76,7 @@ export function ProfilePageSettings({
     try {
       // Resize to a 1600px-wide banner so it loads quickly on phones.
       const img = await createImageBitmap(file);
-      const width = Math.min(1600, img.width);
+      const width = Math.min(2400, img.width);
       const height = Math.round((img.height / img.width) * width);
       const canvas = document.createElement("canvas");
       canvas.width = width;
@@ -85,6 +89,7 @@ export function ProfilePageSettings({
       if (error) throw error;
       setCoverUrl(supabase.storage.from("avatars").getPublicUrl(path).data.publicUrl);
       setCoverStyle("photo");
+      setCoverPosition(DEFAULT_POSITION);
     } catch (e) {
       setMessage({ tone: "error", text: e instanceof Error ? e.message : "Upload failed. Try again." });
     } finally {
@@ -99,7 +104,11 @@ export function ProfilePageSettings({
       const supabase = createClient();
       const { error: e1 } = await supabase
         .from("profiles")
-        .update({ cover_style: coverStyle, cover_url: coverStyle === "photo" ? coverUrl : null })
+        .update({
+          cover_style: coverStyle,
+          cover_url: coverStyle === "photo" ? coverUrl : null,
+          cover_position: coverStyle === "photo" && coverUrl ? coverPosition : null,
+        })
         .eq("id", userId);
       const { error: e2 } = await supabase
         .from("set_memberships")
@@ -129,12 +138,18 @@ export function ProfilePageSettings({
       {/* Cover */}
       <div>
         <p className="field-label">Cover</p>
-        <div
-          className="mb-3 h-24 rounded-[var(--radius-md)] border border-[var(--color-line)]"
-          style={{ background: coverBackground(coverStyle, coverUrl) }}
-          role="img"
-          aria-label="Cover preview"
-        />
+        {coverStyle === "photo" && coverUrl ? (
+          <div className="mb-3">
+            <CoverPositioner url={coverUrl} frame="profile" value={coverPosition} onChange={setCoverPosition} />
+          </div>
+        ) : (
+          <div
+            className="mb-3 h-24 rounded-[var(--radius-md)] border border-[var(--color-line)]"
+            style={{ background: coverBackground(coverStyle, null) }}
+            role="img"
+            aria-label="Cover preview"
+          />
+        )}
         <div className="grid grid-cols-4 gap-2 sm:grid-cols-8">
           {COVERS.map((c) => (
             <button

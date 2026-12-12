@@ -43,7 +43,7 @@ export default async function SetProfilePage({
   ]);
   // For "Your profile page": cover, received cards, things to feature.
   const [{ data: me }, { data: received }, { data: myBusinesses }, { data: setProjects }, { data: media }] = await Promise.all([
-    supabase.from("profiles").select("cover_style, cover_url").eq("id", ws.userId).maybeSingle(),
+    supabase.from("profiles").select("cover_style, cover_url, cover_position").eq("id", ws.userId).maybeSingle(),
     supabase
       .from("greeting_cards")
       .select("id, occasion, created_at, set_memberships!greeting_cards_sender_membership_id_fkey ( profiles!set_memberships_user_id_fkey ( display_name ) )")
@@ -173,6 +173,7 @@ export default async function SetProfilePage({
           initial={{
             coverStyle: (me?.cover_style as string | null) ?? null,
             coverUrl: (me?.cover_url as string | null) ?? null,
+            coverPosition: me?.cover_position ?? null,
             cardWall: membership?.card_wall === "me" ? "me" : "everyone",
             pinnedCardId: (membership?.pinned_card_id as string | null) ?? null,
             layout: (membership?.profile_layout ?? {}) as ProfileLayout,

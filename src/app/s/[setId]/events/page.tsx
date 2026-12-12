@@ -23,7 +23,7 @@ export default async function EventsPage({
   const now = new Date().toISOString();
 
   const select =
-    "id, title, description, starts_at, ends_at, location_name, is_virtual, category, going_count, department_id, cover_style, cover_url, set_departments ( name )";
+    "id, title, description, starts_at, ends_at, location_name, is_virtual, category, going_count, department_id, cover_style, cover_url, cover_position, set_departments ( name )";
 
   let upcomingQuery = supabase
     .from("events").select(select).eq("set_id", setId)

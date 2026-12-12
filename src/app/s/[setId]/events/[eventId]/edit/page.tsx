@@ -50,7 +50,7 @@ export default async function EditEventPage({
   const { data: event } = await supabase
     .from("events")
     .select(
-      "id, title, description, category, cover_style, cover_url, starts_at, ends_at, location_name, address, city, is_virtual, meeting_url, capacity, ticket_amount, requires_rsvp, department_id",
+      "id, title, description, category, cover_style, cover_url, cover_position, starts_at, ends_at, location_name, address, city, is_virtual, meeting_url, capacity, ticket_amount, requires_rsvp, department_id",
     )
     .eq("id", eventId)
     .eq("set_id", setId)
@@ -121,6 +121,7 @@ export default async function EditEventPage({
             eventId={eventId}
             initialStyle={(event.cover_style as string | null) ?? null}
             initialUrl={(event.cover_url as string | null) ?? null}
+            initialPosition={event.cover_position}
           />
           <Field label="Event title" name="title" required defaultValue={event.title} placeholder="AGM 2026" />
           <TextArea

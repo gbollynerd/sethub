@@ -1,5 +1,5 @@
 import { safeHref } from "@/lib/validate";
-import { coverBackground } from "@/lib/profile-page";
+import { CoverLayer } from "@/components/cover/cover-layer";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -27,7 +27,7 @@ export default async function EventPage({
   const { data: event } = await supabase
     .from("events")
     .select(
-      `id, title, description, category, cover_style, cover_url, starts_at, ends_at, all_day, location_name,
+      `id, title, description, category, cover_style, cover_url, cover_position, starts_at, ends_at, all_day, location_name,
        address, city, state, is_virtual, meeting_url, meeting_provider, capacity, requires_rsvp,
        rsvp_deadline, ticket_amount, going_count, status, department_id, created_by,
        set_departments ( name, color ), profiles!events_created_by_fkey ( display_name, avatar_url )`,
@@ -108,11 +108,14 @@ export default async function EventPage({
 
       <div className="card overflow-hidden p-0">
         <div
-          className={`relative ${hasPhoto ? "h-44 sm:h-64" : "h-32 sm:h-40"}`}
-          style={{ background: coverBackground(coverStyle, event.cover_url as string | null) }}
-          role={hasPhoto ? "img" : undefined}
-          aria-label={hasPhoto ? `Header photo for ${event.title}` : undefined}
+          className={`relative overflow-hidden ${hasPhoto ? "h-44 sm:h-64" : "h-32 sm:h-40"}`}
         >
+          <CoverLayer
+            style={coverStyle}
+            url={event.cover_url as string | null}
+            position={event.cover_position}
+            alt={hasPhoto ? `Header photo for ${event.title}` : ""}
+          />
           {hasPhoto ? (
             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/45 to-transparent" />
           ) : (

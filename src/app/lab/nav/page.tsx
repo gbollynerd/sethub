@@ -37,13 +37,13 @@ export default function NavLab() {
                 setId="lab"
                 items={[
                   { id: "e1", title: "Class of 2008 reunion dinner", starts_at: iso(9), location_name: "Sheraton, Ikeja", is_virtual: false, category: "reunion", going_count: 23, cover_style: "sunset" },
-                  { id: "e2", title: "AGM and EXCO handover", starts_at: iso(30), location_name: null, is_virtual: true, category: "agm", going_count: 41, cover_style: "photo", cover_url: LAB_PHOTO },
+                  { id: "e2", title: "AGM and EXCO handover", starts_at: iso(30), location_name: null, is_virtual: true, category: "agm", going_count: 41, cover_style: "photo", cover_url: LAB_PHOTO, cover_position: { x: 80, y: 30, zoom: 2 } },
                   { id: "e3", title: "Monthly check-in call", starts_at: iso(40), location_name: null, is_virtual: true, category: "meeting", going_count: 5 },
                 ]}
               />
             </section>
             <section className="card p-5" data-testid="cover-picker">
-              <EventCoverPicker setId="lab" eventId="lab" initialStyle="ocean" initialUrl={null} />
+              <EventCoverPicker setId="lab" eventId="lab" initialStyle="photo" initialUrl={LAB_PHOTO} initialPosition={{ x: 70, y: 30, zoom: 1.4 }} />
             </section>
             <section className="card p-5" data-testid="logo-settings">
               <SetLogoSettings setId="lab" schoolName="Mayflower School, Ikenne" initialSetLogo={null} initialSchoolLogo={LAB_PHOTO} initialChoice="school" />

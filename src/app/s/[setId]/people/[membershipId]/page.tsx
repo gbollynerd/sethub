@@ -1,4 +1,5 @@
 import { safeHref } from "@/lib/validate";
+import { CoverLayer } from "@/components/cover/cover-layer";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -11,7 +12,7 @@ import { CardStudio } from "@/components/celebrations/card-studio";
 import { CardWall } from "@/components/celebrations/card-wall";
 import type { BirthdayRow } from "@/components/dashboard/celebrations-card";
 import { signAlbumPaths } from "@/lib/album-photos";
-import { coverBackground, orderedSections, type Featured, type ProfileLayout, type SectionKey } from "@/lib/profile-page";
+import { orderedSections, type Featured, type ProfileLayout, type SectionKey } from "@/lib/profile-page";
 import type { ReactNode } from "react";
 
 export const metadata = { title: "Member profile" };
@@ -32,7 +33,7 @@ export default async function MemberProfilePage({
        graduation_year, was_prefect, prefect_position, prefect_year, hostel_room, clubs, fun_fact,
        joined_at, is_founder, verification, status, card_wall, pinned_card_id, profile_layout, featured,
        profiles!set_memberships_user_id_fkey ( id, display_name, avatar_url, bio, profession, employer, employment, city, state,
-                  country, linkedin_url, x_url, instagram_url, website_url, cover_style, cover_url ),
+                  country, linkedin_url, x_url, instagram_url, website_url, cover_style, cover_url, cover_position ),
        set_departments ( id, name, color ),
        institution_houses ( id, name, color ),
        institution_hostels ( id, name )`,
@@ -48,7 +49,7 @@ export default async function MemberProfilePage({
     profession: string | null; employer: string | null; employment: string | null;
     city: string | null; state: string | null; country: string | null;
     linkedin_url: string | null; x_url: string | null; instagram_url: string | null;
-    website_url: string | null; cover_style: string | null; cover_url: string | null;
+    website_url: string | null; cover_style: string | null; cover_url: string | null; cover_position: unknown;
   } | null;
 
   const dept = first(m.set_departments) as { id: string; name: string; color: string | null } | null;
@@ -367,8 +368,11 @@ export default async function MemberProfilePage({
       <Link href={`/s/${setId}/people`} className="btn btn-quiet btn-sm mb-4">← Back to people</Link>
 
       <div className="card overflow-hidden p-0">
-        <div className="relative h-32 overflow-hidden sm:h-40" style={{ background: coverBackground(p?.cover_style, p?.cover_url) }}>
-          <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
+        <div className="relative h-32 overflow-hidden sm:h-40">
+          <CoverLayer style={p?.cover_style ?? (p?.cover_url ? "photo" : "brand")} url={p?.cover_url} position={p?.cover_position} />
+          {p?.cover_style === "photo" && p?.cover_url ? null : (
+            <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
+          )}
         </div>
         <div className="relative px-6 pb-6 sm:px-8">
           <div className="-mt-10">

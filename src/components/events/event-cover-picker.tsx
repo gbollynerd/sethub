@@ -4,6 +4,8 @@ import { useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Alert, Spinner } from "@/components/forms";
 import { COVERS, coverBackground } from "@/lib/profile-page";
+import { DEFAULT_POSITION, toPosition, type CoverPosition } from "@/lib/cover-position";
+import { CoverPositioner } from "@/components/cover/cover-positioner";
 
 /**
  * Header picker for an event: one of the cover patterns, or an uploaded
@@ -15,14 +17,17 @@ export function EventCoverPicker({
   eventId,
   initialStyle,
   initialUrl,
+  initialPosition = null,
 }: {
   setId: string;
   eventId?: string;
   initialStyle: string | null;
   initialUrl: string | null;
+  initialPosition?: unknown;
 }) {
   const [style, setStyle] = useState<string>(initialStyle ?? (initialUrl ? "photo" : "brand"));
   const [url, setUrl] = useState<string | null>(initialUrl);
+  const [position, setPosition] = useState<CoverPosition>(toPosition(initialPosition));
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -33,9 +38,9 @@ export function EventCoverPicker({
     if (file.size > 15 * 1024 * 1024) return setError("That photo is over 15 MB.");
     setUploading(true);
     try {
-      // A 1600px-wide banner keeps the page quick on phones.
+      // 2400px wide leaves room to zoom in while staying quick on phones.
       const img = await createImageBitmap(file);
-      const width = Math.min(1600, img.width);
+      const width = Math.min(2400, img.width);
       const height = Math.round((img.height / img.width) * width);
       const canvas = document.createElement("canvas");
       canvas.width = width;
@@ -50,6 +55,7 @@ export function EventCoverPicker({
       if (upErr) throw new Error(/row-level|permission/i.test(upErr.message) ? "You don't have permission to upload event photos." : upErr.message);
       setUrl(supabase.storage.from("branding").getPublicUrl(path).data.publicUrl);
       setStyle("photo");
+      setPosition(DEFAULT_POSITION);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Upload failed. Try again.");
     } finally {
@@ -63,13 +69,20 @@ export function EventCoverPicker({
       <legend className="field-label">Header</legend>
       <input type="hidden" name="cover_style" value={style} />
       <input type="hidden" name="cover_url" value={style === "photo" && url ? url : ""} />
+      <input type="hidden" name="cover_position" value={JSON.stringify(position)} />
 
-      <div
-        role="img"
-        aria-label={style === "photo" && url ? "Header photo preview" : `Header preview: ${COVERS.find((c) => c.key === style)?.name ?? "SetHub"} pattern`}
-        className="mb-3 h-28 rounded-[var(--radius-md)] border border-[var(--color-line)] sm:h-36"
-        style={{ background: coverBackground(style, url) }}
-      />
+      {style === "photo" && url ? (
+        <div className="mb-3">
+          <CoverPositioner url={url} frame="event" value={position} onChange={setPosition} />
+        </div>
+      ) : (
+        <div
+          role="img"
+          aria-label={`Header preview: ${COVERS.find((c) => c.key === style)?.name ?? "SetHub"} pattern`}
+          className="mb-3 h-28 rounded-[var(--radius-md)] border border-[var(--color-line)] sm:h-36"
+          style={{ background: coverBackground(style, null) }}
+        />
+      )}
 
       <div className="grid grid-cols-4 gap-2 sm:grid-cols-8">
         {COVERS.map((c) => (
@@ -105,7 +118,7 @@ export function EventCoverPicker({
           <button type="button" onClick={() => setStyle("brand")} className="btn btn-quiet btn-sm">Remove photo</button>
         ) : null}
       </div>
-      <p className="mt-1.5 text-xs text-[var(--color-subtle)]">A wide photo works best (about 3:1). It shows at the top of the event page and on event cards.</p>
+      <p className="mt-1.5 text-xs text-[var(--color-subtle)]">Any photo works: after uploading, drag and zoom it to fit. It shows at the top of the event page and on event cards.</p>
       {error ? <div className="mt-2"><Alert tone="error">{error}</Alert></div> : null}
     </fieldset>
   );

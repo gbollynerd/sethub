@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
 import { ChannelView } from "@/components/chat/channel-view";
@@ -25,15 +25,23 @@ export default async function ChannelPage({
     .eq("set_id", setId)
     .maybeSingle();
 
-  if (!channel) notFound();
+  if (!channel) return <NoAccess setId={setId} />;
+
+  // Linked committee, if any (for the members panel).
+  const { data: linkedGroup } = channel.group_id
+    ? await supabase.from("groups").select("id, name").eq("id", channel.group_id as string).maybeSingle()
+    : { data: null };
 
   // Make sure the viewer is a member of the channel so unread tracking works.
-  await supabase
-    .from("channel_members")
-    .upsert(
-      { channel_id: channelId, membership_id: ws.membershipId },
-      { onConflict: "channel_id,membership_id", ignoreDuplicates: true },
-    );
+  // Not on committee channels: membership there comes from the committee.
+  if (!channel.group_id) {
+    await supabase
+      .from("channel_members")
+      .upsert(
+        { channel_id: channelId, membership_id: ws.membershipId },
+        { onConflict: "channel_id,membership_id", ignoreDuplicates: true },
+      );
+  }
 
   const [{ data: rawMessages }, { data: channelMembers }, { data: files }] = await Promise.all([
     supabase
@@ -48,9 +56,9 @@ export default async function ChannelPage({
       .limit(200),
     supabase
       .from("channel_members")
-      .select("membership_id, set_memberships ( id, profiles!set_memberships_user_id_fkey ( display_name, avatar_url ) )")
+      .select("membership_id, role, set_memberships ( id, profiles!set_memberships_user_id_fkey ( display_name, avatar_url ) )")
       .eq("channel_id", channelId)
-      .limit(150),
+      .limit(1000),
     supabase
       .from("message_attachments")
       .select("id, message_id, kind, file_name, mime_type, byte_size, storage_path, created_at")
@@ -100,9 +108,10 @@ export default async function ChannelPage({
       const p = first(sm.profiles as { display_name: string | null; avatar_url: string | null }) as
         | { display_name: string | null; avatar_url: string | null }
         | null;
-      return { id: sm.id, name: p?.display_name ?? "Member", avatar: p?.avatar_url ?? null };
+      return { id: sm.id, name: p?.display_name ?? "Member", avatar: p?.avatar_url ?? null, role: cm.role as string };
     })
-    .filter((x): x is { id: string; name: string; avatar: string | null } => Boolean(x));
+    .filter((x): x is { id: string; name: string; avatar: string | null; role: string } => Boolean(x))
+    .sort((a, b) => Number(b.role !== "member") - Number(a.role !== "member") || a.name.localeCompare(b.name));
 
   const departmentName = (first(channel.set_departments) as { name: string } | null)?.name ?? null;
 
@@ -126,6 +135,8 @@ export default async function ChannelPage({
         is_default: channel.is_default as boolean,
         member_count: channel.member_count as number,
         department_name: departmentName,
+        department_id: (channel.department_id as string | null) ?? null,
+        linked_group: linkedGroup ? { id: linkedGroup.id as string, name: linkedGroup.name as string } : null,
       }}
       membershipId={ws.membershipId}
       userId={ws.userId}
@@ -136,5 +147,18 @@ export default async function ChannelPage({
       members={members}
       attachments={attachments}
     />
+  );
+}
+
+function NoAccess({ setId }: { setId: string }) {
+  return (
+    <div className="mx-auto max-w-md px-4 py-16 text-center">
+      <p className="font-display text-lg font-semibold">You don&rsquo;t have access to this channel</p>
+      <p className="mt-2 text-sm leading-relaxed text-[var(--color-muted)]">
+        It may be private, or it may have been removed. If it belongs to a committee, ask its chair or an
+        admin to add you to the committee, and the channel will appear in your Chat.
+      </p>
+      <Link href={`/s/${setId}/chat`} className="btn btn-primary btn-sm mt-5">Back to Chat</Link>
+    </div>
   );
 }

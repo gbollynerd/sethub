@@ -15,6 +15,7 @@ import {
 import { Portal, useModal } from "@/components/portal";
 import { formatDate, formatTime, relativeTime, plural } from "@/lib/format";
 import { ReportDialog } from "@/components/moderation/report-dialog";
+import { ChannelMembersPanel, type PanelMember } from "@/components/chat/channel-members-panel";
 
 interface Message {
   id: string;
@@ -61,6 +62,8 @@ interface Props {
     is_default: boolean;
     member_count: number;
     department_name: string | null;
+    department_id: string | null;
+    linked_group: { id: string; name: string } | null;
   };
   membershipId: string;
   userId: string;
@@ -68,7 +71,7 @@ interface Props {
   canModerate: boolean;
   canManageChannel: boolean;
   initialMessages: Message[];
-  members: Array<{ id: string; name: string; avatar: string | null }>;
+  members: PanelMember[];
   attachments: ChatAttachment[];
 }
 
@@ -876,19 +879,17 @@ export function ChannelView({
           </div>
           <div className="scroll-slim flex-1 overflow-y-auto p-3">
             {panel === "members" ? (
-              <ul className="space-y-1">
-                {members.map((m) => (
-                  <li key={m.id}>
-                    <Link
-                      href={`/s/${setId}/people/${m.id}`}
-                      className="flex items-center gap-2.5 rounded-[var(--radius-sm)] p-2 transition hover:bg-[var(--color-surface)]"
-                    >
-                      <Avatar name={m.name} src={m.avatar} size={28} />
-                      <span className="truncate text-sm">{m.name}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              <ChannelMembersPanel
+                setId={setId}
+                channelId={channel.id}
+                channelName={channel.name}
+                visibility={channel.visibility}
+                departmentId={channel.department_id}
+                linkedGroup={channel.linked_group}
+                canManage={canManageChannel}
+                membershipId={membershipId}
+                members={members}
+              />
             ) : panel === "files" ? (
               attachments.length ? (
                 <ul className="space-y-1.5">
@@ -959,19 +960,17 @@ export function ChannelView({
           </div>
           <div className="scroll-slim flex-1 overflow-y-auto p-3">
             {panel === "members" ? (
-              <ul className="space-y-1">
-                {members.map((m) => (
-                  <li key={m.id}>
-                    <Link
-                      href={`/s/${setId}/people/${m.id}`}
-                      className="flex items-center gap-2.5 rounded-[var(--radius-sm)] p-2 transition hover:bg-[var(--color-surface)]"
-                    >
-                      <Avatar name={m.name} src={m.avatar} size={28} />
-                      <span className="truncate text-sm">{m.name}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              <ChannelMembersPanel
+                setId={setId}
+                channelId={channel.id}
+                channelName={channel.name}
+                visibility={channel.visibility}
+                departmentId={channel.department_id}
+                linkedGroup={channel.linked_group}
+                canManage={canManageChannel}
+                membershipId={membershipId}
+                members={members}
+              />
             ) : panel === "files" ? (
               attachments.length ? (
                 <ul className="space-y-1.5">

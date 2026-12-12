@@ -30,12 +30,15 @@ export function DuesAssignmentRow({
   assignment,
   setId,
   duesId,
+  accountId = null,
   currency,
   manage,
 }: {
   assignment: AssignmentRow;
   setId: string;
   duesId: string;
+  /** The account this due is paid into; recorded payments go to it. */
+  accountId?: string | null;
   currency: string;
   manage: boolean;
 }) {
@@ -96,6 +99,7 @@ export function DuesAssignmentRow({
         membership_id: assignment.membershipId,
         dues_id: duesId,
         assignment_id: assignment.id,
+        account_id: accountId,
         amount: amt,
         currency,
         method,

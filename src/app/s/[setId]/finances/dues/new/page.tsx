@@ -8,6 +8,10 @@ import { Card } from "@/components/ui";
 import { Field, Select, SubmitButton, TextArea, Toggle } from "@/components/forms";
 import { DuesScopeFields } from "@/components/finance/dues-scope-fields";
 import { first } from "@/lib/rows";
+import { setPayAccounts } from "@/lib/payment-accounts";
+import { NoPayAccount, PayToAccountField } from "@/components/finance/pay-to-account-field";
+import { FormErrorBanner } from "@/components/form-error-banner";
+import { Suspense } from "react";
 
 export const metadata = { title: "Create dues" };
 export const dynamic = "force-dynamic";
@@ -52,6 +56,10 @@ export default async function NewDuesPage({ params }: { params: Promise<{ setId:
     .eq("status", "active")
     .limit(500);
 
+  const accounts = await setPayAccounts(supabase, setId);
+  const canManageAccounts = ws.isOwner || can(ws, "finance.statements");
+  const back = `/s/${setId}/finances/dues/new`;
+
   const pickable = (members ?? []).map((m) => {
     const prof = first(m.profiles) as
       | { display_name: string | null; avatar_url: string | null }
@@ -80,6 +88,13 @@ export default async function NewDuesPage({ params }: { params: Promise<{ setId:
     const dueDate = String(formData.get("due_date") ?? "") || null;
     const supabase = await createClient();
 
+    // The account must be one of the set's active payment accounts.
+    const accountId = String(formData.get("account_id") ?? "");
+    const payInto = (await setPayAccounts(supabase, setId)).find((a) => a.id === accountId);
+    if (!payInto) {
+      redirect(`/s/${setId}/finances/dues/new?formError=${encodeURIComponent("Choose the account members should pay into.")}`);
+    }
+
     const { data: due, error } = await supabase
       .from("dues")
       .insert({
@@ -95,6 +110,7 @@ export default async function NewDuesPage({ params }: { params: Promise<{ setId:
         is_mandatory: Boolean(formData.get("is_mandatory")),
         allow_partial: Boolean(formData.get("allow_partial")),
         applies_to: scope,
+        account_id: payInto.id,
         status: "open",
         created_by: workspace.userId,
       })
@@ -134,6 +150,10 @@ export default async function NewDuesPage({ params }: { params: Promise<{ setId:
         Assignments are created immediately for whoever this applies to — each member sees their balance on their dues page.
       </p>
 
+      <Suspense fallback={null}><div className="mb-4"><FormErrorBanner /></div></Suspense>
+      {!accounts.length ? (
+        <NoPayAccount setId={setId} canManageAccounts={canManageAccounts} back={back} />
+      ) : (
       <Card>
         <form action={createDues} className="space-y-6">
           <section className="space-y-4">
@@ -146,6 +166,7 @@ export default async function NewDuesPage({ params }: { params: Promise<{ setId:
           </section>
 
           <section className="space-y-4 border-t border-[var(--color-line)] pt-6">
+            <PayToAccountField setId={setId} accounts={accounts} canManageAccounts={canManageAccounts} back={back} />
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Amount per member" name="amount" type="number" min={0} step="0.01" required />
               <Select label="Currency" name="currency" defaultValue={ws.set.currency || "NGN"} options={currencyOptions(ws.set.currency)} />
@@ -171,6 +192,7 @@ export default async function NewDuesPage({ params }: { params: Promise<{ setId:
           <SubmitButton className="btn btn-primary" pendingLabel="Creating…">Create dues</SubmitButton>
         </form>
       </Card>
+      )}
     </div>
   );
 }

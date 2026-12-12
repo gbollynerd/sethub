@@ -45,12 +45,18 @@ export default function NavLab() {
                 recordHref="#record"
                 showDetailsLink
                 unpaid={[
-                  { id: "u1", duesId: "d1", title: "Annual dues", periodLabel: "2026", balance: 15000, dueDate: "2026-11-30", overdue: true, awaiting: 15000 },
-                  { id: "u2", duesId: "d2", title: "Reunion levy", periodLabel: null, balance: 10000, dueDate: "2027-01-31", overdue: false, awaiting: 0 },
+                  { id: "u1", duesId: "d1", title: "Annual dues", periodLabel: "2026", balance: 15000, dueDate: "2026-11-30", overdue: true, awaiting: 15000, accountId: "a1" },
+                  { id: "u2", duesId: "d2", title: "Reunion levy", periodLabel: null, balance: 10000, dueDate: "2027-01-31", overdue: false, awaiting: 0, accountId: "a3" },
                 ]}
                 accounts={[
                   { id: "a1", name: "Main account", kind: "bank", bank_name: "GTBank", account_name: "Mayflower Class of 2008", account_number: "0123456789", currency: "NGN", is_primary: true },
                   { id: "a2", name: "Diaspora account", kind: "bank", bank_name: "Chase", account_name: "Mayflower 2008 Assoc.", account_number: "000123456789", currency: "USD", is_primary: false },
+                ]}
+                groups={[
+                  { account: { id: "a1", name: "Main account", kind: "bank", bank_name: "GTBank", account_name: "Mayflower Class of 2008", account_number: "0123456789", currency: "NGN", is_primary: true },
+                    dues: [{ id: "u1", duesId: "d1", title: "Annual dues", periodLabel: "2026", balance: 15000, dueDate: "2026-11-30", overdue: true, awaiting: 15000, accountId: "a1" }], total: 15000 },
+                  { account: { id: "a3", name: "Reunion project account", kind: "bank", bank_name: "Access Bank", account_name: "Mayflower 2008 Reunion", account_number: "0987654321", currency: "NGN", is_primary: false },
+                    dues: [{ id: "u2", duesId: "d2", title: "Reunion levy", periodLabel: null, balance: 10000, dueDate: "2027-01-31", overdue: false, awaiting: 0, accountId: "a3" }], total: 10000 },
                 ]}
               />
             </section>

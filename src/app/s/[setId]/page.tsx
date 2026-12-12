@@ -143,6 +143,7 @@ export default async function DashboardPage({
             allRecorded={myDues.allRecorded}
             unpaid={myDues.unpaid}
             accounts={myDues.accounts}
+            groups={myDues.groups}
             canManageAccounts={ws.isOwner || can(ws, "finance.statements")}
             recordHref={`/s/${setId}/finances/my-dues#record`}
             showDetailsLink

@@ -12,6 +12,9 @@ interface Assignment {
   duesId: string;
   label: string;
   balance: number;
+  /** The account this due is paid into. */
+  accountId?: string | null;
+  accountLabel?: string | null;
 }
 
 /**
@@ -55,6 +58,7 @@ export function RecordPayment({
         membership_id: membershipId,
         assignment_id: assignmentId || null,
         dues_id: selected?.duesId || null,
+        account_id: selected?.accountId || null,
         amount: Number(amount),
         currency,
         method,
@@ -117,6 +121,11 @@ export function RecordPayment({
             </option>
           ))}
         </select>
+        {selected?.accountLabel ? (
+          <p className="mt-1.5 text-xs text-[var(--color-muted)]">
+            Should have been sent to <strong className="text-[var(--color-ink-2)]">{selected.accountLabel}</strong>
+          </p>
+        ) : null}
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">

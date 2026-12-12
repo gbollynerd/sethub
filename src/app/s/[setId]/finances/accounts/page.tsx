@@ -12,8 +12,17 @@ export const dynamic = "force-dynamic";
  * Where members send money. Shown to members on Dues & payments; changed
  * here by the owner and finance officers (treasurer, financial secretary).
  */
-export default async function PaymentAccountsPage({ params }: { params: Promise<{ setId: string }> }) {
+export default async function PaymentAccountsPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ setId: string }>;
+  searchParams: Promise<{ back?: string }>;
+}) {
   const { setId } = await params;
+  const { back: backRaw } = await searchParams;
+  // Only ever send people back to this set's dues forms.
+  const back = backRaw && backRaw.startsWith(`/s/${setId}/finances/dues/`) && !backRaw.includes("//") ? backRaw : null;
   const ws = await getWorkspace(setId);
   if (!(ws.isOwner || can(ws, "finance.statements"))) redirect(`/s/${setId}/finances/my-dues`);
 
@@ -36,6 +45,16 @@ export default async function PaymentAccountsPage({ params }: { params: Promise<
           <Link href={`/s/${setId}/finances/my-dues`} className="btn btn-ghost btn-sm">See what members see</Link>
         }
       />
+      {back ? (
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] bg-[var(--color-brand-soft)] px-4 py-3">
+          <p className="text-sm text-[var(--color-brand-dark)]">
+            Add the account your due should be paid into, then go back and pick it.
+          </p>
+          <Link href={back} className="btn btn-primary btn-sm">
+            {back.endsWith("/new") ? "Back to creating dues" : "Back to the due"}
+          </Link>
+        </div>
+      ) : null}
       <PaymentAccountsManager setId={setId} accounts={(data ?? []) as PaymentAccount[]} currency={ws.set.currency || "NGN"} />
       <p className="mt-6 text-xs leading-relaxed text-[var(--color-subtle)]">
         Only the set owner, treasurer and financial secretary can change these. Double-check numbers before saving:

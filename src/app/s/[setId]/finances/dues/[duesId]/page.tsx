@@ -6,6 +6,7 @@ import { Card, PageHeader, EmptyState, StatTile, Progress } from "@/components/u
 import { DuesAssignmentRow, type AssignmentRow } from "@/components/finance/dues-assignment-row";
 import { SendDuesRemindersButton } from "@/components/finance/send-dues-reminders-button";
 import { first } from "@/lib/rows";
+import { accountLabel, type AccountLite } from "@/lib/payment-accounts";
 import { money, pct } from "@/lib/format";
 
 export const metadata = { title: "Due" };
@@ -23,7 +24,7 @@ export default async function DuesDetailPage({
   const { data: due } = await supabase
     .from("dues")
     .select(
-      "id, title, description, frequency, amount, currency, period_label, due_date, applies_to, department_id, is_mandatory, allow_partial, assigned_count, paid_count, expected_total, collected_total, set_departments ( name )",
+      "id, title, description, frequency, amount, currency, period_label, due_date, applies_to, department_id, is_mandatory, allow_partial, assigned_count, paid_count, expected_total, collected_total, account_id, set_departments ( name ), finance_accounts ( id, name, kind, bank_name, account_name, account_number, is_primary, is_active )",
     )
     .eq("id", duesId)
     .eq("set_id", setId)
@@ -88,6 +89,26 @@ export default async function DuesDetailPage({
         }
       />
 
+      {(() => {
+        const acct = first(due.finance_accounts) as AccountLite | null;
+        return (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-surface)] px-4 py-3">
+            <p className="min-w-0 text-sm">
+              <span className="text-[var(--color-muted)]">Members pay into </span>
+              {acct ? (
+                <strong className="font-semibold">{accountLabel(acct)}</strong>
+              ) : (
+                <strong className="font-semibold text-[var(--color-critical-ink)]">no account chosen yet</strong>
+              )}
+              {acct && !acct.is_active ? <span className="text-[var(--color-critical-ink)]"> (switched off)</span> : null}
+            </p>
+            {manage ? (
+              <Link href={`/s/${setId}/finances/dues/${duesId}/edit#pay-to`} className="btn btn-ghost btn-sm">Change</Link>
+            ) : null}
+          </div>
+        );
+      })()}
+
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
         <StatTile label="Expected" value={money(expected, due.currency)} icon="chart" tone="brand" />
         <StatTile label="Collected" value={money(collected, due.currency)} icon="check" tone="positive" />
@@ -106,7 +127,7 @@ export default async function DuesDetailPage({
         ) : (
           <ul>
             {rows.map((r) => (
-              <DuesAssignmentRow key={r.id} assignment={r} setId={setId} duesId={duesId} currency={due.currency} manage={manage} />
+              <DuesAssignmentRow key={r.id} assignment={r} setId={setId} duesId={duesId} accountId={(due.account_id as string | null) ?? null} currency={due.currency} manage={manage} />
             ))}
           </ul>
         )}

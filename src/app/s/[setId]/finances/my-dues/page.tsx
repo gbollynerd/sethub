@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
 import { PayDuesCard } from "@/components/finance/pay-dues-card";
 import { getMyDues } from "@/lib/my-dues";
+import { accountLabel } from "@/lib/payment-accounts";
 import { Badge, Card, EmptyState, PageHeader, Progress, SectionHeader, StatTile, Table, Td, Tr } from "@/components/ui";
 import { RecordPayment } from "@/components/finance/record-payment";
 import { first } from "@/lib/rows";
@@ -68,6 +69,7 @@ export default async function MyDuesPage({ params }: { params: Promise<{ setId: 
             allRecorded={myDues.allRecorded}
             unpaid={myDues.unpaid}
             accounts={myDues.accounts}
+            groups={myDues.groups}
             canManageAccounts={canManageAccounts}
             recordHref="#record"
           />
@@ -168,12 +170,18 @@ export default async function MyDuesPage({ params }: { params: Promise<{ setId: 
                 setId={setId}
                 membershipId={ws.membershipId}
                 currency={currency}
-                assignments={unpaid.map((u) => ({
-                  id: u.id,
-                  duesId: u.due?.id ?? "",
-                  label: `${u.due?.title ?? "Dues"}${u.due?.period_label ? ` · ${u.due.period_label}` : ""}`,
-                  balance: u.balance,
-                }))}
+                assignments={unpaid.map((u) => {
+                  const accountId = myDues.unpaid.find((x) => x.id === u.id)?.accountId ?? null;
+                  const account = myDues.accounts.find((a) => a.id === accountId);
+                  return {
+                    id: u.id,
+                    duesId: u.due?.id ?? "",
+                    label: `${u.due?.title ?? "Dues"}${u.due?.period_label ? ` · ${u.due.period_label}` : ""}`,
+                    balance: u.balance,
+                    accountId,
+                    accountLabel: account ? accountLabel(account) : null,
+                  };
+                })}
               />
             </Card>
             </div>

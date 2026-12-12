@@ -11,7 +11,12 @@ export type UnpaidDue = {
   overdue: boolean;
   /** Recorded by the member but not yet confirmed by an officer. */
   awaiting: number;
+  /** The account this due is paid into (null if the set has none yet). */
+  accountId: string | null;
 };
+
+/** One account and the dues a member should send to it. */
+export type PayGroup = { account: PayAccount; dues: UnpaidDue[]; total: number };
 
 export type PayAccount = {
   id: string;
@@ -32,7 +37,7 @@ export async function getMyDues(supabase: SupabaseClient, setId: string, members
   const [{ data: rows }, { data: accounts }, { data: submitted }] = await Promise.all([
     supabase
       .from("dues_assignments")
-      .select("id, balance, status, due_date, dues ( id, title, period_label )")
+      .select("id, balance, status, due_date, dues ( id, title, period_label, account_id )")
       .eq("membership_id", membershipId)
       .in("status", ["pending", "partial"])
       .gt("balance", 0)
@@ -61,9 +66,14 @@ export async function getMyDues(supabase: SupabaseClient, setId: string, members
     if (p.assignment_id) awaitingBy.set(p.assignment_id as string, (awaitingBy.get(p.assignment_id as string) ?? 0) + amt);
   }
 
+  // Accounts with something to pay into (cash needs no details).
+  const payAccounts = ((accounts ?? []) as PayAccount[]).filter((a) => a.kind === "cash" || Boolean(a.account_number));
+  const fallback = payAccounts[0]?.id ?? null;
+  const known = new Set(payAccounts.map((a) => a.id));
+
   const today = new Date().toISOString().slice(0, 10);
   const unpaid: UnpaidDue[] = (rows ?? []).map((r) => {
-    const due = first(r.dues) as { id: string; title: string; period_label: string | null } | null;
+    const due = first(r.dues) as { id: string; title: string; period_label: string | null; account_id: string | null } | null;
     const dueDate = (r.due_date as string | null) ?? null;
     return {
       id: r.id as string,
@@ -74,8 +84,18 @@ export async function getMyDues(supabase: SupabaseClient, setId: string, members
       dueDate,
       overdue: Boolean(dueDate && dueDate < today),
       awaiting: awaitingBy.get(r.id as string) ?? 0,
+      // A due without an account (or whose account was switched off) falls back to the primary one.
+      accountId: due?.account_id && known.has(due.account_id) ? due.account_id : fallback,
     };
   });
+
+  // Where to send what: one group per account, in the set's account order.
+  const groups: PayGroup[] = payAccounts
+    .map((account) => {
+      const dues = unpaid.filter((u) => u.accountId === account.id);
+      return { account, dues, total: dues.reduce((n, u) => n + u.balance, 0) };
+    })
+    .filter((g) => g.dues.length);
 
   const outstanding = unpaid.reduce((s, u) => s + u.balance, 0);
   return {
@@ -86,7 +106,8 @@ export async function getMyDues(supabase: SupabaseClient, setId: string, members
     /** True when everything owed has been recorded and is just waiting for an officer. */
     allRecorded: outstanding > 0 && unpaid.every((u) => u.awaiting >= u.balance),
     overdueCount: unpaid.filter((u) => u.overdue).length,
-    // Accounts with something to pay into (cash needs no details).
-    accounts: ((accounts ?? []) as PayAccount[]).filter((a) => a.kind === "cash" || Boolean(a.account_number)),
+    accounts: payAccounts,
+    /** The accounts this member actually needs to pay into, each with its dues. */
+    groups,
   };
 }

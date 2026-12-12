@@ -10,6 +10,8 @@ import { can, getWorkspace } from "@/lib/workspace";
 import { Card } from "@/components/ui";
 import { Field, Select, SubmitButton, TextArea, Toggle } from "@/components/forms";
 import { DeleteDuesButton } from "@/components/finance/delete-dues-button";
+import { setPayAccounts } from "@/lib/payment-accounts";
+import { NoPayAccount, PayToAccountField } from "@/components/finance/pay-to-account-field";
 
 export const metadata = { title: "Edit dues" };
 export const dynamic = "force-dynamic";
@@ -34,7 +36,7 @@ export default async function EditDuesPage({
 
   const { data: due } = await supabase
     .from("dues")
-    .select("id, title, description, frequency, amount, currency, period_label, due_date, is_mandatory, allow_partial, department_id")
+    .select("id, title, description, frequency, amount, currency, period_label, due_date, is_mandatory, allow_partial, department_id, account_id")
     .eq("id", duesId)
     .eq("set_id", setId)
     .maybeSingle();
@@ -44,6 +46,12 @@ export default async function EditDuesPage({
     redirect(`/s/${setId}/finances/dues/${duesId}`);
   }
 
+  // Include switched-off accounts so a due already pointing at one still shows it.
+  const accounts = await setPayAccounts(supabase, setId, true);
+  const canManageAccounts = ws.isOwner || can(ws, "finance.statements");
+  const back = `/s/${setId}/finances/dues/${duesId}/edit`;
+  const hasActive = accounts.some((a) => a.is_active);
+
   async function updateDues(formData: FormData) {
     "use server";
     const supabase = await createClient();
@@ -51,7 +59,7 @@ export default async function EditDuesPage({
 
     const { data: existing } = await supabase
       .from("dues")
-      .select("id, department_id")
+      .select("id, department_id, account_id")
       .eq("id", duesId)
       .eq("set_id", setId)
       .maybeSingle();
@@ -62,6 +70,14 @@ export default async function EditDuesPage({
 
     const title = String(formData.get("title") ?? "").trim();
     if (!title) return;
+
+    // Keep the current account if it was switched off; a new choice must be active.
+    const accountId = String(formData.get("account_id") ?? "");
+    const all = await setPayAccounts(supabase, setId, true);
+    const payInto = all.find((a) => a.id === accountId && (a.is_active || a.id === existing.account_id));
+    if (!payInto) {
+      redirect(`/s/${setId}/finances/dues/${duesId}/edit?formError=${encodeURIComponent("Choose the account members should pay into.")}`);
+    }
 
     ensureSaved(await supabase
       .from("dues")
@@ -75,6 +91,7 @@ export default async function EditDuesPage({
         due_date: String(formData.get("due_date") ?? "") || null,
         is_mandatory: Boolean(formData.get("is_mandatory")),
         allow_partial: Boolean(formData.get("allow_partial")),
+        account_id: payInto.id,
       })
       .eq("id", duesId)
       .eq("set_id", setId).select("id"), `/s/${setId}/finances/dues/${duesId}/edit`, { expectRows: true });
@@ -103,6 +120,11 @@ export default async function EditDuesPage({
           </section>
 
           <section className="space-y-4 border-t border-[var(--color-line)] pt-6">
+            {hasActive ? (
+              <PayToAccountField setId={setId} accounts={accounts} defaultValue={due.account_id as string | null} canManageAccounts={canManageAccounts} back={back} />
+            ) : (
+              <NoPayAccount setId={setId} canManageAccounts={canManageAccounts} back={back} />
+            )}
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Amount per member" name="amount" type="number" min={0} step="0.01" defaultValue={due.amount} hint="Only applies to new assignments." />
               <Select label="Currency" name="currency" defaultValue={due.currency || "NGN"} options={currencyOptions(due.currency)} />

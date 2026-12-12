@@ -52,7 +52,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0898A0",
+  // Browser chrome (Safari's bars, Android's address bar) blends with the page.
+  themeColor: "#f6f4ec",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",

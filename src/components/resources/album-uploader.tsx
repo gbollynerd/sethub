@@ -14,6 +14,7 @@ export function AlbumUploader({ setId, albumId }: { setId: string; albumId: stri
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const onFiles = async (files: FileList | null) => {
     if (!files?.length) return;
@@ -27,6 +28,8 @@ export function AlbumUploader({ setId, albumId }: { setId: string; albumId: stri
     const list = Array.from(files);
     const skipped: string[] = [];
     let done = 0;
+    let waiting = 0;
+    setNotice(null);
     for (const file of list) {
       if (!file.type.startsWith("image/")) { skipped.push(`${file.name} (not an image)`); continue; }
       if (file.size > MAX_MB * 1024 * 1024) { skipped.push(`${file.name} (over ${MAX_MB} MB)`); continue; }
@@ -35,7 +38,7 @@ export function AlbumUploader({ setId, albumId }: { setId: string; albumId: stri
       const path = `${setId}/${albumId}/${crypto.randomUUID()}.${ext}`;
       const { error: upErr } = await supabase.storage.from("albums").upload(path, file, { contentType: file.type, upsert: false });
       if (upErr) { skipped.push(`${file.name} (${upErr.message})`); continue; }
-      const { error: rowErr } = await supabase.from("album_media").insert({
+      const { data: row, error: rowErr } = await supabase.from("album_media").insert({
         album_id: albumId,
         kind: "image",
         storage_path: path,
@@ -43,7 +46,8 @@ export function AlbumUploader({ setId, albumId }: { setId: string; albumId: stri
         mime_type: file.type,
         byte_size: file.size,
         uploaded_by: auth.user.id,
-      });
+      }).select("status").single();
+      if (row?.status === "pending") waiting++;
       if (rowErr) {
         await supabase.storage.from("albums").remove([path]);
         skipped.push(`${file.name} (${rowErr.message})`);
@@ -54,6 +58,9 @@ export function AlbumUploader({ setId, albumId }: { setId: string; albumId: stri
     setBusy(null);
     if (input.current) input.current.value = "";
     if (skipped.length) setError(`Not added: ${skipped.join(", ")}`);
+    if (waiting) {
+      setNotice(`${waiting === 1 ? "Your photo was" : `Your ${waiting} photos were`} sent for approval. Everyone will see ${waiting === 1 ? "it" : "them"} once an admin approves.`);
+    }
     if (done) router.refresh();
   };
 
@@ -74,6 +81,7 @@ export function AlbumUploader({ setId, albumId }: { setId: string; albumId: stri
       >
         {busy ? <><Spinner /> {busy}</> : <><IconUpload size={15} /> Add photos</>}
       </label>
+      {notice ? <div className="mt-3"><Alert tone="success">{notice}</Alert></div> : null}
       {error ? <div className="mt-3"><Alert tone="error">{error}</Alert></div> : null}
     </div>
   );

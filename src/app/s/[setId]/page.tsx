@@ -161,11 +161,11 @@ export default async function DashboardPage({
           href={`/s/${setId}/people`}
         />
         <StatTile
-          label="Your outstanding dues"
+          label="Your dues"
           value={money(d.my_outstanding ?? 0, ws.set.currency)}
           icon="wallet"
-          tone={Number(d.my_outstanding ?? 0) > 0 ? "caution" : "positive"}
-          sub={Number(d.my_outstanding ?? 0) > 0 ? "Tap to settle up" : "You are fully paid up"}
+          tone={Number(d.my_outstanding ?? 0) > 0 ? "brand" : "positive"}
+          sub={Number(d.my_outstanding ?? 0) > 0 ? "Balance to pay · see how" : "All paid up, thank you"}
           href={owes ? "#pay" : `/s/${setId}/finances/my-dues`}
         />
         <StatTile

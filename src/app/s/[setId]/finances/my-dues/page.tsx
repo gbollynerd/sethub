@@ -56,7 +56,7 @@ export default async function MyDuesPage({ params }: { params: Promise<{ setId: 
       <PageHeader
         eyebrow={`Just for you · ${ws.set.name}`}
         title="Dues & payments"
-        description="What you owe this set, where to pay, and what you've already paid. Only you can see this page."
+        description="Your dues for this set, where to pay, and what you've already paid. Only you can see this page."
       />
 
       {unpaid.length ? (
@@ -99,7 +99,7 @@ export default async function MyDuesPage({ params }: { params: Promise<{ setId: 
       <div className="mt-7 grid gap-6 lg:grid-cols-[1.3fr_1fr]">
         <div className="space-y-6">
           <section>
-            <SectionHeader title="What you owe" />
+            <SectionHeader title="Your dues" />
             {rows.length === 0 ? (
               <EmptyState icon="wallet" title="Nothing assigned to you yet" description="When the set creates dues you will see them here." />
             ) : (

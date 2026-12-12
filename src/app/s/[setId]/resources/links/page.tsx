@@ -1,4 +1,7 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
+import { RemoveOwnItem } from "@/components/resources/review-actions";
+import { RESOURCE_STATUS, visibleTo, type ResourceStatus } from "@/lib/resource-status";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
 import { Badge, Card, EmptyState, PageHeader, SectionHeader } from "@/components/ui";
@@ -39,16 +42,21 @@ export default async function LinksPage({
 
   const { data: links } = await supabase
     .from("useful_links")
-    .select("id, title, url, description, category, is_pinned")
+    .select("id, title, url, description, category, is_pinned, status, review_note, created_by")
     .eq("set_id", setId)
+    .or(visibleTo(ws.userId, "created_by"))
     .order("is_pinned", { ascending: false })
     .order("sort_order");
+
+  const { count: waitingCount } = canManage
+    ? await supabase.from("useful_links").select("id", { count: "exact", head: true }).eq("set_id", setId).eq("status", "pending")
+    : { count: 0 };
 
   async function addLink(formData: FormData) {
     "use server";
     const supabase = await createClient();
     const workspace = await getWorkspace(setId);
-    if (!can(workspace, "links.manage")) redirect(`/s/${setId}/resources/links`);
+    const manager = can(workspace, "links.manage");
 
     const back = (msg: string) => redirect(`/s/${setId}/resources/links?error=${encodeURIComponent(msg)}#add`);
     const title = String(formData.get("title") ?? "").trim();
@@ -60,19 +68,19 @@ export default async function LinksPage({
     if (description.length > 200) back("Keep the description under 200 characters.");
 
     const { count } = await supabase.from("useful_links").select("id", { count: "exact", head: true }).eq("set_id", setId);
-    const { error } = await supabase.from("useful_links").insert({
+    const { data: saved, error } = await supabase.from("useful_links").insert({
       set_id: setId,
       title,
       url,
       description: description || null,
       category: CATEGORY_VALUES.has(category) ? category : "other",
-      is_pinned: Boolean(formData.get("is_pinned")),
+      is_pinned: manager && Boolean(formData.get("is_pinned")),
       sort_order: (count ?? 0) + 1,
       created_by: workspace.userId,
-    });
+    }).select("status").single();
     if (error) back("Couldn't save that link. Please try again.");
 
-    redirect(`/s/${setId}/resources/links?added=1`);
+    redirect(`/s/${setId}/resources/links?added=${saved?.status === "pending" ? "pending" : "1"}#add`);
   }
 
   return (
@@ -100,31 +108,53 @@ export default async function LinksPage({
                   <span className="flex flex-wrap items-center gap-2">
                     <span className="truncate font-display text-[0.95rem] font-semibold">{l.title}</span>
                     {l.is_pinned ? <Badge icon="pin">Pinned</Badge> : null}
+                    {l.status !== "approved" ? (
+                      <Badge tone={RESOURCE_STATUS[l.status as ResourceStatus].tone}>{RESOURCE_STATUS[l.status as ResourceStatus].label}</Badge>
+                    ) : null}
                   </span>
                   {l.description ? (
                     <span className="mt-0.5 block truncate text-sm text-[var(--color-muted)]">{l.description}</span>
                   ) : null}
                   <span className="mt-1 block truncate text-xs text-[var(--color-subtle)]">{l.url}</span>
+                  {l.status === "rejected" && l.review_note ? (
+                    <span className="mt-1 block text-xs text-[var(--color-critical-ink)]">{l.review_note as string}</span>
+                  ) : null}
                 </span>
                 <Badge>{titleCase(l.category)}</Badge>
               </a>
+              {!canManage && l.created_by === ws.userId ? (
+                <div className="mt-1 flex justify-end">
+                  <RemoveOwnItem table="useful_links" id={l.id as string} label={`"${l.title}"`} />
+                </div>
+              ) : null}
             </li>
           ))}
         </ul>
       )}
 
-      {canManage && (links?.length ?? 0) > 0 ? (
+      {canManage && (links ?? []).some((l) => l.status === "approved") ? (
         <LinkManager
-          links={(links ?? []).map((l) => ({ id: l.id as string, title: l.title as string, is_pinned: Boolean(l.is_pinned) }))}
+          links={(links ?? []).filter((l) => l.status === "approved").map((l) => ({ id: l.id as string, title: l.title as string, is_pinned: Boolean(l.is_pinned) }))}
         />
       ) : null}
 
-      {canManage ? (
+      {canManage && waitingCount ? (
+        <Link href={`/s/${setId}/resources/review`} className="mb-4 flex items-center justify-between gap-3 rounded-[var(--radius-md)] bg-[var(--color-caution-soft)] px-4 py-3 text-sm font-semibold text-[var(--color-caution-ink)]">
+          {waitingCount} suggested link{waitingCount === 1 ? "" : "s"} waiting for your approval
+          <span>Review →</span>
+        </Link>
+      ) : null}
+
+      {(
         <Card>
           <div id="add" />
-          <SectionHeader title="Add a link" />
+          <SectionHeader title={canManage ? "Add a link" : "Suggest a link"} hint={canManage ? undefined : "An admin approves it before it's shared"} />
           {formError ? <div className="mb-4"><Alert tone="error">{formError}</Alert></div> : null}
-          {added ? <div className="mb-4"><Alert tone="success">Link added.</Alert></div> : null}
+          {added ? (
+            <div className="mb-4">
+              <Alert tone="success">{added === "pending" ? "Thanks. An admin will check the link before it's shared with the set." : "Link added."}</Alert>
+            </div>
+          ) : null}
           <form action={addLink} className="grid gap-4 sm:grid-cols-2">
             <div>
               <label className="field-label" htmlFor="title">Title</label>
@@ -144,16 +174,18 @@ export default async function LinksPage({
               <label className="field-label" htmlFor="description">Description</label>
               <input id="description" name="description" maxLength={200} className="field" placeholder="Main group — everyone" />
             </div>
-            <label className="flex cursor-pointer items-center gap-2.5 text-sm sm:col-span-2">
-              <input type="checkbox" name="is_pinned" className="h-4 w-4 accent-[var(--color-brand)]" />
-              Pin to the top
-            </label>
+            {canManage ? (
+              <label className="flex cursor-pointer items-center gap-2.5 text-sm sm:col-span-2">
+                <input type="checkbox" name="is_pinned" className="h-4 w-4 accent-[var(--color-brand)]" />
+                Pin to the top
+              </label>
+            ) : null}
             <button className="btn btn-primary sm:col-span-2">
-              <IconPlus size={16} /> Add link
+              <IconPlus size={16} /> {canManage ? "Add link" : "Suggest link"}
             </button>
           </form>
         </Card>
-      ) : null}
+      )}
     </div>
   );
 }

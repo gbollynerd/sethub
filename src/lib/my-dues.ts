@@ -31,7 +31,7 @@ export type PayAccount = {
 
 /**
  * What the signed-in member still owes in a set, and where to pay it. Used by
- * the dashboard (banner + "You owe" card) and the Dues & payments page.
+ * the dashboard ("Your dues" card) and the Dues & payments page.
  */
 export async function getMyDues(supabase: SupabaseClient, setId: string, membershipId: string) {
   const [{ data: rows }, { data: accounts }, { data: submitted }] = await Promise.all([

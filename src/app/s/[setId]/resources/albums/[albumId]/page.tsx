@@ -12,6 +12,7 @@ import { IconCalendar } from "@/components/icons";
 import { signAlbumPaths } from "@/lib/album-photos";
 import { formatDate } from "@/lib/format";
 import { first } from "@/lib/rows";
+import { visibleTo } from "@/lib/resource-status";
 
 export const metadata = { title: "Album" };
 export const dynamic = "force-dynamic";
@@ -42,8 +43,10 @@ export default async function AlbumPage({
   const [{ data: media }, { data: events }] = await Promise.all([
     supabase
       .from("album_media")
-      .select("id, storage_path, file_name, uploaded_by, created_at")
+      .select("id, storage_path, file_name, uploaded_by, created_at, status")
       .eq("album_id", albumId)
+      // Shared photos, plus mine that are waiting; approvers review the rest on the review page.
+      .or(visibleTo(ws.userId))
       .order("sort_order")
       .order("created_at")
       .limit(500),
@@ -61,7 +64,12 @@ export default async function AlbumPage({
       path: m.storage_path as string,
       name: m.file_name as string | null,
       canDelete: canManage || m.uploaded_by === ws.userId,
+      status: m.status as "pending" | "approved" | "rejected",
     }));
+  const canApprove = can(ws, "albums.manage") || album.created_by === ws.userId;
+  const { count: waitingCount } = canApprove
+    ? await supabase.from("album_media").select("id", { count: "exact", head: true }).eq("album_id", albumId).eq("status", "pending")
+    : { count: 0 };
   const event = first(album.events) as { id: string; title: string; starts_at: string } | null;
 
   async function saveAlbum(formData: FormData) {
@@ -154,6 +162,16 @@ export default async function AlbumPage({
             />
           </div>
         </div>
+      ) : null}
+
+      {canApprove && waitingCount ? (
+        <Link href={`/s/${setId}/resources/review`} className="mb-4 flex items-center justify-between gap-3 rounded-[var(--radius-md)] bg-[var(--color-caution-soft)] px-4 py-3 text-sm font-semibold text-[var(--color-caution-ink)]">
+          {waitingCount} photo{waitingCount === 1 ? "" : "s"} from members waiting for your approval
+          <span>Review →</span>
+        </Link>
+      ) : null}
+      {!canApprove && canUpload ? (
+        <p className="mb-4 text-sm text-[var(--color-muted)]">Photos you add are shared once an admin approves them.</p>
       ) : null}
 
       {photos.length ? (

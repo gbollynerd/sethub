@@ -21,8 +21,9 @@ const TYPE_LABEL: Record<string, string> = {
 
 /**
  * Slack-shaped community switcher. The whole workspace context changes when a
- * different set is chosen — including departments, which are listed as nested
- * sub-communities under the active set.
+ * different set is chosen. Under the active set it lists only the departments
+ * the member belongs to (the full list lives on the Departments page); a
+ * member in no department just sees the school.
  */
 export function WorkspaceSwitcher({
   communities,
@@ -32,6 +33,7 @@ export function WorkspaceSwitcher({
 }: {
   communities: Community[];
   activeSetId: string;
+  /** The member's own departments in the active set. */
   departments: SetDepartment[];
   activeDepartmentId?: string | null;
 }) {
@@ -109,7 +111,7 @@ export function WorkspaceSwitcher({
 
           {departments.length ? (
             <div className="px-2 pb-2">
-              <p className="t-eyebrow mb-1.5">Departments in this set</p>
+              <p className="t-eyebrow mb-1.5">{departments.length === 1 ? "Your department" : "Your departments"}</p>
               <ul className="space-y-0.5">
                 <li>
                   <Link
@@ -122,7 +124,7 @@ export function WorkspaceSwitcher({
                     <span className="truncate">Whole set</span>
                   </Link>
                 </li>
-                {departments.slice(0, 8).map((d) => (
+                {departments.map((d) => (
                   <li key={d.id}>
                     <Link
                       href={`/s/${activeSetId}/departments/${d.id}`}
@@ -141,19 +143,6 @@ export function WorkspaceSwitcher({
                     </Link>
                   </li>
                 ))}
-                {departments.length > 8 ? (
-                  <li>
-                    <Link
-                      href={`/s/${activeSetId}/departments`}
-                      onClick={() => setOpen(false)}
-                      className="nav-item w-full text-[var(--color-brand-dark)]"
-                    >
-                      <span className="pl-[1.1rem]">
-                        View all {departments.length} departments
-                      </span>
-                    </Link>
-                  </li>
-                ) : null}
               </ul>
             </div>
           ) : null}

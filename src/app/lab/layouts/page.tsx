@@ -53,7 +53,7 @@ export default function LayoutLab() {
         <section data-testid="stats">
           <div className="stat-grid grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
             <StatTile label="Members" value="9" sub="7 joined this month" icon="people" tone="brand" />
-            <StatTile label="Your outstanding dues" value="₦0" sub="You are fully paid up" icon="wallet" tone="positive" />
+            <StatTile label="Your dues" value="₦0" sub="You are fully paid up" icon="wallet" tone="positive" />
             <StatTile label="Unread messages" value="0" sub="Across your channels" icon="chat" tone="info" />
             <StatTile label="Active projects" value="0" sub="School-wide" icon="school" tone="caution" />
           </div>

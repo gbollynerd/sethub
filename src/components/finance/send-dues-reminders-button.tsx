@@ -17,7 +17,7 @@ export function SendDuesRemindersButton({ duesId, owingCount }: { duesId: string
   const [result, setResult] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
 
   const send = async () => {
-    const who = owingCount ? `${owingCount} member${owingCount === 1 ? "" : "s"} who still owe` : "everyone who still owes";
+    const who = owingCount ? `the ${owingCount} member${owingCount === 1 ? "" : "s"} yet to pay` : "every member yet to pay";
     if (!(await confirmDialog(`Send a reminder to ${who}? Anyone reminded in the last 24 hours is skipped.`))) return;
     start(async () => {
       setResult(null);
@@ -36,7 +36,7 @@ export function SendDuesRemindersButton({ duesId, owingCount }: { duesId: string
   return (
     <div className="flex flex-col items-start gap-1.5">
       <button type="button" onClick={send} disabled={pending} className="btn btn-soft btn-sm">
-        {pending ? <Spinner /> : <IconBell size={14} />} Remind everyone owing
+        {pending ? <Spinner /> : <IconBell size={14} />} Remind members yet to pay
       </button>
       {result ? (
         <p role="status" className={`max-w-xs text-xs ${result.tone === "error" ? "text-[var(--color-critical-ink)]" : "text-[var(--color-muted)]"}`}>

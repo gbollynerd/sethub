@@ -229,6 +229,9 @@ export function ChannelView({
   }, [attachments]);
   const [error, setError] = useState<string | null>(null);
   const [reactionPickerFor, setReactionPickerFor] = useState<string | null>(null);
+  // Who reacted with what, per message: { messageId: [{ emoji, by: membershipId[] }] }.
+  const [reactions, setReactions] = useState<Record<string, Array<{ emoji: string; by: string[] }>>>({});
+  const loadedReactions = useRef(new Set<string>());
   const [showComposerEmoji, setShowComposerEmoji] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -244,6 +247,34 @@ export function ChannelView({
   }, []);
 
   useEffect(() => { scrollToBottom(false); }, [scrollToBottom]);
+
+  const loadReactions = useCallback(async (ids: string[]) => {
+    const real = ids.filter((id) => !id.startsWith("temp-"));
+    if (!real.length) return;
+    const { data } = await supabase
+      .from("message_reactions")
+      .select("message_id, emoji, membership_id, created_at")
+      .in("message_id", real)
+      .order("created_at");
+    const next: Record<string, Array<{ emoji: string; by: string[] }>> = {};
+    for (const id of real) next[id] = [];
+    for (const r of data ?? []) {
+      const list = next[r.message_id as string];
+      const hit = list.find((x) => x.emoji === r.emoji);
+      if (hit) hit.by.push(r.membership_id as string);
+      else list.push({ emoji: r.emoji as string, by: [r.membership_id as string] });
+    }
+    for (const id of real) loadedReactions.current.add(id);
+    setReactions((prev) => ({ ...prev, ...next }));
+  }, [supabase]);
+  const loadReactionsRef = useRef(loadReactions);
+  loadReactionsRef.current = loadReactions;
+
+  // Load reactions for messages that have some and haven't been loaded yet.
+  useEffect(() => {
+    const need = messages.filter((m) => m.reaction_count > 0 && !loadedReactions.current.has(m.id)).map((m) => m.id);
+    for (let i = 0; i < need.length; i += 150) void loadReactions(need.slice(i, i + 150));
+  }, [messages, loadReactions]);
 
   /* Realtime */
   useEffect(() => {
@@ -267,7 +298,12 @@ export function ChannelView({
         { event: "UPDATE", schema: "public", table: "messages", filter: `channel_id=eq.${channel.id}` },
         (payload) => {
           const row = payload.new as Message;
-          setMessages((prev) => prev.map((m) => (m.id === row.id ? { ...m, ...row } : m)));
+          setMessages((prev) => {
+            const before = prev.find((m) => m.id === row.id);
+            // Someone reacted or took a reaction back: fetch who, for that message.
+            if (before && before.reaction_count !== row.reaction_count) void loadReactionsRef.current([row.id]);
+            return prev.map((m) => (m.id === row.id ? { ...m, ...row } : m));
+          });
         },
       )
       .on(
@@ -419,10 +455,26 @@ export function ChannelView({
     setSending(false);
   };
 
+  // Tap an emoji to add your reaction; tap it again to take it back.
   const react = async (messageId: string, emoji: string) => {
-    await supabase.from("message_reactions").insert({
-      message_id: messageId, membership_id: membershipId, emoji,
+    if (messageId.startsWith("temp-")) return;
+    const current = reactions[messageId] ?? [];
+    const mine = current.find((r) => r.emoji === emoji)?.by.includes(membershipId);
+    // Show it straight away; the database confirms (and other members see it) a moment later.
+    setReactions((prev) => {
+      const list = (prev[messageId] ?? []).map((r) => ({ ...r, by: [...r.by] }));
+      const hit = list.find((r) => r.emoji === emoji);
+      if (mine && hit) hit.by = hit.by.filter((id) => id !== membershipId);
+      else if (hit) hit.by.push(membershipId);
+      else list.push({ emoji, by: [membershipId] });
+      return { ...prev, [messageId]: list.filter((r) => r.by.length) };
     });
+    const { error: err } = mine
+      ? await supabase.from("message_reactions").delete()
+          .eq("message_id", messageId).eq("membership_id", membershipId).eq("emoji", emoji)
+      : await supabase.from("message_reactions").insert({ message_id: messageId, membership_id: membershipId, emoji });
+    if (err && !/duplicate/i.test(err.message)) setError("Couldn't save that reaction. Try again.");
+    void loadReactions([messageId]);
   };
 
   // Inserts an emoji at the composer's current cursor position (falling back
@@ -616,9 +668,30 @@ export function ChannelView({
                           </p>
                         ) : null}
                         <MessageAttachments items={byMessage.get(m.id) ?? []} pending={m.id.startsWith("temp-") && m.kind !== "text"} />
-                        {m.reaction_count > 0 ? (
-                          <div className="mt-1.5 flex gap-1.5">
-                            <span className="chip">👍 {m.reaction_count}</span>
+                        {(reactions[m.id] ?? []).length ? (
+                          <div className="mt-1.5 flex flex-wrap gap-1.5">
+                            {(reactions[m.id] ?? []).map((r) => {
+                              const mineR = r.by.includes(membershipId);
+                              const names = r.by.map((id) => (id === membershipId ? "You" : nameById.get(id)?.name ?? "A member"));
+                              return (
+                                <button
+                                  key={r.emoji}
+                                  type="button"
+                                  onClick={() => react(m.id, r.emoji)}
+                                  title={`${names.join(", ")} reacted ${r.emoji}`}
+                                  aria-label={`${r.emoji} ${r.by.length}: ${names.join(", ")}. ${mineR ? "Tap to remove yours" : "Tap to add yours"}`}
+                                  aria-pressed={mineR}
+                                  className={`inline-flex min-h-7 items-center gap-1 rounded-full border px-2 py-0.5 text-[0.8rem] transition ${
+                                    mineR
+                                      ? "border-[var(--color-brand)] bg-[var(--color-brand-soft)] font-semibold text-[var(--color-brand-deep)]"
+                                      : "border-[var(--color-line)] bg-[var(--color-surface)] text-[var(--color-muted)] hover:border-[var(--color-line-strong)]"
+                                  }`}
+                                >
+                                  <span aria-hidden="true">{r.emoji}</span>
+                                  <span className="tabular">{r.by.length}</span>
+                                </button>
+                              );
+                            })}
                           </div>
                         ) : null}
                       </div>

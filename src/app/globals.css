@@ -87,6 +87,9 @@
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
+  /* Set on the root too, so iPad/iPhone Safari never shows a white band
+     below the page when its toolbar collapses or you scroll past the end. */
+  background: var(--color-canvas);
 }
 
 body {
@@ -492,7 +495,7 @@ h1, h2, h3, h4, .font-display {
 
 @media (max-width: 1023.98px) {
   /* Room for the fixed tab bar. */
-  .app-main { padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 1.5rem); }
+  .app-main { padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 1rem); }
 }
 
 @media (max-width: 639.98px) {
@@ -507,7 +510,7 @@ h1, h2, h3, h4, .font-display {
 }
 
 /* Chat fills the space between the top bar and the tab bar. */
-.chat-frame { height: calc(100dvh - 3.6rem - var(--tabbar-h) - env(safe-area-inset-bottom)); margin-bottom: calc(-1 * (var(--tabbar-h) + env(safe-area-inset-bottom) + 1.5rem)); }
+.chat-frame { height: calc(100dvh - 3.6rem - var(--tabbar-h) - env(safe-area-inset-bottom)); margin-bottom: calc(-1 * (var(--tabbar-h) + env(safe-area-inset-bottom) + 1rem)); }
 @media (min-width: 640px) { .chat-frame { height: calc(100dvh - 4.1rem - var(--tabbar-h) - env(safe-area-inset-bottom)); } }
 @media (min-width: 1024px) { .chat-frame { height: calc(100dvh - 4.1rem); margin-bottom: -2rem; } }
 

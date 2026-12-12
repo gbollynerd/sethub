@@ -2,11 +2,12 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { CopyText } from "@/components/finance/copy-text";
 import { Badge } from "@/components/ui";
+import { IconChevron, IconWallet } from "@/components/icons";
 import { formatDate, money } from "@/lib/format";
 import type { PayAccount, PayGroup, UnpaidDue } from "@/lib/my-dues";
 
 /**
- * "You owe" card: the total, each unpaid due (overdue first), where to pay,
+ * "Your dues" card: the balance, each unpaid due (past-due first), where to pay,
  * and the button to record a transfer. Same card on the dashboard and the
  * Dues & payments page, so members learn one way to pay.
  *
@@ -80,63 +81,88 @@ export function PayDuesCard({
     </>
   );
 
+  const remaining = Math.max(outstanding - awaitingTotal, 0);
+  const status = allRecorded
+    ? { label: "Waiting for confirmation", cls: "bg-[var(--color-brand-soft)] text-[var(--color-brand-deep)]" }
+    : overdue
+      ? { label: overdue === 1 ? "1 past its due date" : `${overdue} past their due date`, cls: "bg-[var(--color-caution-soft)] text-[var(--color-caution-ink)]" }
+      : { label: `${unpaid.length} ${unpaid.length === 1 ? "due" : "dues"} to settle`, cls: "bg-[var(--color-surface-2)] text-[var(--color-muted)]" };
+
   return (
     <section
       id="pay"
       aria-labelledby="pay-dues-title"
-      className="card scroll-mt-24 overflow-hidden border-[var(--color-caution)]/40 p-0"
+      className="card scroll-mt-24 overflow-hidden p-0"
     >
-      <div className="grid gap-0 lg:grid-cols-[1.1fr_1fr]">
-        {/* What you owe */}
-        <div className={`${allRecorded ? "bg-[var(--color-brand-soft)]" : "bg-[var(--color-caution-soft)]"} p-5 sm:p-6`}>
-          <p className={`t-eyebrow keep ${allRecorded ? "text-[var(--color-brand-deep)]" : "text-[var(--color-caution-ink)]"}`}>
-            {allRecorded ? "Waiting for confirmation" : overdue ? `${overdue} overdue` : "Dues outstanding"}
-          </p>
-          <h2 id="pay-dues-title" className="mt-1 font-display text-[1.65rem] font-semibold leading-tight text-[var(--color-ink)]">
-            {allRecorded ? `${money(awaitingTotal, currency)} recorded` : `You owe ${money(outstanding, currency)}`}
-          </h2>
-          {allRecorded ? (
-            <p className="mt-1.5 text-sm leading-relaxed text-[var(--color-ink-2)]">
-              Thanks! The treasurer will check it against the bank statement. Your balance updates once it&apos;s
-              confirmed, and you&apos;ll be notified either way.
+      <div className="grid lg:grid-cols-[1.15fr_1fr]">
+        {/* Your dues */}
+        <div className="relative p-5 sm:p-6">
+          <span aria-hidden="true" className={`absolute inset-y-0 left-0 w-1 ${allRecorded ? "bg-[var(--color-brand)]" : overdue ? "bg-[var(--color-caution)]" : "bg-[var(--color-brand)]/60"}`} />
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="flex items-center gap-2 font-display text-sm font-semibold text-[var(--color-ink-2)]">
+              <span className="grid h-8 w-8 place-items-center rounded-full bg-[var(--color-brand-soft)] text-[var(--color-brand-deep)]">
+                <IconWallet size={16} />
+              </span>
+              Your dues
             </p>
-          ) : awaitingTotal > 0 ? (
-            <p className="mt-1.5 text-sm text-[var(--color-ink-2)]">
-              {money(awaitingTotal, currency)} you recorded is awaiting confirmation.
+            <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${status.cls}`}>{status.label}</span>
+          </div>
+
+          <div className="mt-4">
+            <h2 id="pay-dues-title" className="tabular font-display text-[2rem] font-semibold leading-none tracking-tight text-[var(--color-ink)] sm:text-[2.25rem]">
+              {money(allRecorded ? awaitingTotal : outstanding, currency)}
+            </h2>
+            <p className="mt-1.5 text-sm text-[var(--color-muted)]">
+              {allRecorded
+                ? "recorded by you, waiting for the treasurer to confirm"
+                : awaitingTotal > 0
+                  ? `balance to pay · ${money(awaitingTotal, currency)} already recorded, ${money(remaining, currency)} still to send`
+                  : "balance to pay"}
+            </p>
+          </div>
+
+          {allRecorded ? (
+            <p className="mt-3 rounded-[var(--radius-md)] bg-[var(--color-brand-soft)] px-3.5 py-2.5 text-sm leading-relaxed text-[var(--color-brand-deep)]">
+              Thank you. The treasurer will check it against the bank statement and your balance updates once it&apos;s
+              confirmed. You&apos;ll get a notification either way.
             </p>
           ) : null}
-          <ul className="mt-4 space-y-2">
+
+          <ul className="mt-4 divide-y divide-[var(--color-line)] rounded-[var(--radius-md)] border border-[var(--color-line)]">
             {shown.map((u) => (
-              <li key={u.id} className="flex items-start justify-between gap-3 text-sm">
+              <li key={u.id} className="flex items-start justify-between gap-3 px-3.5 py-3 text-sm">
                 <span className="min-w-0">
-                  <span className="font-medium">{u.title}</span>
-                  {u.periodLabel ? <span className="text-[var(--color-muted)]"> · {u.periodLabel}</span> : null}
-                  <span className="block text-xs text-[var(--color-muted)]">
+                  <span className="block truncate font-medium text-[var(--color-ink)]">
+                    {u.title}
+                    {u.periodLabel ? <span className="font-normal text-[var(--color-muted)]"> · {u.periodLabel}</span> : null}
+                  </span>
+                  <span className="mt-0.5 block text-xs text-[var(--color-muted)]">
                     {u.awaiting >= u.balance ? (
-                      <span className="font-semibold text-[var(--color-brand-deep)]">Recorded · awaiting confirmation</span>
+                      <span className="font-medium text-[var(--color-brand-deep)]">Recorded · waiting for confirmation</span>
                     ) : u.overdue ? (
-                      <span className="font-semibold text-[var(--color-critical-ink)]">Overdue since {formatDate(u.dueDate!)}</span>
+                      <span className="font-medium text-[var(--color-caution-ink)]">Was due {formatDate(u.dueDate!)}</span>
                     ) : u.dueDate ? (
                       `Due ${formatDate(u.dueDate)}`
                     ) : (
                       "No due date"
                     )}
-                    {u.awaiting > 0 && u.awaiting < u.balance ? ` · ${money(u.awaiting, currency)} awaiting confirmation` : ""}
-                    {split && u.accountId && accountName.get(u.accountId) ? (
-                      <span className="block">Pay to {accountName.get(u.accountId)}</span>
-                    ) : null}
+                    {u.awaiting > 0 && u.awaiting < u.balance ? ` · ${money(u.awaiting, currency)} recorded` : ""}
+                    {split && u.accountId && accountName.get(u.accountId) ? ` · pay to ${accountName.get(u.accountId)}` : ""}
                   </span>
                 </span>
-                <span className="tabular shrink-0 font-semibold">{money(u.balance, currency)}</span>
+                <span className="tabular shrink-0 font-semibold text-[var(--color-ink)]">{money(u.balance, currency)}</span>
               </li>
             ))}
+            {sorted.length > shown.length ? (
+              <li className="px-3.5 py-2.5 text-xs text-[var(--color-muted)]">
+                and {sorted.length - shown.length} more {sorted.length - shown.length === 1 ? "due" : "dues"}
+              </li>
+            ) : null}
           </ul>
-          {sorted.length > shown.length ? (
-            <p className="mt-2 text-xs text-[var(--color-muted)]">+ {sorted.length - shown.length} more</p>
-          ) : null}
+
           <div className="mt-5 flex flex-wrap gap-2">
             <Link href={recordHref} className={`btn btn-sm ${allRecorded ? "btn-ghost" : "btn-primary"}`}>
-              {allRecorded ? "Record another payment" : "I've paid — record it"}
+              {allRecorded ? "Record another payment" : "I've made a payment"}
             </Link>
             {showDetailsLink ? (
               <Link href={`/s/${setId}/finances/my-dues`} className="btn btn-ghost btn-sm">See all dues</Link>
@@ -145,7 +171,7 @@ export function PayDuesCard({
         </div>
 
         {/* Where to pay */}
-        <div className="p-5 sm:p-6">
+        <div className="border-t border-[var(--color-line)] bg-[var(--color-canvas-2)] p-5 sm:p-6 lg:border-l lg:border-t-0">
           <div className="flex items-center justify-between gap-2">
             <h3 className="font-display text-sm font-semibold">Where to pay</h3>
             {canManageAccounts ? (
@@ -161,7 +187,7 @@ export function PayDuesCard({
               </p>
               <ul className="mt-3 space-y-3">
                 {groups.map((g) => (
-                  <li key={g.account.id} className="rounded-[var(--radius-md)] border border-[var(--color-line)] p-3.5">
+                  <li key={g.account.id} className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-surface)] p-3.5">
                     {(() => {
                       // What's left to send once recorded-but-unconfirmed payments are counted.
                       const toSend = g.dues.reduce((n, u) => n + Math.max(u.balance - u.awaiting, 0), 0);
@@ -185,14 +211,14 @@ export function PayDuesCard({
               </ul>
             </>
           ) : groups.length === 1 ? (
-            <div className="mt-3 rounded-[var(--radius-md)] border border-[var(--color-line)] p-3.5">
+            <div className="mt-3 rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-surface)] p-3.5">
               {accountDetails(groups[0].account)}
               {unpaid.length > 1 ? <p className="mt-2 text-xs text-[var(--color-muted)]">All your dues go to this account.</p> : null}
             </div>
           ) : accounts.length ? (
             <ul className="mt-3 space-y-3">
               {accounts.map((a) => (
-                <li key={a.id} className="rounded-[var(--radius-md)] border border-[var(--color-line)] p-3.5">
+                <li key={a.id} className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-surface)] p-3.5">
                   {accountDetails(a, a.is_primary && accounts.length > 1 ? <Badge tone="brand">Primary</Badge> : undefined)}
                 </li>
               ))}
@@ -209,11 +235,16 @@ export function PayDuesCard({
               The treasurer hasn&apos;t added the account details yet. Ask in your set&apos;s chat.
             </p>
           )}
-          <ol className="mt-4 space-y-1.5 text-xs leading-relaxed text-[var(--color-muted)]">
-            <li><strong className="text-[var(--color-ink-2)]">1. Transfer</strong> {split ? "each amount to its account" : "to the account above"} from your bank app.</li>
-            <li><strong className="text-[var(--color-ink-2)]">2. Record it here</strong> with the bank reference. This doesn&apos;t move money; it tells the treasurer to look for it.</li>
-            <li><strong className="text-[var(--color-ink-2)]">3. The treasurer confirms</strong> it against the bank statement. Only then does your balance go down and the payment join the set ledger. If it&apos;s rejected, you&apos;re told why.</li>
-          </ol>
+          <details className="group mt-4 text-xs leading-relaxed text-[var(--color-muted)]">
+            <summary className="flex min-h-10 cursor-pointer list-none items-center gap-1.5 font-semibold text-[var(--color-ink-2)] [&::-webkit-details-marker]:hidden">
+              <IconChevron size={13} className="transition group-open:rotate-90" /> How paying works
+            </summary>
+            <ol className="mt-1 space-y-1.5 pl-5">
+              <li><strong className="text-[var(--color-ink-2)]">Transfer</strong> {split ? "each amount to its account" : "to the account above"} from your bank app.</li>
+              <li><strong className="text-[var(--color-ink-2)]">Record it here</strong> with the bank reference. This doesn&apos;t move money; it tells the treasurer to look for it.</li>
+              <li><strong className="text-[var(--color-ink-2)]">The treasurer confirms</strong> it against the bank statement. Then your balance goes down and the payment joins the set&apos;s records. If it can&apos;t be matched, you&apos;re told why.</li>
+            </ol>
+          </details>
         </div>
       </div>
     </section>

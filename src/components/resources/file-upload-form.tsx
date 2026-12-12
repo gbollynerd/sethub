@@ -65,9 +65,11 @@ export function FileUploadForm({
       byte_size: file.size,
       uploaded_by: auth.user.id,
     };
+    let waiting = false;
     const { error: rowErr } =
       kind === "document"
-        ? await supabase.from("documents").insert({ ...base, description: description.trim() || null, category })
+        ? await supabase.from("documents").insert({ ...base, description: description.trim() || null, category }).select("status").single()
+            .then((r) => { waiting = r.data?.status === "pending"; return r; })
         : await supabase.from("financial_statements").insert({
             ...base,
             summary: description.trim() || null,
@@ -82,7 +84,8 @@ export function FileUploadForm({
       setBusy(false);
       return setError(rowErr.message);
     }
-    router.push(returnTo);
+    // A member's upload waits for approval; say so on the page they land on.
+    router.push(waiting ? `${returnTo}${returnTo.includes("?") ? "&" : "?"}submitted=1` : returnTo);
     router.refresh();
   };
 

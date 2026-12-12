@@ -8,11 +8,14 @@ import { IconLock, IconSchool, IconUpload } from "@/components/icons";
 
 type Choice = "school" | "set";
 
-/** Square-crops and shrinks a logo to 512px WebP (keeps transparency). */
+/**
+ * Square-crops and shrinks a logo to 256px WebP (keeps transparency). Logos
+ * show at 52px at most and load on every page, so small files matter most.
+ */
 async function prepareLogo(file: File): Promise<Blob> {
   const img = await createImageBitmap(file);
   const side = Math.min(img.width, img.height);
-  const size = Math.min(512, side);
+  const size = Math.min(256, side);
   const canvas = document.createElement("canvas");
   canvas.width = size;
   canvas.height = size;
@@ -20,7 +23,7 @@ async function prepareLogo(file: File): Promise<Blob> {
     .getContext("2d")!
     .drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
   return new Promise<Blob>((res, rej) =>
-    canvas.toBlob((b) => (b ? res(b) : rej(new Error("Could not prepare the logo."))), "image/webp", 0.9),
+    canvas.toBlob((b) => (b ? res(b) : rej(new Error("Could not prepare the logo."))), "image/webp", 0.85),
   );
 }
 
@@ -47,6 +50,7 @@ export function SetLogoSettings({
   const [schoolLogo, setSchoolLogo] = useState(initialSchoolLogo);
   const [choice, setChoice] = useState<Choice>(initialChoice);
   const [busy, setBusy] = useState<"set" | "school" | null>(null);
+  const [step, setStep] = useState<string | null>(null);
   const [message, setMessage] = useState<{ tone: "success" | "error"; text: string } | null>(null);
   const [pending, start] = useTransition();
   const setFile = useRef<HTMLInputElement>(null);
@@ -59,13 +63,21 @@ export function SetLogoSettings({
     if (!file.type.startsWith("image/")) return setMessage({ tone: "error", text: "Choose an image (PNG, JPG, WebP or SVG)." });
     if (file.size > 10 * 1024 * 1024) return setMessage({ tone: "error", text: "That image is over 10 MB." });
     setBusy(kind);
+    // Show the new logo straight away while it uploads.
+    const preview = URL.createObjectURL(file);
+    const before = { setLogo, schoolLogo, choice };
+    if (kind === "set") { setSetLogo(preview); setChoice("set"); } else setSchoolLogo(preview);
     try {
       const supabase = createClient();
+      setStep("Preparing…");
       const blob = await prepareLogo(file);
       const path = `${setId}/${kind === "set" ? "logo" : "school-logo"}-${Date.now()}.webp`;
-      const { error: upErr } = await supabase.storage.from("branding").upload(path, blob, { contentType: "image/webp" });
+      setStep("Uploading…");
+      // Each upload gets a new file name, so it can be cached for a year.
+      const { error: upErr } = await supabase.storage.from("branding").upload(path, blob, { contentType: "image/webp", cacheControl: "31536000" });
       if (upErr) throw new Error(/row-level|permission/i.test(upErr.message) ? "Only set administrators can upload logos." : upErr.message);
       const url = supabase.storage.from("branding").getPublicUrl(path).data.publicUrl;
+      setStep("Saving…");
 
       if (kind === "set") {
         // A freshly uploaded set logo is what the admin wants to see.
@@ -82,8 +94,12 @@ export function SetLogoSettings({
       }
       router.refresh();
     } catch (e) {
+      // Put back what was there before.
+      setSetLogo(before.setLogo); setSchoolLogo(before.schoolLogo); setChoice(before.choice);
       setMessage({ tone: "error", text: e instanceof Error ? e.message : "Upload failed. Try again." });
     } finally {
+      URL.revokeObjectURL(preview);
+      setStep(null);
       setBusy(null);
       if (setFile.current) setFile.current.value = "";
       if (schoolFile.current) schoolFile.current.value = "";
@@ -124,7 +140,7 @@ export function SetLogoSettings({
             </p>
           ) : (
             <label className="btn btn-ghost btn-sm mt-3 cursor-pointer focus-within:outline focus-within:outline-2 focus-within:outline-[var(--color-brand)]">
-              {busy === "school" ? <Spinner /> : <IconUpload size={15} />} Add the school logo
+              {busy === "school" ? <><Spinner /> {step}</> : <><IconUpload size={15} /> Add the school logo</>}
               <input ref={schoolFile} type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" className="sr-only" disabled={busy !== null}
                 onChange={(e) => e.target.files?.[0] && upload("school", e.target.files[0])} />
             </label>
@@ -142,7 +158,7 @@ export function SetLogoSettings({
           </div>
           <div className="mt-3 flex flex-wrap gap-2">
             <label className="btn btn-ghost btn-sm cursor-pointer focus-within:outline focus-within:outline-2 focus-within:outline-[var(--color-brand)]">
-              {busy === "set" ? <Spinner /> : <IconUpload size={15} />} {setLogo ? "Replace" : "Upload set logo"}
+              {busy === "set" ? <><Spinner /> {step}</> : <><IconUpload size={15} /> {setLogo ? "Replace" : "Upload set logo"}</>}
               <input ref={setFile} type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" className="sr-only" disabled={busy !== null}
                 onChange={(e) => e.target.files?.[0] && upload("set", e.target.files[0])} />
             </label>

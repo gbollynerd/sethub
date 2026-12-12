@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { getWorkspace } from "@/lib/workspace";
+import { can, getWorkspace } from "@/lib/workspace";
 import { Badge, PageHeader } from "@/components/ui";
 import { IconArrow, IconDocument, IconLink, IconPhoto } from "@/components/icons";
 
@@ -12,11 +12,16 @@ export default async function ResourcesPage({ params }: { params: Promise<{ setI
   const ws = await getWorkspace(setId);
   const supabase = await createClient();
 
-  const [albums, documents, links] = await Promise.all([
+  const approver = can(ws, "documents.manage") || can(ws, "albums.manage") || can(ws, "links.manage");
+  const [albums, documents, links, pDocs, pPhotos, pLinks] = await Promise.all([
     supabase.from("albums").select("id", { count: "exact", head: true }).eq("set_id", setId),
-    supabase.from("documents").select("id", { count: "exact", head: true }).eq("set_id", setId),
-    supabase.from("useful_links").select("id", { count: "exact", head: true }).eq("set_id", setId),
+    supabase.from("documents").select("id", { count: "exact", head: true }).eq("set_id", setId).eq("status", "approved"),
+    supabase.from("useful_links").select("id", { count: "exact", head: true }).eq("set_id", setId).eq("status", "approved"),
+    approver ? supabase.from("documents").select("id", { count: "exact", head: true }).eq("set_id", setId).eq("status", "pending") : Promise.resolve({ count: 0 }),
+    approver ? supabase.from("album_media").select("id, albums!inner ( set_id )", { count: "exact", head: true }).eq("albums.set_id", setId).eq("status", "pending") : Promise.resolve({ count: 0 }),
+    approver ? supabase.from("useful_links").select("id", { count: "exact", head: true }).eq("set_id", setId).eq("status", "pending") : Promise.resolve({ count: 0 }),
   ]);
+  const waiting = (pDocs.count ?? 0) + (pPhotos.count ?? 0) + (pLinks.count ?? 0);
 
   const tiles = [
     {
@@ -41,8 +46,14 @@ export default async function ResourcesPage({ params }: { params: Promise<{ setI
       <PageHeader
         eyebrow={ws.set.name}
         title="Resources"
-        description="Your set's photos, documents and useful links."
+        description="Your set's photos, documents and useful links. Anything a member adds is shared once an admin approves it."
       />
+      {approver && waiting ? (
+        <Link href={`/s/${setId}/resources/review`} className="mb-5 flex items-center justify-between gap-3 rounded-[var(--radius-md)] bg-[var(--color-caution-soft)] px-4 py-3.5 text-sm font-semibold text-[var(--color-caution-ink)]">
+          {waiting} item{waiting === 1 ? "" : "s"} from members waiting for your approval
+          <span>Review →</span>
+        </Link>
+      ) : null}
       <div className="stagger grid gap-4 sm:grid-cols-3">
         {tiles.map((t) => (
           <Link key={t.href} href={t.href} className="card card-hover group flex flex-col p-6">

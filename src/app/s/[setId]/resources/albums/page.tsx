@@ -21,7 +21,7 @@ export default async function AlbumsPage({ params, searchParams }: { params: Pro
 
   const { data: albums, count: albumsTotal } = await supabase
     .from("albums")
-    .select("id, title, description, cover_url, kind, taken_on, media_count, created_at, set_departments ( name ), events ( title ), album_media ( storage_path, sort_order, created_at )", { count: "exact" })
+    .select("id, title, description, cover_url, kind, taken_on, media_count, created_at, set_departments ( name ), events ( title ), album_media ( storage_path, sort_order, created_at, status )", { count: "exact" })
     .eq("set_id", setId)
     .order("created_at", { ascending: false })
     .order("sort_order", { referencedTable: "album_media" })
@@ -30,8 +30,8 @@ export default async function AlbumsPage({ params, searchParams }: { params: Pro
 
   // Covers: the first photo in each album (private storage, so sign it).
   const coverPath = (a: { album_media?: unknown }) => {
-    const rows = ((a.album_media ?? []) as Array<{ storage_path: string; sort_order: number; created_at: string }>)
-      .slice()
+    const rows = ((a.album_media ?? []) as Array<{ storage_path: string; sort_order: number; created_at: string; status: string }>)
+      .filter((x) => x.status === "approved")
       .sort((x, y) => x.sort_order - y.sort_order || x.created_at.localeCompare(y.created_at));
     return rows[0]?.storage_path ?? null;
   };

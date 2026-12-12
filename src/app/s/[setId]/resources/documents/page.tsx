@@ -7,8 +7,9 @@ import { Badge, EmptyState, PageHeader, Table, Td, Tr } from "@/components/ui";
 import { IconDocument, IconDownload, IconUpload } from "@/components/icons";
 import { first } from "@/lib/rows";
 import { formatDate, titleCase } from "@/lib/format";
-import { revalidatePath } from "next/cache";
-import { ConfirmSubmit } from "@/components/forms";
+import { Alert } from "@/components/forms";
+import { RemoveOwnItem } from "@/components/resources/review-actions";
+import { RESOURCE_STATUS, visibleTo, type ResourceStatus } from "@/lib/resource-status";
 
 export const metadata = { title: "Documents" };
 export const dynamic = "force-dynamic";
@@ -23,7 +24,7 @@ export default async function DocumentsPage({
   searchParams,
 }: {
   params: Promise<{ setId: string }>;
-  searchParams: Promise<{ page?: string; category?: string }>;
+  searchParams: Promise<{ page?: string; category?: string; submitted?: string }>;
 }) {
   const { setId } = await params;
   const sp = await searchParams;
@@ -33,25 +34,19 @@ export default async function DocumentsPage({
 
   let query = supabase
     .from("documents")
-    .select("id, title, description, category, file_name, mime_type, byte_size, version, created_at, set_departments ( name ), profiles ( display_name )", { count: "exact" })
+    .select("id, title, description, category, file_name, mime_type, byte_size, version, created_at, status, review_note, uploaded_by, storage_path, set_departments ( name ), profiles!documents_uploaded_by_fkey ( display_name )", { count: "exact" })
     .eq("set_id", setId)
+    // Shared documents, plus anything I added that's still waiting (or wasn't approved).
+    .or(visibleTo(ws.userId))
     .order("created_at", { ascending: false })
     .range(pg.from, pg.to);
   if (sp.category) query = query.eq("category", sp.category);
 
   const { data: documents, count: documentsTotal } = await query;
   const canManage = can(ws, "documents.manage");
-
-  async function deleteDocument(formData: FormData) {
-    "use server";
-    const supabase = await createClient();
-    const id = String(formData.get("document_id") ?? "");
-    const { data: doc } = await supabase.from("documents").select("storage_path").eq("id", id).eq("set_id", setId).maybeSingle();
-    if (!doc) return;
-    const { error } = await supabase.from("documents").delete().eq("id", id).eq("set_id", setId);
-    if (!error && doc.storage_path) await supabase.storage.from("documents").remove([doc.storage_path as string]);
-    revalidatePath(`/s/${setId}/resources/documents`);
-  }
+  const { count: waitingCount } = canManage
+    ? await supabase.from("documents").select("id", { count: "exact", head: true }).eq("set_id", setId).eq("status", "pending")
+    : { count: 0 };
 
   return (
     <div className="mx-auto max-w-[76rem]">
@@ -60,13 +55,21 @@ export default async function DocumentsPage({
         title="Documents"
         description="The constitution, minutes, financial statements and election records."
         action={
-          can(ws, "documents.manage") ? (
-            <Link href={`/s/${setId}/resources/documents/new`} className="btn btn-primary btn-sm">
-              <IconUpload size={15} /> Upload
-            </Link>
-          ) : undefined
+          <Link href={`/s/${setId}/resources/documents/new`} className="btn btn-primary btn-sm">
+            <IconUpload size={15} /> Upload
+          </Link>
         }
       />
+
+      {sp.submitted ? (
+        <div className="mb-4"><Alert tone="success">Sent for approval. Everyone in the set will see it once an admin approves it.</Alert></div>
+      ) : null}
+      {canManage && waitingCount ? (
+        <Link href={`/s/${setId}/resources/review`} className="mb-4 flex items-center justify-between gap-3 rounded-[var(--radius-md)] bg-[var(--color-caution-soft)] px-4 py-3 text-sm font-semibold text-[var(--color-caution-ink)]">
+          {waitingCount} document{waitingCount === 1 ? "" : "s"} waiting for your approval
+          <span>Review →</span>
+        </Link>
+      ) : null}
 
       <div className="mb-5 flex flex-wrap gap-2">
         {CATEGORIES.map((c) => (
@@ -99,10 +102,18 @@ export default async function DocumentsPage({
                       <IconDocument size={17} />
                     </span>
                     <span className="min-w-0">
-                      <span className="block truncate font-medium">{d.title}</span>
+                      <span className="flex flex-wrap items-center gap-2">
+                        <span className="truncate font-medium">{d.title}</span>
+                        {d.status !== "approved" ? (
+                          <Badge tone={RESOURCE_STATUS[d.status as ResourceStatus].tone}>{RESOURCE_STATUS[d.status as ResourceStatus].label}</Badge>
+                        ) : null}
+                      </span>
                       <span className="block truncate text-xs text-[var(--color-subtle)]">
                         {d.file_name}{d.version > 1 ? ` · v${d.version}` : ""}
                       </span>
+                      {d.status === "rejected" && d.review_note ? (
+                        <span className="block text-xs text-[var(--color-critical-ink)]">{d.review_note as string}</span>
+                      ) : null}
                     </span>
                   </span>
                 </Td>
@@ -120,8 +131,8 @@ export default async function DocumentsPage({
                 <Td className="text-right">
                   <span className="inline-flex items-center gap-1">
                     <a href={`/s/${setId}/files/document/${d.id}`} className="btn btn-quiet btn-sm"><IconDownload size={14} /> Download</a>
-                    {canManage ? (
-                      <ConfirmSubmit action={deleteDocument} fields={{ document_id: d.id as string }} label="Delete" tone="critical" confirm={`Delete "${d.title}"? This can't be undone.`} />
+                    {canManage || d.uploaded_by === ws.userId ? (
+                      <RemoveOwnItem table="documents" id={d.id as string} bucket="documents" path={d.storage_path as string} label={`"${d.title}"`} />
                     ) : null}
                   </span>
                 </Td>

@@ -13,6 +13,8 @@ export interface GridPhoto {
   path: string;
   name: string | null;
   canDelete: boolean;
+  /** Only the uploader (and approvers) see photos that aren't shared yet. */
+  status?: "pending" | "approved" | "rejected";
 }
 
 /** Photo grid with a full-screen viewer (arrow keys, Escape). */
@@ -58,7 +60,12 @@ export function PhotoGrid({ photos, allowDownload = true }: { photos: GridPhoto[
               aria-label={`Open photo ${i + 1}${p.name ? `: ${p.name}` : ""}`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={p.url} alt={p.name ?? ""} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
+              <img src={p.url} alt={p.name ?? ""} loading="lazy" className={`h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04] ${p.status && p.status !== "approved" ? "opacity-60" : ""}`} />
+              {p.status === "pending" ? (
+                <span className="absolute inset-x-2 bottom-2 rounded-full bg-[var(--color-caution-soft)] px-2 py-1 text-center text-[0.7rem] font-semibold text-[var(--color-caution-ink)]">Waiting for approval</span>
+              ) : p.status === "rejected" ? (
+                <span className="absolute inset-x-2 bottom-2 rounded-full bg-[var(--color-critical-soft)] px-2 py-1 text-center text-[0.7rem] font-semibold text-[var(--color-critical-ink)]">Not approved</span>
+              ) : null}
             </button>
           </li>
         ))}

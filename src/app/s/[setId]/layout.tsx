@@ -62,7 +62,7 @@ export default async function SetLayout({
       <Sidebar
         setId={setId}
         communities={ws.communities}
-        departments={ws.set.departments_enabled ? ws.departments : []}
+        departments={ws.set.departments_enabled ? ws.myDepartments : []}
         departmentsEnabled={ws.set.departments_enabled}
         activeDepartmentId={null}
         counts={counts}

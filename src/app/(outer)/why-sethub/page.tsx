@@ -68,7 +68,7 @@ export default function WhySetHubPage() {
             <p className="t-eyebrow">Comparison</p>
             <h2 className="t-h1 mt-3 text-balance">Group chat and SetHub</h2>
             <p className="t-lead mt-4">You don&apos;t need to leave your WhatsApp group. Use it for conversation and SetHub for everything that needs a record.</p>
-            <Photo name="phoneLaugh" className="mt-8 aspect-[4/3] shadow-[var(--shadow-card)]" sizes="(min-width: 1024px) 40vw, 100vw" />
+            <Photo name="messagingPhone" className="mt-8 aspect-[4/3] shadow-[var(--shadow-card)]" sizes="(min-width: 1024px) 40vw, 100vw" />
           </Reveal>
           <Reveal delay={100}>
             <div className="card overflow-hidden">

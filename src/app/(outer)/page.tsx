@@ -217,7 +217,7 @@ export default function LandingPage() {
               "Members choose whether their birthday is shown",
             ]}
             href="/features#celebrate"
-            visual={<Photo name="phoneLaugh" className="aspect-[5/4] shadow-[var(--shadow-card)]" caption={<>🎂 23 classmates signed Tolu&apos;s birthday card</>} />}
+            visual={<Photo name="birthdayCake" className="aspect-[5/4] shadow-[var(--shadow-card)]" caption={<>🎂 23 classmates signed Tolu&apos;s birthday card</>} />}
           />
           <FeatureRow
             eyebrow="Money in the open"
@@ -232,7 +232,7 @@ export default function LandingPage() {
             href="/features#money"
             visual={
               <div className="relative pb-32 sm:pb-36">
-                <Photo name="phonesLagos" focus="50% 50%" className="aspect-[4/5] shadow-[var(--shadow-card)] sm:aspect-[1/1]" />
+                <Photo name="duesNaira" focus="50% 50%" className="aspect-[4/5] shadow-[var(--shadow-card)] sm:aspect-[1/1]" />
                 <div className="absolute bottom-0 right-0 w-[80%] sm:-right-6 sm:w-[72%]">
                   <FinancePreview />
                 </div>
@@ -336,7 +336,7 @@ export default function LandingPage() {
       {/* ── WhatsApp ────────────────────────────────────────────────────── */}
       <section className="mx-auto grid max-w-[76rem] items-center gap-12 px-5 pb-20 sm:px-8 sm:pb-28 lg:grid-cols-[0.9fr_1.1fr]">
         <Reveal>
-          <Photo name="portraitSmile" className="aspect-[4/5] max-w-md shadow-[var(--shadow-card)]" sizes="(min-width: 1024px) 30vw, 90vw" />
+          <Photo name="messagingPhone" className="aspect-[4/5] max-w-md shadow-[var(--shadow-card)]" sizes="(min-width: 1024px) 30vw, 90vw" />
         </Reveal>
         <Reveal delay={100}>
           <span className="chip"><IconWhatsapp size={14} className="text-[#25D366]" /> Works with WhatsApp</span>

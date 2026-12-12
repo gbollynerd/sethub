@@ -25,7 +25,7 @@ export default function TalkToSalesPage() {
         eyebrow="Talk to us"
         title="Bring SetHub to your association"
         lead="We help old students associations and schools set up SetHub for several sets at once."
-        photo="meeting"
+        photo="contactDesk"
       />
       <section className="mx-auto grid max-w-[76rem] gap-10 px-5 py-20 sm:px-8 lg:grid-cols-2">
         <Reveal>

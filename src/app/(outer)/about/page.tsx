@@ -63,7 +63,7 @@ export default function AboutPage() {
 
       <section className="mx-auto grid max-w-[76rem] items-center gap-12 px-5 py-20 sm:px-8 lg:grid-cols-2">
         <Reveal>
-          <Photo name="meeting" className="aspect-[4/3] shadow-[var(--shadow-card)]" sizes="(min-width: 1024px) 45vw, 100vw" />
+          <Photo name="contactDesk" className="aspect-[4/3] shadow-[var(--shadow-card)]" sizes="(min-width: 1024px) 45vw, 100vw" />
         </Reveal>
         <Reveal delay={80}>
           <h2 className="t-h1">Contact us</h2>

@@ -21,7 +21,7 @@ const AUDIENCES: Array<{ title: string; lead: string; points: string[]; photo?: 
       "Pay dues and see how the money is spent",
       "Choose who can see your phone number, birthday and location",
     ],
-    photo: "portraitGlasses",
+    photo: "classmates",
     link: { href: "/features#connect", label: "See member features" },
   },
   {
@@ -34,7 +34,7 @@ const AUDIENCES: Array<{ title: string; lead: string; points: string[]; photo?: 
       "Run elections with nominations and secret ballots",
       "See a log of administrative actions",
     ],
-    photo: "meeting",
+    photo: "contactDesk",
     link: { href: "/features#govern", label: "See EXCO features" },
   },
   {
@@ -46,7 +46,7 @@ const AUDIENCES: Array<{ title: string; lead: string; points: string[]; photo?: 
       "Record expenses with receipts and approvers",
       "Export statements and CSV files for meetings and audits",
     ],
-    photo: "phonesLagos",
+    photo: "duesNaira",
     link: { href: "/features#money", label: "See finance features" },
   },
 ];

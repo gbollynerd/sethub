@@ -38,7 +38,7 @@ const GROUPS: Group[] = [
     eyebrow: "Celebrate",
     title: "Birthdays, cards and set celebrations",
     lead: "Make sure important days are remembered by the whole class.",
-    photo: "phoneLaugh",
+    photo: "birthdayCake",
     features: [
       { icon: IconCake, title: "Birthdays", body: "See birthdays this week and this month. Members choose whether theirs is shown." },
       { icon: IconHeart, title: "Group greeting cards", body: "Send a card that the whole set can sign, then download it as an image." },
@@ -66,7 +66,7 @@ const GROUPS: Group[] = [
     eyebrow: "Govern",
     title: "EXCO, elections and permissions",
     lead: "Clear roles and fair elections, with a record of what each administrator did.",
-    photo: "meeting",
+    photo: "contactDesk",
     features: [
       { icon: IconTrophy, title: "EXCO", body: "Positions, current officers and past administrations, with control over what members see." },
       { icon: IconShield, title: "Roles & permissions", body: "Choose exactly what each role can do. EXCO positions can grant a role automatically." },
@@ -81,7 +81,7 @@ const GROUPS: Group[] = [
     eyebrow: "Money",
     title: "Dues, payments and expenses",
     lead: "One ledger that every member can see, with details kept for the people who manage finances.",
-    photo: "phonesLagos",
+    photo: "duesNaira",
     features: [
       { icon: IconWallet, title: "Dues & levies", body: "Create dues for the whole set, one department or selected members, and send reminders." },
       { icon: IconFinance, title: "Payment records", body: "Members record their transfer and upload proof. The treasurer confirms or rejects it." },

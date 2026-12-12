@@ -24,12 +24,12 @@ export const PHOTOS = {
     page: "https://unsplash.com/photos/eKFlLghqrXg",
     focus: "50% 35%",
   },
-  phonesLagos: {
-    id: "photo-1644043350898-2f4ff1e17912",
-    alt: "A young man and woman in Lagos smiling at each other while using their phones",
-    by: "Francis Odeyemi", handle: "cutinamoment",
-    page: "https://unsplash.com/photos/O8SpYxOFnK8",
-    focus: "50% 40%",
+  duesNaira: {
+    id: "photo-1678693362793-e2fffac536d0",
+    alt: "A hand holding a fan of Nigerian 1,000 naira notes",
+    by: "Sunday Abegunde", handle: "speakingpen",
+    page: "https://unsplash.com/photos/C8N-j4ZmZBU",
+    focus: "45% 50%",
   },
   graduates: {
     id: "photo-1692883702706-a50fc21da44f",
@@ -38,12 +38,12 @@ export const PHOTOS = {
     page: "https://unsplash.com/photos/PCYPAmfyvvs",
     focus: "50% 30%",
   },
-  phoneLaugh: {
-    id: "photo-1634313945702-56a8073970bf",
-    alt: "A man in Nigeria laughing with delight at something on his phone",
-    by: "Oyemike Princewill", handle: "supaslim",
-    page: "https://unsplash.com/photos/N9fGkZBXNvY",
-    focus: "50% 30%",
+  birthdayCake: {
+    id: "photo-1545696563-af8f6ec2295a",
+    alt: "Colourful candles being lit on a white birthday cake",
+    by: "Aneta Pawlik", handle: "anetakpawlik",
+    page: "https://unsplash.com/photos/d8s13D29QiE",
+    focus: "50% 45%",
   },
   picnic: {
     id: "photo-1625283518288-00362afc8663",
@@ -52,12 +52,12 @@ export const PHOTOS = {
     page: "https://unsplash.com/photos/tvbxqXI5mmo",
     focus: "50% 45%",
   },
-  meeting: {
-    id: "photo-1655720357872-ce227e4164ba",
-    alt: "Three women planning together around a laptop",
-    by: "Iwaria Inc.", handle: "iwaria",
-    page: "https://unsplash.com/photos/M7ALc3UuX_g",
-    focus: "55% 45%",
+  contactDesk: {
+    id: "photo-1499750310107-5fef28a66643",
+    alt: "A laptop, a mug, a notebook and a phone on a wooden desk",
+    by: "Andrew Neel", handle: "andrewtneel",
+    page: "https://unsplash.com/photos/cckf4TsHAuw",
+    focus: "50% 50%",
   },
   dancing: {
     id: "photo-1791958901731-01b83723f77d",
@@ -66,19 +66,19 @@ export const PHOTOS = {
     page: "https://unsplash.com/photos/17Ldl9CE6zA",
     focus: "50% 45%",
   },
-  portraitGlasses: {
-    id: "photo-1633379335896-c2a6813cb9e5",
-    alt: "Portrait of a smiling man with a beard and glasses",
-    by: "Chuxie Daniels", handle: "chuxiedaniels",
-    page: "https://unsplash.com/photos/Q_OZvYusj0w",
-    focus: "50% 30%",
+  classmates: {
+    id: "photo-1630952588640-0204d5d48021",
+    alt: "Four friends standing arm in arm and smiling against a yellow wall",
+    by: "Kingsley Osei-Abrah", handle: "kingsleyoseiabrah",
+    page: "https://unsplash.com/photos/dcdf4ssXI4Q",
+    focus: "50% 40%",
   },
-  portraitSmile: {
-    id: "photo-1693070503207-6ad6bf8b9a00",
-    alt: "Portrait of a man smiling warmly with his arms folded",
-    by: "Michael Mike", handle: "miketrump1",
-    page: "https://unsplash.com/photos/EaDzMQ457Ys",
-    focus: "50% 25%",
+  messagingPhone: {
+    id: "photo-1554672408-17407e0322ce",
+    alt: "Hands holding a phone with a message thread open",
+    by: "charlesdeluvio", handle: "charlesdeluvio",
+    page: "https://unsplash.com/photos/Dilfan21P8o",
+    focus: "55% 55%",
   },
 } satisfies Record<string, Photo>;
 

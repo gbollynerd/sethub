@@ -1,5 +1,6 @@
 "use client";
 
+import { DUES_STATUS } from "@/lib/payment-status";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -21,13 +22,6 @@ export interface AssignmentRow {
   lastReminderAt: string | null;
   reminderCount: number;
 }
-
-const TONE: Record<string, "positive" | "caution" | "critical" | "plum" | "default"> = {
-  confirmed: "positive",
-  partial: "caution",
-  pending: "default",
-  waived: "plum",
-};
 
 /** One row on the dues detail/ledger page — record-payment, remind, and waive
  * are all admin-only actions, gated by the `manage` flag the page passes in. */
@@ -123,12 +117,12 @@ export function DuesAssignmentRow({
             </p>
           </div>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
-          <Badge tone={TONE[assignment.status] ?? "default"}>{assignment.status}</Badge>
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge tone={(DUES_STATUS[assignment.status] ?? DUES_STATUS.pending).tone}>{(DUES_STATUS[assignment.status] ?? { label: assignment.status }).label}</Badge>
           {manage && assignment.balance > 0 && assignment.status !== "waived" ? (
             pending ? <Spinner /> : (
               <>
-                <button onClick={remind} className="btn btn-quiet btn-sm" title="Send a reminder">
+                <button onClick={remind} className="btn btn-quiet btn-sm" title="Send a reminder" aria-label={assignment.reminderCount ? `Send a reminder (${assignment.reminderCount} sent so far)` : "Send a reminder"}>
                   <IconBell size={13} />
                   {assignment.reminderCount > 0 ? ` ${assignment.reminderCount}` : ""}
                 </button>

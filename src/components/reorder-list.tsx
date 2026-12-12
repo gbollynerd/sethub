@@ -111,17 +111,17 @@ export function ReorderList<T>({
               >
                 <IconGrip size={16} />
               </button>
-              <span className="flex flex-col">
+              <span className="reorder-steps flex flex-col">
                 <button
                   type="button" onClick={() => move(i, i - 1)} disabled={locked || i === 0}
-                  className="grid h-[1.05rem] w-7 place-items-center rounded-[var(--radius-xs)] text-[var(--color-muted)] transition hover:bg-[var(--color-surface-2)] hover:text-[var(--color-ink)] disabled:opacity-25"
+                  className="reorder-step grid h-[1.05rem] w-7 place-items-center rounded-[var(--radius-xs)] text-[var(--color-muted)] transition hover:bg-[var(--color-surface-2)] hover:text-[var(--color-ink)] disabled:opacity-25"
                   aria-label={`Move ${label} up`}
                 >
                   <IconChevronUp size={14} />
                 </button>
                 <button
                   type="button" onClick={() => move(i, i + 1)} disabled={locked || i === order.length - 1}
-                  className="grid h-[1.05rem] w-7 place-items-center rounded-[var(--radius-xs)] text-[var(--color-muted)] transition hover:bg-[var(--color-surface-2)] hover:text-[var(--color-ink)] disabled:opacity-25"
+                  className="reorder-step grid h-[1.05rem] w-7 place-items-center rounded-[var(--radius-xs)] text-[var(--color-muted)] transition hover:bg-[var(--color-surface-2)] hover:text-[var(--color-ink)] disabled:opacity-25"
                   aria-label={`Move ${label} down`}
                 >
                   <IconChevronDown size={14} />

@@ -38,7 +38,14 @@ export default async function ChatIndexPage({
     .maybeSingle();
 
   const first = defaultChannel ?? anyChannel;
-  if (first) return <ChatLanding href={`/s/${setId}/chat/${first.id}`} />;
+  if (first) {
+    return (
+      <>
+        <h1 className="sr-only">Chat</h1>
+        <ChatLanding href={`/s/${setId}/chat/${first.id}`} />
+      </>
+    );
+  }
 
   if (can(ws, "channels.create")) redirect(`/s/${setId}/chat/new`);
 

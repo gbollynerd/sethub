@@ -91,6 +91,7 @@ export function AutomationsEditor({ setId, rawSettings, initial }: { setId: stri
           &ldquo;Open WhatsApp group&rdquo; button on Home.
         </p>
         <input
+          aria-label="WhatsApp group invite link"
           className="field" type="url" inputMode="url" placeholder="https://chat.whatsapp.com/…"
           value={s.whatsappGroupUrl}
           onChange={(e) => update({ whatsappGroupUrl: e.target.value })}
@@ -149,7 +150,7 @@ export function AutomationsEditor({ setId, rawSettings, initial }: { setId: stri
           </ul>
         ) : null}
         <div className="grid gap-2 rounded-[var(--radius-md)] border border-dashed border-[var(--color-line-strong)] p-3 sm:grid-cols-[1fr_6rem_5rem_auto]">
-          <input className="field" placeholder="Founders' Day" value={newDate.title} onChange={(e) => setNewDate({ ...newDate, title: e.target.value })} />
+          <input className="field" aria-label="Date name" placeholder="Founders' Day" value={newDate.title} onChange={(e) => setNewDate({ ...newDate, title: e.target.value })} />
           <select className="field" value={newDate.month} onChange={(e) => setNewDate({ ...newDate, month: Number(e.target.value) })} aria-label="Month">
             {MONTHS.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
           </select>
@@ -220,7 +221,7 @@ export function AutomationsEditor({ setId, rawSettings, initial }: { setId: stri
       <section className="space-y-3">
         <h2 className="t-h3">Community guidelines</h2>
         <p className="text-sm text-[var(--color-muted)]">Shown to members on the moderation and report screens.</p>
-        <textarea className="field text-sm" rows={4} maxLength={4000} value={s.guidelines} onChange={(e) => update({ guidelines: e.target.value })} />
+        <textarea className="field text-sm" aria-label="Community guidelines" rows={4} maxLength={4000} value={s.guidelines} onChange={(e) => update({ guidelines: e.target.value })} />
       </section>
 
       <div className="sticky bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom)+0.5rem)] z-10 flex items-center gap-3 rounded-full border border-[var(--color-line)] bg-[var(--color-surface)]/95 p-2 pl-4 shadow-lg backdrop-blur lg:bottom-4">

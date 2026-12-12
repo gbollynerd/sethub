@@ -742,6 +742,7 @@ export function ChannelView({
                 <IconUpload size={17} />
               </label>
               <textarea
+                aria-label={`Message #${channel.name}`}
                 onPaste={(e) => {
                   if (e.clipboardData.files.length) {
                     e.preventDefault();

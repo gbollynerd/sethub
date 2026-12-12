@@ -63,7 +63,7 @@ export function SectionHeader({
       {href ? (
         <Link
           href={href}
-          className="group inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[var(--color-brand-dark)] hover:text-[var(--color-brand-deep)]"
+          className="group -my-2 inline-flex min-h-10 shrink-0 items-center gap-1.5 py-2 text-sm font-semibold text-[var(--color-brand-dark)] hover:text-[var(--color-brand-deep)]"
         >
           {linkLabel}
           <IconArrow size={15} className="transition-transform group-hover:translate-x-0.5" />

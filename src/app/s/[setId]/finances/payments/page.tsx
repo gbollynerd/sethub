@@ -88,9 +88,10 @@ export default async function PaymentsPage({
           <a
             key={f || "all"}
             href={f ? `/s/${setId}/finances/payments?status=${f}` : `/s/${setId}/finances/payments`}
+            aria-current={(sp.status ?? "") === f ? "page" : undefined}
             className={`chip transition ${(sp.status ?? "") === f ? "chip-brand" : "hover:border-[var(--color-ink)]"}`}
           >
-            {f ? titleCase(f) : "All payments"}
+            {f ? PAYMENT_STATUS[f]?.label ?? titleCase(f) : "All payments"}
           </a>
         ))}
       </div>

@@ -63,6 +63,7 @@ export function ChannelRail({
         <div className="relative mt-3">
           <IconSearch size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-subtle)]" />
           <input
+            aria-label="Filter channels"
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
             placeholder="Filter channels"

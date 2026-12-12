@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PAYMENT_STATUS } from "@/lib/payment-status";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
@@ -74,14 +75,8 @@ export default async function PaymentDetailPage({
         eyebrow={due?.title ?? ws.set.name}
         title={money(payment.amount, payment.currency)}
         action={
-          <Badge
-            tone={
-              payment.status === "confirmed" ? "positive"
-              : payment.status === "failed" ? "critical"
-              : payment.status === "waived" ? "plum" : "caution"
-            }
-          >
-            {titleCase(payment.status)}
+          <Badge tone={(PAYMENT_STATUS[payment.status] ?? PAYMENT_STATUS.submitted).tone}>
+            {(PAYMENT_STATUS[payment.status] ?? { label: titleCase(payment.status) }).label}
           </Badge>
         }
       />

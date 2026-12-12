@@ -109,7 +109,7 @@ export function PayDuesCard({
           <div className="flex items-center justify-between gap-2">
             <h3 className="font-display text-sm font-semibold">Where to pay</h3>
             {canManageAccounts ? (
-              <Link href={`/s/${setId}/finances/accounts`} className="text-xs font-semibold text-[var(--color-brand-deep)] underline-offset-2 hover:underline">
+              <Link href={`/s/${setId}/finances/accounts`} className="-my-2 inline-flex min-h-10 items-center py-2 text-xs font-semibold text-[var(--color-brand-deep)] underline-offset-2 hover:underline">
                 Manage accounts
               </Link>
             ) : null}

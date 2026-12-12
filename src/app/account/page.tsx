@@ -198,15 +198,15 @@ export default async function AccountPage() {
         />
         <form action={savePrivacy} className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Select label="Birthday (day & month only)" name="date_of_birth" options={PRIVACY} defaultValue={privacy?.date_of_birth ?? "set_members"} />
-            <Select label="Phone number" name="phone" options={PRIVACY} defaultValue={privacy?.phone ?? "set_members"} />
-            <Select label="WhatsApp “Message” button" name="whatsapp" options={PRIVACY} defaultValue={privacy?.whatsapp ?? "set_members"} />
-            <Select label="Email address" name="email" options={PRIVACY} defaultValue={privacy?.email ?? "admins"} />
-            <Select label="Employment" name="employment" options={PRIVACY} defaultValue={privacy?.employment ?? "set_members"} />
-            <Select label="Business" name="business" options={PRIVACY} defaultValue={privacy?.business ?? "public"} />
-            <Select label="Location" name="location" options={PRIVACY} defaultValue={privacy?.location ?? "set_members"} />
-            <Select label="Hostel" name="hostel" options={PRIVACY} defaultValue={privacy?.hostel ?? "set_members"} />
-            <Select label="House" name="house" options={PRIVACY} defaultValue={privacy?.house ?? "set_members"} />
+            <Select label="Birthday (day & month only)" name="date_of_birth" id="privacy-date_of_birth" options={PRIVACY} defaultValue={privacy?.date_of_birth ?? "set_members"} />
+            <Select label="Phone number" name="phone" id="privacy-phone" options={PRIVACY} defaultValue={privacy?.phone ?? "set_members"} />
+            <Select label="WhatsApp “Message” button" name="whatsapp" id="privacy-whatsapp" options={PRIVACY} defaultValue={privacy?.whatsapp ?? "set_members"} />
+            <Select label="Email address" name="email" id="privacy-email" options={PRIVACY} defaultValue={privacy?.email ?? "admins"} />
+            <Select label="Employment" name="employment" id="privacy-employment" options={PRIVACY} defaultValue={privacy?.employment ?? "set_members"} />
+            <Select label="Business" name="business" id="privacy-business" options={PRIVACY} defaultValue={privacy?.business ?? "public"} />
+            <Select label="Location" name="location" id="privacy-location" options={PRIVACY} defaultValue={privacy?.location ?? "set_members"} />
+            <Select label="Hostel" name="hostel" id="privacy-hostel" options={PRIVACY} defaultValue={privacy?.hostel ?? "set_members"} />
+            <Select label="House" name="house" id="privacy-house" options={PRIVACY} defaultValue={privacy?.house ?? "set_members"} />
           </div>
           <SubmitButton className="btn btn-primary" pendingLabel="Saving…">Save privacy settings</SubmitButton>
           <p className="flex items-center gap-2 text-xs text-[var(--color-subtle)]">

@@ -625,3 +625,11 @@ h1, h2, h3, h4, .font-display {
   outline-offset: 2px;
   border-radius: var(--radius-xs, 6px);
 }
+
+/* Touch screens: make small controls easy to hit (about 40px or more). */
+@media (pointer: coarse) {
+  .chip { min-height: 2.5rem; padding-inline: 0.9rem; }
+  .btn-sm { min-height: 2.5rem; }
+  .reorder-steps { flex-direction: row; gap: 0.25rem; }
+  .reorder-step { height: 2.5rem !important; width: 2.5rem !important; }
+}

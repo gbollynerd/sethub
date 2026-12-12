@@ -156,7 +156,7 @@ function QuestionRow({
 
       <div>
         <label className="field-label">Prompt</label>
-        <input
+        <input aria-label="Prompt"
           className="field"
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
@@ -167,7 +167,7 @@ function QuestionRow({
       <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_7rem]">
         <div>
           <label className="field-label">Answer type</label>
-          <select
+          <select aria-label="Answer type"
             className="field"
             value={question.kind}
             onChange={(e) => onSaveQuestion(question.id, { kind: e.target.value })}
@@ -179,7 +179,7 @@ function QuestionRow({
         </div>
         <div>
           <label className="field-label">Points</label>
-          <input
+          <input aria-label="Points"
             className="field"
             type="number"
             min={1}

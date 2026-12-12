@@ -178,6 +178,7 @@ export function TextArea({
 export function Select({
   label,
   name,
+  id = name,
   options,
   required,
   defaultValue,
@@ -186,6 +187,8 @@ export function Select({
 }: {
   label: string;
   name: string;
+  /** Defaults to name; set it when the same name appears twice on a page. */
+  id?: string;
   options: Array<{ value: string; label: string }>;
   required?: boolean;
   defaultValue?: string;
@@ -194,11 +197,11 @@ export function Select({
 }) {
   return (
     <div className="min-w-0">
-      <label className="field-label" htmlFor={name}>
+      <label className="field-label" htmlFor={id}>
         {label}
         {required ? <span className="ml-0.5 text-[var(--color-critical-ink)]">*</span> : null}
       </label>
-      <select id={name} name={name} className="field" required={required} defaultValue={defaultValue ?? ""}>
+      <select id={id} name={name} className="field" required={required} defaultValue={defaultValue ?? ""}>
         {placeholder ? <option value="">{placeholder}</option> : null}
         {options.map((o) => (
           <option key={o.value} value={o.value}>{o.label}</option>

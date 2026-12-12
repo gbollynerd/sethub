@@ -42,7 +42,7 @@ export default async function AuditPage({
       />
 
       <form className="card mb-5 flex gap-3 p-4">
-        <input name="q" defaultValue={sp.q ?? ""} placeholder="Filter by action, e.g. finance" className="field" />
+        <input name="q" aria-label="Filter the audit log" defaultValue={sp.q ?? ""} placeholder="Filter by action, e.g. finance" className="field" />
         <button className="btn btn-primary btn-sm shrink-0">Filter</button>
       </form>
 

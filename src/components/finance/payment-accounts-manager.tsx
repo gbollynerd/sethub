@@ -224,7 +224,7 @@ function AccountCard({
               <div>
                 <label className="field-label" htmlFor={field("account_name")}>Account name</label>
                 <input id={field("account_name")} className="field" maxLength={120} value={a.account_name ?? ""}
-                  placeholder="Mayflower Class of 2008 Association"
+                  placeholder="The name on the account"
                   onChange={(e) => set({ account_name: e.target.value })} />
               </div>
               <div>

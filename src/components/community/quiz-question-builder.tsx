@@ -144,7 +144,7 @@ export function QuizQuestionBuilder() {
 
             <div>
               <label className="field-label">Prompt</label>
-              <input
+              <input aria-label="Prompt"
                 className="field"
                 value={q.prompt}
                 onChange={(e) => updateQuestion(q.id, { prompt: e.target.value })}
@@ -155,7 +155,7 @@ export function QuizQuestionBuilder() {
             <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_7rem]">
               <div>
                 <label className="field-label">Answer type</label>
-                <select
+                <select aria-label="Answer type"
                   className="field"
                   value={q.kind}
                   onChange={(e) => setKind(q.id, e.target.value as QuestionKind)}
@@ -167,7 +167,7 @@ export function QuizQuestionBuilder() {
               </div>
               <div>
                 <label className="field-label">Points</label>
-                <input
+                <input aria-label="Points"
                   className="field"
                   type="number"
                   min={1}
@@ -191,6 +191,7 @@ export function QuizQuestionBuilder() {
                         className="h-4 w-4 shrink-0 accent-[var(--color-brand)]"
                       />
                       <input
+                        aria-label="Answer"
                         className="field"
                         value={a.label}
                         disabled={q.kind === "true_false"}

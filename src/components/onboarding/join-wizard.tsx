@@ -223,13 +223,14 @@ export function JoinWizard({ mode }: { mode: "join" | "create" }) {
               <IconSearch size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--color-subtle)]" />
               <input
                 autoFocus
+                aria-label="Search for your school"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search for your school…"
                 className="field pl-11"
               />
             </div>
-            <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="field sm:w-56">
+            <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="field sm:w-56" aria-label="Type of school">
               {TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
             </select>
           </div>
@@ -323,7 +324,7 @@ export function JoinWizard({ mode }: { mode: "join" | "create" }) {
 
           <div className={sets.length && mode === "join" ? "mt-7 border-t border-[var(--color-line)] pt-6" : ""}>
             <h2 className="t-h3 mb-1.5">
-              {mode === "create" ? "Which year did you graduate?" : "Do not see your set?"}
+              {mode === "create" ? "Which year did you graduate?" : "Don&apos;t see your set?"}
             </h2>
             <p className="mb-4 text-sm text-[var(--color-muted)]">
               Create it and you become its first custodian. New sets start <strong className="text-[var(--color-ink)]">unverified</strong>: everything works except dues and fundraising, which unlock once SetHub confirms you represent the class. Anyone who disagrees can report or claim the set.

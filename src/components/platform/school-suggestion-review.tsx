@@ -31,7 +31,9 @@ const typeLabel = (t: string) => TYPES.find(([v]) => v === t)?.[1] ?? t;
 export function SchoolSuggestionReview({
   suggestion: s,
   similar,
+  compact = false,
 }: {
+  compact?: boolean;
   suggestion: {
     id: string;
     name: string;
@@ -91,7 +93,7 @@ export function SchoolSuggestionReview({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      {compact ? null : <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="font-display font-semibold">{s.name}</p>
           <p className="text-sm text-[var(--color-muted)]">
@@ -102,7 +104,7 @@ export function SchoolSuggestionReview({
           <p className="text-sm text-[var(--color-muted)]">Suggested by {s.submittedBy} · {s.submittedOn}</p>
         </div>
         <Badge tone="caution">Waiting</Badge>
-      </div>
+      </div>}
 
       {s.notes || s.website ? (
         <dl className="grid gap-2 rounded-[var(--radius-md)] bg-[var(--color-surface-2)] p-3 text-sm sm:grid-cols-[6rem_1fr]">

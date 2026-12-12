@@ -1,8 +1,9 @@
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { Pagination } from "@/components/pagination";
 import { readPaging } from "@/lib/paging";
 import { createClient } from "@/lib/supabase/server";
-import { can, getWorkspace } from "@/lib/workspace";
+import { can, canAny, FINANCE_ADMIN_PERMS, getWorkspace } from "@/lib/workspace";
 import { PageHeader, StatTile } from "@/components/ui";
 import { DuesList } from "@/components/lists";
 import { IconPlus } from "@/components/icons";
@@ -16,6 +17,8 @@ export default async function DuesPage({ params, searchParams }: { params: Promi
   const { setId } = await params;
   const sp = await searchParams;
   const ws = await getWorkspace(setId);
+  // Members follow their own dues on Dues & payments; this page is for finance officers.
+  if (!canAny(ws, FINANCE_ADMIN_PERMS)) redirect(`/s/${setId}/finances/my-dues`);
   const supabase = await createClient();
   const pg = readPaging(sp, { allowed: [25], defaultPer: 25 });
 

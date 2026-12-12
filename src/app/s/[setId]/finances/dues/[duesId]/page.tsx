@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound , redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { can, getWorkspace } from "@/lib/workspace";
+import { can, canAny, FINANCE_ADMIN_PERMS, getWorkspace } from "@/lib/workspace";
 import { Card, PageHeader, EmptyState, StatTile, Progress } from "@/components/ui";
 import { DuesAssignmentRow, type AssignmentRow } from "@/components/finance/dues-assignment-row";
 import { SendDuesRemindersButton } from "@/components/finance/send-dues-reminders-button";
@@ -32,6 +32,8 @@ export default async function DuesDetailPage({
 
   if (!due) notFound();
   const manage = can(ws, "finance.dues_manage", due.department_id as string | null);
+  // Lists every member's payment status, so only finance officers (or that department's admins) see it.
+  if (!canAny(ws, FINANCE_ADMIN_PERMS, due.department_id as string | null)) redirect(`/s/${setId}/finances/my-dues`);
 
   const { data: assignments } = await supabase
     .from("dues_assignments")

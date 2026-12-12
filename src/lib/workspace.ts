@@ -183,6 +183,26 @@ export function can(ws: Workspace, permission: string, departmentId?: string | n
   return false;
 }
 
+/** True if the member holds any of these permissions (the owner holds them all). */
+export function canAny(ws: Workspace, permissions: string[], departmentId?: string | null) {
+  return permissions.some((p) => can(ws, p, departmentId));
+}
+
+/**
+ * Who may open the set's finance admin pages (dues list, payments, expenses,
+ * reports): finance officers, plus anyone given read-only "View finances"
+ * (e.g. the president or an auditor). Everyone else uses Dues & payments.
+ */
+export const FINANCE_ADMIN_PERMS = [
+  "finance.view",
+  "finance.dues_manage",
+  "finance.payments_confirm",
+  "finance.expenses_record",
+  "finance.expenses_approve",
+  "finance.statements",
+  "finance.export",
+];
+
 export function isAdmin(ws: Workspace) {
   return ws.isOwner || ws.permissions.length > 1 || ws.departmentAdminIds.length > 0;
 }

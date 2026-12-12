@@ -3,7 +3,7 @@ import { ensureSaved } from "@/lib/form-errors";
 import { Pagination } from "@/components/pagination";
 import { readPaging } from "@/lib/paging";
 import { createClient } from "@/lib/supabase/server";
-import { can, getWorkspace } from "@/lib/workspace";
+import { can, canAny, FINANCE_ADMIN_PERMS, getWorkspace } from "@/lib/workspace";
 import { Badge, Card, EmptyState, PageHeader, SectionHeader, StatTile, Table, Td, Tr } from "@/components/ui";
 import { first } from "@/lib/rows";
 import { formatDate, money, titleCase } from "@/lib/format";
@@ -15,6 +15,8 @@ export default async function ExpensesPage({ params, searchParams }: { params: P
   const { setId } = await params;
   const sp = await searchParams;
   const ws = await getWorkspace(setId);
+  // Members follow their own dues on Dues & payments; this page is for finance officers.
+  if (!canAny(ws, FINANCE_ADMIN_PERMS)) redirect(`/s/${setId}/finances/my-dues`);
   const supabase = await createClient();
   const pg = readPaging(sp, { allowed: [50], defaultPer: 50 });
   const canRecord = can(ws, "finance.expenses_record");

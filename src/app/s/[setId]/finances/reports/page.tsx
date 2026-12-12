@@ -1,6 +1,7 @@
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { can, getWorkspace } from "@/lib/workspace";
+import { can, canAny, FINANCE_ADMIN_PERMS, getWorkspace } from "@/lib/workspace";
 import { Badge, Card, EmptyState, PageHeader, SectionHeader, Table, Td, Tr } from "@/components/ui";
 import { ExportPanel } from "@/components/finance/export-panel";
 import { IconDownload, IconLock, IconUpload } from "@/components/icons";
@@ -12,6 +13,8 @@ export const dynamic = "force-dynamic";
 export default async function ReportsPage({ params }: { params: Promise<{ setId: string }> }) {
   const { setId } = await params;
   const ws = await getWorkspace(setId);
+  // Members follow their own dues on Dues & payments; this page is for finance officers.
+  if (!canAny(ws, FINANCE_ADMIN_PERMS)) redirect(`/s/${setId}/finances/my-dues`);
   const supabase = await createClient();
 
   const canExport = can(ws, "finance.export");

@@ -1,9 +1,10 @@
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { PAYMENT_STATUS } from "@/lib/payment-status";
 import { Pagination } from "@/components/pagination";
 import { readPaging } from "@/lib/paging";
 import { createClient } from "@/lib/supabase/server";
-import { can, getWorkspace } from "@/lib/workspace";
+import { can, canAny, FINANCE_ADMIN_PERMS, getWorkspace } from "@/lib/workspace";
 import { Avatar, Badge, EmptyState, PageHeader, Table, Td, Tr } from "@/components/ui";
 import { ConfirmPaymentButton } from "@/components/finance/confirm-payment-button";
 import { first } from "@/lib/rows";
@@ -22,6 +23,8 @@ export default async function PaymentsPage({
   const { setId } = await params;
   const sp = await searchParams;
   const ws = await getWorkspace(setId);
+  // Members follow their own dues on Dues & payments; this page is for finance officers.
+  if (!canAny(ws, FINANCE_ADMIN_PERMS)) redirect(`/s/${setId}/finances/my-dues`);
   const supabase = await createClient();
   const pg = readPaging(sp, { allowed: [50], defaultPer: 50 });
   const canConfirm = can(ws, "finance.payments_confirm");

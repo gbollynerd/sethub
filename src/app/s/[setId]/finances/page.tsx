@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { can, getWorkspace } from "@/lib/workspace";
+import { can, canAny, FINANCE_ADMIN_PERMS, getWorkspace } from "@/lib/workspace";
 import { BarPair, Card, Donut, EmptyState, PageHeader, Progress, SectionHeader, StatTile, Table, Td, Tr } from "@/components/ui";
 import { IconDownload, IconPlus, IconWallet } from "@/components/icons";
 import { first } from "@/lib/rows";
@@ -177,7 +177,7 @@ export default async function FinancesPage({ params }: { params: Promise<{ setId
           </Card>
 
           <Card>
-            <SectionHeader title="Dues collection" href={`/s/${setId}/finances/dues`} />
+            <SectionHeader title="Dues collection" href={canAny(ws, FINANCE_ADMIN_PERMS) ? `/s/${setId}/finances/dues` : undefined} />
             <Progress
               value={collectionRate}
               tone={collectionRate >= 80 ? "positive" : collectionRate >= 50 ? "brand" : "caution"}

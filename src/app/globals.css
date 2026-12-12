@@ -94,10 +94,14 @@ html {
   background: var(--color-canvas);
 }
 
-/* Paragraphs avoid a single orphaned word on the last line. */
-p, li, blockquote { text-wrap: pretty; }
-/* Digits line up in money, counts and tables. */
-table, .tabular, .stat-grid, [data-money] { font-variant-numeric: tabular-nums; }
+/* In the base layer so utilities like .truncate still win, and only the wrap
+   *style*: the text-wrap shorthand would also reset nowrap and break truncation. */
+@layer base {
+  /* Paragraphs avoid a single orphaned word on the last line. */
+  p, li, blockquote { text-wrap-style: pretty; }
+  /* Digits line up in money, counts and tables. */
+  table, .tabular, .stat-grid, [data-money] { font-variant-numeric: tabular-nums; }
+}
 
 body {
   background: var(--color-canvas);
@@ -411,8 +415,8 @@ h1, h2, h3, h4, .font-display {
   background-image: radial-gradient(circle at 1px 1px, rgba(27, 27, 47, 0.075) 1px, transparent 0);
   background-size: 22px 22px;
 }
-.text-balance { text-wrap: balance; }
-.text-pretty { text-wrap: pretty; }
+.text-balance { text-wrap-style: balance; }
+.text-pretty { text-wrap-style: pretty; }
 
 /* --------------------------------------------------------------------------
    Public site — quiet motion that feels hand-made rather than templated.

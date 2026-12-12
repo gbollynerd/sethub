@@ -600,21 +600,21 @@ export function ChannelView({
             <h1 className="truncate font-display text-[1.02rem] font-semibold leading-tight">{channel.name}</h1>
             <p className="truncate text-xs text-[var(--color-subtle)]">
               {plural(channel.member_count, "member")}
-              {channel.topic ? ` · ${channel.topic}` : ""}
               {channel.department_name ? ` · ${channel.department_name}` : ""}
+              {channel.topic ? <span className="hidden sm:inline">{` · ${channel.topic}`}</span> : null}
             </p>
           </div>
           <div className="flex shrink-0 gap-0 sm:gap-1">
             <button
               onClick={() => setPanel(panel === "pinned" ? "none" : "pinned")}
               data-active={panel === "pinned"}
-              className="btn btn-quiet btn-icon" aria-label="Pinned messages"
+              className="btn btn-quiet btn-icon hidden sm:inline-flex" aria-label="Pinned messages"
             >
               <IconPin size={17} />
             </button>
             <button
               onClick={() => setPanel(panel === "files" ? "none" : "files")}
-              className="btn btn-quiet btn-icon" aria-label="Channel files"
+              className="btn btn-quiet btn-icon hidden sm:inline-flex" aria-label="Channel files"
             >
               <IconDocument size={17} />
             </button>
@@ -885,7 +885,7 @@ export function ChannelView({
                   }
                 }}
                 rows={1}
-                placeholder={`Message #${channel.name}`}
+                placeholder={channel.name.length > 16 ? "Write a message…" : `Message #${channel.name}`}
                 className="max-h-40 min-h-[2.4rem] flex-1 resize-none bg-transparent px-2 py-1.5 text-[0.94rem] outline-none placeholder:text-[var(--color-subtle)]"
               />
               <button
@@ -918,10 +918,21 @@ export function ChannelView({
       {/* Side panel: beside the chat on large screens, a sheet over it on phones */}
       {panel !== "none" && !isNarrow ? (
         <aside className="flex w-[17rem] shrink-0 flex-col border-l border-[var(--color-line)] bg-[var(--color-canvas-2)]">
-          <div className="flex items-center justify-between border-b border-[var(--color-line)] px-4 py-3.5">
-            <p className="font-display text-sm font-semibold">
-              {panel === "members" ? "Members" : panel === "files" ? "Files" : "Pinned"}
-            </p>
+          <div className="flex items-center justify-between gap-2 border-b border-[var(--color-line)] px-3 py-2.5">
+            {/* Switch between panels here (on phones the header only shows Members). */}
+            <div role="tablist" aria-label="Channel details" className="flex gap-1">
+              {(["members", "files", "pinned"] as const).map((k) => (
+                <button
+                  key={k}
+                  role="tab"
+                  aria-selected={panel === k}
+                  onClick={() => setPanel(k)}
+                  className={`chip transition ${panel === k ? "chip-brand" : ""}`}
+                >
+                  {k === "members" ? "Members" : k === "files" ? "Files" : "Pinned"}
+                </button>
+              ))}
+            </div>
             <button onClick={closePanel} className="btn btn-quiet btn-icon" aria-label="Close panel">
               <IconClose size={15} />
             </button>
@@ -999,10 +1010,21 @@ export function ChannelView({
               aria-label={panel === "members" ? "Members" : panel === "files" ? "Files" : "Pinned"}
               className="relative flex h-full w-[88vw] max-w-sm flex-col bg-[var(--color-canvas-2)] shadow-[var(--shadow-lift)]"
             >
-          <div className="flex items-center justify-between border-b border-[var(--color-line)] px-4 py-3.5">
-            <p className="font-display text-sm font-semibold">
-              {panel === "members" ? "Members" : panel === "files" ? "Files" : "Pinned"}
-            </p>
+          <div className="flex items-center justify-between gap-2 border-b border-[var(--color-line)] px-3 py-2.5">
+            {/* Switch between panels here (on phones the header only shows Members). */}
+            <div role="tablist" aria-label="Channel details" className="flex gap-1">
+              {(["members", "files", "pinned"] as const).map((k) => (
+                <button
+                  key={k}
+                  role="tab"
+                  aria-selected={panel === k}
+                  onClick={() => setPanel(k)}
+                  className={`chip transition ${panel === k ? "chip-brand" : ""}`}
+                >
+                  {k === "members" ? "Members" : k === "files" ? "Files" : "Pinned"}
+                </button>
+              ))}
+            </div>
             <button onClick={closePanel} className="btn btn-quiet btn-icon" aria-label="Close panel">
               <IconClose size={15} />
             </button>

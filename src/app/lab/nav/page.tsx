@@ -5,6 +5,7 @@ import { SectionTabs } from "@/components/shell/section-tabs";
 import { EventList } from "@/components/lists";
 import { EventCoverPicker } from "@/components/events/event-cover-picker";
 import { EmptyState, PageHeader } from "@/components/ui";
+import { SetLogoSettings } from "@/components/admin/set-logo-settings";
 
 /**
  * Navigation lab: the real sidebar, phone tab bar and event headers with
@@ -43,6 +44,9 @@ export default function NavLab() {
             </section>
             <section className="card p-5" data-testid="cover-picker">
               <EventCoverPicker setId="lab" eventId="lab" initialStyle="ocean" initialUrl={null} />
+            </section>
+            <section className="card p-5" data-testid="logo-settings">
+              <SetLogoSettings setId="lab" schoolName="Mayflower School, Ikenne" initialSetLogo={null} initialSchoolLogo={LAB_PHOTO} initialChoice="school" />
             </section>
             <EmptyState icon="cake" title="No birthdays this week" description="Members choose whether their birthday is shown." />
           </div>

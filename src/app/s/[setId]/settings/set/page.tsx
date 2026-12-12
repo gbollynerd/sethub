@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
 import { Badge, Card, PageHeader, SectionHeader } from "@/components/ui";
-import { Field, Select, SubmitButton, TextArea, Toggle } from "@/components/forms";
+import { Alert, Field, Select, SubmitButton, TextArea, Toggle } from "@/components/forms";
+import { SetLogoSettings } from "@/components/admin/set-logo-settings";
 import { IconDepartment, IconLock, IconShield } from "@/components/icons";
 
 export const metadata = { title: "Set details" };
@@ -27,11 +28,26 @@ const CURRENCIES = [
   { value: "EUR", label: "Euro (€)" },
 ];
 
-export default async function SetSettingsPage({ params }: { params: Promise<{ setId: string }> }) {
+export default async function SetSettingsPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ setId: string }>;
+  searchParams: Promise<{ saved?: string }>;
+}) {
   const { setId } = await params;
+  const { saved } = await searchParams;
   const ws = await getWorkspace(setId);
   const canManage = can(ws, "settings.manage");
   if (!canManage) redirect(`/s/${setId}/settings`);
+
+  // Fields the workspace doesn't load, so the form starts from what's saved.
+  const supabase = await createClient();
+  const { data: details } = await supabase
+    .from("sets")
+    .select("description, discoverable")
+    .eq("id", setId)
+    .single();
 
   async function saveSettings(formData: FormData) {
     "use server";
@@ -76,6 +92,9 @@ export default async function SetSettingsPage({ params }: { params: Promise<{ se
         description="How this community presents itself, who can get in, and whether it runs departments."
       />
       <Link href={`/s/${setId}/settings`} className="btn btn-quiet btn-sm -mt-3 mb-4">← All settings</Link>
+      {saved ? (
+        <div className="mb-4"><Alert tone="success">Settings saved.</Alert></div>
+      ) : null}
 
       {!canManage ? (
         <Card>
@@ -95,12 +114,24 @@ export default async function SetSettingsPage({ params }: { params: Promise<{ se
       ) : (
         <div className="space-y-6">
           <Card>
+            <SectionHeader title="Logo" hint="Shown in the menu, the top bar, invites and the join page" />
+            <SetLogoSettings
+              setId={setId}
+              schoolName={ws.set.institution.name}
+              initialSetLogo={ws.set.logo_url}
+              initialSchoolLogo={ws.set.institution.logo_url}
+              initialChoice={ws.set.logo_choice === "set" ? "set" : "school"}
+            />
+          </Card>
+
+          <Card>
             <SectionHeader title="Identity" hint="What members and prospective members see" />
             <form action={saveSettings} className="space-y-4">
               <Field label="Set name" name="name" required defaultValue={ws.set.name} hint="Usually “Class of 2012”." />
               <Field label="Motto" name="motto" defaultValue={ws.set.motto ?? ""} placeholder="Once a Falcon, always a Falcon" />
               <TextArea
                 label="Description" name="description" rows={3}
+                defaultValue={(details?.description as string | null) ?? ""}
                 placeholder="Who this set is and what it does"
               />
 
@@ -110,7 +141,8 @@ export default async function SetSettingsPage({ params }: { params: Promise<{ se
               </div>
 
               <Toggle
-                label="Discoverable in the directory" name="discoverable" defaultChecked
+                label="Discoverable in the directory" name="discoverable"
+                defaultChecked={Boolean(details?.discoverable)}
                 hint="Other alumni searching for your school can find this set and request to join."
               />
 

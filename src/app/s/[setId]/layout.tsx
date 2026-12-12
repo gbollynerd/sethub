@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { resolveSetLogo } from "@/lib/set-logo";
 import { can, getUser, getWorkspace, isAdmin } from "@/lib/workspace";
 import { InvitePrompt, type ShareInviteData } from "@/components/invite/share-invite";
 import { Sidebar } from "@/components/shell/sidebar";
@@ -66,6 +67,7 @@ export default async function SetLayout({
           userName={ws.profile.display_name ?? ws.email}
           avatarUrl={ws.profile.avatar_url}
           shortName={ws.set.institution.short_name ?? ws.set.institution.name}
+          logoUrl={resolveSetLogo(ws.set.logo_choice, ws.set.logo_url, ws.set.institution.logo_url)}
         />
         <main id="main" tabIndex={-1} className="app-main min-w-0 flex-1 outline-none px-4 pt-5 sm:px-7 sm:pt-8 lg:pb-8">
           <SectionTabs setId={setId} canAdminister={isAdmin(ws)} departmentsEnabled={ws.set.departments_enabled} />

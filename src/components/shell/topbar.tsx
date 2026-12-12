@@ -41,6 +41,7 @@ export function TopBar({
   avatarUrl,
   contextLabel,
   shortName,
+  logoUrl = null,
 }: {
   setId: string;
   setName: string;
@@ -49,12 +50,14 @@ export function TopBar({
   avatarUrl: string | null;
   contextLabel?: string;
   shortName?: string;
+  /** The set's chosen logo (its own or its school's), if it has one. */
+  logoUrl?: string | null;
 }) {
   return (
     <header className="sticky top-0 z-30 border-b border-[var(--color-line)] bg-[var(--color-canvas)]/88 backdrop-blur-md">
       <div className="flex items-center gap-3 px-4 py-2.5 sm:px-7 sm:py-3">
         <Link href={`/s/${setId}`} className="flex min-w-0 items-center gap-2.5 sm:hidden">
-          <LogoMark size={30} />
+          {logoUrl ? <Avatar name={shortName ?? institutionName} src={logoUrl} size={30} /> : <LogoMark size={30} />}
           <span className="min-w-0">
             <span className="block truncate font-display text-[0.92rem] font-semibold leading-tight">
               {shortName ?? institutionName}
@@ -62,13 +65,16 @@ export function TopBar({
             <span className="block truncate text-[0.7rem] text-[var(--color-subtle)]">{contextLabel ?? setName}</span>
           </span>
         </Link>
-        <div className="hidden min-w-0 sm:block">
-          <p className="truncate font-display text-[0.95rem] font-semibold leading-tight">
-            {institutionName}
-          </p>
-          <p className="truncate text-xs text-[var(--color-subtle)]">
-            {contextLabel ?? setName}
-          </p>
+        <div className="hidden min-w-0 items-center gap-3 sm:flex">
+          {logoUrl ? <Avatar name={shortName ?? institutionName} src={logoUrl} size={36} /> : null}
+          <div className="min-w-0">
+            <p className="truncate font-display text-[0.95rem] font-semibold leading-tight">
+              {institutionName}
+            </p>
+            <p className="truncate text-xs text-[var(--color-subtle)]">
+              {contextLabel ?? setName}
+            </p>
+          </div>
         </div>
         <div className="ml-auto flex flex-1 items-center justify-end gap-2 sm:flex-none">
           <OmniSearch setId={setId} />

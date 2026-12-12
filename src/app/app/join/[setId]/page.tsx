@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { resolveSetLogo } from "@/lib/set-logo";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getCommunities } from "@/lib/workspace";
@@ -36,7 +37,7 @@ export default async function JoinSetPage({
   const supabase = await createClient();
   const { data: set } = await supabase
     .from("sets")
-    .select("name, member_count, join_policy, department_required, institution:institutions(name, short_name, logo_url)")
+    .select("name, member_count, join_policy, department_required, logo_url, logo_choice, institution:institutions(name, short_name, logo_url)")
     .eq("id", setId)
     .maybeSingle();
 
@@ -81,7 +82,7 @@ export default async function JoinSetPage({
               </p>
 
               <div className="mx-auto mt-8 flex max-w-sm items-center gap-4 rounded-[var(--radius-lg)] bg-[var(--color-surface-2)] p-4 text-left">
-                <Avatar name={institution?.short_name ?? institution?.name ?? "Set"} src={institution?.logo_url} size={46} />
+                <Avatar name={institution?.short_name ?? institution?.name ?? "Set"} src={resolveSetLogo(set?.logo_choice as string | null, set?.logo_url as string | null, institution?.logo_url)} size={46} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-display text-sm font-semibold">{institution?.name}</p>
                   <p className="truncate text-xs text-[var(--color-muted)]">

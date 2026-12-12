@@ -30,6 +30,8 @@ export interface Workspace {
     join_policy: string;
     owner_id: string | null;
     logo_url: string | null;
+    /** Which logo the set shows: its own ('set') or its school's ('school'). */
+    logo_choice: string | null;
     cover_url: string | null;
     motto: string | null;
     member_count: number;
@@ -119,7 +121,7 @@ export const getWorkspace = cache(async (setId: string): Promise<Workspace> => {
         .from("sets")
         .select(
           `id, name, slug, graduation_year, currency, departments_enabled, department_required,
-           join_policy, owner_id, logo_url, cover_url, motto, member_count, status, verified_at, settings,
+           join_policy, owner_id, logo_url, logo_choice, cover_url, motto, member_count, status, verified_at, settings,
            institution:institutions ( id, name, short_name, type, logo_url, city, state,
              has_houses, has_hostels, has_departments, has_prefects )`,
         )

@@ -131,6 +131,7 @@ function SidebarBody({
                       <NavRow
                         href={item.href}
                         label={item.label}
+                        altLabel={item.altLabel}
                         active={active}
                         icon={<Icon size={19} />}
                         badge={badge}
@@ -192,9 +193,11 @@ function NavRow({
   current,
   onNavigate,
   collapsed = false,
+  altLabel,
 }: {
   href: string;
   label: string;
+  altLabel?: string;
   icon: React.ReactNode;
   active: boolean;
   badge: number;
@@ -217,7 +220,7 @@ function NavRow({
           onClick={onNavigate}
           data-active={active}
           aria-current={current === href ? "page" : undefined}
-          aria-label={collapsed ? (badge > 0 ? `${label}, ${badge} new` : label) : undefined}
+          aria-label={collapsed ? (badge > 0 ? `${altLabel ?? label}, ${badge} new` : altLabel ?? label) : altLabel}
           className={`nav-item min-w-0 flex-1 ${collapsed ? "justify-center px-0" : ""}`}
           title={collapsed ? label : undefined}
         >
@@ -232,7 +235,7 @@ function NavRow({
         {childrenLinks?.length && !collapsed ? (
           <button
             type="button"
-            aria-label={`${label} sub-menu`}
+            aria-label={`${altLabel ?? label} sub-menu`}
             aria-expanded={expanded}
             onClick={() => setExpanded((v) => !v)}
             className="ml-0.5 rounded-md p-1 text-[var(--color-subtle)] transition hover:bg-[var(--color-surface)] hover:text-[var(--color-ink)]"

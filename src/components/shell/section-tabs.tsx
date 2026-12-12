@@ -52,7 +52,7 @@ export function SectionTabs({
     <nav
       ref={stripRef}
       className="no-scrollbar -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:hidden"
-      aria-label={`${section.label} sections`}
+      aria-label={`${section.altLabel ?? section.label} sections`}
     >
       {tabs.map((t, i) => {
         const on = t.href === activeHref;

@@ -8,6 +8,10 @@ export interface NavItem {
   permission?: string;
   badge?: "unread" | "dues" | "pending";
   children?: NavChild[];
+  /** Distinct name where the label alone would be ambiguous (phone tiles, screen readers). */
+  altLabel?: string;
+  /** Open on the first sub-link the viewer may see; hide the item if none. */
+  hrefFromFirstChild?: boolean;
 }
 
 export interface NavChild {
@@ -135,24 +139,42 @@ export function navigation(
         {
           label: "Manage set",
           href: `${base}/admin`,
-          icon: "shield",
+          icon: "briefcase",
           badge: "pending",
           children: [
-            { label: "Members", href: `${base}/admin/members`, group: "Members & roles" },
-            { label: "Houses & hostels", href: `${base}/admin/school`, group: "Members & roles" },
-            { label: "EXCO", href: `${base}/excos`, group: "Members & roles" },
-            { label: "Roles & permissions", href: `${base}/admin/roles`, group: "Members & roles" },
-            { label: "Invites", href: `${base}/admin/invites`, group: "Members & roles" },
-            // Finance setup and admin: each link only for roles that can use it.
-            { label: "Dues & levies", href: `${base}/finances/dues`, group: "Finances", permission: "finance.dues_manage" },
-            { label: "Payments", href: `${base}/finances/payments`, group: "Finances", permission: "finance.payments_confirm" },
-            { label: "Expenses", href: `${base}/finances/expenses`, group: "Finances", permission: ["finance.expenses_record", "finance.expenses_approve"] },
-            { label: "Reports & export", href: `${base}/finances/reports`, group: "Finances", permission: ["finance.export", "finance.statements"] },
-            { label: "Payment accounts", href: `${base}/finances/accounts`, group: "Finances", permission: "finance.statements" },
-            { label: "Moderation", href: `${base}/admin/moderation`, group: "Safety & tools" },
-            { label: "Automations", href: `${base}/admin/automations`, group: "Safety & tools" },
-            { label: "Integrations", href: `${base}/admin/integrations`, group: "Safety & tools" },
-            { label: "Audit log", href: `${base}/admin/audit`, group: "Safety & tools" },
+            { label: "Members", href: `${base}/admin/members` },
+            { label: "Houses & hostels", href: `${base}/admin/school` },
+            { label: "EXCO", href: `${base}/excos` },
+            { label: "Roles & permissions", href: `${base}/admin/roles` },
+            { label: "Invites", href: `${base}/admin/invites` },
+          ],
+        },
+        {
+          // Finance setup and admin. Each link only for roles that can use it;
+          // the menu opens on the first one the viewer may see, and is hidden
+          // for anyone who can see none.
+          label: "Finances",
+          altLabel: "Finances (admin)",
+          href: `${base}/finances/dues`,
+          icon: "wallet",
+          hrefFromFirstChild: true,
+          children: [
+            { label: "Dues & levies", href: `${base}/finances/dues`, permission: "finance.dues_manage" },
+            { label: "Payments", href: `${base}/finances/payments`, permission: "finance.payments_confirm" },
+            { label: "Expenses", href: `${base}/finances/expenses`, permission: ["finance.expenses_record", "finance.expenses_approve"] },
+            { label: "Reports & export", href: `${base}/finances/reports`, permission: ["finance.export", "finance.statements"] },
+            { label: "Payment accounts", href: `${base}/finances/accounts`, permission: "finance.statements" },
+          ],
+        },
+        {
+          label: "Safety & tools",
+          href: `${base}/admin/moderation`,
+          icon: "shield",
+          children: [
+            { label: "Moderation", href: `${base}/admin/moderation` },
+            { label: "Automations", href: `${base}/admin/automations` },
+            { label: "Integrations", href: `${base}/admin/integrations` },
+            { label: "Audit log", href: `${base}/admin/audit` },
           ],
         },
       ],
@@ -177,7 +199,9 @@ export function navigation(
   for (const section of sections) {
     for (const item of section.items) {
       if (item.children) item.children = visibleChildren(item.children, opts.permissions);
+      if (item.hrefFromFirstChild && item.children?.length) item.href = item.children[0].href;
     }
+    section.items = section.items.filter((i) => !i.hrefFromFirstChild || i.children?.length);
   }
   return sections.map((sec) => ({
     ...sec,

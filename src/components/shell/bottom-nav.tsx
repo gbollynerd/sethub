@@ -172,7 +172,7 @@ export function BottomNav({
                         <I size={21} />
                         <Badge n={badge} />
                       </span>
-                      {item.label}
+                      {item.altLabel ?? item.label}
                     </Link>
                   </li>
                 );

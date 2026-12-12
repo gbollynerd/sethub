@@ -70,7 +70,7 @@ export default function NavLab() {
           </div>
         </main>
       </div>
-      <BottomNav setId="lab" setName="Mayflower 2008" counts={counts} canAdminister departmentsEnabled shareInvite={null} canInvite />
+      <BottomNav setId="lab" setName="Mayflower 2008" counts={counts} canAdminister permissions={["finance.statements", "finance.dues_manage"]} departmentsEnabled shareInvite={null} canInvite />
     </div>
   );
 }

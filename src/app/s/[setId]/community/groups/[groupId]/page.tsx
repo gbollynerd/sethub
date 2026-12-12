@@ -127,6 +127,15 @@ export default async function GroupPage({
     goBack(setId, groupId, error?.message);
   }
 
+  async function setVisibility(formData: FormData) {
+    "use server";
+    const supabase = await createClient();
+    const next = formData.get("visibility") === "private" ? "private" : "public";
+    const { error } = await supabase.from("groups").update({ visibility: next }).eq("id", groupId).eq("set_id", setId);
+    revalidatePath(`/s/${setId}/community/groups`);
+    goBack(setId, groupId, error?.message);
+  }
+
   async function setRole(formData: FormData) {
     "use server";
     const supabase = await createClient();
@@ -192,8 +201,8 @@ export default async function GroupPage({
 
       {sp.error ? <div className="mb-4"><Alert tone="error">{sp.error}</Alert></div> : null}
 
-      <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-        <Card>
+      <div className="grid items-start gap-6 lg:grid-cols-[1.4fr_1fr]">
+        <Card className="self-start lg:row-span-2">
           <SectionHeader title="Members" />
           {members.length ? (
             <ul className="divide-y divide-[var(--color-line)]">
@@ -246,11 +255,28 @@ export default async function GroupPage({
             ) : (
               <p className="text-sm text-[var(--color-muted)]">Everyone in the set is already in this group.</p>
             )}
-            {group.visibility === "private" ? (
-              <p className="mt-4 flex items-center gap-2 text-xs text-[var(--color-subtle)]">
-                <IconLock size={13} /> Only members of this group and set admins can see it.
-              </p>
-            ) : null}
+          </Card>
+        ) : null}
+        {canManage ? (
+          <Card className="lg:col-start-2">
+            <SectionHeader title="Who can see it" />
+            <form action={setVisibility} className="space-y-2.5">
+              <label className="flex cursor-pointer items-start gap-2.5 rounded-[var(--radius-sm)] border border-[var(--color-line)] p-3 text-sm has-[:checked]:border-[var(--color-brand)] has-[:checked]:bg-[var(--color-brand-soft)]">
+                <input type="radio" name="visibility" value="public" defaultChecked={group.visibility !== "private"} className="mt-0.5 h-4 w-4 accent-[var(--color-brand)]" />
+                <span>
+                  <span className="block font-semibold">Open</span>
+                  <span className="block text-[var(--color-muted)]">Everyone in the set can see it and join. Its channel is open too.</span>
+                </span>
+              </label>
+              <label className="flex cursor-pointer items-start gap-2.5 rounded-[var(--radius-sm)] border border-[var(--color-line)] p-3 text-sm has-[:checked]:border-[var(--color-brand)] has-[:checked]:bg-[var(--color-brand-soft)]">
+                <input type="radio" name="visibility" value="private" defaultChecked={group.visibility === "private"} className="mt-0.5 h-4 w-4 accent-[var(--color-brand)]" />
+                <span>
+                  <span className="flex items-center gap-1.5 font-semibold"><IconLock size={13} /> Private</span>
+                  <span className="block text-[var(--color-muted)]">Only people you add, and set admins, can see it and its channel.</span>
+                </span>
+              </label>
+              <SubmitButton pendingLabel="Saving…">Save</SubmitButton>
+            </form>
           </Card>
         ) : null}
       </div>

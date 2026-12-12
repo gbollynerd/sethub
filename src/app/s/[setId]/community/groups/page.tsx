@@ -29,10 +29,10 @@ export default async function GroupsPage({
   searchParams,
 }: {
   params: Promise<{ setId: string }>;
-  searchParams: Promise<{ left?: string; joined?: string }>;
+  searchParams: Promise<{ left?: string; joined?: string; tab?: string }>;
 }) {
   const { setId } = await params;
-  const { left, joined } = await searchParams;
+  const { left, joined, tab: tabParam } = await searchParams;
   const ws = await getWorkspace(setId);
   const supabase = await createClient();
   const canManage = can(ws, "groups.create");
@@ -82,14 +82,60 @@ export default async function GroupsPage({
   ]);
   const setChannels = [
     ...(generalRows ?? []).map((c) => ({
-      id: c.id as string, name: c.name as string,
+      id: c.id as string, name: c.name as string, kind: "Set channel",
+      count: ws.set.member_count as number | undefined,
       blurb: `Everyone in ${ws.set.name}. Say hello, share news, ask anything.`,
     })),
-    ...(deptRows ?? []).map((c) => ({
-      id: c.id as string, name: c.name as string,
-      blurb: `Everyone in ${ws.myDepartments.find((d) => d.id === c.department_id)?.name ?? "your department"}.`,
-    })),
+    ...(deptRows ?? []).map((c) => {
+      const d = ws.myDepartments.find((x) => x.id === c.department_id) as { name: string; member_count?: number } | undefined;
+      return {
+        id: c.id as string, name: c.name as string, kind: "Department channel",
+        count: d?.member_count,
+        blurb: `Everyone in ${d?.name ?? "your department"}.`,
+      };
+    }),
   ];
+
+  const showPrivateTab = privateOthers.length > 0;
+  type Tab = "all" | "mine" | "open" | "private";
+  const tab: Tab =
+    tabParam === "mine" || tabParam === "open" || (tabParam === "private" && showPrivateTab) ? (tabParam as Tab) : "all";
+  const path = `/s/${setId}/community/groups`;
+  const tabs: Array<[Tab, string]> = [
+    ["all", "All"],
+    ["mine", `Your groups (${mineList.length + setChannels.length})`],
+    ["open", `Open to join (${openList.length})`],
+    ...(showPrivateTab ? ([["private", `Private (${privateOthers.length})`]] as Array<[Tab, string]>) : []),
+  ];
+  const ROLE_LABEL: Record<string, string> = { member: "Member", chair: "Chair", secretary: "Secretary", admin: "Admin" };
+
+  function renderChannelCard(c: (typeof setChannels)[number]) {
+    return (
+      <article key={c.id} className="card flex flex-col p-5">
+        <div className="flex items-start gap-3">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[var(--radius-md)] bg-[var(--color-brand-soft)] text-[var(--color-brand-dark)]">
+            <IconHash size={20} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 className="truncate font-display text-[0.98rem] font-semibold">
+              <Link href={`/s/${setId}/chat/${c.id}`} className="hover:underline">#{c.name}</Link>
+            </h2>
+            <p className="text-sm text-[var(--color-muted)]">{c.kind}</p>
+          </div>
+          <span className="shrink-0 rounded-full bg-[var(--color-canvas-2)] px-2 py-0.5 text-[0.68rem] font-semibold text-[var(--color-muted)]">Everyone</span>
+        </div>
+        <p className="mt-3 line-clamp-2 flex-1 text-sm text-[var(--color-muted)]">{c.blurb}</p>
+        {typeof c.count === "number" ? (
+          <div className="mt-3 flex flex-wrap gap-1.5"><Badge icon="people">{plural(c.count, "member")}</Badge></div>
+        ) : null}
+        <div className="mt-4 flex gap-2">
+          <Link href={`/s/${setId}/chat/${c.id}`} className="btn btn-soft btn-sm flex-1">
+            <IconHash size={14} /> Open channel
+          </Link>
+        </div>
+      </article>
+    );
+  }
 
   async function joinGroup(formData: FormData) {
     "use server";
@@ -128,7 +174,14 @@ export default async function GroupsPage({
             </h2>
             <p className="text-sm capitalize text-[var(--color-muted)]">{g.kind.replace(/_/g, " ")}</p>
           </div>
-          {!isOpen ? <IconLock size={16} className="shrink-0 text-[var(--color-subtle)]" aria-label="Private" /> : null}
+          <div className="flex shrink-0 items-center gap-1.5">
+            {!isOpen ? <IconLock size={15} className="text-[var(--color-subtle)]" aria-label="Private" /> : null}
+            {role ? (
+              <span className="rounded-full bg-[var(--color-brand-soft)] px-2 py-0.5 text-[0.68rem] font-semibold text-[var(--color-brand-dark)]">
+                {ROLE_LABEL[role] ?? role}
+              </span>
+            ) : null}
+          </div>
         </div>
 
         {g.description ? (
@@ -138,7 +191,6 @@ export default async function GroupsPage({
         <div className="mt-3 flex flex-wrap gap-1.5">
           <Badge icon="people">{plural(g.member_count, "member")}</Badge>
           {dept ? <Badge tone="plum">{dept.name}</Badge> : null}
-          {role ? <Badge tone="brand">{role === "member" ? "You're a member" : role}</Badge> : null}
         </div>
 
         <div className="mt-4 flex gap-2">
@@ -184,7 +236,7 @@ export default async function GroupsPage({
       slug: slugify(name),
       kind: String(formData.get("kind") ?? "committee"),
       description: String(formData.get("description") ?? "").trim() || null,
-      visibility: formData.get("private") ? "private" : "public",
+      visibility: formData.get("visibility") === "private" ? "private" : "public",
       auto_channel: true,
       created_by: workspace.userId,
     }).select("id").single();
@@ -216,63 +268,55 @@ export default async function GroupsPage({
         </div>
       ) : null}
 
-      {/* Everyone's channels: no list of members needed, the whole set is in them. */}
-      {setChannels.length ? (
-        <section className="mb-8">
-          <div className="grid gap-3 sm:grid-cols-2">
-            {setChannels.map((c) => (
-              <Link
-                key={c.id}
-                href={`/s/${setId}/chat/${c.id}`}
-                className="card group flex items-center gap-3.5 p-4 transition hover:border-[var(--color-line-strong)]"
-              >
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[var(--radius-md)] bg-[var(--color-brand-soft)] text-[var(--color-brand-dark)]">
-                  <IconHash size={20} />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-display text-[0.98rem] font-semibold">#{c.name}</span>
-                  <span className="block text-sm text-[var(--color-muted)]">{c.blurb}</span>
-                </span>
-                <span className="btn btn-soft btn-sm shrink-0">Open</span>
-              </Link>
-            ))}
-          </div>
-        </section>
-      ) : null}
+      <nav aria-label="Group filter" className="mb-5 flex flex-wrap gap-2">
+        {tabs.map(([t, label]) => (
+          <Link
+            key={t}
+            href={t === "all" ? path : `${path}?tab=${t}`}
+            aria-current={tab === t ? "page" : undefined}
+            className={`chip transition ${tab === t ? "chip-brand" : "hover:border-[var(--color-ink)]"}`}
+          >
+            {label}
+          </Link>
+        ))}
+      </nav>
 
-      {mineList.length ? (
+      {tab === "all" || tab === "mine" ? (
         <section className="mb-10">
-          <SectionHeader title="Your groups" hint={plural(mineList.length, "group")} />
+          <SectionHeader title="Your groups" hint="Channels you're in by default, and groups you've joined" />
           <div className="stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {setChannels.map((c) => renderChannelCard(c))}
             {mineList.map((g) => renderCard(g))}
           </div>
         </section>
       ) : null}
 
-      <section className="mb-10">
-        <SectionHeader title="Open groups" hint="Anyone in the set can join these" />
-        {openList.length ? (
-          <div className="stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {openList.map((g) => renderCard(g))}
-          </div>
-        ) : (
-          <EmptyState
-            icon="community"
-            title={(groups ?? []).length ? "No other open groups right now" : "No groups yet"}
-            description={
-              canManage
-                ? "Create a committee or group below. Leave it open so members can join, or make it private and add people yourself."
-                : mineList.length
-                  ? "You're in every open group. New ones will show up here when your EXCO creates them."
-                  : "When your EXCO creates a group that's open to join, it shows up here. Committees you're added to appear under Your groups."
-            }
-          />
-        )}
-      </section>
-
-      {privateOthers.length ? (
+      {tab === "all" || tab === "open" ? (
         <section className="mb-10">
-          <SectionHeader title="Private groups" hint="Only you as an admin and their members can see these" />
+          <SectionHeader title="Open to join" hint="Anyone in the set can join these" />
+          {openList.length ? (
+            <div className="stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {openList.map((g) => renderCard(g))}
+            </div>
+          ) : (
+            <EmptyState
+              icon="community"
+              title={all.length ? "No other open groups right now" : "No groups yet"}
+              description={
+                canManage
+                  ? "Create a committee or group below. Leave it open so members can join, or make it private and add people yourself."
+                  : mineList.length
+                    ? "You're in every open group. New ones will show up here when your EXCO creates them."
+                    : "When your EXCO creates a group that's open to join, it shows up here. Committees you're added to appear under Your groups."
+              }
+            />
+          )}
+        </section>
+      ) : null}
+
+      {(tab === "all" || tab === "private") && privateOthers.length ? (
+        <section className="mb-10">
+          <SectionHeader title="Private" hint="Only you as an admin and their members can see these" />
           <div className="stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {privateOthers.map((g) => renderCard(g))}
           </div>
@@ -281,7 +325,7 @@ export default async function GroupsPage({
 
       {canManage ? (
         <section>
-          <SectionHeader title="Create a group" hint="A private channel is created alongside it automatically" />
+          <SectionHeader title="Create a group" hint="A channel is created alongside it automatically" />
           <form action={createGroup} className="card grid gap-4 p-5 sm:grid-cols-2">
             <div>
               <label className="field-label" htmlFor="name">Group name</label>
@@ -297,10 +341,20 @@ export default async function GroupsPage({
               <label className="field-label" htmlFor="description">Purpose</label>
               <input id="description" name="description" className="field" placeholder="Runs the 2026 EXCO election end to end" />
             </div>
-            <label className="flex cursor-pointer items-center gap-2.5 text-sm sm:col-span-2">
-              <input type="checkbox" name="private" className="h-4 w-4 accent-[var(--color-brand)]" />
-              Private: only members you add can see it
-            </label>
+            <fieldset className="sm:col-span-2">
+              <legend className="field-label">Who can see it</legend>
+              <div className="grid gap-2 sm:grid-cols-2">
+                <label className="flex cursor-pointer items-start gap-2.5 rounded-[var(--radius-sm)] border border-[var(--color-line)] p-3 text-sm has-[:checked]:border-[var(--color-brand)] has-[:checked]:bg-[var(--color-brand-soft)]">
+                  <input type="radio" name="visibility" value="public" defaultChecked className="mt-0.5 h-4 w-4 accent-[var(--color-brand)]" />
+                  <span><span className="block font-semibold">Open</span><span className="block text-[var(--color-muted)]">Anyone in the set can find and join it</span></span>
+                </label>
+                <label className="flex cursor-pointer items-start gap-2.5 rounded-[var(--radius-sm)] border border-[var(--color-line)] p-3 text-sm has-[:checked]:border-[var(--color-brand)] has-[:checked]:bg-[var(--color-brand-soft)]">
+                  <input type="radio" name="visibility" value="private" className="mt-0.5 h-4 w-4 accent-[var(--color-brand)]" />
+                  <span><span className="block font-semibold">Private</span><span className="block text-[var(--color-muted)]">Only people you add can see it, like a committee</span></span>
+                </label>
+              </div>
+              <p className="mt-1.5 text-xs text-[var(--color-subtle)]">You can change this later on the group&rsquo;s page.</p>
+            </fieldset>
             <button className="btn btn-primary sm:col-span-2">
               <IconPlus size={16} /> Create group
             </button>

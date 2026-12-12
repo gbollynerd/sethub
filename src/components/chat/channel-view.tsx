@@ -247,8 +247,11 @@ export function ChannelView({
     [members],
   );
 
+  // Scroll the message list itself (scrollIntoView would also move the page).
   const scrollToBottom = useCallback((smooth = true) => {
-    bottomRef.current?.scrollIntoView({ behavior: smooth ? "smooth" : "auto" });
+    const list = listRef.current;
+    if (list) list.scrollTo({ top: list.scrollHeight, behavior: smooth ? "smooth" : "auto" });
+    else bottomRef.current?.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "end", inline: "nearest" });
   }, []);
 
   useEffect(() => { scrollToBottom(false); }, [scrollToBottom]);

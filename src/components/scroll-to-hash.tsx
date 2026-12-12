@@ -14,7 +14,8 @@ export function ScrollToHash({ id, focus = true }: { id: string; focus?: boolean
       const el = document.getElementById(id);
       if (!el) return;
       requestAnimationFrame(() => {
-        el.scrollIntoView({ behavior: "smooth", block: "start" });
+        // Vertical only: never shift the page sideways.
+        window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top - 88, behavior: "smooth" });
         if (focus) {
           const field = el.querySelector<HTMLElement>("select, input:not([type=hidden]), textarea, button");
           window.setTimeout(() => field?.focus({ preventScroll: true }), 450);

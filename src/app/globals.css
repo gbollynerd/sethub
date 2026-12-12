@@ -97,6 +97,12 @@ html {
 /* In the base layer so utilities like .truncate still win, and only the wrap
    *style*: the text-wrap shorthand would also reset nowrap and break truncation. */
 @layer base {
+  /* Grid columns never stretch the page sideways: wide content (tables, long
+     words) scrolls or wraps inside its own box instead. */
+  .app-main .grid > * { min-width: 0; }
+  /* Safety net: nothing in the app can make the page pan sideways. clip (not
+     hidden) keeps position: sticky working. */
+  .app-main { overflow-x: clip; }
   /* Paragraphs avoid a single orphaned word on the last line. */
   p, li, blockquote { text-wrap-style: pretty; }
   /* Digits line up in money, counts and tables. */

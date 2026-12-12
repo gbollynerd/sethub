@@ -45,7 +45,11 @@ export function SectionTabs({
   }, []);
 
   useEffect(() => {
-    stripRef.current?.querySelector<HTMLElement>("[data-active='true']")?.scrollIntoView({ inline: "center", block: "nearest" });
+    // Centre the current tab by scrolling the strip only. scrollIntoView would
+    // also scroll the page, sliding the whole screen sideways on phones.
+    const strip = stripRef.current;
+    const tab = strip?.querySelector<HTMLElement>("[data-active='true']");
+    if (strip && tab) strip.scrollLeft = tab.offsetLeft - (strip.clientWidth - tab.offsetWidth) / 2;
     measure();
   }, [active, measure]);
 
@@ -70,7 +74,7 @@ export function SectionTabs({
         maskImage: `linear-gradient(to right, ${edges.left ? "transparent, #000 2.5rem" : "#000, #000"}, ${edges.right ? "#000 calc(100% - 2.5rem), transparent" : "#000, #000"})`,
         WebkitMaskImage: `linear-gradient(to right, ${edges.left ? "transparent, #000 2.5rem" : "#000, #000"}, ${edges.right ? "#000 calc(100% - 2.5rem), transparent" : "#000, #000"})`,
       }}
-      className="no-scrollbar -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:hidden"
+      className="no-scrollbar relative -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:hidden"
       aria-label={`${section.altLabel ?? section.label} sections`}
     >
       {tabs.map((t, i) => {

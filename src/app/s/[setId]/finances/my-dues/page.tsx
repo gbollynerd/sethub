@@ -93,8 +93,8 @@ export default async function MyDuesPage({ params }: { params: Promise<{ setId: 
         </div>
       ) : null}
 
-      <div className="mt-7 grid gap-6 lg:grid-cols-[1.3fr_1fr]">
-        <div className="space-y-6">
+      <div className="mt-7 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+        <div className="min-w-0 space-y-6">
           <section>
             <SectionHeader title="Your dues" />
             {rows.length === 0 ? (
@@ -159,7 +159,7 @@ export default async function MyDuesPage({ params }: { params: Promise<{ setId: 
         </div>
 
         {/* On phones the record form comes first: it's what this page is for. */}
-        <div className="order-first space-y-6 lg:order-none">
+        <div className="order-first min-w-0 space-y-6 lg:order-none">
           {unpaid.length ? (
             <div id="record" className="scroll-mt-24">
             <ScrollToHash id="record" />

@@ -305,16 +305,21 @@ export function ChannelView({
             const before = prev.find((m) => m.id === row.id);
             // Someone reacted or took a reaction back: fetch who, for that message.
             if (before && before.reaction_count !== row.reaction_count) void loadReactionsRef.current([row.id]);
+            if ((payload.new as { deleted_at?: string | null }).deleted_at) return prev.filter((m) => m.id !== row.id);
             return prev.map((m) => (m.id === row.id ? { ...m, ...row } : m));
           });
         },
       )
       .on(
         "postgres_changes",
-        { event: "DELETE", schema: "public", table: "messages", filter: `channel_id=eq.${channel.id}` },
+        // Supabase can't filter delete events by channel (a deleted row only carries
+        // its id), so listen to all of them and drop the ones on screen here.
+        { event: "DELETE", schema: "public", table: "messages" },
         (payload) => {
-          const row = payload.old as { id: string };
-          setMessages((prev) => prev.filter((m) => m.id !== row.id));
+          const id = (payload.old as { id?: string } | null)?.id;
+          if (!id) return;
+          setMessages((prev) => (prev.some((m) => m.id === id) ? prev.filter((m) => m.id !== id) : prev));
+          setAttachments((prev) => (prev.some((a) => a.messageId === id) ? prev.filter((a) => a.messageId !== id) : prev));
         },
       )
       .subscribe();
@@ -511,8 +516,9 @@ export function ChannelView({
   const remove = async (m: Message) => {
     if (!(await confirmDialog(m.author_id === userId ? "Delete this message?" : "Remove this message for everyone? This can't be undone."))) return;
     const paths = (byMessage.get(m.id) ?? []).map((a) => a.path);
-    const { error: delErr } = await supabase.from("messages").delete().eq("id", m.id);
+    const { data: gone, error: delErr } = await supabase.from("messages").delete().eq("id", m.id).select("id");
     if (delErr) { setError(delErr.message); return; }
+    if (!gone?.length) { setError("That message couldn't be deleted. Only its author or a moderator can delete it."); return; }
     if (paths.length) await supabase.storage.from("messages").remove(paths);
     setMessages((prev) => prev.filter((x) => x.id !== m.id));
     setAttachments((prev) => prev.filter((a) => a.messageId !== m.id));

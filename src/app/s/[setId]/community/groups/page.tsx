@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
 import { Avatar, Badge, EmptyState, PageHeader, SectionHeader } from "@/components/ui";
+import { Alert } from "@/components/forms";
 import { IconHash, IconLock, IconPlus } from "@/components/icons";
 import { slugify } from "@/lib/slug";
 import { first } from "@/lib/rows";
@@ -22,8 +23,15 @@ const KINDS = [
   { value: "other", label: "Other" },
 ];
 
-export default async function GroupsPage({ params }: { params: Promise<{ setId: string }> }) {
+export default async function GroupsPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ setId: string }>;
+  searchParams: Promise<{ left?: string }>;
+}) {
   const { setId } = await params;
+  const { left } = await searchParams;
   const ws = await getWorkspace(setId);
   const supabase = await createClient();
   const canManage = can(ws, "groups.create");
@@ -79,6 +87,12 @@ export default async function GroupsPage({ params }: { params: Promise<{ setId: 
         title="Groups & committees"
         description="Committees and groups, each with a member list and an optional private channel."
       />
+
+      {left ? (
+        <div className="mb-5">
+          <Alert tone="success">You left {left.slice(0, 80)}. An admin or its chair can add you back any time.</Alert>
+        </div>
+      ) : null}
 
       {!groups?.length ? (
         <EmptyState

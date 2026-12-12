@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
@@ -36,7 +36,19 @@ export default async function GroupPage({
     .eq("id", groupId)
     .eq("set_id", setId)
     .maybeSingle();
-  if (!group) notFound();
+  if (!group) {
+    return (
+      <div className="mx-auto max-w-md px-4 py-16 text-center">
+        <p className="font-display text-lg font-semibold">You don&rsquo;t have access to this group</p>
+        <p className="mt-2 text-sm leading-relaxed text-[var(--color-muted)]">
+          It may be private, or it may have been removed. Ask its chair or an admin to add you.
+        </p>
+        <Link href={`/s/${setId}/community/groups`} className="btn btn-primary btn-sm mt-5">All groups</Link>
+      </div>
+    );
+  }
+
+  const groupName = group.name as string;
 
   const canManage =
     can(ws, "groups.manage", group.department_id as string | null) ||
@@ -96,8 +108,10 @@ export default async function GroupPage({
     const supabase = await createClient();
     const w = await getWorkspace(setId);
     const { error } = await supabase.from("group_members").delete().eq("group_id", groupId).eq("membership_id", w.membershipId);
+    if (error) goBack(setId, groupId, error.message);
     revalidatePath(`/s/${setId}/community/groups`);
-    goBack(setId, groupId, error?.message);
+    // A private group is hidden once you've left it, so go back to the list.
+    redirect(`/s/${setId}/community/groups?left=${encodeURIComponent(groupName)}`);
   }
 
   async function addMember(formData: FormData) {
@@ -153,7 +167,16 @@ export default async function GroupPage({
               </Link>
             ) : null}
             {amMember ? (
-              <form action={leave}><button className="btn btn-ghost btn-sm">Leave group</button></form>
+              <ConfirmSubmit
+                action={leave}
+                fields={{}}
+                label="Leave group"
+                confirm={
+                  group.visibility === "private"
+                    ? `Leave ${group.name}? You'll lose access to this group${group.channel_id ? " and its channel" : ""}. An admin or the chair can add you back.`
+                    : `Leave ${group.name}?${group.channel_id ? " You'll also leave its channel." : ""}`
+                }
+              />
             ) : group.visibility === "public" ? (
               <form action={join}><button className="btn btn-primary btn-sm">Join group</button></form>
             ) : null}

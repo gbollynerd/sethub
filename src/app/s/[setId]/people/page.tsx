@@ -233,7 +233,9 @@ export default async function PeoplePage({
     }
     if (parts.length) return { text: parts.join(" · "), muted: false };
     if (missing) return { text: missing, muted: true };
-    return { text: i.fact ?? "Member of this set", muted: !i.fact };
+    // Sorted by name: the same facts for everyone (class/course and house), so rows compare at a glance.
+    const usual = [i.cls, i.house ?? i.dept].filter(Boolean).join(" · ") || i.p?.profession || i.hostel;
+    return { text: usual || "Member of this set", muted: !usual };
   };
   const subtitleCls = (muted: boolean) =>
     `block truncate text-sm ${muted ? "italic text-[var(--color-subtle)]" : "text-[var(--color-muted)]"}`;

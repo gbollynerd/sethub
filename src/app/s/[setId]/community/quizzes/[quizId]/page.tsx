@@ -1,203 +1,354 @@
 import Link from "next/link";
-import { duration } from "@/components/community/quiz-rows";
+import { notFound, redirect } from "next/navigation";
 import { ShareLink } from "@/components/share-link";
-import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
-import { Avatar, Badge, Card, EmptyState, PageHeader, SectionHeader } from "@/components/ui";
+import { Badge, EmptyState } from "@/components/ui";
+import { SubmitButton } from "@/components/forms";
 import { QuizPlayer } from "@/components/community/quiz-player";
 import { QuizStatusControl } from "@/components/community/quiz-status-control";
-import { IconCheck, IconClock, IconTrophy } from "@/components/icons";
+import { QuizStandings, type StandingRow } from "@/components/community/quiz-rows";
+import { ClosesIn } from "@/components/community/quiz-live";
+import { QuizArt, duration, themeOf, whenShort } from "@/components/community/quiz-look";
+import { IconCheck, IconClock, IconCopy, IconPeople, IconTrophy } from "@/components/icons";
 import { formatDate, titleCase } from "@/lib/format";
 import { first } from "@/lib/rows";
 
 export const metadata = { title: "Quiz" };
 export const dynamic = "force-dynamic";
 
+interface StatAnswer { id: string; label: string; is_correct: boolean; picks: number }
+interface StatQuestion { id: string; prompt: string; position: number; answered: number; correct: number; answers: StatAnswer[] }
+
+function Pill({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  return <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[0.72rem] font-semibold leading-none ${className}`}>{children}</span>;
+}
+
 export default async function QuizPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ setId: string; quizId: string }>;
+  searchParams: Promise<{ test?: string }>;
 }) {
   const { setId, quizId } = await params;
+  const sp = await searchParams;
   const ws = await getWorkspace(setId);
   const supabase = await createClient();
 
   const { data: quiz } = await supabase
     .from("quizzes")
-    .select(
-      "id, title, description, kind, status, time_limit_s, question_time_s, attempts_allowed, shuffle, show_answers, pass_mark, prize, opens_at, closes_at",
-    )
+    .select("id, title, description, kind, status, cover_url, time_limit_s, question_time_s, attempts_allowed, shuffle, show_answers, pass_mark, prize, opens_at, closes_at")
     .eq("id", quizId)
     .eq("set_id", setId)
     .maybeSingle();
-
   if (!quiz) notFound();
 
-  const { data: questions } = await supabase
-    .from("quiz_questions")
-    .select("id, prompt, kind, points, sort_order, quiz_answers ( id, label, is_correct, sort_order )")
-    .eq("quiz_id", quizId)
-    .order("sort_order");
+  const canManage = ws.isOwner || can(ws, "quizzes.create");
+  const testing = canManage && sp.test === "1";
 
-  const canManage = can(ws, "quizzes.create");
+  const [{ data: questions }, { data: attempts }, statsRes] = await Promise.all([
+    supabase
+      .from("quiz_questions")
+      .select("id, prompt, kind, points, sort_order, quiz_answers ( id, label, is_correct, sort_order )")
+      .eq("quiz_id", quizId)
+      .order("sort_order"),
+    supabase
+      .from("quiz_attempts")
+      .select("id, score, max_score, duration_s, submitted_at, membership_id, set_memberships ( id, profiles!set_memberships_user_id_fkey ( display_name, avatar_url ) )")
+      .eq("quiz_id", quizId)
+      .not("submitted_at", "is", null)
+      .order("score", { ascending: false })
+      .order("duration_s", { ascending: true, nullsFirst: false })
+      .limit(500),
+    canManage ? supabase.rpc("quiz_question_stats", { p_quiz: quizId }) : Promise.resolve({ data: null }),
+  ]);
 
-  const { data: attempts } = await supabase
-    .from("quiz_attempts")
-    .select("id, score, max_score, duration_s, submitted_at, membership_id, set_memberships ( id, profiles!set_memberships_user_id_fkey ( display_name, avatar_url ) )")
-    .eq("quiz_id", quizId)
-    .not("submitted_at", "is", null)
-    .order("score", { ascending: false })
-    .order("duration_s", { ascending: true })
-    .limit(200);
-
-  // Best attempt per member, ranked by score then speed.
-  const best = new Map<string, { name: string; avatar: string | null; score: number; max: number; secs: number | null }>();
+  // Best attempt per member, ranked by score then speed (ties share a place).
+  const seen = new Set<string>();
+  const board: StandingRow[] = [];
   for (const a of attempts ?? []) {
-    const sm = first(a.set_memberships as unknown as { id: string; profiles: unknown }) as { id: string; profiles: unknown } | null;
-    const pr = first(sm?.profiles as { display_name: string | null; avatar_url: string | null }) as
-      | { display_name: string | null; avatar_url: string | null }
-      | null;
     const key = a.membership_id as string;
-    if (!best.has(key)) {
-      best.set(key, { name: pr?.display_name ?? "Member", avatar: pr?.avatar_url ?? null, score: Number(a.score), max: Number(a.max_score), secs: a.duration_s as number | null });
-    }
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const sm = first(a.set_memberships as unknown as { id: string; profiles: unknown }) as { id: string; profiles: unknown } | null;
+    const pr = first(sm?.profiles as { display_name: string | null; avatar_url: string | null }) as { display_name: string | null; avatar_url: string | null } | null;
+    const prev = board[board.length - 1];
+    const score = Number(a.score);
+    const secs = (a.duration_s as number | null) ?? null;
+    board.push({
+      membership_id: key,
+      name: pr?.display_name ?? "Member",
+      avatar_url: pr?.avatar_url ?? null,
+      points: score,
+      max_points: Number(a.max_score),
+      quizzes_played: 1,
+      avg_secs: secs,
+      rank: prev && prev.points === score && prev.avg_secs === secs ? prev.rank : board.length + 1,
+    });
   }
-  const board = Array.from(best.entries()).slice(0, 20);
   const myAttempts = (attempts ?? []).filter((a) => a.membership_id === ws.membershipId).length;
-  const isOpen =
-    quiz.status === "open" &&
-    (!quiz.opens_at || new Date(quiz.opens_at) <= new Date()) &&
-    (!quiz.closes_at || new Date(quiz.closes_at) > new Date());
+  const now = Date.now();
+  const isOpen = quiz.status === "open" && (!quiz.opens_at || Date.parse(quiz.opens_at) <= now) && (!quiz.closes_at || Date.parse(quiz.closes_at) > now);
+  const upcoming = quiz.status === "scheduled" || (quiz.status === "open" && quiz.opens_at && Date.parse(quiz.opens_at) > now);
+  const statusPill =
+    isOpen ? { text: "Live", cls: "bg-white text-[var(--color-ink)]", dot: true }
+    : quiz.status === "draft" ? { text: "Draft", cls: "bg-black/25", dot: false }
+    : upcoming ? { text: quiz.opens_at ? `Opens ${whenShort(quiz.opens_at)}` : "Opening soon", cls: "bg-white/20", dot: false }
+    : { text: quiz.closes_at ? `Ended ${formatDate(quiz.closes_at, { year: undefined })}` : "Ended", cls: "bg-black/25", dot: false };
+  const t = themeOf(quiz.kind);
+  const questionCount = questions?.length ?? 0;
+  const stats = ((statsRes?.data ?? []) as StatQuestion[]).filter((s) => s.answered > 0);
+  const hardest = [...stats].sort((a, b) => a.correct / a.answered - b.correct / b.answered);
+
+  async function duplicateQuiz() {
+    "use server";
+    const workspace = await getWorkspace(setId);
+    if (!(workspace.isOwner || can(workspace, "quizzes.create"))) redirect(`/s/${setId}/community/quizzes/${quizId}`);
+    const db = await createClient();
+    const { data: src } = await db.from("quizzes").select("*").eq("id", quizId).eq("set_id", setId).maybeSingle();
+    if (!src) redirect(`/s/${setId}/community/quizzes`);
+    const { data: copy } = await db
+      .from("quizzes")
+      .insert({
+        set_id: setId,
+        department_id: src.department_id,
+        event_id: src.event_id,
+        title: `Copy of ${src.title}`.slice(0, 200),
+        description: src.description,
+        cover_url: src.cover_url,
+        kind: src.kind,
+        time_limit_s: src.time_limit_s,
+        question_time_s: src.question_time_s,
+        attempts_allowed: src.attempts_allowed,
+        shuffle: src.shuffle,
+        show_answers: src.show_answers,
+        pass_mark: src.pass_mark,
+        prize: src.prize,
+        status: "draft",
+        created_by: workspace.userId,
+      })
+      .select("id")
+      .single();
+    if (!copy) redirect(`/s/${setId}/community/quizzes/${quizId}`);
+    const { data: qs } = await db
+      .from("quiz_questions")
+      .select("prompt, kind, points, sort_order, image_url, quiz_answers ( label, is_correct, sort_order )")
+      .eq("quiz_id", quizId)
+      .order("sort_order");
+    for (const qq of qs ?? []) {
+      const { data: nq } = await db
+        .from("quiz_questions")
+        .insert({ quiz_id: copy.id, prompt: qq.prompt, kind: qq.kind, points: qq.points, sort_order: qq.sort_order, image_url: qq.image_url })
+        .select("id")
+        .single();
+      const answers = ((qq.quiz_answers ?? []) as Array<{ label: string; is_correct: boolean; sort_order: number }>).map((a) => ({ ...a, question_id: nq?.id }));
+      if (nq && answers.length) await db.from("quiz_answers").insert(answers);
+    }
+    redirect(`/s/${setId}/community/quizzes/${copy.id}/edit`);
+  }
+
+  const base = `/s/${setId}/community/quizzes/${quizId}`;
 
   return (
     <div className="mx-auto max-w-[76rem]">
-      <Link href={`/s/${setId}/community/quizzes`} className="btn btn-quiet btn-sm mb-4">← All quizzes</Link>
+      <Link href={`/s/${setId}/community/quizzes`} className="btn btn-quiet btn-sm mb-3">← Quizzes &amp; trivia</Link>
 
-      <PageHeader
-        eyebrow={ws.set.name}
-        title={quiz.title}
-        description={quiz.description ?? undefined}
-        action={
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge tone={quiz.status === "open" ? "positive" : "default"}>{titleCase(quiz.status)}</Badge>
-            <ShareLink
-              path={`/s/${setId}/community/quizzes/${quizId}`}
-              label={titleCase(quiz.kind)}
-              title={quiz.title}
-              cta={quiz.status === "open" ? "Play here" : "See the leaderboard"}
-            />
-            {canManage ? (
-              <Link href={`/s/${setId}/community/quizzes/${quizId}/edit`} className="btn btn-ghost btn-sm">
-                Edit quiz
-              </Link>
-            ) : null}
-          </div>
-        }
-      />
-
-      <Card>
-        <div className="flex flex-wrap gap-1.5">
-          <Badge>{titleCase(quiz.kind)}</Badge>
-          <Badge>{myAttempts} of {quiz.attempts_allowed} attempt{quiz.attempts_allowed === 1 ? "" : "s"} used</Badge>
-          {quiz.time_limit_s ? <Badge icon="clock">{duration(quiz.time_limit_s)} to finish</Badge> : null}
-          {quiz.question_time_s ? <Badge icon="clock">{quiz.question_time_s}s per question</Badge> : null}
-          {quiz.pass_mark !== null ? <Badge>Pass mark {quiz.pass_mark}</Badge> : null}
-          {quiz.prize ? <Badge tone="caution" icon="trophy">{quiz.prize}</Badge> : null}
+      <QuizArt kind={quiz.kind} coverUrl={quiz.cover_url} iconSize={96} className="rounded-[var(--radius-lg)] p-5 sm:p-7">
+        <div className="flex flex-wrap items-center gap-2">
+          <Pill className={statusPill.cls}>
+            {statusPill.dot ? <span className="h-2 w-2 animate-pulse rounded-full bg-[var(--color-positive)]" /> : null}
+            {statusPill.text}
+          </Pill>
+          <Pill className="bg-white/20">{t.label}</Pill>
+          {isOpen && quiz.closes_at ? <Pill className="bg-black/20"><IconClock size={12} /> <ClosesIn at={quiz.closes_at} /></Pill> : null}
         </div>
-        <div className="mt-4 flex flex-wrap gap-4 text-sm text-[var(--color-muted)]">
-          <span className="flex items-center gap-1.5"><IconClock size={14} /> Opens {quiz.opens_at ? formatDate(quiz.opens_at) : "manually"}</span>
-          <span className="flex items-center gap-1.5"><IconClock size={14} /> Closes {quiz.closes_at ? formatDate(quiz.closes_at) : "manually"}</span>
+        <h1 className="mt-4 max-w-[40rem] font-display text-[1.6rem] font-semibold leading-tight sm:text-[2rem]">{quiz.title}</h1>
+        {quiz.description ? <p className="mt-2 max-w-[40rem] text-sm opacity-90 sm:text-base">{quiz.description}</p> : null}
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Pill className="bg-white/18">{questionCount} question{questionCount === 1 ? "" : "s"}</Pill>
+          {quiz.time_limit_s ? <Pill className="bg-white/18"><IconClock size={12} /> {duration(quiz.time_limit_s)} to finish</Pill> : null}
+          {quiz.question_time_s ? <Pill className="bg-white/18"><IconClock size={12} /> {quiz.question_time_s}s per question</Pill> : null}
+          <Pill className="bg-white/18">{myAttempts} of {quiz.attempts_allowed} attempt{quiz.attempts_allowed === 1 ? "" : "s"} used</Pill>
+          <Pill className="bg-white/18"><IconPeople size={12} /> {board.length} played</Pill>
+          {quiz.pass_mark != null ? <Pill className="bg-white/18">Pass mark {quiz.pass_mark}</Pill> : null}
+          {quiz.prize ? <Pill className="bg-white/18"><IconTrophy size={12} /> {quiz.prize}</Pill> : null}
         </div>
-      </Card>
+      </QuizArt>
 
       {canManage ? (
-        <QuizStatusControl quizId={quizId} status={quiz.status} questionCount={questions?.length ?? 0} />
+        <section aria-label="Host tools" className="card mt-4 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[var(--color-subtle)]">Host tools</p>
+            <div className="-mt-4"><QuizStatusControl quizId={quizId} status={quiz.status} questionCount={questionCount} /></div>
+          </div>
+          <div className="mt-3 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+            <Link href={`${base}/edit`} className="btn btn-ghost btn-sm">Edit</Link>
+            <Link href={testing ? base : `${base}?test=1`} className="btn btn-ghost btn-sm" scroll={false}>
+              {testing ? "Stop the test" : "Play as a test"}
+            </Link>
+            <form action={duplicateQuiz} className="contents">
+              <SubmitButton className="btn btn-ghost btn-sm" pendingLabel="Duplicating…"><IconCopy size={14} /> Duplicate</SubmitButton>
+            </form>
+            <ShareLink path={base} label={t.label} title={quiz.title} cta={isOpen ? "Play here" : "See the results"} className="col-span-2 sm:col-span-1" />
+          </div>
+        </section>
       ) : null}
 
-      <div className="mt-6">
-        {isOpen ? (
-          // Stays mounted after the last attempt, so the result stays on screen.
-          <QuizPlayer
-            quizId={quizId}
-            title={quiz.title}
-            attemptsUsed={myAttempts}
-            attemptsAllowed={quiz.attempts_allowed}
-            timeLimitS={quiz.time_limit_s}
-            questionTimeS={quiz.question_time_s}
-            questionCount={questions?.length ?? 0}
-          />
-        ) : !canManage ? (
-          <div className="card p-5 text-center text-sm text-[var(--color-muted)]">
-            {myAttempts >= quiz.attempts_allowed && isOpen
-              ? "You've used all your attempts. Check the leaderboard below."
-              : quiz.status === "draft"
-                ? "This quiz isn't open yet. You'll get a notification when it starts."
-                : "This quiz is closed."}
+      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-8">
+        <div className="min-w-0">
+          {testing ? (
+            <QuizPlayer
+              key="test"
+              preview
+              quizId={quizId}
+              setId={setId}
+              membershipId={ws.membershipId}
+              title={quiz.title}
+              kind={quiz.kind}
+              attemptsUsed={0}
+              attemptsAllowed={1}
+              timeLimitS={quiz.time_limit_s}
+              questionTimeS={quiz.question_time_s}
+              questionCount={questionCount}
+              showAnswers={quiz.show_answers}
+              passMark={quiz.pass_mark}
+            />
+          ) : isOpen ? (
+            // Stays mounted after the last attempt, so the result stays on screen.
+            <QuizPlayer
+              quizId={quizId}
+              setId={setId}
+              membershipId={ws.membershipId}
+              title={quiz.title}
+              kind={quiz.kind}
+              attemptsUsed={myAttempts}
+              attemptsAllowed={quiz.attempts_allowed}
+              timeLimitS={quiz.time_limit_s}
+              questionTimeS={quiz.question_time_s}
+              questionCount={questionCount}
+              showAnswers={quiz.show_answers}
+              passMark={quiz.pass_mark}
+            />
+          ) : (
+            <div className="card p-6 text-center">
+              <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[var(--color-surface-2)] text-[var(--color-muted)]"><IconClock size={22} /></span>
+              <p className="mt-3 font-semibold">
+                {quiz.status === "draft" ? "This quiz is a draft" : upcoming ? "This quiz hasn't opened yet" : "This quiz has ended"}
+              </p>
+              <p className="mt-1 text-sm text-[var(--color-muted)]">
+                {quiz.status === "draft"
+                  ? canManage ? "Add questions, try it with Play as a test, then open it to members." : "You'll get a notification when it opens."
+                  : upcoming ? "You'll get a notification when it opens." : "See the final leaderboard."}
+              </p>
+            </div>
+          )}
+        </div>
+
+        <aside aria-labelledby="leaderboard" className="lg:sticky lg:top-24 lg:self-start">
+          <div className="card p-5">
+            <h2 id="leaderboard" className="flex items-center gap-2 font-display text-[1.1rem] font-semibold">
+              <IconTrophy size={18} className="text-[var(--color-gold)]" /> Leaderboard
+            </h2>
+            <p className="mt-1 text-xs text-[var(--color-subtle)]">Each player&apos;s best score. Ties go to the faster time.</p>
+            <div className="mt-4">
+              <QuizStandings rows={board} setId={setId} meId={ws.membershipId} mode="quiz" empty="No one has played yet. Be the first." />
+            </div>
           </div>
-        ) : null}
+        </aside>
       </div>
 
-      {board.length ? (
-        <div className="mt-6">
-          <SectionHeader title="Leaderboard" hint={`${board.length} player${board.length === 1 ? "" : "s"} · best score, then fastest time`} />
-          <ol className="card divide-y divide-[var(--color-line)] p-0">
-            {board.map(([id, b], n) => (
-              <li key={id} className="flex items-center gap-3 px-4 py-3">
-                <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-bold ${n === 0 ? "bg-[var(--color-gold)] text-[var(--color-ink)]" : "bg-[var(--color-surface-2)] text-[var(--color-muted)]"}`}>{n + 1}</span>
-                <Avatar name={b.name} src={b.avatar} size={30} href={`/s/${setId}/people/${id}`} />
-                <Link href={`/s/${setId}/people/${id}`} className="min-w-0 flex-1 truncate text-sm font-medium hover:underline">{b.name}</Link>
-                <span className="tabular text-sm font-semibold">{b.score}/{b.max}</span>
-                <span className="tabular flex w-14 shrink-0 items-center justify-end gap-1 text-xs text-[var(--color-muted)]" title="Time taken">
-                  <IconClock size={12} />
-                  {b.secs != null ? `${Math.floor(b.secs / 60)}:${String(b.secs % 60).padStart(2, "0")}` : "–"}
-                </span>
-              </li>
-            ))}
-          </ol>
-        </div>
-      ) : null}
-
-      {canManage ? (
-      <div className="mt-6">
-        <SectionHeader title="Questions" hint={`${questions?.length ?? 0} total`} />
-        {!questions || questions.length === 0 ? (
-          <EmptyState icon="quiz" title="No questions yet" description="Add questions from the edit page." />
-        ) : (
-          <ul className="space-y-3">
-            {questions.map((q, i) => {
-              const answers = ((q.quiz_answers ?? []) as Array<{ id: string; label: string; is_correct: boolean; sort_order: number }>)
-                .slice()
-                .sort((a, b) => a.sort_order - b.sort_order);
+      {canManage && hardest.length ? (
+        <section aria-labelledby="question-stats" className="mt-8">
+          <h2 id="question-stats" className="font-display text-[1.1rem] font-semibold">How players did</h2>
+          <p className="mt-0.5 text-sm text-[var(--color-subtle)]">
+            Hardest questions first{isOpen ? ", so far" : ""}. Only hosts see this.
+          </p>
+          <ul className="mt-3 grid gap-3 md:grid-cols-2">
+            {hardest.map((s, n) => {
+              const pct = Math.round((s.correct / s.answered) * 100);
               return (
-                <li key={q.id} className="card p-4">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <p className="font-display text-sm font-semibold">
-                      {i + 1}. {q.prompt}
-                    </p>
-                    <Badge>{q.points} pt{q.points === 1 ? "" : "s"}</Badge>
+                <li key={s.id} className="card p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <p className="text-sm font-semibold">Q{s.position + 1}. {s.prompt}</p>
+                    {n === 0 && pct < 100 ? <Badge tone="critical">Hardest</Badge> : null}
                   </div>
-                  <p className="mt-1 text-xs uppercase tracking-[0.08em] text-[var(--color-subtle)]">{titleCase(q.kind)}</p>
-                  {answers.length ? (
+                  <div className="mt-3 flex items-center gap-3">
+                    <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-[var(--color-surface-2)]">
+                      <div className="h-full rounded-full" style={{ width: `${pct}%`, background: pct >= 70 ? "var(--color-positive)" : pct >= 40 ? "var(--color-caution)" : "var(--color-critical)" }} />
+                    </div>
+                    <span className="tabular w-24 shrink-0 text-right text-xs font-semibold">{pct}% got it right</span>
+                  </div>
+                  {s.answers.length ? (
                     <ul className="mt-3 space-y-1.5">
-                      {answers.map((a) => (
-                        <li key={a.id} className="flex items-center gap-2 text-sm">
-                          {canManage && a.is_correct ? <IconCheck size={14} className="shrink-0 text-[var(--color-positive-ink)]" /> : <span className="inline-block w-[14px]" />}
-                          <span className={canManage && a.is_correct ? "font-medium" : ""}>{a.label}</span>
-                        </li>
-                      ))}
+                      {s.answers.map((a) => {
+                        const share = Math.round((a.picks / s.answered) * 100);
+                        return (
+                          <li key={a.id} className="flex items-center gap-2 text-xs">
+                            <span className={`flex min-w-0 flex-1 items-center gap-1.5 truncate ${a.is_correct ? "font-semibold text-[var(--color-positive-ink)]" : "text-[var(--color-muted)]"}`}>
+                              {a.is_correct ? <IconCheck size={12} className="shrink-0" /> : <span className="w-3 shrink-0" />}
+                              {a.label}
+                            </span>
+                            <span className="tabular w-16 shrink-0 text-right text-[var(--color-subtle)]">{a.picks} · {share}%</span>
+                          </li>
+                        );
+                      })}
                     </ul>
-                  ) : (
-                    <p className="mt-2 text-xs text-[var(--color-subtle)]">Free response — graded manually.</p>
-                  )}
+                  ) : <p className="mt-2 text-xs text-[var(--color-subtle)]">Typed answers, marked by hand.</p>}
+                  <p className="mt-2 text-[0.7rem] text-[var(--color-subtle)]">{s.answered} answered</p>
                 </li>
               );
             })}
           </ul>
-        )}
-      </div>
-
+        </section>
       ) : null}
+
+      {canManage ? (
+        <section aria-labelledby="questions" className="mt-8">
+          <div className="flex items-end justify-between gap-3">
+            <div>
+              <h2 id="questions" className="font-display text-[1.1rem] font-semibold">Questions</h2>
+              <p className="mt-0.5 text-sm text-[var(--color-subtle)]">{questionCount} in total · only hosts see the answers</p>
+            </div>
+            <Link href={`${base}/edit`} className="btn btn-ghost btn-sm">Edit questions</Link>
+          </div>
+          {!questions || questions.length === 0 ? (
+            <div className="mt-3"><EmptyState icon="quiz" title="No questions yet" description="Add questions from the edit page." /></div>
+          ) : (
+            <ul className="mt-3 grid gap-3 md:grid-cols-2">
+              {questions.map((q, i) => {
+                const answers = ((q.quiz_answers ?? []) as Array<{ id: string; label: string; is_correct: boolean; sort_order: number }>)
+                  .slice()
+                  .sort((a, b) => a.sort_order - b.sort_order);
+                return (
+                  <li key={q.id} className="card p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <p className="text-sm font-semibold">{i + 1}. {q.prompt}</p>
+                      <Badge>{q.points} pt{q.points === 1 ? "" : "s"}</Badge>
+                    </div>
+                    <p className="mt-1 text-[0.68rem] font-semibold uppercase tracking-[0.08em] text-[var(--color-subtle)]">{titleCase(q.kind)}</p>
+                    {answers.length ? (
+                      <ul className="mt-2.5 space-y-1.5">
+                        {answers.map((a, n) => (
+                          <li key={a.id} className={`flex items-center gap-2 text-sm ${a.is_correct ? "font-semibold text-[var(--color-positive-ink)]" : ""}`}>
+                            <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full text-[0.62rem] font-bold ${a.is_correct ? "bg-[var(--color-positive)] text-white" : "bg-[var(--color-surface-2)] text-[var(--color-muted)]"}`}>
+                              {a.is_correct ? <IconCheck size={11} /> : "ABCDEFGH"[n]}
+                            </span>
+                            {a.label}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="mt-2 text-xs text-[var(--color-subtle)]">Typed answer, marked by hand.</p>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+      ) : null}
+
     </div>
   );
 }

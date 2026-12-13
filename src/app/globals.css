@@ -769,3 +769,19 @@ h1, h2, h3, h4, .font-display {
 }
 .bell-ring { animation: bell-ring 1.2s ease-in-out; transform-origin: 50% 10%; }
 @media (prefers-reduced-motion: reduce) { .bell-ring { animation: none; } }
+
+/* Quizzes: confetti, answer feedback, countdown ring */
+@keyframes confetti-fall {
+  0% { transform: translate3d(0, -10vh, 0) rotate(0deg); opacity: 1; }
+  100% { transform: translate3d(var(--drift, 0), 105vh, 0) rotate(var(--spin, 360deg)); opacity: 0.9; }
+}
+.confetti-bit { animation: confetti-fall 2.6s cubic-bezier(0.2, 0.6, 0.35, 1) forwards; }
+@keyframes answer-right { 0% { transform: scale(1); } 40% { transform: scale(1.025); } 100% { transform: scale(1); } }
+@keyframes answer-wrong { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+.answer-right { animation: answer-right 420ms ease-out; }
+.answer-wrong { animation: answer-wrong 420ms ease-in-out; }
+@keyframes ring-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+.ring-urgent { animation: ring-pulse 1s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .answer-right, .answer-wrong, .ring-urgent, .confetti-bit { animation: none; }
+}

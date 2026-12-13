@@ -63,9 +63,9 @@ export function SiteHeader() {
           : "border-transparent bg-[var(--color-canvas)]/70 backdrop-blur-sm"
       }`}
     >
-      <div className="mx-auto flex h-[4.25rem] max-w-[76rem] items-center gap-3 px-4 sm:gap-6 sm:px-8">
+      <div className="mx-auto flex h-[4.5rem] max-w-[76rem] items-center gap-3 px-4 sm:gap-6 sm:px-8">
         <Logo href="/" />
-        <nav aria-label="Main" className="ml-auto hidden items-center gap-7 text-[0.75rem] font-medium leading-[1.625rem] text-[var(--color-muted)] lg:flex">
+        <nav aria-label="Main" className="ml-auto hidden items-center gap-6 text-[0.9375rem] font-medium leading-[1.625rem] text-[var(--color-ink-2)] lg:flex xl:gap-8">
           {SITE_NAV.map((l) => {
             const active = pathname === l.href;
             return (
@@ -104,22 +104,22 @@ export function SiteHeader() {
 
       {open ? (
         <div id="site-menu" className="animate-fade border-t border-[var(--color-line)] bg-[var(--color-canvas)] lg:hidden">
-          <nav aria-label="Main" className="mx-auto flex max-w-[76rem] flex-col px-5 py-4 sm:px-8">
+          <nav aria-label="Main" className="mx-auto grid max-w-[76rem] grid-cols-1 gap-x-4 px-5 py-4 sm:grid-cols-2 sm:px-8">
             {SITE_NAV.map((l) => (
               <Link
                 key={l.href}
                 href={l.href}
                 aria-current={pathname === l.href ? "page" : undefined}
-                className={`rounded-[var(--radius-sm)] flex min-h-11 items-center px-3 py-2.5 text-[0.9375rem] font-medium transition hover:bg-[var(--color-surface)] ${
+                className={`rounded-[var(--radius-sm)] flex min-h-12 items-center px-3 py-3 text-[1.0625rem] font-semibold transition hover:bg-[var(--color-surface)] ${
                   pathname === l.href ? "text-[var(--color-brand-dark)]" : "text-[var(--color-ink)]"
                 }`}
               >
                 {l.label}
               </Link>
             ))}
-            <div className="mt-3 grid grid-cols-2 gap-2 border-t border-[var(--color-line)] pt-4">
+            <div className="col-span-full mt-3 grid grid-cols-2 gap-2 border-t border-[var(--color-line)] pt-4">
               {signedIn ? (
-                <Link href="/app" className="btn btn-primary">Open SetHub</Link>
+                <Link href="/app" className="btn btn-primary col-span-2">Open SetHub</Link>
               ) : (
                 <>
                   <Link href="/login" className="btn btn-ghost">Sign in</Link>

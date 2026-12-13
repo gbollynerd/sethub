@@ -278,7 +278,7 @@ export default async function PeoplePage({
       {/* Search first. Sticks under the top bar on phones. */}
       <div className="sticky top-[3.6rem] z-20 -mx-4 mb-3 border-b border-[var(--color-line)] bg-[var(--color-canvas)]/95 px-4 py-2.5 backdrop-blur-md sm:static sm:mx-0 sm:mb-4 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
         <div className="flex items-center gap-2">
-          <LiveSearch placeholder="Search name, class or job" className="min-w-0 flex-1" />
+          <LiveSearch placeholder="Name, class or job" label="Search people by name, class or job" className="min-w-0 flex-1" />
           <MemberFilterButton columns={filterColumns} filters={filters} />
         </div>
       </div>
@@ -431,11 +431,12 @@ export default async function PeoplePage({
                 {rows.map((d) => {
                   const i = info(d);
                   return (
-                    <Link key={d.id} href={`${path}/${d.id}`} className="card card-hover flex items-center gap-3.5 p-4">
-                      <Avatar name={i.name} src={i.p?.avatar_url} size={52} />
+                    <Link key={d.id} href={`${path}/${d.id}`} className="card card-hover flex items-center gap-3 p-4">
+                      <Avatar name={i.name} src={i.p?.avatar_url} size={46} />
                       <span className="min-w-0 flex-1">
-                        <span className="flex items-center">
-                          <span className="truncate font-display text-[0.98rem] font-semibold leading-snug">{i.name}</span>
+                        {/* Full names wrap to a second line rather than being cut off in narrow columns. */}
+                        <span className="line-clamp-2 break-words font-display text-[0.98rem] font-semibold leading-snug" title={i.name}>
+                          {i.name}
                           {birthday(d.id)}
                         </span>
                         {(() => { const st = subtitle(d); return <span className={`mt-0.5 ${subtitleCls(st.muted)}`}>{st.text}</span>; })()}

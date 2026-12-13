@@ -33,11 +33,14 @@ function useParamWriter() {
 export function LiveSearch({
   name = "q",
   placeholder = "Search…",
+  label,
   className = "",
   size = "md",
 }: {
   name?: string;
   placeholder?: string;
+  /** Spoken name for screen readers when the placeholder is a short hint. */
+  label?: string;
   className?: string;
   size?: "sm" | "md";
 }) {
@@ -71,7 +74,7 @@ export function LiveSearch({
           }
         }}
         placeholder={placeholder}
-        aria-label={placeholder}
+        aria-label={label ?? placeholder}
         className="field"
         autoComplete="off"
       />

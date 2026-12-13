@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Avatar, PersonLink, profileHref } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import { relativeTime } from "@/lib/format";
+import { rowTime } from "@/lib/date-range";
 import { activityLook } from "@/components/feed/feed-look";
 import { FeedIcon, ViewButton } from "@/components/feed/feed-parts";
 
@@ -69,7 +70,7 @@ export function ActivityRowItem({ a, setId }: { a: ActivityRow; setId: string })
             a.href ? <> <Link href={a.href} className="font-medium hover:underline">{a.object_label}</Link></> : <span className="font-medium"> {a.object_label}</span>
           ) : null}
         </p>
-        <p className="mt-1 text-xs text-[var(--color-subtle)]">{relativeTime(a.created_at)}</p>
+        <p className="mt-1 text-xs text-[var(--color-subtle)]">{rowTime(a.created_at)}</p>
       </div>
       {a.href ? <ViewButton href={a.href} /> : null}
     </li>

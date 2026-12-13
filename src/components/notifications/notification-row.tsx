@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { Badge } from "@/components/ui";
 import { Spinner } from "@/components/forms";
 import { IconCheck, IconClose } from "@/components/icons";
-import { relativeTime } from "@/lib/format";
+import { rowTime } from "@/lib/date-range";
 import { notificationLook } from "@/components/feed/feed-look";
 import { FeedIcon } from "@/components/feed/feed-parts";
 
@@ -63,7 +63,7 @@ export function NotificationRow({ notification }: { notification: NotificationIt
         ) : null}
         <p className="mt-1 text-xs text-[var(--color-subtle)]">
           {unread ? <span className="sr-only">Unread · </span> : null}
-          {relativeTime(notification.created_at)}
+          {rowTime(notification.created_at)}
         </p>
       </Link>
       <div className="flex shrink-0 items-center gap-1">

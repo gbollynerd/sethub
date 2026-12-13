@@ -1,3 +1,5 @@
+import { relativeTime } from "@/lib/format";
+
 /**
  * Date filter shared by Recent activity and Notifications, read from the URL:
  *   ?when=today | 7d | 30d | custom (&from=YYYY-MM-DD&to=YYYY-MM-DD)
@@ -63,4 +65,13 @@ export function groupByDay<T extends { created_at: string }>(rows: T[]) {
     else groups.push({ day, items: [r] });
   }
   return groups;
+}
+
+/** Under a day divider: "12 min ago" for today, the clock time for earlier days. */
+export function rowTime(iso: string) {
+  const sameDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos" }).format(new Date(iso)) ===
+    new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos" }).format(new Date());
+  return sameDay
+    ? relativeTime(iso)
+    : new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: "Africa/Lagos" }).format(new Date(iso)).toLowerCase();
 }

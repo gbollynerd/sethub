@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { completeProfile, type AuthState } from "../actions";
 import { Alert, Field, SubmitButton } from "@/components/forms";
+import { PhoneInput } from "@/components/phone-input";
 
 export function WelcomeForm({
   next, email, firstName, lastName, phone,
@@ -23,10 +24,7 @@ export function WelcomeForm({
           <Field label="First name" name="first_name" required maxLength={60} autoComplete="given-name" defaultValue={firstName} placeholder="John" />
           <Field label="Last name" name="last_name" required maxLength={60} autoComplete="family-name" defaultValue={lastName} placeholder="Doe" />
         </div>
-        <Field
-          label="Phone number" name="phone" type="tel" autoComplete="tel" maxLength={22} defaultValue={phone}
-          placeholder="+234 800 000 0000" hint="Optional. Used for dues reminders if you turn them on."
-        />
+        <PhoneInput name="phone" id="phone" label="Phone number" defaultValue={phone} guessCountry hint="Optional. Used for WhatsApp and dues reminders." />
         <SubmitButton pendingLabel="Saving…">Continue</SubmitButton>
       </form>
     </div>

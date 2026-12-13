@@ -6,7 +6,8 @@ import { cookies, headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { REMEMBER_COOKIE, REMEMBER_MAX_AGE } from "@/lib/remember";
 import { safeInviteToken, safeNext } from "@/lib/safe-redirect";
-import { isEmail, isPersonName, normalisePhone, passwordProblem } from "@/lib/validate";
+import { isEmail, isPersonName, passwordProblem } from "@/lib/validate";
+import { phoneFromForm } from "@/lib/phone";
 
 export interface AuthState {
   error?: string;
@@ -71,7 +72,7 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
   const inviteToken = safeInviteToken(String(formData.get("invite") ?? ""));
   const asked = safeNext(String(formData.get("next") ?? ""), "");
   const after = inviteToken ? `/invite/${inviteToken}` : asked || "/onboarding";
-  const values = { first_name: firstName, last_name: lastName, email, phone: phoneRaw.trim() };
+  const values = { first_name: firstName, last_name: lastName, email, phone: phoneRaw.trim(), phone_country: String(formData.get("phone_country") ?? "") };
 
   // Bot checks: a hidden field people never see, and a form sent within
   // three seconds of appearing. Both get the same plain message.
@@ -86,8 +87,8 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
     return { error: "Names can only use letters, spaces, hyphens and apostrophes (up to 60 characters).", values };
   }
   if (!isEmail(email)) return { error: "Enter a valid email address.", values };
-  const phone = normalisePhone(phoneRaw);
-  if (phone === null) return { error: "Enter the phone number with its country code, e.g. +234 803 000 0000.", values };
+  const phone = phoneFromForm(formData, "phone");
+  if (phone === null) return { error: "Check your phone number: choose your country, then type the number.", values };
   const pwProblem = passwordProblem(password);
   if (pwProblem) return { error: pwProblem, values };
 
@@ -180,14 +181,14 @@ export async function signOut() {
 export async function completeProfile(_prev: AuthState, formData: FormData): Promise<AuthState> {
   const firstName = String(formData.get("first_name") ?? "").trim().replace(/\s+/g, " ");
   const lastName = String(formData.get("last_name") ?? "").trim().replace(/\s+/g, " ");
-  const phone = normalisePhone(String(formData.get("phone") ?? ""));
+  const phone = phoneFromForm(formData, "phone");
   const next = safeNext(String(formData.get("next") ?? ""), "/onboarding");
 
   if (!firstName || !lastName) return { error: "Tell us your first and last name." };
   if (!isPersonName(firstName) || !isPersonName(lastName)) {
     return { error: "Names can only use letters, spaces, hyphens and apostrophes (up to 60 characters)." };
   }
-  if (phone === null) return { error: "Enter the phone number with its country code, e.g. +234 803 000 0000." };
+  if (phone === null) return { error: "Check your phone number: choose your country, then type the number." };
 
   const supabase = await createClient();
   const {

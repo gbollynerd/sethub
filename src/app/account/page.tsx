@@ -1,6 +1,7 @@
 import { FocusField } from "@/components/focus-field";
 import { safeHttpUrl } from "@/lib/validate";
-import { ensureSaved } from "@/lib/form-errors";
+import { ensureSaved, failBack } from "@/lib/form-errors";
+import { isoFromCountryName, phoneFromForm } from "@/lib/phone";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getCommunities, getUser } from "@/lib/workspace";
@@ -23,18 +24,6 @@ const EMPLOYMENT = [
   { value: "retired", label: "Retired" },
   { value: "other", label: "Other" },
 ];
-
-/** Store WhatsApp numbers in international form; local Nigerian numbers (0803…) become +234803…. */
-function normaliseWhatsapp(raw: string) {
-  const t = raw.trim();
-  if (!t) return null;
-  let digits = t.replace(/[^\d+]/g, "");
-  if (digits.startsWith("00")) digits = "+" + digits.slice(2);
-  else if (digits.startsWith("0")) digits = "+234" + digits.slice(1);
-  else if (!digits.startsWith("+")) digits = "+" + digits;
-  const plus = "+" + digits.replace(/\D/g, "");
-  return plus.length >= 8 && plus.length <= 16 ? plus : null;
-}
 
 const PRIVACY = [
   { value: "public", label: "Everyone on SetHub" },
@@ -71,19 +60,22 @@ export default async function AccountPage() {
     const me = await getUser();
     if (!me) return;
 
+    // Numbers are saved with their country code (+2348031234567) so WhatsApp links reach the right person.
+    const phone = phoneFromForm(formData, "phone");
+    if (phone === null) failBack("/account", "Check your phone number: choose your country, then type the number.");
+    const mode = String(formData.get("whatsapp_mode") ?? "none");
+    // Only store a WhatsApp number the member has confirmed.
+    const whatsapp = mode === "same" ? phone || null : mode === "other" ? phoneFromForm(formData, "whatsapp") : null;
+    if (whatsapp === null && mode === "other") failBack("/account", "Check your WhatsApp number: choose its country, then type the number.");
+    if (mode === "same" && !phone) failBack("/account", "Add your phone number, or choose a different WhatsApp number.");
+
     ensureSaved(await supabase
       .from("profiles")
       .update({
         first_name: String(formData.get("first_name") ?? "").trim(),
         last_name: String(formData.get("last_name") ?? "").trim(),
-        phone: String(formData.get("phone") ?? "").trim() || null,
-        // Only store a WhatsApp number the member has confirmed.
-        whatsapp: (() => {
-          const mode = String(formData.get("whatsapp_mode") ?? "none");
-          if (mode === "same") return normaliseWhatsapp(String(formData.get("phone") ?? ""));
-          if (mode === "other") return normaliseWhatsapp(String(formData.get("whatsapp") ?? ""));
-          return null;
-        })(),
+        phone: phone || null,
+        whatsapp: whatsapp || null,
         date_of_birth: String(formData.get("date_of_birth") ?? "") || null,
         bio: String(formData.get("bio") ?? "").trim() || null,
         city: String(formData.get("city") ?? "").trim() || null,
@@ -165,13 +157,8 @@ export default async function AccountPage() {
             <PhoneWhatsappFields
               phone={profile?.phone ?? ""}
               whatsapp={profile?.whatsapp ?? ""}
-              initialMode={
-                !profile?.whatsapp
-                  ? "none"
-                  : normaliseWhatsapp(profile?.phone ?? "") === profile.whatsapp
-                    ? "same"
-                    : "other"
-              }
+              defaultCountry={isoFromCountryName(profile?.country) ?? "NG"}
+              initialMode={!profile?.whatsapp ? "none" : profile?.phone === profile.whatsapp ? "same" : "other"}
             />
             <Field label="Date of birth" name="date_of_birth" type="date" defaultValue={profile?.date_of_birth ?? ""} hint="Classmates only see the day and month." />
           </div>

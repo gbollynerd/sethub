@@ -27,7 +27,6 @@ export function ProfilePageSettings({
   cards,
   businesses,
   projects,
-  photos,
 }: {
   membershipId: string;
   userId: string;
@@ -44,7 +43,6 @@ export function ProfilePageSettings({
   cards: Option[];
   businesses: Option[];
   projects: Option[];
-  photos: Array<{ id: string; url: string }>;
 }) {
   const router = useRouter();
   const [coverStyle, setCoverStyle] = useState(initial.coverStyle ?? "brand");
@@ -246,7 +244,7 @@ export function ProfilePageSettings({
         <select
           id="featured"
           className="field"
-          value={featured && featured.kind !== "photo" ? `${featured.kind}:${featured.id}` : ""}
+          value={featured ? `${featured.kind}:${featured.id}` : ""}
           onChange={(e) => {
             const [kind, id] = e.target.value.split(":");
             setFeatured(kind ? { kind: kind as Featured["kind"], id } : null);
@@ -256,29 +254,6 @@ export function ProfilePageSettings({
             <option key={o.value} value={o.value}>{o.label}</option>
           ))}
         </select>
-        {photos.length ? (
-          <>
-            <p className="mt-3 text-xs text-[var(--color-subtle)]">Or a photo from this set's albums:</p>
-            <div className="mt-2 grid grid-cols-4 gap-2 sm:grid-cols-6">
-              {photos.map((p) => {
-                const on = featured?.kind === "photo" && featured.id === p.id;
-                return (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => setFeatured(on ? null : { kind: "photo", id: p.id })}
-                    aria-pressed={on}
-                    aria-label="Feature this photo"
-                    className={`aspect-square overflow-hidden rounded-[var(--radius-sm)] ring-offset-2 ${on ? "ring-2 ring-[var(--color-brand)]" : ""}`}
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={p.url} alt="" className="h-full w-full object-cover" loading="lazy" />
-                  </button>
-                );
-              })}
-            </div>
-          </>
-        ) : null}
       </div>
 
       {/* Privacy */}

@@ -49,6 +49,6 @@ export function orderedSections(layout: ProfileLayout | null | undefined): Array
 }
 
 export interface Featured {
-  kind: "business" | "project" | "photo";
+  kind: "business" | "project";
   id: string;
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { PhoneInput } from "@/components/phone-input";
 import { Suspense, useActionState, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { signUp, type AuthState } from "../actions";
@@ -66,9 +67,9 @@ function SignupForm() {
           <Field label="Last name" name="last_name" required maxLength={60} autoComplete="family-name" placeholder="Doe" defaultValue={v.last_name} />
         </div>
         <Field label="Email address" name="email" type="email" required maxLength={254} autoComplete="email" placeholder="you@example.com" defaultValue={v.email} />
-        <Field
-          label="Phone number" name="phone" type="tel" autoComplete="tel" maxLength={22} placeholder="+234 800 000 0000" defaultValue={v.phone}
-          hint="Optional. Used for dues reminders if you turn them on."
+        <PhoneInput
+          name="phone" id="phone" label="Phone number" defaultValue={v.phone} defaultCountry={v.phone_country || null}
+          guessCountry hint="Optional. Used for WhatsApp and dues reminders."
         />
         <Field
           label="Password" name="password" type="password" required minLength={8} maxLength={72} autoComplete="new-password"

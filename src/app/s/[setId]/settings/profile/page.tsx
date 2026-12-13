@@ -7,7 +7,6 @@ import Link from "next/link";
 import { Alert, Field, Select, SubmitButton, TextArea, Toggle } from "@/components/forms";
 import { IconLock } from "@/components/icons";
 import { ProfilePageSettings } from "@/components/profile/profile-page-settings";
-import { signAlbumPaths } from "@/lib/album-photos";
 import { occasionFor } from "@/lib/card-designs";
 import { first } from "@/lib/rows";
 import { formatDate } from "@/lib/format";
@@ -43,7 +42,7 @@ export default async function SetProfilePage({
     supabase.rpc("member_student_ids", { p_set: setId }),
   ]);
   // For "Your profile page": cover, received cards, things to feature.
-  const [{ data: me }, { data: received }, { data: myBusinesses }, { data: setProjects }, { data: media }] = await Promise.all([
+  const [{ data: me }, { data: received }, { data: myBusinesses }, { data: setProjects }] = await Promise.all([
     supabase.from("profiles").select("cover_style, cover_url, cover_position").eq("id", ws.userId).maybeSingle(),
     supabase
       .from("greeting_cards")
@@ -53,14 +52,7 @@ export default async function SetProfilePage({
       .limit(60),
     supabase.from("businesses").select("id, name").eq("owner_id", ws.userId).eq("is_published", true),
     supabase.from("projects").select("id, title").eq("institution_id", ws.set.institution.id).order("created_at", { ascending: false }).limit(50),
-    supabase
-      .from("album_media")
-      .select("id, storage_path, albums!inner ( set_id )")
-      .eq("albums.set_id", setId)
-      .order("created_at", { ascending: false })
-      .limit(24),
   ]);
-  const photoUrls = await signAlbumPaths(supabase, (media ?? []).map((m) => m.storage_path as string));
   const cardOptions = (received ?? []).map((c) => {
     const sender = first(first(c.set_memberships as unknown as { profiles: unknown })?.profiles as { display_name: string | null }) as { display_name: string | null } | null;
     return { id: c.id as string, label: `${occasionFor(c.occasion as string).label} from ${sender?.display_name ?? "a classmate"} · ${formatDate(c.created_at as string)}` };
@@ -291,9 +283,6 @@ export default async function SetProfilePage({
           cards={cardOptions}
           businesses={(myBusinesses ?? []).map((b) => ({ id: b.id as string, label: b.name as string }))}
           projects={(setProjects ?? []).map((p) => ({ id: p.id as string, label: p.title as string }))}
-          photos={(media ?? [])
-            .filter((m) => photoUrls.has(m.storage_path as string))
-            .map((m) => ({ id: m.id as string, url: photoUrls.get(m.storage_path as string)! }))}
         />
       </Card>
     </div>

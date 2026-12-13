@@ -1,4 +1,6 @@
 import { safeHttpUrl } from "@/lib/validate";
+import { PhoneInput } from "@/components/phone-input";
+import { isoFromCountryName, phoneFromForm } from "@/lib/phone";
 import { ensureSaved } from "@/lib/form-errors";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -15,11 +17,12 @@ export default async function BusinessPage() {
   if (!user) redirect("/login");
 
   const supabase = await createClient();
-  const { data: business } = await supabase
-    .from("businesses")
-    .select("*")
-    .eq("owner_id", user.id)
-    .maybeSingle();
+  const [{ data: business }, { data: me }] = await Promise.all([
+    supabase.from("businesses").select("*").eq("owner_id", user.id).maybeSingle(),
+    supabase.from("profiles").select("country").eq("id", user.id).maybeSingle(),
+  ]);
+  // Numbers without a country code start from the owner's country.
+  const country = isoFromCountryName(me?.country as string | null) ?? "NG";
 
   async function save(formData: FormData) {
     "use server";
@@ -37,9 +40,9 @@ export default async function BusinessPage() {
       category: String(formData.get("category") ?? "").trim() || null,
       description: String(formData.get("description") ?? "").trim() || null,
       website: safeHttpUrl(String(formData.get("website") ?? "")),
-      phone: String(formData.get("phone") ?? "").trim() || null,
+      phone: phoneFromForm(formData, "phone") || null,
       email: String(formData.get("email") ?? "").trim() || null,
-      whatsapp: String(formData.get("whatsapp") ?? "").trim() || null,
+      whatsapp: phoneFromForm(formData, "whatsapp") || null,
       instagram: String(formData.get("instagram") ?? "").trim() || null,
       city: String(formData.get("city") ?? "").trim() || null,
       state: String(formData.get("state") ?? "").trim() || null,
@@ -89,8 +92,8 @@ export default async function BusinessPage() {
             hint="Separate them with commas."
           />
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Phone" name="phone" type="tel" defaultValue={business?.phone ?? ""} />
-            <Field label="WhatsApp" name="whatsapp" type="tel" defaultValue={business?.whatsapp ?? ""} hint="With country code, e.g. 2348012345678" />
+            <PhoneInput name="phone" id="biz-phone" label="Phone" defaultValue={business?.phone ?? ""} defaultCountry={country} />
+            <PhoneInput name="whatsapp" id="biz-whatsapp" label="WhatsApp" defaultValue={business?.whatsapp ?? ""} defaultCountry={country} />
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Email" name="email" type="email" defaultValue={business?.email ?? ""} />

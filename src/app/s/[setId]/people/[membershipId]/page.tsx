@@ -12,7 +12,6 @@ import { formatDate, relativeTime, titleCase } from "@/lib/format";
 import { CardStudio } from "@/components/celebrations/card-studio";
 import { CardWall } from "@/components/celebrations/card-wall";
 import type { BirthdayRow } from "@/components/dashboard/celebrations-card";
-import { signAlbumPaths } from "@/lib/album-photos";
 import { orderedSections, type Featured, type ProfileLayout, type SectionKey } from "@/lib/profile-page";
 import type { ReactNode } from "react";
 
@@ -121,7 +120,7 @@ export default async function MemberProfilePage({
   const sections = orderedSections((m.profile_layout ?? {}) as ProfileLayout);
   const hiddenSections = sections.filter((x) => x.hidden);
 
-  // Featured: one business, project or album photo under the header.
+  // Featured: one business or project under the header.
   const featured = (m.featured ?? null) as Featured | null;
   let featuredBlock: ReactNode = null;
   if (featured?.kind === "business" && sees("business")) {
@@ -161,26 +160,6 @@ export default async function MemberProfilePage({
           {pr.summary ? <p className="mt-1 line-clamp-2 text-sm text-[var(--color-muted)]">{pr.summary}</p> : null}
         </Link>
       );
-    }
-  } else if (featured?.kind === "photo") {
-    const { data: ph } = await supabase
-      .from("album_media")
-      .select("id, storage_path, album_id, albums!inner ( set_id, title )")
-      .eq("id", featured.id)
-      .eq("albums.set_id", setId)
-      .maybeSingle();
-    if (ph) {
-      const url = (await signAlbumPaths(supabase, [ph.storage_path as string])).get(ph.storage_path as string);
-      const album = first(ph.albums as unknown as { title: string | null }) as { title: string | null } | null;
-      if (url) {
-        featuredBlock = (
-          <Link href={`/s/${setId}/resources/albums/${ph.album_id}`} className="card mt-6 block overflow-hidden p-0">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={url} alt={album?.title ? `From ${album.title}` : "Featured photo"} className="max-h-[26rem] w-full object-cover" />
-            {album?.title ? <p className="px-5 py-3 text-sm text-[var(--color-muted)]">From {album.title}</p> : null}
-          </Link>
-        );
-      }
     }
   }
   // The RPC only returns IDs this viewer may see (own, shared, or admin).

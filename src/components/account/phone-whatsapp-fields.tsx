@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { IconWhatsapp } from "@/components/icons";
+import { PhoneInput } from "@/components/phone-input";
 
 type Mode = "same" | "other" | "none";
 
@@ -13,10 +14,13 @@ export function PhoneWhatsappFields({
   phone,
   whatsapp,
   initialMode,
+  defaultCountry,
 }: {
   phone: string;
   whatsapp: string;
   initialMode: Mode;
+  /** The member's country, used when a saved number has no country code yet. */
+  defaultCountry: string;
 }) {
   const [mode, setMode] = useState<Mode>(initialMode);
 
@@ -32,10 +36,7 @@ export function PhoneWhatsappFields({
 
   return (
     <div className="space-y-3 sm:col-span-2">
-      <div>
-        <label className="field-label" htmlFor="acc-phone">Phone</label>
-        <input id="acc-phone" className="field" name="phone" type="tel" defaultValue={phone} autoComplete="tel" placeholder="0803 123 4567" />
-      </div>
+      <PhoneInput name="phone" id="acc-phone" label="Phone" defaultValue={phone} defaultCountry={defaultCountry} />
 
       <fieldset className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-surface-2)] p-3.5">
         <legend className="flex items-center gap-1.5 px-1 text-sm font-semibold">
@@ -47,10 +48,9 @@ export function PhoneWhatsappFields({
           {option("none", "I'm not on WhatsApp / don't show a button")}
         </div>
         {mode === "other" ? (
-          <input
-            className="field mt-3" name="whatsapp" type="tel" defaultValue={whatsapp}
-            placeholder="+234 803 123 4567" aria-label="WhatsApp number"
-          />
+          <div className="mt-3">
+            <PhoneInput name="whatsapp" id="acc-whatsapp" label="WhatsApp number" defaultValue={whatsapp} defaultCountry={defaultCountry} />
+          </div>
         ) : null}
         <p className="mt-2.5 text-xs text-[var(--color-subtle)]">
           {mode === "none"

@@ -143,7 +143,7 @@ export default function LayoutLab() {
             cards={cards.slice(0, 5).map((c) => ({ id: c.id, label: `Birthday from ${c.from} · 11 Dec 2026` }))}
             businesses={[{ id: "b1", label: "Gbolly Designs and Visual Arts Studio, Lagos and Ibadan" }]}
             projects={[{ id: "p1", label: "Renovation of the Mayflower School library and science laboratories" }]}
-            photos={[]}
+
           />
         </section>
 

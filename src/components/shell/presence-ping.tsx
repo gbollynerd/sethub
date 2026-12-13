@@ -14,7 +14,8 @@ export function PresencePing() {
   useEffect(() => {
     const supabase = createClient();
     const ping = () => {
-      if (document.visibilityState === "visible") void supabase.rpc("touch_presence");
+      // A Supabase query only sends once something waits on it, hence .then().
+      if (document.visibilityState === "visible") supabase.rpc("touch_presence").then(() => undefined, () => undefined);
     };
     ping();
     const timer = window.setInterval(ping, EVERY_MS);

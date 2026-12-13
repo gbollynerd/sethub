@@ -140,7 +140,7 @@ export function BottomNav({
             className="absolute inset-0 bg-[var(--color-ink)]/40 backdrop-blur-[2px]"
           />
           <div
-            className="sheet-up absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto rounded-t-[1.6rem] bg-[var(--color-canvas)] px-4 pt-2 shadow-2xl"
+            className="sheet-up absolute inset-x-0 bottom-0 mx-auto max-h-[85dvh] max-w-3xl overflow-y-auto rounded-t-[1.6rem] bg-[var(--color-canvas)] px-4 pt-2 shadow-2xl"
             style={{ paddingBottom: "calc(1.25rem + env(safe-area-inset-bottom))" }}
           >
             <div className="mx-auto mb-3 mt-1 h-1.5 w-10 rounded-full bg-[var(--color-line-strong)]" aria-hidden="true" />
@@ -154,7 +154,7 @@ export function BottomNav({
               </button>
             </div>
 
-            <ul className="grid grid-cols-3 gap-2.5">
+            <ul className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 md:grid-cols-5">
               {tiles.map((item) => {
                 const I = ICONS[item.icon];
                 const active = current === item.href || (item.children ?? []).some((c) => c.href === current);
@@ -164,7 +164,7 @@ export function BottomNav({
                   <li key={item.href}>
                     <Link
                       href={item.href}
-                      className={`flex aspect-[1.05] flex-col items-center justify-center gap-2 rounded-[var(--radius-md)] border p-2 text-center text-[0.76rem] font-semibold leading-tight transition active:scale-[0.97] ${
+                      className={`flex aspect-[1.05] flex-col items-center justify-center gap-2 rounded-[var(--radius-md)] border p-2 [@media(orientation:landscape)]:aspect-auto [@media(orientation:landscape)]:py-3 text-center text-[0.76rem] font-semibold leading-tight transition active:scale-[0.97] ${
                         active
                           ? "border-[var(--color-brand)] bg-[var(--color-brand-soft)] text-[var(--color-brand-deep)]"
                           : "border-[var(--color-line)] bg-[var(--color-surface)] text-[var(--color-ink-2)]"

@@ -594,6 +594,7 @@ h1, h2, h3, h4, .font-display {
    bars a moment late, which left a strip of page showing under the tab bar.
    Extend the bar's background below the screen edge so that strip is always
    covered, whatever the toolbar is doing. */
+.bottom-nav { transform: translate3d(0, var(--nav-shift, 0px), 0); }
 .bottom-nav::after {
   content: "";
   position: absolute;

@@ -167,30 +167,6 @@ export default async function SetProfilePage({
       ) : null}
 
       <Card className="mb-6">
-        <SectionHeader title="Your profile page" hint="Cover, cards, sections and what to feature" />
-        <ProfilePageSettings
-          membershipId={ws.membershipId}
-          userId={ws.userId}
-          profileHref={`/s/${setId}/people/${ws.membershipId}`}
-          initial={{
-            coverStyle: (me?.cover_style as string | null) ?? null,
-            coverUrl: (me?.cover_url as string | null) ?? null,
-            coverPosition: me?.cover_position ?? null,
-            cardWall: membership?.card_wall === "me" ? "me" : "everyone",
-            pinnedCardId: (membership?.pinned_card_id as string | null) ?? null,
-            layout: (membership?.profile_layout ?? {}) as ProfileLayout,
-            featured: (membership?.featured ?? null) as Featured | null,
-          }}
-          cards={cardOptions}
-          businesses={(myBusinesses ?? []).map((b) => ({ id: b.id as string, label: b.name as string }))}
-          projects={(setProjects ?? []).map((p) => ({ id: p.id as string, label: p.title as string }))}
-          photos={(media ?? [])
-            .filter((m) => photoUrls.has(m.storage_path as string))
-            .map((m) => ({ id: m.id as string, url: photoUrls.get(m.storage_path as string)! }))}
-        />
-      </Card>
-
-      <Card>
         <SectionHeader title="Who you were here" />
         <form action={save} className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
@@ -295,6 +271,30 @@ export default async function SetProfilePage({
             Student identification numbers are never displayed publicly, in any set.
           </p>
         </form>
+      </Card>
+
+      <Card>
+        <SectionHeader title="Your profile page" hint="Cover, cards, sections and what to feature" />
+        <ProfilePageSettings
+          membershipId={ws.membershipId}
+          userId={ws.userId}
+          profileHref={`/s/${setId}/people/${ws.membershipId}`}
+          initial={{
+            coverStyle: (me?.cover_style as string | null) ?? null,
+            coverUrl: (me?.cover_url as string | null) ?? null,
+            coverPosition: me?.cover_position ?? null,
+            cardWall: membership?.card_wall === "me" ? "me" : "everyone",
+            pinnedCardId: (membership?.pinned_card_id as string | null) ?? null,
+            layout: (membership?.profile_layout ?? {}) as ProfileLayout,
+            featured: (membership?.featured ?? null) as Featured | null,
+          }}
+          cards={cardOptions}
+          businesses={(myBusinesses ?? []).map((b) => ({ id: b.id as string, label: b.name as string }))}
+          projects={(setProjects ?? []).map((p) => ({ id: p.id as string, label: p.title as string }))}
+          photos={(media ?? [])
+            .filter((m) => photoUrls.has(m.storage_path as string))
+            .map((m) => ({ id: m.id as string, url: photoUrls.get(m.storage_path as string)! }))}
+        />
       </Card>
     </div>
   );

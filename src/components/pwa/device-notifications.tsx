@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { IconBell, IconCheck, IconDownload } from "@/components/icons";
 import { isIos, isStandalone, notificationsSupported, showBrowserNotification } from "@/lib/pwa";
 import { ensurePushSubscription } from "@/lib/push";
+import { openInstallSheet } from "@/components/pwa/pwa-manager";
 
 /** Per-device notification switch for the settings page. */
 export function DeviceNotifications() {
@@ -69,10 +70,10 @@ export function DeviceNotifications() {
                 </button>
               </>
             ) : null}
-            {!standalone && state !== "unsupported" ? (
-              <span className="flex items-center gap-1.5 text-xs text-[var(--color-subtle)]">
-                <IconDownload size={13} /> Tip: install SetHub from your browser menu for an app icon and badge counts.
-              </span>
+            {!standalone ? (
+              <button type="button" onClick={openInstallSheet} className="btn btn-ghost btn-sm">
+                <IconDownload size={14} /> Install SetHub
+              </button>
             ) : null}
           </div>
         </div>

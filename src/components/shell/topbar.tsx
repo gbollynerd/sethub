@@ -5,7 +5,9 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Avatar, Badge } from "@/components/ui";
-import { IconBell, IconChevronDown, IconLogout, IconSearch, IconSettings, IconClose, IconUserEdit } from "@/components/icons";
+import { IconBell, IconChevronDown, IconDownload, IconLogout, IconSearch, IconSettings, IconClose, IconUserEdit } from "@/components/icons";
+import { openInstallSheet } from "@/components/pwa/pwa-manager";
+import { isStandaloneNow } from "@/lib/install-env";
 import { relativeTime } from "@/lib/format";
 import { LogoMark } from "@/components/brand";
 import { removePushSubscription } from "@/lib/push";
@@ -380,6 +382,8 @@ function NotificationBell({ setId }: { setId: string }) {
 
 function UserMenu({ name, avatarUrl, setId }: { name: string; avatarUrl: string | null; setId: string }) {
   const [open, setOpen] = useState(false);
+  const [standalone, setStandalone] = useState(true);
+  useEffect(() => setStandalone(isStandaloneNow()), []);
   const ref = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
@@ -428,6 +432,11 @@ function UserMenu({ name, avatarUrl, setId }: { name: string; avatarUrl: string 
           <Link href="/app?switch=1" onClick={() => setOpen(false)} className="nav-item w-full">
             <IconChevronDown size={17} className="-rotate-90" /> All communities
           </Link>
+          {!standalone ? (
+            <button type="button" onClick={() => { setOpen(false); openInstallSheet(); }} className="nav-item w-full">
+              <IconDownload size={17} /> Get the app
+            </button>
+          ) : null}
           <div className="my-1 h-px bg-[var(--color-line)]" />
           <button onClick={signOut} className="nav-item w-full text-[var(--color-critical-ink)]">
             <IconLogout size={17} /> Sign out

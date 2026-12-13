@@ -4,7 +4,9 @@ import { useDialog } from "@/lib/use-dialog";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ICONS, IconClose, IconMore, IconSchool, IconChevron, IconUserPlus } from "@/components/icons";
+import { ICONS, IconClose, IconMore, IconSchool, IconChevron, IconUserPlus, IconDownload } from "@/components/icons";
+import { openInstallSheet } from "@/components/pwa/pwa-manager";
+import { isStandaloneNow } from "@/lib/install-env";
 import { ShareInviteButton, type ShareInviteData } from "@/components/invite/share-invite";
 import type { IconName } from "@/components/icons";
 import { bestMatch, navigation } from "@/lib/nav";
@@ -208,10 +210,30 @@ export function BottomNav({
               <span className="flex-1">Switch community</span>
               <IconChevron size={16} className="text-[var(--color-subtle)]" />
             </Link>
+
+            <GetTheAppRow onOpen={() => setMoreOpen(false)} />
           </div>
         </div>
 </Portal>
       ) : null}
     </>
+  );
+}
+
+/** "Get the app" in the More sheet; hidden once SetHub runs as an installed app. */
+function GetTheAppRow({ onOpen }: { onOpen: () => void }) {
+  const [show, setShow] = useState(false);
+  useEffect(() => setShow(!isStandaloneNow()), []);
+  if (!show) return null;
+  return (
+    <button
+      type="button"
+      onClick={() => { onOpen(); openInstallSheet(); }}
+      className="mt-2.5 flex w-full items-center gap-3 rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-surface)] px-4 py-3.5 text-left text-sm font-semibold"
+    >
+      <IconDownload size={19} className="text-[var(--color-brand-dark)]" />
+      <span className="flex-1">Get the app</span>
+      <span className="text-xs font-medium text-[var(--color-subtle)]">Icon & alerts</span>
+    </button>
   );
 }

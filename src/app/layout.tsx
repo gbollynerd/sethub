@@ -1,29 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { ConfirmHost } from "@/components/confirm-host";
-import localFont from "next/font/local";
 import "./globals.css";
 import { CookieBanner } from "@/components/consent/cookie-banner";
 
 /**
- * Self-hosted variable fonts. Outfit carries the display voice (tight,
- * geometric, confident); Plus Jakarta Sans handles body copy. Shipping them
- * ourselves keeps the first paint fast and avoids a third-party request.
+ * Type: Manrope for everything, self-hosted from /public/fonts/manrope and
+ * declared in globals.css (with unicode ranges so Yoruba and naira characters
+ * load only when used). The Latin file is preloaded for a fast first paint.
  */
-const outfit = localFont({
-  src: "./fonts/outfit-variable.woff2",
-  variable: "--font-outfit",
-  display: "swap",
-  weight: "100 900",
-  fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
-});
-
-const jakarta = localFont({
-  src: "./fonts/plus-jakarta-sans-variable.woff2",
-  variable: "--font-jakarta",
-  display: "swap",
-  weight: "200 800",
-  fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
-});
 
 export const metadata: Metadata = {
   title: {
@@ -61,7 +45,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${outfit.variable} ${jakarta.variable}`}>
+    <html lang="en">
+      <head>
+        <link rel="preload" href="/fonts/manrope/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossOrigin="" />
+      </head>
       <body>
         {children}
         <CookieBanner />

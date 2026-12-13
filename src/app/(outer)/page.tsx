@@ -117,7 +117,7 @@ export default function LandingPage() {
               </Link>
               <Link href="/login" className="btn btn-ghost btn-lg">I have an invite link</Link>
             </div>
-            <p className="mt-8 max-w-md text-sm leading-relaxed text-[var(--color-muted)] animate-fade text-pretty" style={{ animationDelay: "0.6s" }}>
+            <p className="t-small mt-8 max-w-md text-[var(--color-muted)] animate-fade text-pretty" style={{ animationDelay: "0.6s" }}>
               Free to start, and it works in any phone&rsquo;s browser. Your WhatsApp group stays for the banter; SetHub keeps the directory, the dues and the decisions.
             </p>
           </div>

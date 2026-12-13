@@ -6,6 +6,34 @@
    soft cards and restrained motion — the Risevest posture, our own palette.
    ========================================================================== */
 
+/* Manrope, self-hosted (public/fonts/manrope, SIL Open Font License). Each
+   subset downloads only when a page uses its characters: Vietnamese covers
+   Yoruba ẹ and ọ, Latin Extended covers ṣ and the naira sign. */
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("/fonts/manrope/manrope-vietnamese-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;
+}
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("/fonts/manrope/manrope-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("/fonts/manrope/manrope-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
 @theme {
   /* Surfaces */
   --color-canvas: #f6f4ec;
@@ -65,8 +93,11 @@
   --radius-pill: 999px;
 
   /* Type */
-  --font-display: var(--font-outfit), "Outfit", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-jakarta), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  /* One family for everything, like okrasolar.com. Manrope is the free (SIL OFL)
+     match for their PP Mori. With a PP Mori web licence, add its @font-face
+     below and put "PP Mori" first in both lists. */
+  --font-display: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
 
   /* Shadow */
   --shadow-card: 0 1px 2px rgba(27, 27, 47, 0.04), 0 8px 28px -18px rgba(27, 27, 47, 0.28);
@@ -113,7 +144,8 @@ body {
   background: var(--color-canvas);
   color: var(--color-ink);
   font-family: var(--font-sans);
-  font-feature-settings: "ss01", "cv11";
+  font-size: 1rem;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -125,43 +157,54 @@ body {
 
 h1, h2, h3, h4, .font-display {
   font-family: var(--font-display);
-  letter-spacing: -0.025em;
-  font-weight: 600;
+  letter-spacing: -0.01em;
+  font-weight: 700;
 }
 
 /* --------------------------------------------------------------------------
-   Typography scale — big, confident headings with tight tracking.
+   Typography scale, modelled on okrasolar.com: one family, bold headings at a
+   calm size (48px hero and section titles on desktop) with open 1.25 leading,
+   18/28 lead text and 15/26 small copy.
    -------------------------------------------------------------------------- */
 /* Component classes live in the components layer so Tailwind utilities
    (hidden, sm:inline-flex, text-white, w-full…) can override them. */
 @layer components {
+/* In the app, page titles stop at 36px: tools, not a landing page. */
+.app-main .page-header .t-h1 { font-size: 1.75rem; line-height: 2.25rem; }
+@media (min-width: 992px) { .app-main .page-header .t-h1 { font-size: 2.25rem; line-height: 2.75rem; } }
+/* Phones first (Okra: 40/48 under 992px), then 48/60 on desktop. */
 .t-hero {
   font-family: var(--font-display);
-  font-size: clamp(2.6rem, 6.4vw, 5.1rem);
-  line-height: 0.98;
-  letter-spacing: -0.04em;
-  font-weight: 600;
+  font-size: 2.5rem;
+  line-height: 3rem;
+  letter-spacing: -0.01em;
+  font-weight: 700;
 }
+@media (max-width: 359px) { .t-hero { font-size: 2.125rem; line-height: 2.625rem; } }
+@media (min-width: 992px) { .t-hero { font-size: 3rem; line-height: 3.75rem; } }
 .t-h1 {
   font-family: var(--font-display);
-  font-size: clamp(2rem, 4vw, 3.1rem);
-  line-height: 1.04;
-  letter-spacing: -0.035em;
-  font-weight: 600;
+  font-size: 1.875rem;
+  line-height: 2.375rem;
+  letter-spacing: -0.01em;
+  font-weight: 700;
 }
+@media (min-width: 640px) { .t-h1 { font-size: 2.5rem; line-height: 3rem; } }
+@media (min-width: 992px) { .t-h1 { font-size: 3rem; line-height: 3.75rem; } }
 .t-h2 {
   font-family: var(--font-display);
-  font-size: clamp(1.5rem, 2.6vw, 2.1rem);
-  line-height: 1.12;
-  letter-spacing: -0.03em;
-  font-weight: 600;
+  font-size: 1.5rem;
+  line-height: 2rem;
+  letter-spacing: -0.01em;
+  font-weight: 700;
 }
+@media (min-width: 992px) { .t-h2 { font-size: 2rem; line-height: 2.5rem; } }
 .t-h3 {
   font-family: var(--font-display);
-  font-size: 1.22rem;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
-  font-weight: 600;
+  font-size: 1.125rem;
+  line-height: 1.5rem;
+  letter-spacing: -0.005em;
+  font-weight: 700;
 }
 .t-eyebrow {
   font-size: 0.72rem;
@@ -170,10 +213,17 @@ h1, h2, h3, h4, .font-display {
   text-transform: uppercase;
   color: var(--color-brand-dark);
 }
+/* Lead: 16/24 on phones (Okra 16/22, opened up for longer paragraphs), 18/28 from tablets. */
 .t-lead {
-  font-size: clamp(1.02rem, 1.4vw, 1.2rem);
-  line-height: 1.6;
+  font-size: 1rem;
+  line-height: 1.5rem;
   color: var(--color-muted);
+}
+@media (min-width: 640px) { .t-lead { font-size: 1.125rem; line-height: 1.75rem; } }
+/* Small copy: hero footnotes, footer text (Okra: 15/26). */
+.t-small {
+  font-size: 0.9375rem;
+  line-height: 1.625rem;
 }
 .tabular {
   font-variant-numeric: tabular-nums;
@@ -521,8 +571,8 @@ h1, h2, h3, h4, .font-display {
   .app-main .page-header { margin-bottom: 1.1rem; gap: 0.75rem; }
   .app-main .page-header .t-eyebrow,
   .app-main .page-header .t-lead { display: none; }
-  .app-main .page-header .t-h1 { font-size: 1.65rem; line-height: 1.1; }
-  .app-main .t-h3 { font-size: 1.08rem; }
+  .app-main .page-header .t-h1 { font-size: 1.75rem; line-height: 2.25rem; }
+  .app-main .t-h3 { font-size: 1.0625rem; line-height: 1.5rem; }
   .app-main .card { border-radius: 18px; }
   html { -webkit-tap-highlight-color: transparent; }
 }

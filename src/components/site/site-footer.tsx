@@ -37,7 +37,7 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-[76rem] gap-10 px-5 py-14 sm:px-8 lg:grid-cols-[1.4fr_repeat(3,1fr)]">
         <div>
           <Logo href="/" />
-          <p className="mt-3 max-w-xs text-sm leading-relaxed text-[var(--color-muted)]">
+          <p className="t-small mt-3 max-w-xs text-[var(--color-muted)]">
             The private home for your school set: classmates, events, elections and dues in one place.
           </p>
           <div className="mt-5 flex flex-wrap gap-2">
@@ -48,7 +48,7 @@ export function SiteFooter() {
         {COLUMNS.map((c) => (
           <nav key={c.title} aria-label={c.title}>
             <p className="text-[0.72rem] font-bold uppercase tracking-[0.14em] text-[var(--color-subtle)]">{c.title}</p>
-            <ul className="mt-3 space-y-2.5 text-sm">
+            <ul className="t-small mt-3 space-y-2">
               {c.links.map(([label, href]) => (
                 <li key={href}>
                   <Link href={href} className="text-[var(--color-ink-2)] transition hover:text-[var(--color-brand-dark)]">{label}</Link>
@@ -64,7 +64,7 @@ export function SiteFooter() {
         ))}
       </div>
       <div className="border-t border-[var(--color-line)]">
-        <div className="mx-auto flex max-w-[76rem] flex-col gap-2 px-5 py-5 text-xs text-[var(--color-subtle)] sm:flex-row sm:items-center sm:justify-between sm:px-8">
+        <div className="mx-auto flex max-w-[76rem] flex-col gap-2 px-5 py-5 text-sm text-[var(--color-subtle)] sm:flex-row sm:items-center sm:justify-between sm:px-8">
           <p>© {new Date().getFullYear()} {SITE.legalName}.</p>
           <p>
             Questions? <a href={`mailto:${SITE.emails.hello}`} className="hover:text-[var(--color-ink)]">{SITE.emails.hello}</a>

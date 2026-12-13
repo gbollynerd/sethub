@@ -64,6 +64,7 @@
   /* Semantic */
   --color-positive: #0f9d74;
   --color-positive-soft: #e4f9f1;
+  --color-online: #31a24c; /* standard "online now" green; 3.3:1 on white */
   --color-caution: #d9791c;
   --color-caution-soft: #fff1e0;
   --color-gold: #f0c875;

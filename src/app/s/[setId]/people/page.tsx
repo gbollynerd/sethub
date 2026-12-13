@@ -268,7 +268,7 @@ export default async function PeoplePage({
   const onlineDot = (id: string, pos = "right-3 top-3") =>
     online.has(id) ? (
       <span className={`pointer-events-none absolute ${pos} flex h-2.5 w-2.5`} title="Online now">
-        <span className="h-2.5 w-2.5 rounded-full bg-[var(--color-positive)] ring-2 ring-[var(--color-surface)]" />
+        <span className="h-2.5 w-2.5 rounded-full bg-[var(--color-online)] ring-2 ring-[var(--color-surface)]" />
         <span className="sr-only">Online now</span>
       </span>
     ) : null;
@@ -353,7 +353,7 @@ export default async function PeoplePage({
                             <Avatar name={i.name} src={i.p?.avatar_url} size={30} />
                             {i.firstName || "Member"}
                             {online.has(d.id) ? (
-                              <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--color-positive)]" title="Online now">
+                              <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--color-online)]" title="Online now">
                                 <span className="sr-only">Online now</span>
                               </span>
                             ) : null}

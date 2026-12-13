@@ -65,7 +65,7 @@ export function SiteHeader() {
     >
       <div className="mx-auto flex h-[4.25rem] max-w-[76rem] items-center gap-3 px-4 sm:gap-6 sm:px-8">
         <Logo href="/" />
-        <nav aria-label="Main" className="ml-auto hidden items-center gap-7 text-[0.92rem] font-medium text-[var(--color-muted)] lg:flex">
+        <nav aria-label="Main" className="ml-auto hidden items-center gap-7 text-[0.75rem] font-medium leading-[1.625rem] text-[var(--color-muted)] lg:flex">
           {SITE_NAV.map((l) => {
             const active = pathname === l.href;
             return (
@@ -82,11 +82,11 @@ export function SiteHeader() {
         </nav>
         <div className="ml-auto flex items-center gap-1.5 sm:gap-2 lg:ml-4">
           {signedIn ? (
-            <Link href="/app" className="btn btn-primary btn-sm">Open SetHub</Link>
+            <Link href="/app" className="btn btn-primary btn-sm nav-btn">Open SetHub</Link>
           ) : (
             <>
-              <Link href="/login" className="btn btn-quiet btn-sm hidden sm:inline-flex">Sign in</Link>
-              <Link href="/signup" className="btn btn-primary btn-sm">Get started</Link>
+              <Link href="/login" className="btn btn-quiet btn-sm nav-btn hidden sm:inline-flex">Sign in</Link>
+              <Link href="/signup" className="btn btn-primary btn-sm nav-btn">Get started</Link>
             </>
           )}
           <button
@@ -110,7 +110,7 @@ export function SiteHeader() {
                 key={l.href}
                 href={l.href}
                 aria-current={pathname === l.href ? "page" : undefined}
-                className={`rounded-[var(--radius-sm)] px-3 py-3 font-display text-[1.1rem] font-semibold transition hover:bg-[var(--color-surface)] ${
+                className={`rounded-[var(--radius-sm)] flex min-h-11 items-center px-3 py-2.5 text-[0.9375rem] font-medium transition hover:bg-[var(--color-surface)] ${
                   pathname === l.href ? "text-[var(--color-brand-dark)]" : "text-[var(--color-ink)]"
                 }`}
               >

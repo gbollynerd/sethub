@@ -138,7 +138,7 @@ export default async function PeoplePage({
   const offset = (page - 1) * per;
 
   const browsing = !q && !filters.length && !letter && page === 1 && more === 1;
-  const [{ data: hitRows }, { data: letterRows }, { data: nearRows }, { data: bdays }] = await Promise.all([
+  const [{ data: hitRows }, { data: letterRows }, { data: nearRows }, { data: bdays }, { data: onlineRows }] = await Promise.all([
     supabase.rpc("people_directory", {
       p_set: setId, p_q: q || null, ...filterArgs, p_letter: letter,
       p_sort: sort, p_dir: dir, p_limit: limit, p_offset: offset,
@@ -148,7 +148,10 @@ export default async function PeoplePage({
       : Promise.resolve({ data: [] }),
     browsing ? supabase.rpc("your_people", { p_set: setId, p_limit: 12 }) : Promise.resolve({ data: [] }),
     supabase.rpc("set_birthdays", { p_set: setId, p_days: 31 }),
+    supabase.rpc("set_online_members", { p_set: setId }),
   ]);
+  // Members with SetHub open in the last two minutes.
+  const online = new Set((onlineRows ?? []) as string[]);
   const hits = (hitRows ?? []) as Array<{ membership_id: string; student_id: string | null; total: number }>;
   const total = Number(hits[0]?.total ?? 0);
   const studentIds = new Map(hits.filter((h) => h.student_id).map((h) => [h.membership_id, h.student_id as string]));
@@ -261,6 +264,15 @@ export default async function PeoplePage({
     );
   };
 
+  // Tiny green dot in the top-right corner of a card or row: online now.
+  const onlineDot = (id: string, pos = "right-3 top-3") =>
+    online.has(id) ? (
+      <span className={`pointer-events-none absolute ${pos} flex h-2.5 w-2.5`} title="Online now">
+        <span className="h-2.5 w-2.5 rounded-full bg-[var(--color-positive)] ring-2 ring-[var(--color-surface)]" />
+        <span className="sr-only">Online now</span>
+      </span>
+    ) : null;
+
   // Near-you people follow the page's sort too.
   const sortValue = (d: Detail): string | number | null => {
     const i = info(d);
@@ -295,7 +307,8 @@ export default async function PeoplePage({
           const st = sub(d);
           return (
             <li key={d.id}>
-              <Link href={`${path}/${d.id}`} className="flex min-h-16 items-center gap-3 px-3.5 py-2.5 active:bg-[var(--color-surface-2)]">
+              <Link href={`${path}/${d.id}`} className="relative flex min-h-16 items-center gap-3 px-3.5 py-2.5 active:bg-[var(--color-surface-2)]">
+                {onlineDot(d.id, "right-3 top-2.5")}
                 <Avatar name={i.name} src={i.p?.avatar_url} size={40} />
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center">
@@ -339,6 +352,11 @@ export default async function PeoplePage({
                           <Link href={href} className="flex items-center gap-2.5 font-semibold hover:underline">
                             <Avatar name={i.name} src={i.p?.avatar_url} size={30} />
                             {i.firstName || "Member"}
+                            {online.has(d.id) ? (
+                              <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--color-positive)]" title="Online now">
+                                <span className="sr-only">Online now</span>
+                              </span>
+                            ) : null}
                             {birthday(d.id)}
                           </Link>
                         </td>
@@ -363,7 +381,8 @@ export default async function PeoplePage({
               const i = info(d);
               const st = sub(d);
               return (
-                <Link key={d.id} href={`${path}/${d.id}`} className="card card-hover flex items-center gap-3 p-4">
+                <Link key={d.id} href={`${path}/${d.id}`} className="card card-hover relative flex items-center gap-3 p-4">
+                  {onlineDot(d.id)}
                   <Avatar name={i.name} src={i.p?.avatar_url} size={46} />
                   <span className="min-w-0 flex-1">
                     {/* Full names wrap to a second line rather than being cut off in narrow columns. */}

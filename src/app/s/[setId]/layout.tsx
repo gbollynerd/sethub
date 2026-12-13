@@ -9,6 +9,7 @@ import { BottomNav } from "@/components/shell/bottom-nav";
 import { SectionTabs } from "@/components/shell/section-tabs";
 import { PwaManager } from "@/components/pwa/pwa-manager";
 import { PullToRefresh } from "@/components/shell/pull-to-refresh";
+import { PresencePing } from "@/components/shell/presence-ping";
 import { VerificationNotice } from "@/components/verification/verification-notice";
 import { getAttention, navCounts } from "@/lib/attention";
 
@@ -107,6 +108,7 @@ export default async function SetLayout({
       />
       <PwaManager />
       <PullToRefresh />
+      <PresencePing />
       {shareInvite ? (
         <InvitePrompt setId={setId} invite={shareInvite} setLabel={setLabel} signInKey={user?.last_sign_in_at ?? ""} seenKey={(seenRow as string | null) ?? null} />
       ) : null}

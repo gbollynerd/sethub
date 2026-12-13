@@ -35,11 +35,13 @@ export function PollComposer({ setId, departmentId = null }: { setId: string; de
     start(async () => {
       setError(null);
       const supabase = createClient();
+      const { data: auth } = await supabase.auth.getUser();
 
       const { data: poll, error: err } = await supabase
         .from("polls")
         .insert({
           set_id: setId,
+          created_by: auth.user?.id ?? null,
           department_id: departmentId,
           question: question.trim(),
           description: description.trim() || null,

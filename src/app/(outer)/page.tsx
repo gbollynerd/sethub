@@ -88,11 +88,9 @@ export default function LandingPage() {
 
         <div className="relative mx-auto grid max-w-[76rem] items-center gap-14 px-5 pb-20 pt-12 sm:px-8 sm:pt-16 lg:grid-cols-[1.02fr_0.98fr] lg:pb-28">
           <div>
-            <span className="chip chip-brand chip-wrap animate-fade">
-              <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-brand)] animate-ring" />
-              For secondary school, university and polytechnic alumni
-            </span>
-            <h1 className="t-hero mt-6 text-balance">
+            {/* The headline leads. Who it's for lives in the sentence below, not in a
+                label above it (Unvibe: no eyebrow text, no ambient motion). */}
+            <h1 className="t-hero text-balance">
               <span className="words">
                 {title.map((w, i) => (
                   <span key={w} style={{ animationDelay: `${0.08 + i * 0.09}s` }}>{w}&nbsp;</span>
@@ -106,9 +104,9 @@ export default function LandingPage() {
               </span>
             </h1>
             <p className="t-lead mt-7 max-w-xl text-pretty animate-rise" style={{ animationDelay: "0.35s" }}>
-              SetHub gives your graduating class a private space to find classmates, celebrate birthdays,
-              plan reunions, run elections and keep dues transparent. One account works for every school
-              you attended.
+              SetHub gives your secondary school, university or polytechnic class a private space to find
+              classmates, celebrate birthdays, plan reunions, run elections and keep dues transparent. One
+              account works for every school you attended.
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-3 animate-rise" style={{ animationDelay: "0.45s" }}>
               <Link href="/signup" className="btn btn-primary btn-lg group">

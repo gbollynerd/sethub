@@ -38,8 +38,10 @@ export function AnnouncementComposer({
     start(async () => {
       setError(null);
       const supabase = createClient();
+      const { data: auth } = await supabase.auth.getUser();
       const { error: err } = await supabase.from("announcements").insert({
         set_id: setId,
+        created_by: auth.user?.id ?? null,
         department_id: departmentId,
         title: title.trim(),
         body: body.trim(),

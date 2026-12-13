@@ -23,6 +23,8 @@ export function RedeemInvite({
   const router = useRouter();
   const [nickname, setNickname] = useState("");
   const [course, setCourse] = useState("");
+  // Secondary schools have classes (SS3 Science A); universities have courses.
+  const usesCourse = options?.uses_course ?? false;
   const [choices, setChoices] = useState(EMPTY_CHOICES);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -42,7 +44,7 @@ export function RedeemInvite({
           ? {}
           : {
               nickname,
-              course,
+              ...(usesCourse ? { course } : { class_arm: course }),
               department_id: choices.department_id || null,
               house_id: choices.house_id || null,
               hostel_id: choices.hostel_id || null,
@@ -101,14 +103,15 @@ export function RedeemInvite({
           />
         </div>
         <div className="min-w-0">
-          <label className="field-label" htmlFor="invite-course">Course or class</label>
+          <label className="field-label" htmlFor="invite-course">{usesCourse ? "Course / programme" : "Your class"}</label>
           <input
             id="invite-course"
             className="field"
             value={course}
             onChange={(e) => setCourse(e.target.value)}
-            placeholder="B.Sc. Computer Science"
+            placeholder={usesCourse ? "e.g. B.Sc. Computer Science" : "e.g. SS3 Science A"}
           />
+          {!usesCourse ? <p className="mt-1.5 text-xs text-[var(--color-subtle)]">The class you finished in. Optional.</p> : null}
         </div>
         <JoinDetails options={options} value={choices} onChange={setChoices} idPrefix="invite" />
       </div>

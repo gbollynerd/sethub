@@ -194,9 +194,9 @@ export default async function SetProfilePage({
 
           <div className="grid gap-4 sm:grid-cols-2">
             {ws.set.institution.has_departments ? (
-              <Field label="Course / programme" name="course" defaultValue={membership?.course ?? ""} placeholder="B.Sc. Computer Science" />
+              <Field label="Course / programme" name="course" defaultValue={membership?.course ?? ""} placeholder="e.g. B.Sc. Computer Science" />
             ) : (
-              <Field label="Class / arm" name="class_arm" defaultValue={membership?.class_arm ?? ""} placeholder="SS3 Science A" />
+              <Field label="Your class" name="class_arm" defaultValue={membership?.class_arm ?? ""} placeholder="e.g. SS3 Science A" hint="The class you finished in." />
             )}
             <Field
               label="Student ID" name="student_id" defaultValue={myStudentId} maxLength={40}

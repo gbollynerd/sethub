@@ -6,6 +6,8 @@ export interface Option {
 }
 
 export interface JoinOptions {
+  /** Universities and polytechnics have courses; secondary schools have classes. */
+  uses_course?: boolean;
   department_required: boolean;
   departments: Option[];
   houses: Option[];

@@ -412,9 +412,9 @@ export function JoinWizard({ mode }: { mode: "join" | "create" }) {
             ) : null}
 
             {institution.has_departments ? (
-              <Text label="Course / programme" value={form.course} onChange={(v) => setForm({ ...form, course: v })} placeholder="B.Sc. Computer Science" />
+              <Text label="Course / programme" value={form.course} onChange={(v) => setForm({ ...form, course: v })} placeholder="e.g. B.Sc. Computer Science" />
             ) : (
-              <Text label="Class / arm" value={form.class_arm} onChange={(v) => setForm({ ...form, class_arm: v })} placeholder="SS3 Science A" />
+              <Text label="Your class" value={form.class_arm} onChange={(v) => setForm({ ...form, class_arm: v })} placeholder="e.g. SS3 Science A (the class you finished in)" />
             )}
 
             {houses.length ? (

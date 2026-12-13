@@ -203,6 +203,13 @@ export function navigation(
       ],
     },
   ];
+  // Members who don't run the money open Finances on their own dues and
+  // payments; finance officers still land on the set overview.
+  const financeOfficer = (opts.permissions ?? []).some((p) => p.startsWith("finance."));
+  if (!financeOfficer) {
+    const fin = sections.flatMap((s) => s.items).find((i) => i.href === `${base}/finances`);
+    if (fin) fin.href = `${base}/finances/my-dues`;
+  }
   // Sets that don't use departments shouldn't see the menu item at all.
   // Drop sub-links the viewer isn't allowed to use.
   for (const section of sections) {

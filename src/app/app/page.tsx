@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 import { getCommunities, getProfile, getUser } from "@/lib/workspace";
 import { Logo } from "@/components/brand";
 import { Avatar, Badge, EmptyState } from "@/components/ui";
-import { IconArrow, IconPlus, IconUserPlus, IconWallet, IconPeople } from "@/components/icons";
+import { IconArrow, IconPlus, IconUserPlus, IconWallet, IconBell } from "@/components/icons";
+import { createClient } from "@/lib/supabase/server";
 import { money, plural } from "@/lib/format";
 import { signOut } from "@/app/(auth)/actions";
 
@@ -32,7 +33,15 @@ export default async function CommunitiesPage({
   const user = await getUser();
   if (!user) redirect("/login");
 
-  const [communities, profile] = await Promise.all([getCommunities(), getProfile()]);
+  const supabase = await createClient();
+  const [communities, profile, { data: unreadRows }] = await Promise.all([
+    getCommunities(),
+    getProfile(),
+    // Unread notifications, counted per set (the bell's count for that set).
+    supabase.from("notifications").select("set_id").is("read_at", null).is("archived_at", null).not("set_id", "is", null).limit(5000),
+  ]);
+  const unreadBySet = new Map<string, number>();
+  for (const r of (unreadRows ?? []) as Array<{ set_id: string }>) unreadBySet.set(r.set_id, (unreadBySet.get(r.set_id) ?? 0) + 1);
 
   // A single active community goes straight in, unless the person chose
   // "Switch community" (?switch=1) and wants to see the list.
@@ -101,11 +110,11 @@ export default async function CommunitiesPage({
                 {!pending ? (
                   <div className="mt-5 flex items-center gap-5 border-t border-[var(--color-line)] pt-4 text-sm">
                     <span className="flex items-center gap-1.5 text-[var(--color-muted)]">
-                      <IconPeople size={15} />
-                      {c.unread_count > 0 ? (
-                        <strong className="text-[var(--color-ink)]">{c.unread_count} new messages</strong>
+                      <IconBell size={15} />
+                      {(unreadBySet.get(c.set_id) ?? 0) > 0 ? (
+                        <strong className="text-[var(--color-ink)]">{plural(unreadBySet.get(c.set_id) ?? 0, "new notification")}</strong>
                       ) : (
-                        "No new messages"
+                        "No new notifications"
                       )}
                     </span>
                     <span className="flex items-center gap-1.5 text-[var(--color-muted)]">

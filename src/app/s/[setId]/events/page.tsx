@@ -80,20 +80,21 @@ export default async function EventsPage({
         <StatTile label="Held so far" value={(past ?? []).length} icon="clock" tone="info" />
       </div>
 
-      <div className="mb-5 flex flex-wrap gap-2">
+      {/* Phones: one compact row that scrolls sideways; wider screens wrap. */}
+      <nav aria-label="Event types" className="no-scrollbar -mx-4 mb-5 flex gap-1.5 overflow-x-auto px-4 pb-0.5 sm:mx-0 sm:flex-wrap sm:gap-2 sm:overflow-visible sm:px-0">
         {categories.map(([value, label]) => (
           <Link
             key={label}
             href={value ? `/s/${setId}/events?category=${value}` : `/s/${setId}/events`}
             aria-current={(sp.category ?? "") === value ? "page" : undefined}
-            className={`chip transition ${
+            className={`chip shrink-0 whitespace-nowrap transition ${
               (sp.category ?? "") === value ? "chip-brand" : "hover:border-[var(--color-ink)]"
             }`}
           >
             {label}
           </Link>
         ))}
-      </div>
+      </nav>
 
       <section className="mb-9">
         <SectionHeader title="Coming up" />

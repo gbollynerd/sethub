@@ -43,12 +43,16 @@ export function PeopleToolbar({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <div role="group" aria-label="Layout" className="inline-flex rounded-full border border-[var(--color-line)] bg-[var(--color-surface)] p-0.5">
+      <div role="group" aria-label="Layout" className="hidden rounded-full sm:inline-flex border border-[var(--color-line)] bg-[var(--color-surface)] p-0.5">
         {([["grid", "Grid", IconGrid], ["list", "List", IconList]] as const).map(([v, label, Icon]) => (
           <Link
             key={v}
-            href={hrefWith({ view: v === "grid" ? null : v })}
+            href={hrefWith({ view: v })}
             scroll={false}
+            onClick={() => {
+              // Remember the choice on this device for next time.
+              document.cookie = `sh_people_view=${v}; path=/; max-age=31536000; samesite=lax`;
+            }}
             aria-current={view === v ? "true" : undefined}
             className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition ${
               view === v ? "bg-[var(--color-ink)] text-white" : "text-[var(--color-muted)] hover:text-[var(--color-ink)]"
@@ -75,7 +79,7 @@ export function PeopleToolbar({
         </button>
       </div>
 
-      <div className="flex items-center gap-1.5">
+      <div className="hidden items-center gap-1.5 sm:flex">
         <label htmlFor="people-per" className="hidden text-sm text-[var(--color-muted)] sm:inline">Show</label>
         <select id="people-per" className={selectCls} value={per} onChange={(e) => go({ per: e.target.value })}>
           {perOptions.map((n) => <option key={n} value={n}>{n} per page</option>)}

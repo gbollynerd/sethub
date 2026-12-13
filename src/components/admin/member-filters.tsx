@@ -5,7 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { IconClose, IconFilter, IconPlus } from "@/components/icons";
 import { Spinner } from "@/components/forms";
 import {
-  DAY_CHOICES, OPS_BY_KIND, describeFilter, encodeFilters,
+  DAY_CHOICES, describeFilter, encodeFilters, opsFor,
   type FilterColumn, type FilterOp, type MemberFilter,
 } from "@/lib/member-filters";
 
@@ -32,7 +32,7 @@ export function MemberFilterButton({ columns, filters }: { columns: FilterColumn
   const [open, setOpen] = useState(false);
   const [col, setCol] = useState(columns[0]?.key ?? "");
   const column = columns.find((c) => c.key === col) ?? columns[0];
-  const ops = column ? OPS_BY_KIND[column.kind] : [];
+  const ops = column ? opsFor(column) : [];
   const [op, setOp] = useState<FilterOp>(ops[0]?.op ?? "contains");
   const [value, setValue] = useState("");
   const ref = useRef<HTMLDivElement>(null);
@@ -40,7 +40,7 @@ export function MemberFilterButton({ columns, filters }: { columns: FilterColumn
   // A new column resets the condition and value to sensible defaults.
   useEffect(() => {
     if (!column) return;
-    const first = OPS_BY_KIND[column.kind][0];
+    const first = opsFor(column)[0];
     setOp(first.op);
     setValue(column.kind === "date" ? "30" : column.kind === "choice" ? column.choices?.[0] ?? "" : "");
   }, [col]); // eslint-disable-line react-hooks/exhaustive-deps

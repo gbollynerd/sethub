@@ -10,7 +10,13 @@ export type FilterColumn = {
   kind: FilterKind;
   /** Values to pick from, for choice columns. */
   choices?: string[];
+  /** Limit the conditions offered (default: all for the kind). */
+  ops?: FilterOp[];
 };
+
+export function opsFor(col: FilterColumn) {
+  return OPS_BY_KIND[col.kind].filter((o) => !col.ops || col.ops.includes(o.op));
+}
 
 export type FilterOp =
   | "contains" | "not_contains" | "is" | "is_not" | "empty" | "not_empty"
@@ -64,7 +70,10 @@ export function decodeFilters(raw: string | undefined | null, columns: FilterCol
       });
       return { col, op: op as FilterOp, value };
     })
-    .filter((f) => keys.has(f.col) && OPS.includes(f.op))
+    .filter((f) => {
+      const col = columns.find((c) => c.key === f.col);
+      return keys.has(f.col) && OPS.includes(f.op) && !!col && opsFor(col).some((o) => o.op === f.op);
+    })
     .slice(0, 10);
 }
 

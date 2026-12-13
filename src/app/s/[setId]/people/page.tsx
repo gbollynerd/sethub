@@ -1,32 +1,67 @@
 import { plural } from "@/lib/format";
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
-import { Avatar, Badge, EmptyState, PageHeader, AffiliationChip } from "@/components/ui";
-import { IconBriefcase, IconExco } from "@/components/icons";
-import { LiveSearch, LiveSelect } from "@/components/filters";
+import { Avatar, EmptyState, PageHeader } from "@/components/ui";
+import { IconBriefcase, IconChevron, IconExco } from "@/components/icons";
+import { LiveSearch } from "@/components/filters";
 import { first } from "@/lib/rows";
-import { Pagination } from "@/components/pagination";
 import { PeopleToolbar } from "@/components/people/people-toolbar";
-import { PER_PAGE_OPTIONS, clampPage, readPaging, withParams } from "@/lib/paging";
+import { ActiveMemberFilters, MemberFilterButton } from "@/components/admin/member-filters";
+import { decodeFilters, type FilterColumn } from "@/lib/member-filters";
+import { PER_PAGE_OPTIONS, readPaging, withParams } from "@/lib/paging";
 
 export const metadata = { title: "People" };
+export const dynamic = "force-dynamic";
 
 interface Search {
   q?: string;
-  department?: string;
-  house?: string;
-  hostel?: string;
-  prefect?: string;
-  employment?: string;
+  f?: string;
+  letter?: string;
   view?: string;
   sort?: string;
   dir?: string;
   page?: string;
   per?: string;
+  more?: string;
 }
 
 type SortKey = "first_name" | "last_name" | "student_id" | "class" | "house" | "hostel" | "department" | "recent";
+
+const EMPLOYMENT_LABELS: Record<string, string> = {
+  employed: "Employed",
+  self_employed: "Self-employed",
+  business_owner: "Business owner",
+  seeking: "Looking for work",
+  unemployed: "Not working",
+  student: "Student",
+  retired: "Retired",
+  other: "Other",
+};
+
+const LETTERS = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ", "#"];
+
+// Above this many members the list is the better default on desktop.
+const LIST_DEFAULT_ABOVE = 2000;
+
+type Detail = {
+  id: string;
+  nickname: string | null;
+  course: string | null;
+  class_arm: string | null;
+  was_prefect: boolean | null;
+  prefect_position: string | null;
+  is_founder: boolean | null;
+  profiles: unknown;
+  set_departments: unknown;
+  institution_houses: unknown;
+  institution_hostels: unknown;
+};
+type Prof = {
+  display_name: string | null; first_name: string | null; last_name: string | null;
+  avatar_url: string | null; profession: string | null; employment: string | null; city: string | null;
+};
 
 export default async function PeoplePage({
   params,
@@ -37,114 +72,105 @@ export default async function PeoplePage({
 }) {
   const { setId } = await params;
   const sp = await searchParams;
-  const ws = await getWorkspace(setId);
-  const supabase = await createClient();
-
-  let query = supabase
-    .from("set_memberships")
-    .select(
-      `id, user_id, nickname, course, class_arm, was_prefect, prefect_position, joined_at,
-       is_founder, verification, department_id, house_id, hostel_id,
-       profiles!set_memberships_user_id_fkey!inner ( id, display_name, first_name, last_name, avatar_url, profession, employment, city, state ),
-       set_departments ( id, name, color ),
-       institution_houses ( id, name, color ),
-       institution_hostels ( id, name )`,
-    )
-    .eq("set_id", setId)
-    .eq("status", "active")
-    .order("joined_at", { ascending: false })
-    .limit(5000);
-
-  if (sp.department) query = query.eq("department_id", sp.department);
-  if (sp.house) query = query.eq("house_id", sp.house);
-  if (sp.hostel) query = query.eq("hostel_id", sp.hostel);
-  if (sp.prefect === "1") query = query.eq("was_prefect", true);
-  if (sp.employment) query = query.eq("profiles.employment", sp.employment);
-
-  const [{ data: members }, { data: houses }, { data: hostels }, { data: bdays }, { data: sids }] = await Promise.all([
-    query,
-    ws.set.institution.has_houses
-      ? supabase.from("institution_houses").select("id, name").eq("institution_id", ws.set.institution.id).order("sort_order")
-      : Promise.resolve({ data: [] as Array<{ id: string; name: string }> }),
-    ws.set.institution.has_hostels
-      ? supabase.from("institution_hostels").select("id, name").eq("institution_id", ws.set.institution.id).order("sort_order")
-      : Promise.resolve({ data: [] as Array<{ id: string; name: string }> }),
-    supabase.rpc("set_birthdays", { p_set: setId, p_days: 31 }),
-    // Only the student IDs this viewer may see: their own, ones members chose
-    // to share, or all of them for people with the permission.
-    supabase.rpc("member_student_ids", { p_set: setId }),
-  ]);
-  const studentIds = new Map(
-    ((sids ?? []) as Array<{ membership_id: string; student_id: string }>).map((r) => [r.membership_id, r.student_id]),
-  );
-
-  // Name lives on profiles, so match in one place across name, nickname,
-  // course, class, profession and any student ID the viewer may see.
-  const needle = (sp.q ?? "").trim().toLowerCase();
-  type P = { display_name?: string | null; first_name?: string | null; last_name?: string | null; profession?: string | null };
-  const filtered = (members ?? []).filter((m) => {
-    if (!needle) return true;
-    const p = first(m.profiles) as P | null;
-    return [p?.display_name, p?.first_name, p?.last_name, m.nickname, m.course, m.class_arm, p?.profession, studentIds.get(m.id)]
-      .some((v) => (v ?? "").toLowerCase().includes(needle));
-  });
-
-  // Sorting. Empty values always go last, whichever direction.
-  const isUni = ws.set.institution.has_departments;
-  const SORTS: Array<{ value: SortKey; label: string; show: boolean }> = [
-    { value: "first_name", label: "First name", show: true },
-    { value: "last_name", label: "Last name", show: true },
-    { value: "student_id", label: "Student number", show: studentIds.size > 0 },
-    { value: "class", label: isUni ? "Course" : "Class", show: true },
-    { value: "house", label: "House", show: !!houses?.length },
-    { value: "hostel", label: "Hostel", show: !!hostels?.length },
-    { value: "department", label: "Department", show: ws.departments.length > 0 },
-    { value: "recent", label: "Recently joined", show: true },
-  ];
-  const sortOptions = SORTS.filter((o) => o.show);
-  const sort: SortKey = (sortOptions.find((o) => o.value === sp.sort)?.value ?? "first_name") as SortKey;
-  const dir: "asc" | "desc" = sp.dir === "desc" ? "desc" : "asc";
-  const view: "grid" | "list" = sp.view === "list" ? "list" : "grid";
-
-  const nameParts = (m: (typeof filtered)[number]) => {
-    const p = first(m.profiles) as P | null;
-    const full = (p?.display_name ?? "").trim();
-    const firstName = (p?.first_name ?? "").trim() || full.split(/\s+/)[0] || "";
-    const lastName = (p?.last_name ?? "").trim() || (full.includes(" ") ? full.split(/\s+/).slice(-1)[0] : "");
-    return { firstName, lastName };
-  };
-  const keyOf = (m: (typeof filtered)[number]): string => {
-    switch (sort) {
-      case "first_name": return nameParts(m).firstName;
-      case "last_name": return nameParts(m).lastName;
-      case "student_id": return studentIds.get(m.id) ?? "";
-      case "class": return (m.course ?? m.class_arm ?? "") as string;
-      case "house": return (first(m.institution_houses) as { name: string } | null)?.name ?? "";
-      case "hostel": return (first(m.institution_hostels) as { name: string } | null)?.name ?? "";
-      case "department": return (first(m.set_departments) as { name: string } | null)?.name ?? "";
-      case "recent": return (m.joined_at as string) ?? "";
-    }
-  };
-  const collator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
-  const sorted = [...filtered].sort((a, b) => {
-    const ka = keyOf(a), kb = keyOf(b);
-    if (!ka && !kb) return 0;
-    if (!ka) return 1;
-    if (!kb) return -1;
-    // "Recently joined" reads newest first when ascending.
-    const c = sort === "recent" ? kb.localeCompare(ka) : collator.compare(ka, kb);
-    if (c !== 0) return dir === "asc" ? c : -c;
-    return collator.compare(nameParts(a).firstName, nameParts(b).firstName);
-  });
-
-  // Paging.
-  const { per, page: requested } = readPaging(sp, { allowed: PER_PAGE_OPTIONS });
-  const { page, from } = clampPage(requested, per, sorted.length);
-  const rows = sorted.slice(from, from + per);
+  const [ws, supabase, cookieStore] = await Promise.all([getWorkspace(setId), createClient(), cookies()]);
   const path = `/s/${setId}/people`;
   const spRecord = sp as Record<string, string | undefined>;
-  const sortHref = (key: SortKey) =>
-    withParams(path, spRecord, { sort: key === "first_name" ? null : key, dir: sort === key && dir === "asc" ? "desc" : null, page: null });
+  const isUni = ws.set.institution.has_departments;
+
+  // Filter choices come from values that actually occur in this set.
+  const { data: facetRows } = await supabase.rpc("people_facets", { p_set: setId });
+  const facets = (facetRows ?? []) as Array<{ kind: string; value: string; n: number }>;
+  const choicesOf = (kind: string) =>
+    facets.filter((f) => f.kind === kind).map((f) => f.value).sort((a, b) => a.localeCompare(b));
+  const employmentChoices = facets
+    .filter((f) => f.kind === "employment")
+    .map((f) => EMPLOYMENT_LABELS[f.value] ?? f.value)
+    .sort((a, b) => a.localeCompare(b));
+
+  const filterColumns: FilterColumn[] = [
+    ...(choicesOf("department").length ? [{ key: "department", label: "Department", kind: "choice" as const, choices: choicesOf("department"), ops: ["is" as const] }] : []),
+    ...(choicesOf("house").length ? [{ key: "house", label: "House", kind: "choice" as const, choices: choicesOf("house"), ops: ["is" as const] }] : []),
+    ...(choicesOf("hostel").length ? [{ key: "hostel", label: "Hostel", kind: "choice" as const, choices: choicesOf("hostel"), ops: ["is" as const] }] : []),
+    ...(ws.set.institution.has_prefects ? [{ key: "prefect", label: "Former prefect", kind: "choice" as const, choices: ["Yes", "No"], ops: ["is" as const] }] : []),
+    ...(employmentChoices.length ? [{ key: "employment", label: "Work status", kind: "choice" as const, choices: employmentChoices, ops: ["is" as const] }] : []),
+    ...(choicesOf("city").length ? [{ key: "city", label: "City", kind: "choice" as const, choices: choicesOf("city"), ops: ["is" as const] }] : []),
+    { key: "profession", label: "Profession", kind: "text", ops: ["contains"] },
+  ];
+  const filters = decodeFilters(sp.f, filterColumns);
+  const val = (key: string) => filters.filter((f) => f.col === key).at(-1)?.value ?? null;
+  const employmentValue = (() => {
+    const label = val("employment");
+    if (!label) return null;
+    return Object.entries(EMPLOYMENT_LABELS).find(([, l]) => l === label)?.[0] ?? label;
+  })();
+  const filterArgs = {
+    p_department: val("department"),
+    p_house: val("house"),
+    p_hostel: val("hostel"),
+    p_prefect: val("prefect") === "Yes" ? true : val("prefect") === "No" ? false : null,
+    p_employment: employmentValue,
+    p_city: val("city"),
+    p_profession: val("profession"),
+  };
+
+  // Sorting and letter jump.
+  const SORTS: Array<{ value: SortKey; label: string }> = [
+    { value: "first_name", label: "First name" },
+    { value: "last_name", label: "Last name" },
+    { value: "student_id", label: "Student number" },
+    { value: "class", label: isUni ? "Course" : "Class" },
+    ...(choicesOf("house").length ? [{ value: "house" as const, label: "House" }] : []),
+    ...(choicesOf("hostel").length ? [{ value: "hostel" as const, label: "Hostel" }] : []),
+    ...(choicesOf("department").length ? [{ value: "department" as const, label: "Department" }] : []),
+    { value: "recent", label: "Recently joined" },
+  ];
+  const sort: SortKey = (SORTS.find((o) => o.value === sp.sort)?.value ?? "first_name") as SortKey;
+  const dir: "asc" | "desc" = sp.dir === "desc" ? "desc" : "asc";
+  const byName = sort === "first_name" || sort === "last_name";
+  const letter = byName && sp.letter && LETTERS.includes(sp.letter.toUpperCase()) ? sp.letter.toUpperCase() : null;
+  const q = (sp.q ?? "").trim();
+
+  // Paging: desktop pages; phones add more with "Show more".
+  const { per, page } = readPaging(sp, { allowed: PER_PAGE_OPTIONS });
+  const more = Math.min(Math.max(Number(sp.more) || 1, 1), 20);
+  const limit = Math.min(per * more, 480);
+  const offset = (page - 1) * per;
+
+  const browsing = !q && !filters.length && !letter && page === 1 && more === 1;
+  const [{ data: hitRows }, { data: letterRows }, { data: nearRows }, { data: bdays }] = await Promise.all([
+    supabase.rpc("people_directory", {
+      p_set: setId, p_q: q || null, ...filterArgs, p_letter: letter,
+      p_sort: sort, p_dir: dir, p_limit: limit, p_offset: offset,
+    }),
+    byName
+      ? supabase.rpc("people_letters", { p_set: setId, p_by: sort, p_q: q || null, ...filterArgs })
+      : Promise.resolve({ data: [] }),
+    browsing ? supabase.rpc("people_near_me", { p_set: setId, p_limit: 12 }) : Promise.resolve({ data: [] }),
+    supabase.rpc("set_birthdays", { p_set: setId, p_days: 31 }),
+  ]);
+  const hits = (hitRows ?? []) as Array<{ membership_id: string; student_id: string | null; total: number }>;
+  const total = Number(hits[0]?.total ?? 0);
+  const studentIds = new Map(hits.filter((h) => h.student_id).map((h) => [h.membership_id, h.student_id as string]));
+  const near = (nearRows ?? []) as Array<{ membership_id: string; reason: string }>;
+  const letterCounts = new Map(((letterRows ?? []) as Array<{ letter: string; n: number }>).map((l) => [l.letter, Number(l.n)]));
+
+  // Full details for just the people on screen (and the near-you strip).
+  const ids = [...new Set([...hits.map((h) => h.membership_id), ...near.map((n) => n.membership_id)])];
+  const { data: details } = ids.length
+    ? await supabase
+        .from("set_memberships")
+        .select(
+          `id, nickname, course, class_arm, was_prefect, prefect_position, is_founder,
+           profiles!set_memberships_user_id_fkey ( display_name, first_name, last_name, avatar_url, profession, employment, city ),
+           set_departments ( name ), institution_houses ( name ), institution_hostels ( name )`,
+        )
+        .in("id", ids)
+    : { data: [] as Detail[] };
+  const byId = new Map(((details ?? []) as Detail[]).map((d) => [d.id, d]));
+  const rows = hits.map((h) => byId.get(h.membership_id)).filter((d): d is Detail => !!d);
+  const nearPeople = near
+    .map((n) => ({ d: byId.get(n.membership_id), reason: n.reason }))
+    .filter((n): n is { d: Detail; reason: string } => !!n.d);
 
   const thisMonth = new Date(new Date().toLocaleString("en-US", { timeZone: "Africa/Lagos" })).getMonth() + 1;
   const bdayBy = new Map(
@@ -153,191 +179,264 @@ export default async function PeoplePage({
       .map((b) => [b.membership_id, b]),
   );
 
-  const chips: Array<{ label: string; href: string; active: boolean }> = [
-    { label: "Everyone", href: `/s/${setId}/people`, active: !sp.prefect && !sp.department && !sp.house && !sp.hostel && !sp.employment },
-    ...(ws.set.institution.has_prefects
-      ? [{ label: "Former prefects", href: `/s/${setId}/people?prefect=1`, active: sp.prefect === "1" }]
-      : []),
-    { label: "Business owners", href: `/s/${setId}/people?employment=business_owner`, active: sp.employment === "business_owner" },
-    { label: "Self-employed", href: `/s/${setId}/people?employment=self_employed`, active: sp.employment === "self_employed" },
-  ];
+  // View: the URL wins, then this device's last choice, then a size-based default.
+  const savedView = cookieStore.get("sh_people_view")?.value;
+  const view: "grid" | "list" =
+    sp.view === "list" || sp.view === "grid" ? sp.view
+    : savedView === "list" || savedView === "grid" ? savedView
+    : ws.set.member_count > LIST_DEFAULT_ABOVE ? "list" : "grid";
+
+  const info = (d: Detail) => {
+    const p = first(d.profiles) as Prof | null;
+    const full = (p?.display_name ?? "").trim();
+    const firstName = (p?.first_name ?? "").trim() || full.split(/\s+/)[0] || "";
+    const lastName = (p?.last_name ?? "").trim() || (full.includes(" ") ? full.split(/\s+/).slice(-1)[0] : "");
+    const house = (first(d.institution_houses) as { name: string } | null)?.name ?? null;
+    const hostel = (first(d.institution_hostels) as { name: string } | null)?.name ?? null;
+    const dept = (first(d.set_departments) as { name: string } | null)?.name ?? null;
+    const cls = d.course ?? d.class_arm ?? null;
+    // One key fact for cards and phone rows.
+    const fact = house ?? cls ?? dept ?? p?.profession ?? hostel ?? null;
+    return { p, name: full || "Member", firstName, lastName, house, hostel, dept, cls, fact };
+  };
+
+  const pages = Math.max(1, Math.ceil(total / per));
+  const approx = (n: number) => (n >= 10_000 ? `about ${(Math.round(n / 1000) * 1000).toLocaleString()}` : n.toLocaleString());
+  const shown = Math.min(offset + rows.length, total);
+  const canMore = offset + limit < total && limit < 480;
+  const sortHref = (key: SortKey) =>
+    withParams(path, spRecord, { sort: key === "first_name" ? null : key, dir: sort === key && dir === "asc" ? "desc" : null, page: null, more: null, letter: null });
+  const showStudentCol = studentIds.size > 0;
+  const hasHouses = choicesOf("house").length > 0;
+  const hasHostels = choicesOf("hostel").length > 0;
+  const hasDepts = choicesOf("department").length > 0;
+  const dash = <span className="text-[var(--color-subtle)]">–</span>;
+  const birthday = (id: string) => {
+    const b = bdayBy.get(id);
+    if (!b) return null;
+    return (
+      <span className={`ml-1.5 inline-block shrink-0 rounded-full px-1.5 py-px align-middle text-[0.66rem] font-semibold ${b.is_today ? "celebrate-banner" : "bg-[var(--color-caution-soft)] text-[var(--color-ink-2)]"}`}>
+        {b.is_today ? "🎂 Today" : `🎂 ${b.days_until}d`}
+      </span>
+    );
+  };
 
   return (
     <div className="mx-auto max-w-[76rem]">
       <PageHeader
-        eyebrow={`${ws.set.name} · ${plural(ws.set.member_count, "member")}`}
         title="People"
-        description="Everyone in this set. Filter by department, house, hostel or occupation."
+        description={`${plural(ws.set.member_count, "member")} in ${ws.set.name}. Search by name, or filter by house, hostel, department, city or work.`}
         action={
           <>
-            <Link href={`/s/${setId}/settings/profile`} className="btn btn-primary btn-sm">
-              Edit my set profile
-            </Link>
-            <Link href={`/s/${setId}/people/businesses`} className="btn btn-ghost btn-sm">
-              <IconBriefcase size={15} /> Businesses
-            </Link>
-            <Link href={`/s/${setId}/excos`} className="btn btn-ghost btn-sm">
-              <IconExco size={15} /> EXCO
-            </Link>
+            <Link href={`/s/${setId}/settings/profile`} className="btn btn-primary btn-sm">Edit my set profile</Link>
+            <Link href={`/s/${setId}/people/businesses`} className="btn btn-ghost btn-sm"><IconBriefcase size={15} /> Businesses</Link>
+            <Link href={`/s/${setId}/excos`} className="btn btn-ghost btn-sm"><IconExco size={15} /> EXCO</Link>
           </>
         }
       />
 
-      {/* Filters */}
-      <div className="card mb-5 flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
-        <LiveSearch placeholder="Search by name, nickname, student number or profession…" className="flex-1" />
-        {ws.departments.length ? (
-          <LiveSelect
-            name="department" label="Department" allLabel="All departments" className="sm:w-52"
-            options={ws.departments.map((d) => ({ value: d.id, label: d.name }))}
-          />
-        ) : null}
-        {houses?.length ? (
-          <LiveSelect
-            name="house" label="House" allLabel="All houses" className="sm:w-40"
-            options={houses.map((h) => ({ value: h.id, label: h.name }))}
-          />
-        ) : null}
-        {hostels?.length ? (
-          <LiveSelect
-            name="hostel" label="Hostel" allLabel="All hostels" className="sm:w-40"
-            options={hostels.map((h) => ({ value: h.id, label: h.name }))}
-          />
-        ) : null}
+      {/* Search first. Sticks under the top bar on phones. */}
+      <div className="sticky top-[3.6rem] z-20 -mx-4 mb-3 border-b border-[var(--color-line)] bg-[var(--color-canvas)]/95 px-4 py-2.5 backdrop-blur-md sm:static sm:mx-0 sm:mb-4 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
+        <div className="flex items-center gap-2">
+          <LiveSearch placeholder="Search by name, nickname, class or profession" className="min-w-0 flex-1" />
+          <MemberFilterButton columns={filterColumns} filters={filters} />
+        </div>
       </div>
+      <ActiveMemberFilters columns={filterColumns} filters={filters} />
 
-      <div className="mb-5 flex flex-wrap gap-2">
-        {chips.map((c) => (
+      {/* People near you: shown while browsing, before the full list. */}
+      {nearPeople.length ? (
+        <section aria-labelledby="near-you" className="mb-6">
+          <h2 id="near-you" className="mb-2.5 font-display text-[1.05rem] font-semibold">People near you</h2>
+          <div className="scroll-slim -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
+            {nearPeople.map(({ d, reason }) => {
+              const i = info(d);
+              return (
+                <Link key={d.id} href={`${path}/${d.id}`} className="card card-hover flex w-36 shrink-0 snap-start flex-col items-center gap-2 p-3.5 text-center">
+                  <Avatar name={i.name} src={i.p?.avatar_url} size={48} />
+                  <span className="w-full truncate text-sm font-semibold">{i.name}</span>
+                  <span className="w-full truncate text-xs text-[var(--color-muted)]">{reason}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      ) : null}
+
+      {/* A–Z jump when sorted by name. */}
+      {byName && (total > per || letter) ? (
+        <nav aria-label="Jump to letter" className="scroll-slim -mx-4 mb-3 flex gap-1 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
           <Link
-            key={c.label}
-            href={c.href}
-            className={`chip transition ${c.active ? "chip-brand" : "hover:border-[var(--color-ink)]"}`}
+            href={withParams(path, spRecord, { letter: null, page: null, more: null })}
+            scroll={false}
+            className={`grid h-9 min-w-9 shrink-0 place-items-center rounded-full px-2.5 text-sm font-semibold ${!letter ? "bg-[var(--color-ink)] text-white" : "text-[var(--color-muted)] hover:bg-[var(--color-surface-2)]"}`}
           >
-            {c.label}
+            All
           </Link>
-        ))}
-      </div>
+          {LETTERS.map((l) =>
+            letterCounts.get(l) ? (
+              <Link
+                key={l}
+                href={withParams(path, spRecord, { letter: l, page: null, more: null })}
+                scroll={false}
+                aria-current={letter === l ? "true" : undefined}
+                title={`${plural(letterCounts.get(l) ?? 0, "member")}`}
+                className={`grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-semibold ${letter === l ? "bg-[var(--color-ink)] text-white" : "text-[var(--color-ink)] hover:bg-[var(--color-surface-2)]"}`}
+              >
+                {l}
+              </Link>
+            ) : (
+              <span key={l} aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm text-[var(--color-line-strong)]">{l}</span>
+            ),
+          )}
+        </nav>
+      ) : null}
 
-      <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-[var(--color-muted)]">
-          <span className="tabular font-semibold text-[var(--color-ink)]">{sorted.length.toLocaleString()}</span>{" "}
-          {sorted.length === 1 ? "member" : "members"}
-          {needle ? <> matching &ldquo;{sp.q}&rdquo;</> : null}
+          <span className="tabular font-semibold text-[var(--color-ink)]">{approx(total)}</span>{" "}
+          {total === 1 ? "member" : "members"}
+          {q ? <> matching &ldquo;{q}&rdquo;</> : null}
+          {letter ? <> starting with {letter === "#" ? "a number or symbol" : letter}</> : null}
         </p>
-        <PeopleToolbar view={view} sort={sort} dir={dir} per={per} sortOptions={sortOptions} perOptions={PER_PAGE_OPTIONS} />
+        <PeopleToolbar view={view} sort={sort} dir={dir} per={per} sortOptions={SORTS} perOptions={PER_PAGE_OPTIONS} />
       </div>
 
       {rows.length === 0 ? (
         <EmptyState
           icon="people"
-          title="No members match your search"
-          description="Try a different filter, or invite more classmates to join the set."
+          title="No one matches"
+          description={q || filters.length || letter ? "Try another spelling, or remove a filter." : "Invite your classmates and they will show up here."}
           action={
-            can(ws, "members.invite") ? (
+            q || filters.length || letter ? (
+              <Link href={withParams(path, {}, { view: sp.view, sort: sp.sort, dir: sp.dir })} className="btn btn-primary btn-sm">Clear search and filters</Link>
+            ) : can(ws, "members.invite") ? (
               <Link href={`/s/${setId}/admin/invites`} className="btn btn-primary btn-sm">Create an invite link</Link>
             ) : undefined
           }
         />
-      ) : view === "list" ? (
-        <div className="card overflow-hidden p-0">
-          <div className="max-h-[70vh] overflow-auto">
-            <table className="w-full min-w-[46rem] text-left text-sm">
-              <thead className="sticky top-0 z-10 bg-[var(--color-surface-2)] text-xs uppercase tracking-wide text-[var(--color-muted)] shadow-[0_1px_0_var(--color-line)]">
-                <tr>
-                  <SortHeader label="First name" active={sort === "first_name"} dir={dir} href={sortHref("first_name")} sticky />
-                  <SortHeader label="Last name" active={sort === "last_name"} dir={dir} href={sortHref("last_name")} />
-                  {studentIds.size ? <SortHeader label="Student no." active={sort === "student_id"} dir={dir} href={sortHref("student_id")} /> : null}
-                  <SortHeader label={isUni ? "Course" : "Class"} active={sort === "class"} dir={dir} href={sortHref("class")} />
-                  {houses?.length ? <SortHeader label="House" active={sort === "house"} dir={dir} href={sortHref("house")} /> : null}
-                  {hostels?.length ? <SortHeader label="Hostel" active={sort === "hostel"} dir={dir} href={sortHref("hostel")} /> : null}
-                  {ws.departments.length ? <SortHeader label="Department" active={sort === "department"} dir={dir} href={sortHref("department")} /> : null}
-                  <th scope="col" className="px-4 py-3 font-semibold">Occupation</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((m) => {
-                  const p = first(m.profiles) as { display_name: string | null; avatar_url: string | null; profession: string | null } | null;
-                  const { firstName, lastName } = nameParts(m);
-                  const house = first(m.institution_houses) as { name: string } | null;
-                  const hostel = first(m.institution_hostels) as { name: string } | null;
-                  const dept = first(m.set_departments) as { name: string } | null;
-                  const href = `/s/${setId}/people/${m.id}`;
-                  const dash = <span className="text-[var(--color-subtle)]">–</span>;
+      ) : (
+        <>
+          {/* Phones: compact rows, about 64px each. */}
+          <ul className="card divide-y divide-[var(--color-line)] overflow-hidden p-0 sm:hidden">
+            {rows.map((d) => {
+              const i = info(d);
+              return (
+                <li key={d.id}>
+                  <Link href={`${path}/${d.id}`} className="flex min-h-16 items-center gap-3 px-3.5 py-2.5 active:bg-[var(--color-surface-2)]">
+                    <Avatar name={i.name} src={i.p?.avatar_url} size={40} />
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-center">
+                        <span className="truncate font-semibold">{i.name}</span>
+                        {birthday(d.id)}
+                      </span>
+                      <span className="block truncate text-sm text-[var(--color-muted)]">{i.fact ?? "Member of this set"}</span>
+                    </span>
+                    <IconChevron size={14} className="shrink-0 text-[var(--color-subtle)]" />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+
+          {/* Desktop: cards or a sortable list. */}
+          <div className="hidden sm:block">
+            {view === "list" ? (
+              <div className="card overflow-hidden p-0">
+                <div className="scroll-slim overflow-x-auto">
+                  <table className="w-full min-w-[46rem] text-left text-sm">
+                    <thead className="bg-[var(--color-surface-2)] text-xs uppercase tracking-wide text-[var(--color-muted)] shadow-[0_1px_0_var(--color-line)]">
+                      <tr>
+                        <SortHeader label="First name" active={sort === "first_name"} dir={dir} href={sortHref("first_name")} sticky />
+                        <SortHeader label="Last name" active={sort === "last_name"} dir={dir} href={sortHref("last_name")} />
+                        {showStudentCol ? <SortHeader label="Student no." active={sort === "student_id"} dir={dir} href={sortHref("student_id")} /> : null}
+                        <SortHeader label={isUni ? "Course" : "Class"} active={sort === "class"} dir={dir} href={sortHref("class")} />
+                        {hasHouses ? <SortHeader label="House" active={sort === "house"} dir={dir} href={sortHref("house")} /> : null}
+                        {hasHostels ? <SortHeader label="Hostel" active={sort === "hostel"} dir={dir} href={sortHref("hostel")} /> : null}
+                        {hasDepts ? <SortHeader label="Department" active={sort === "department"} dir={dir} href={sortHref("department")} /> : null}
+                        <th scope="col" className="px-4 py-3 font-semibold">City</th>
+                        <th scope="col" className="px-4 py-3 font-semibold">Profession</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {rows.map((d) => {
+                        const i = info(d);
+                        const href = `${path}/${d.id}`;
+                        return (
+                          <tr key={d.id} className="group border-t border-[var(--color-line)] transition-colors hover:bg-[var(--color-canvas-2)]">
+                            <td className="sticky left-0 bg-[var(--color-surface)] px-4 py-2.5 group-hover:bg-[var(--color-canvas-2)]">
+                              <Link href={href} className="flex items-center gap-2.5 font-semibold hover:underline">
+                                <Avatar name={i.name} src={i.p?.avatar_url} size={30} />
+                                {i.firstName || "Member"}
+                                {birthday(d.id)}
+                              </Link>
+                            </td>
+                            <td className="px-4 py-2.5"><Link href={href} className="hover:underline">{i.lastName || dash}</Link></td>
+                            {showStudentCol ? <td className="tabular px-4 py-2.5">{studentIds.get(d.id) ?? dash}</td> : null}
+                            <td className="px-4 py-2.5">{i.cls || dash}</td>
+                            {hasHouses ? <td className="px-4 py-2.5">{i.house ?? dash}</td> : null}
+                            {hasHostels ? <td className="px-4 py-2.5">{i.hostel ?? dash}</td> : null}
+                            {hasDepts ? <td className="px-4 py-2.5">{i.dept ?? dash}</td> : null}
+                            <td className="px-4 py-2.5 text-[var(--color-muted)]">{i.p?.city ?? dash}</td>
+                            <td className="max-w-[14rem] truncate px-4 py-2.5 text-[var(--color-muted)]">{i.p?.profession ?? dash}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            ) : (
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {rows.map((d) => {
+                  const i = info(d);
                   return (
-                    <tr key={m.id} className="group border-t border-[var(--color-line)] transition-colors hover:bg-[var(--color-canvas-2)]">
-                      <td className="sticky left-0 bg-[var(--color-surface)] px-4 py-2.5 group-hover:bg-[var(--color-canvas-2)]">
-                        <Link href={href} className="flex items-center gap-2.5 font-semibold hover:underline">
-                          <Avatar name={p?.display_name} src={p?.avatar_url} size={30} />
-                          {firstName || "Member"}
-                        </Link>
-                      </td>
-                      <td className="px-4 py-2.5"><Link href={href} className="hover:underline">{lastName || dash}</Link></td>
-                      {studentIds.size ? <td className="tabular px-4 py-2.5">{studentIds.get(m.id) ?? dash}</td> : null}
-                      <td className="px-4 py-2.5">{(m.course ?? m.class_arm) || dash}</td>
-                      {houses?.length ? <td className="px-4 py-2.5">{house?.name ?? dash}</td> : null}
-                      {hostels?.length ? <td className="px-4 py-2.5">{hostel?.name ?? dash}</td> : null}
-                      {ws.departments.length ? <td className="px-4 py-2.5">{dept?.name ?? dash}</td> : null}
-                      <td className="max-w-[14rem] truncate px-4 py-2.5 text-[var(--color-muted)]">{p?.profession ?? dash}</td>
-                    </tr>
+                    <Link key={d.id} href={`${path}/${d.id}`} className="card card-hover flex items-center gap-3.5 p-4">
+                      <Avatar name={i.name} src={i.p?.avatar_url} size={52} />
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-center">
+                          <span className="truncate font-display text-[0.98rem] font-semibold leading-snug">{i.name}</span>
+                          {birthday(d.id)}
+                        </span>
+                        <span className="mt-0.5 block truncate text-sm text-[var(--color-muted)]">{i.fact ?? "Member of this set"}</span>
+                      </span>
+                    </Link>
                   );
                 })}
-              </tbody>
-            </table>
+              </div>
+            )}
           </div>
-        </div>
-      ) : (
-        <div className="stagger grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {rows.map((m) => {
-            const p = first(m.profiles) as {
-              display_name: string | null; avatar_url: string | null;
-              profession: string | null; employment: string | null;
-              city: string | null; state: string | null;
-            } | null;
-            const dept = first(m.set_departments) as { name: string; color: string | null } | null;
-            const house = first(m.institution_houses) as { name: string; color: string | null } | null;
-            const hostel = first(m.institution_hostels) as { name: string } | null;
 
-            return (
-              <Link key={m.id} href={`/s/${setId}/people/${m.id}`} className="card card-hover flex gap-4 p-5">
-                <Avatar name={p?.display_name} src={p?.avatar_url} size={52} />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-display text-[0.98rem] font-semibold leading-snug">
-                    {p?.display_name ?? "Member"}
-                  </p>
-                  {bdayBy.get(m.id) ? (
-                    <span className={`mt-0.5 inline-block rounded-full px-2 py-0.5 text-[0.66rem] font-semibold ${bdayBy.get(m.id)!.is_today ? "celebrate-banner" : "bg-[var(--color-caution-soft)] text-[var(--color-ink-2)]"}`}>
-                      {bdayBy.get(m.id)!.is_today ? "🎂 Birthday today" : `🎂 in ${bdayBy.get(m.id)!.days_until}d`}
-                    </span>
-                  ) : null}
-                  {m.nickname ? (
-                    <p className="truncate text-sm text-[var(--color-brand-dark)]">“{m.nickname}”</p>
-                  ) : null}
-                  <p className="mt-1 truncate text-sm text-[var(--color-muted)]">
-                    {p?.profession ?? m.course ?? m.class_arm ?? "Member of this set"}
-                  </p>
-                  {studentIds.get(m.id) ? (
-                    <p className="tabular mt-0.5 truncate text-xs text-[var(--color-subtle)]">Student no. {studentIds.get(m.id)}</p>
-                  ) : null}
-                  <div className="mt-2.5 flex flex-wrap gap-1.5">
-                    {house ? <AffiliationChip kind="house" name={house.name} color={house.color} /> : null}
-                    {hostel ? <AffiliationChip kind="hostel" name={hostel.name} /> : null}
-                    {dept ? <AffiliationChip kind="department" name={dept.name} /> : null}
-                    {m.was_prefect ? (
-                      <Badge tone="caution" icon="trophy">{m.prefect_position ?? "Prefect"}</Badge>
-                    ) : null}
-                    {p?.employment === "business_owner" ? (
-                      <Badge tone="positive" icon="briefcase">Business owner</Badge>
-                    ) : null}
-                    {m.is_founder ? <Badge tone="brand">Founder</Badge> : null}
-                  </div>
-                </div>
+          {/* Desktop paging: Previous / Next with a readable position. */}
+          {pages > 1 ? (
+            <nav aria-label="Pages" className="mt-5 hidden items-center justify-between gap-3 sm:flex">
+              <p className="text-sm text-[var(--color-muted)]">
+                Page <span className="tabular font-semibold text-[var(--color-ink)]">{page.toLocaleString()}</span> of {approx(pages)}
+              </p>
+              <div className="flex gap-2">
+                {page > 1 ? (
+                  <Link href={withParams(path, spRecord, { page: page - 1 > 1 ? page - 1 : null, more: null })} className="btn btn-quiet btn-sm">← Previous</Link>
+                ) : <span className="btn btn-quiet btn-sm pointer-events-none opacity-40" aria-disabled="true">← Previous</span>}
+                {page < pages ? (
+                  <Link href={withParams(path, spRecord, { page: page + 1, more: null })} className="btn btn-quiet btn-sm">Next →</Link>
+                ) : <span className="btn btn-quiet btn-sm pointer-events-none opacity-40" aria-disabled="true">Next →</span>}
+              </div>
+            </nav>
+          ) : null}
+
+          {/* Phones: add the next batch in place. */}
+          <div className="mt-4 text-center sm:hidden">
+            {canMore ? (
+              <Link href={withParams(path, spRecord, { more: more + 1 })} scroll={false} className="btn btn-quiet w-full">
+                Show more
               </Link>
-            );
-          })}
-        </div>
+            ) : null}
+            <p className="mt-2 text-xs text-[var(--color-subtle)]">
+              Showing {shown.toLocaleString()} of {approx(total)}
+            </p>
+          </div>
+        </>
       )}
-
-      <Pagination path={path} searchParams={spRecord} page={page} per={per} total={sorted.length} noun="members" />
     </div>
   );
 }
@@ -356,5 +455,3 @@ function SortHeader({ label, active, dir, href, sticky }: { label: string; activ
     </th>
   );
 }
-
-export const dynamic = "force-dynamic";

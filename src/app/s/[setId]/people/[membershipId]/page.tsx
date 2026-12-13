@@ -1,6 +1,7 @@
 import { safeHref } from "@/lib/validate";
 import { CoverLayer } from "@/components/cover/cover-layer";
 import Link from "next/link";
+import { encodeFilters } from "@/lib/member-filters";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
@@ -469,12 +470,12 @@ export default async function MemberProfilePage({
               <p className="font-display text-sm font-semibold">Find more like them</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {dept ? (
-                  <Link href={`/s/${setId}/people?department=${dept.id}`} className="chip hover:border-[var(--color-ink)]">
+                  <Link href={`/s/${setId}/people?f=${encodeURIComponent(encodeFilters([{ col: "department", op: "is", value: dept.name }]))}`} className="chip hover:border-[var(--color-ink)]">
                     <IconPin size={13} /> Same department
                   </Link>
                 ) : null}
                 {m.was_prefect ? (
-                  <Link href={`/s/${setId}/people?prefect=1`} className="chip hover:border-[var(--color-ink)]">
+                  <Link href={`/s/${setId}/people?f=${encodeURIComponent(encodeFilters([{ col: "prefect", op: "is", value: "Yes" }]))}`} className="chip hover:border-[var(--color-ink)]">
                     <IconTrophy size={13} /> Former prefects
                   </Link>
                 ) : null}

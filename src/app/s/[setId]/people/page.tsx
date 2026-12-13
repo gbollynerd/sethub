@@ -422,7 +422,7 @@ export default async function PeoplePage({
             <span className="ml-2 text-sm font-normal text-[var(--color-muted)]">{plural(nearPeople.length, "member")}</span>
           </h2>
           <p className="mb-2.5 mt-0.5 text-sm text-[var(--color-subtle)]">
-            Classmates you visit and chat with most, and those who shared your house, hostel, department or class.
+            Classmates you connect with most, and those from your house, hostel, department or class.
           </p>
           {/* The line under each name follows the sort and filters, exactly like the list below. */}
           {renderPeople(nearPeople.map((n) => n.d), subtitle)}

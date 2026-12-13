@@ -88,7 +88,7 @@ export default function LandingPage() {
 
         <div className="relative mx-auto grid max-w-[76rem] items-center gap-14 px-5 pb-20 pt-12 sm:px-8 sm:pt-16 lg:grid-cols-[1.02fr_0.98fr] lg:pb-28">
           <div>
-            <span className="chip chip-brand animate-fade">
+            <span className="chip chip-brand chip-wrap animate-fade">
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-brand)] animate-ring" />
               For secondary school, university and polytechnic alumni
             </span>

@@ -14,6 +14,8 @@ import { fillTemplate, readSettings } from "@/lib/set-settings";
 import { Pagination } from "@/components/pagination";
 import { clampPage, readPaging } from "@/lib/paging";
 import { MemberColumnPicker } from "@/components/admin/member-columns";
+import { ActiveMemberFilters, MemberFilterButton } from "@/components/admin/member-filters";
+import { decodeFilters, passes, type FilterColumn, type FilterKind } from "@/lib/member-filters";
 
 // Optional columns, in display order. Member and Actions always show.
 const COLUMN_COOKIE = "sh_member_cols";
@@ -27,7 +29,7 @@ export default async function AdminMembersPage({
   searchParams,
 }: {
   params: Promise<{ setId: string }>;
-  searchParams: Promise<{ status?: string; q?: string; page?: string; per?: string }>;
+  searchParams: Promise<{ status?: string; q?: string; page?: string; per?: string; f?: string }>;
 }) {
   const { setId } = await params;
   const sp = await searchParams;
@@ -172,7 +174,7 @@ export default async function AdminMembersPage({
     revalidatePath(`/s/${setId}/admin/members`);
   }
 
-  const allRows = (members ?? [])
+  const mapped = (members ?? [])
     .map((m) => {
       const p = first(m.profiles) as
         | { display_name: string | null; avatar_url: string | null; email: string; phone: string | null }
@@ -202,10 +204,57 @@ export default async function AdminMembersPage({
         isFounder: m.is_founder as boolean,
       };
     })
-    .filter((r) => {
-      const q = (sp.q ?? "").trim().toLowerCase();
-      return !q || [r.name, r.email, r.nickname, r.studentId].some((v) => (v ?? "").toLowerCase().includes(q));
+    ;
+
+  // Column filters: any column the admin could show, plus name and email.
+  // Choice columns offer the values that actually occur in this set.
+  const distinct = (vals: Array<string | null>) =>
+    [...new Set(vals.filter((v): v is string => !!v))].sort((a, b) => a.localeCompare(b));
+  const KIND: Record<string, FilterKind> = {
+    profile: "text", student_id: "text", phone: "text",
+    department: "choice", house: "choice", hostel: "choice", status: "choice",
+    joined: "date", last_login: "date", last_active: "date",
+  };
+  const CHOICES: Record<string, string[]> = {
+    department: distinct(mapped.map((r) => r.department)),
+    house: distinct(mapped.map((r) => r.house)),
+    hostel: distinct(mapped.map((r) => r.hostel)),
+    status: distinct(mapped.map((r) => titleCase(r.status))),
+  };
+  const filterColumns: FilterColumn[] = [
+    { key: "name", label: "Name", kind: "text" },
+    { key: "email", label: "Email", kind: "text" },
+    ...columnOptions.map((c) => ({ key: c.key, label: c.key === "profile" ? "Nickname or course" : c.label, kind: KIND[c.key] ?? "text", choices: CHOICES[c.key] })),
+    { key: "founder", label: "Founder", kind: "choice" as const, choices: ["Yes", "No"] },
+  ];
+  const filters = decodeFilters(sp.f, filterColumns);
+  const valueOf = (r: (typeof mapped)[number], key: string): string | null => {
+    switch (key) {
+      case "name": return r.name;
+      case "email": return r.email;
+      case "profile": return [r.nickname, r.course].filter(Boolean).join(" ");
+      case "student_id": return r.studentId;
+      case "phone": return r.phone;
+      case "department": return r.department;
+      case "house": return r.house;
+      case "hostel": return r.hostel;
+      case "status": return titleCase(r.status);
+      case "joined": return r.joined;
+      case "last_login": return r.lastLogin;
+      case "last_active": return r.lastActive;
+      case "founder": return r.isFounder ? "Yes" : "No";
+      default: return null;
+    }
+  };
+  const now = Date.now();
+  const allRows = mapped.filter((r) => {
+    const q = (sp.q ?? "").trim().toLowerCase();
+    if (q && ![r.name, r.email, r.nickname, r.studentId].some((v) => (v ?? "").toLowerCase().includes(q))) return false;
+    return filters.every((f) => {
+      const kind = filterColumns.find((c) => c.key === f.col)?.kind ?? "text";
+      return passes(valueOf(r, f.col), kind, f, now);
     });
+  });
   const paging = readPaging(sp, { allowed: [25, 50, 100], defaultPer: 50 });
   const { page, from } = clampPage(paging.page, paging.per, allRows.length);
   const rows = allRows.slice(from, from + paging.per);
@@ -242,7 +291,7 @@ export default async function AdminMembersPage({
           {tabs.map(([value, label]) => (
             <Link
               key={value}
-              href={`/s/${setId}/admin/members?status=${value}`}
+              href={`/s/${setId}/admin/members?status=${value}${sp.f ? `&f=${encodeURIComponent(sp.f)}` : ""}`}
               className={`chip transition ${status === value ? "chip-brand" : "hover:border-[var(--color-ink)]"}`}
             >
               {label}
@@ -251,16 +300,20 @@ export default async function AdminMembersPage({
         </div>
         <div className="flex w-full items-center gap-2 sm:ml-auto sm:w-auto">
           <LiveSearch size="sm" placeholder="Search name, email or student number" className="min-w-0 flex-1 sm:w-72 sm:flex-none" />
+          <MemberFilterButton columns={filterColumns} filters={filters} />
           <MemberColumnPicker options={columnOptions} selected={cols.map((c) => c.key)} />
         </div>
       </div>
+      <ActiveMemberFilters columns={filterColumns} filters={filters} />
 
       {rows.length === 0 ? (
         <EmptyState
           icon="people"
-          title={status === "pending" ? "No requests waiting" : "No members in this list"}
+          title={filters.length || sp.q ? "No members match" : status === "pending" ? "No requests waiting" : "No members in this list"}
           description={
-            status === "pending"
+            filters.length || sp.q
+              ? "Try removing a filter or changing the search."
+              : status === "pending"
               ? "Every join request has been dealt with."
               : "Invite your classmates and they will show up here."
           }

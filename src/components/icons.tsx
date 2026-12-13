@@ -432,6 +432,13 @@ export const IconList = (p: IconProps) => (
   </Svg>
 );
 
+export const IconFilter = (p: IconProps) => (
+  <Svg accent="#64748B" {...p}>
+    <path d="M4 5.5h16l-6.2 7.4v5.3l-3.6 1.8v-7.1L4 5.5Z" {...soft} />
+    <path d="M4 5.5h16l-6.2 7.4v5.3l-3.6 1.8v-7.1L4 5.5Z" {...line} />
+  </Svg>
+);
+
 export const IconQuiz = (p: IconProps) => (
   <Svg accent="#8B5CF6" {...p}>
     <circle cx="12" cy="12" r="9" {...soft} />
@@ -565,6 +572,7 @@ export const IconMore = (p: IconProps) => (
 );
 
 export const ICONS = {
+  filter: IconFilter,
   dashboard: IconDashboard,
   people: IconPeople,
   chat: IconChat,

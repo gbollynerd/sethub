@@ -303,8 +303,8 @@ export function Badge({
   };
   return (
     <span className={map[tone]}>
-      {icon ? <Icon name={icon} size={13} /> : null}
-      {children}
+      {icon ? <Icon name={icon} size={13} className="shrink-0" /> : null}
+      <span className="truncate">{children}</span>
     </span>
   );
 }

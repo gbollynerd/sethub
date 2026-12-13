@@ -190,7 +190,7 @@ h1, h2, h3, h4, .font-display {
   font-weight: 700;
 }
 @media (min-width: 640px) { .t-h1 { font-size: 2.5rem; line-height: 3rem; } }
-@media (min-width: 992px) { .t-h1 { font-size: 3rem; line-height: 3.75rem; } }
+@media (min-width: 992px) { .t-h1 { font-size: 2.8rem; line-height: 3.5rem; } }
 .t-h2 {
   font-family: var(--font-display);
   font-size: 1.5rem;
@@ -304,7 +304,12 @@ h1, h2, h3, h4, .font-display {
   font-size: 0.76rem; font-weight: 600; line-height: 1.35;
   background: var(--color-surface-2); color: var(--color-muted);
   border: 1px solid var(--color-line);
+  /* Never let a flex row squeeze a chip's words onto two lines. */
+  white-space: nowrap; flex-shrink: 0; max-width: 100%;
 }
+/* Long sentence chips (hero eyebrow) may wrap on narrow phones; soften the
+   corners so a two-line chip still looks deliberate. */
+.chip.chip-wrap { white-space: normal; flex-shrink: 1; border-radius: 1rem; }
 .chip-brand { background: var(--color-brand-soft); color: var(--color-brand-deep); border-color: transparent; }
 .chip-positive { background: var(--color-positive-soft); color: var(--color-positive-ink); border-color: transparent; }
 .chip-caution { background: var(--color-caution-soft); color: var(--color-caution-ink); border-color: transparent; }

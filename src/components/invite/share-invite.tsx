@@ -170,8 +170,8 @@ export function InvitePrompt({
       invite={invite}
       setLabel={setLabel}
       onClose={close}
-      headline="Who's still missing? 👀"
-      intro={`Send the link to ${setLabel} classmates who haven't joined yet.`}
+      headline="Invite your classmates"
+      intro={`Share this link with anyone from ${setLabel} who isn't on SetHub yet.`}
     />
   );
 }

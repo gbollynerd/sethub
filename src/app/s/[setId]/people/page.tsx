@@ -238,7 +238,7 @@ export default async function PeoplePage({
       {/* Search first. Sticks under the top bar on phones. */}
       <div className="sticky top-[3.6rem] z-20 -mx-4 mb-3 border-b border-[var(--color-line)] bg-[var(--color-canvas)]/95 px-4 py-2.5 backdrop-blur-md sm:static sm:mx-0 sm:mb-4 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
         <div className="flex items-center gap-2">
-          <LiveSearch placeholder="Search by name, nickname, class or profession" className="min-w-0 flex-1" />
+          <LiveSearch placeholder="Search name, class or job" className="min-w-0 flex-1" />
           <MemberFilterButton columns={filterColumns} filters={filters} />
         </div>
       </div>

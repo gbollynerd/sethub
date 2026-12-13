@@ -1,3 +1,4 @@
+import { FocusField } from "@/components/focus-field";
 import { safeHttpUrl } from "@/lib/validate";
 import { ensureSaved } from "@/lib/form-errors";
 import { redirect } from "next/navigation";
@@ -126,6 +127,7 @@ export default async function AccountPage() {
 
   return (
     <div>
+      <FocusField />
       <PageHeader
         eyebrow="Global account"
         title="My account"
@@ -139,6 +141,7 @@ export default async function AccountPage() {
             <p className="mt-1 text-sm text-[var(--color-muted)]">Manage your personal information and profile photo.</p>
           </div>
 
+          <div id="profile-photo" className="scroll-mt-24">
           <ProfilePhotoUploader
             userId={user.id}
             name={profile?.display_name}
@@ -147,6 +150,7 @@ export default async function AccountPage() {
             email={user.email ?? ""}
             communityLabel={communityLabel}
           />
+          </div>
         </div>
       </Card>
 

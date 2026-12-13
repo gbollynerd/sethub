@@ -16,6 +16,7 @@ import { Portal, useModal } from "@/components/portal";
 import { formatDate, formatTime, relativeTime, plural } from "@/lib/format";
 import { ReportDialog } from "@/components/moderation/report-dialog";
 import { ChannelMembersPanel, type PanelMember } from "@/components/chat/channel-members-panel";
+import { ChannelNotifyMenu } from "@/components/chat/channel-notify-menu";
 
 interface Message {
   id: string;
@@ -255,6 +256,25 @@ export function ChannelView({
   }, []);
 
   useEffect(() => { scrollToBottom(false); }, [scrollToBottom]);
+
+  // Opened from a notification (?m=<message id>): scroll to that message and
+  // highlight it for a moment.
+  const [flashId, setFlashId] = useState<string | null>(null);
+  useEffect(() => {
+    const target = new URLSearchParams(window.location.search).get("m");
+    if (!target) return;
+    const t = setTimeout(() => {
+      const el = document.getElementById(`msg-${target}`);
+      const list = listRef.current;
+      if (el && list) {
+        const top = el.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop - list.clientHeight / 3;
+        list.scrollTo({ top: Math.max(0, top), behavior: "auto" });
+        setFlashId(target);
+        setTimeout(() => setFlashId(null), 2400);
+      }
+    }, 120);
+    return () => clearTimeout(t);
+  }, [channel.id]);
 
   const loadReactions = useCallback(async (ids: string[]) => {
     const real = ids.filter((id) => !id.startsWith("temp-"));
@@ -608,6 +628,7 @@ export function ChannelView({
             </p>
           </div>
           <div className="flex shrink-0 gap-0 sm:gap-1">
+            <ChannelNotifyMenu channelId={channel.id} membershipId={membershipId} />
             <button
               onClick={() => setPanel(panel === "pinned" ? "none" : "pinned")}
               data-active={panel === "pinned"}
@@ -674,6 +695,8 @@ export function ChannelView({
                   return (
                     <div
                       key={m.id}
+                      id={`msg-${m.id}`}
+                      data-flash={flashId === m.id ? "true" : undefined}
                       tabIndex={0}
                       onClick={(e) => {
                         if ((e.target as HTMLElement).closest("a,button,img,input,textarea")) return;
@@ -690,7 +713,7 @@ export function ChannelView({
                       }}
                       className={`group relative -mx-2 flex gap-3 rounded-[var(--radius-sm)] px-2 py-1 outline-none transition hover:bg-[var(--color-surface-2)] focus-visible:ring-2 focus-visible:ring-[var(--color-brand)] ${
                         showHeader ? "mt-3" : ""
-                      }`}
+                      } ${flashId === m.id ? "bg-[var(--color-brand-soft)] ring-2 ring-[var(--color-brand)]" : ""}`}
                     >
                       <div className="w-9 shrink-0">
                         {showHeader ? (

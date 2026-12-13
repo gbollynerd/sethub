@@ -7,8 +7,9 @@ import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace, isAdmin, viewerHref } from "@/lib/workspace";
 import { Avatar, Badge, Card, Donut, EmptyState, PersonLink, Progress, SectionHeader, StatTile, profileHref } from "@/components/ui";
 import { Icon, IconArrow, IconDepartment, IconMegaphone, IconSparkle, IconWhatsapp } from "@/components/icons";
-import { compactMoney, formatDate, formatTime, greeting, money, num, relativeTime, titleCase, plural } from "@/lib/format";
+import { compactMoney, formatDate, formatTime, money, num, relativeTime, titleCase, plural } from "@/lib/format";
 import type { DashboardData } from "@/lib/types";
+import { Greeting } from "@/components/dashboard/greeting";
 import { ProfileProgress, type ProfileStep } from "@/components/dashboard/profile-progress";
 import { CelebrationsCard, type BirthdayRow } from "@/components/dashboard/celebrations-card";
 import { daysUntil, readSettings } from "@/lib/set-settings";
@@ -37,7 +38,7 @@ export default async function DashboardPage({
       .eq("status", "active"),
     supabase
       .from("profiles")
-      .select("avatar_url, date_of_birth, profession, employer, city")
+      .select("avatar_url, date_of_birth, profession, employer, city, phone")
       .eq("id", ws.userId)
       .maybeSingle(),
     supabase
@@ -70,15 +71,20 @@ export default async function DashboardPage({
   const inst = ws.set.institution;
   const accountHref = "/account";
   const setProfileHref = `/s/${setId}/settings/profile`;
+  // Each chip opens the exact field (?focus=<field id>, see <FocusField>).
+  const acc = (field: string) => `${accountHref}?focus=${field}`;
+  const setField = (field: string) => `${setProfileHref}?focus=${field}`;
   const steps: ProfileStep[] = [
-    { key: "photo", label: "Add a photo", done: Boolean(me?.avatar_url), href: accountHref },
-    { key: "birthday", label: "Add your birthday", done: Boolean(me?.date_of_birth), href: accountHref },
-    { key: "work", label: "What you do now", done: Boolean(me?.profession || me?.employer), href: accountHref },
-    { key: "city", label: "Where you live", done: Boolean(me?.city), href: accountHref },
-    { key: "nickname", label: "School nickname", done: Boolean(myMembership?.nickname), href: setProfileHref },
-    { key: "class", label: inst.type === "university" ? "Your course" : "Your class", done: Boolean(myMembership?.class_arm || myMembership?.course), href: setProfileHref },
-    ...(inst.has_houses ? [{ key: "house", label: "Your house", done: Boolean(myMembership?.house_id), href: setProfileHref }] : []),
-    ...(inst.has_hostels ? [{ key: "hostel", label: "Your hostel", done: Boolean(myMembership?.hostel_id), href: setProfileHref }] : []),
+    { key: "photo", label: "Add a photo", done: Boolean(me?.avatar_url), href: acc("profile-photo") },
+    { key: "birthday", label: "Add your birthday", done: Boolean(me?.date_of_birth), href: acc("date_of_birth") },
+    { key: "phone", label: "Phone or WhatsApp", done: Boolean(me?.phone), href: acc("acc-phone") },
+    { key: "work", label: "What you do now", done: Boolean(me?.profession || me?.employer), href: acc("profession") },
+    { key: "city", label: "Where you live", done: Boolean(me?.city), href: acc("city") },
+    { key: "nickname", label: "School nickname", done: Boolean(myMembership?.nickname), href: setField("nickname") },
+    { key: "class", label: inst.type === "university" ? "Your course" : "Your class", done: Boolean(myMembership?.class_arm || myMembership?.course), href: setField(inst.has_departments ? "course" : "class_arm") },
+    ...(ws.set.departments_enabled ? [{ key: "department", label: "Your department", done: Boolean(ws.primaryDepartmentId), href: setField("department_id") }] : []),
+    ...(inst.has_houses ? [{ key: "house", label: "Your house", done: Boolean(myMembership?.house_id), href: setField("house_id") }] : []),
+    ...(inst.has_hostels ? [{ key: "hostel", label: "Your hostel", done: Boolean(myMembership?.hostel_id), href: setField("hostel_id") }] : []),
   ];
 
   const d = (dashboardRaw ?? {}) as Partial<DashboardData>;
@@ -108,7 +114,7 @@ export default async function DashboardPage({
 
       <header className="page-header mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="animate-rise">
-          <h1 className="t-h1 text-balance">{greeting()}, {firstName}</h1>
+          <h1 className="t-h1 text-balance"><Greeting />, {firstName}</h1>
           <p className="mt-2 text-[0.95rem] text-[var(--color-muted)]">
             {ws.set.name} at {ws.set.institution.name}
             {ws.myDepartments.length ? `, ${ws.myDepartments[0].name}` : ""}

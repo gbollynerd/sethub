@@ -135,10 +135,20 @@ export function toCsv(rows: Record<string, unknown>[]): string {
   ].join("\n");
 }
 
-export function greeting(now = new Date()) {
-  const hour = Number(
-    new Intl.DateTimeFormat("en-GB", { hour: "numeric", hour12: false, timeZone: DATE_TZ }).format(now),
-  );
+/**
+ * Time-of-day greeting. Pass the viewer's time zone; with none (in the
+ * browser) it uses the device's own clock. On the server there's no viewer
+ * clock, so callers should render <Greeting> on the client instead.
+ */
+export function greeting(now = new Date(), timeZone?: string) {
+  let hour: number;
+  try {
+    hour = Number(
+      new Intl.DateTimeFormat("en-GB", { hour: "numeric", hour12: false, timeZone: timeZone ?? (typeof window === "undefined" ? DATE_TZ : undefined) }).format(now),
+    );
+  } catch {
+    hour = now.getHours();
+  }
   if (hour < 12) return "Good morning";
   if (hour < 17) return "Good afternoon";
   return "Good evening";

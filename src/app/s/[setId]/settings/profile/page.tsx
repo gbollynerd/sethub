@@ -1,3 +1,4 @@
+import { FocusField } from "@/components/focus-field";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getWorkspace } from "@/lib/workspace";
@@ -142,6 +143,7 @@ export default async function SetProfilePage({
 
   return (
     <div className="mx-auto max-w-[76rem]">
+      <FocusField />
       <PageHeader
         eyebrow={`${ws.set.institution.name} · ${ws.set.name}`}
         title="My profile in this set"

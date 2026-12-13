@@ -5,6 +5,7 @@ import { LogoMark } from "@/components/brand";
 import { IconBell, IconClose, IconDownload } from "@/components/icons";
 import { isIos, isStandalone, notificationsSupported } from "@/lib/pwa";
 import { prefLocal } from "@/lib/consent";
+import { clearIconBadge, ensurePushSubscription } from "@/lib/push";
 
 type BIPEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 
@@ -44,6 +45,16 @@ export function PwaManager() {
       navigator.serviceWorker.register("/sw.js").catch(() => undefined);
     }
 
+    // Each time SetHub opens or comes back to the front: clear the icon badge
+    // and quietly renew this device's push subscription (iOS can drop it).
+    const onOpen = () => {
+      if (document.visibilityState !== "visible") return;
+      clearIconBadge();
+      void ensurePushSubscription();
+    };
+    onOpen();
+    document.addEventListener("visibilitychange", onOpen);
+
     const onBip = (e: Event) => {
       e.preventDefault();
       setInstallEvt(e as BIPEvent);
@@ -68,6 +79,7 @@ export function PwaManager() {
 
     return () => {
       window.removeEventListener("beforeinstallprompt", onBip);
+      document.removeEventListener("visibilitychange", onOpen);
       clearTimeout(t);
     };
   }, []);
@@ -87,7 +99,7 @@ export function PwaManager() {
     remember(NOTIFY_KEY);
     setShowNotify(false);
     try {
-      await Notification.requestPermission();
+      if ((await Notification.requestPermission()) === "granted") await ensurePushSubscription();
     } catch {
       /* ignore */
     }
@@ -103,13 +115,14 @@ export function PwaManager() {
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold">Get the SetHub app</p>
             {showIosHelp ? (
-              <p className="mt-1 text-xs leading-relaxed text-[var(--color-muted)]">
-                In Safari, tap <strong>Share</strong> (the square with an arrow), then{" "}
-                <strong>Add to Home Screen</strong>.
-              </p>
+              <ol className="mt-1.5 list-decimal space-y-0.5 pl-4 text-xs leading-relaxed text-[var(--color-muted)]">
+                <li>Tap <strong>Share</strong> (the square with an arrow up).</li>
+                <li>Scroll and tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</li>
+                <li>Open SetHub from your Home Screen and turn on notifications.</li>
+              </ol>
             ) : (
               <p className="mt-0.5 text-xs text-[var(--color-muted)]">
-                One tap from your home screen, full-screen, with notifications.
+                One tap from your home screen, with notifications and an unread count on the icon.
               </p>
             )}
             {!showIosHelp ? (

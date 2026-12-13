@@ -173,6 +173,15 @@ export const IconBell = (p: IconProps) => (
   </Svg>
 );
 
+export const IconBellOff = (p: IconProps) => (
+  <Svg accent="#94A3B8" {...p}>
+    <path d="M6 10.4a6 6 0 1 1 12 0v3.2l1.5 2.8H4.5L6 13.6z" {...soft} />
+    <path d="M6 10.4a6 6 0 1 1 12 0v3.2l1.5 2.8H4.5L6 13.6z" {...line} />
+    <path d="M10 19.4a2.1 2.1 0 0 0 4 0" {...line} />
+    <path d="M4 4l16 16" {...line} />
+  </Svg>
+);
+
 export const IconSearch = (p: IconProps) => (
   <Svg accent="#64748B" {...p}>
     <circle cx="10.8" cy="10.8" r="6.6" {...soft} />

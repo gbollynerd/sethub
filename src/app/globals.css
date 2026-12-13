@@ -734,3 +734,13 @@ h1, h2, h3, h4, .font-display {
   textarea,
   select { font-size: 16px; }
 }
+
+/* Deep-linked form field (?focus=…): a short teal glow so the eye lands on it. */
+.focus-flash {
+  border-radius: var(--radius-sm);
+  animation: focus-flash 2.6s ease-out;
+}
+@keyframes focus-flash {
+  0%, 60% { box-shadow: 0 0 0 3px var(--color-brand), 0 0 0 8px var(--color-brand-soft); }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}

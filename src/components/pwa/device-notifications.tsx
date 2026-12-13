@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { IconBell, IconCheck, IconDownload } from "@/components/icons";
 import { isIos, isStandalone, notificationsSupported, showBrowserNotification } from "@/lib/pwa";
+import { ensurePushSubscription } from "@/lib/push";
 
 /** Per-device notification switch for the settings page. */
 export function DeviceNotifications() {
@@ -15,6 +16,7 @@ export function DeviceNotifications() {
     setIos(isIos());
     setState(notificationsSupported() ? (Notification.permission as "default" | "granted" | "denied") : "unsupported");
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+    void ensurePushSubscription();
   }, []);
 
   const enable = async () => {
@@ -22,6 +24,7 @@ export function DeviceNotifications() {
       const p = await Notification.requestPermission();
       setState(p as "default" | "granted" | "denied");
       if (p === "granted") {
+        await ensurePushSubscription();
         await showBrowserNotification({ title: "Notifications are on", body: "You'll hear from your set here.", href: "/app", tag: "test" });
       }
     } catch {
@@ -39,12 +42,12 @@ export function DeviceNotifications() {
           <p className="text-sm font-semibold">Notifications on this device</p>
           <p className="mt-0.5 text-xs leading-relaxed text-[var(--color-muted)]">
             {state === "granted"
-              ? "On. You'll get a system notification when something happens while SetHub is in the background. Quiet hours below are respected."
+              ? "On. This device gets SetHub notifications even when the app is closed: chat messages, replies, reactions to your messages, dues, events and more. Quiet hours below are respected."
               : state === "denied"
                 ? "Blocked in your browser settings. Allow notifications for this site there, then come back."
                 : state === "unsupported"
                   ? ios && !standalone
-                    ? "On iPhone, add SetHub to your Home Screen first (Share → Add to Home Screen), then open it from there."
+                    ? "On iPhone (iOS 16.4 or later), add SetHub to your Home Screen first: Share → Add to Home Screen. Then open SetHub from the Home Screen and turn notifications on here."
                     : "This browser doesn't support notifications."
                   : "Off. Turn them on to hear about messages, birthdays, dues and announcements."}
           </p>

@@ -6,7 +6,7 @@
  * - Shows notifications (from the open app, or from Web Push when enabled)
  *   and deep-links into the right page when one is tapped.
  */
-const VERSION = "sethub-v1";
+const VERSION = "sethub-v2";
 const STATIC_CACHE = `${VERSION}-static`;
 const PRECACHE = ["/offline.html", "/icons/icon-192.png", "/icons/badge-96.png"];
 
@@ -64,7 +64,20 @@ function show(data) {
   });
 }
 
-// Web Push (server-sent). Payload: { title, body, href, tag }
+// Web Push (server-sent). Payload: { title, body, href, tag, badge }
+// `badge` is the member's unread total; it goes on the home-screen icon even
+// while SetHub is closed.
+function setBadge(n) {
+  try {
+    if (typeof n !== "number") return Promise.resolve();
+    if (n > 0 && self.navigator.setAppBadge) return self.navigator.setAppBadge(n).catch(() => undefined);
+    if (n <= 0 && self.navigator.clearAppBadge) return self.navigator.clearAppBadge().catch(() => undefined);
+  } catch {
+    /* unsupported */
+  }
+  return Promise.resolve();
+}
+
 self.addEventListener("push", (event) => {
   let data = {};
   try {
@@ -72,7 +85,7 @@ self.addEventListener("push", (event) => {
   } catch {
     data = { body: event.data ? event.data.text() : "" };
   }
-  event.waitUntil(show(data));
+  event.waitUntil(Promise.all([show(data), setBadge(data.badge)]));
 });
 
 // From the open app: navigator.serviceWorker.controller.postMessage({ type: "notify", ... })

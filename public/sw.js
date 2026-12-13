@@ -6,7 +6,7 @@
  * - Shows notifications (from the open app, or from Web Push when enabled)
  *   and deep-links into the right page when one is tapped.
  */
-const VERSION = "sethub-v2";
+const VERSION = "sethub-v3";
 const STATIC_CACHE = `${VERSION}-static`;
 const PRECACHE = ["/offline.html", "/icons/icon-192.png", "/icons/badge-96.png"];
 
@@ -85,7 +85,12 @@ self.addEventListener("push", (event) => {
   } catch {
     data = { body: event.data ? event.data.text() : "" };
   }
-  event.waitUntil(Promise.all([show(data), setBadge(data.badge)]));
+  // Tell any open SetHub window too, so it can show an in-app pop-up and
+  // refresh its bell (phones often don't show banners for the app in front).
+  const tellWindows = self.clients
+    .matchAll({ type: "window", includeUncontrolled: true })
+    .then((wins) => wins.forEach((w) => w.postMessage({ type: "push", title: data.title, body: data.body, href: data.href })));
+  event.waitUntil(Promise.all([show(data), setBadge(data.badge), tellWindows]));
 });
 
 // From the open app: navigator.serviceWorker.controller.postMessage({ type: "notify", ... })

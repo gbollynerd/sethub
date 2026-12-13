@@ -249,6 +249,8 @@ function NotificationBell({ setId }: { setId: string }) {
   const [panelTop, setPanelTop] = useState(64);
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<Notification[]>([]);
+  const [toast, setToast] = useState<{ id: string | null; title: string; body: string | null; href: string | null; at: number } | null>(null);
+  const router = useRouter();
   const ref = useRef<HTMLDivElement>(null);
   const unread = items.filter((n) => !n.read_at).length;
 
@@ -266,19 +268,73 @@ function NotificationBell({ setId }: { setId: string }) {
     };
     load();
 
+    // A small pop-up when something arrives while SetHub is open. It can come
+    // from the live feed or from a push the service worker received; show it
+    // once, and not for the page the member is already looking at.
+    const seen = new Map<string, number>();
+    const announce = (n: { id?: string; title?: string; body?: string | null; href?: string | null }) => {
+      if (!n.title || document.visibilityState !== "visible") return;
+      const key = `${n.title}|${n.body ?? ""}`;
+      const now = Date.now();
+      if ((seen.get(key) ?? 0) > now - 20_000) return;
+      seen.set(key, now);
+      if (n.href && n.href.split("?")[0] === window.location.pathname) return;
+      setToast({ id: n.id ?? null, title: n.title, body: n.body ?? null, href: n.href ?? null, at: now });
+    };
 
-    const channel = supabase
-      .channel("notifications-feed")
-      // System notifications now come from Web Push (send-push Edge Function),
-      // so the open app only refreshes its list here.
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications" }, () => load())
-      .subscribe();
+    // iPhones drop the live connection while the app is in the background, so
+    // reconnect and refresh whenever SetHub comes back to the front.
+    let channel: ReturnType<typeof supabase.channel> | null = null;
+    const connect = () => {
+      if (channel) supabase.removeChannel(channel);
+      channel = supabase
+        .channel(`notifications-feed-${Date.now()}`)
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications" }, (payload) => {
+          load();
+          announce(payload.new as Notification);
+        })
+        .subscribe();
+    };
+    connect();
+    const onVisible = () => {
+      if (document.visibilityState !== "visible") return;
+      load();
+      connect();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+
+    const onSwMessage = (e: MessageEvent) => {
+      if (e.data?.type !== "push") return;
+      load();
+      announce(e.data);
+    };
+    navigator.serviceWorker?.addEventListener("message", onSwMessage);
 
     return () => {
       mounted = false;
-      supabase.removeChannel(channel);
+      document.removeEventListener("visibilitychange", onVisible);
+      navigator.serviceWorker?.removeEventListener("message", onSwMessage);
+      if (channel) supabase.removeChannel(channel);
     };
   }, []);
+
+  // Pop-ups fade by themselves after a few seconds.
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast((cur) => (cur?.at === toast.at ? null : cur)), 7000);
+    return () => clearTimeout(t);
+  }, [toast]);
+
+  const openToast = async () => {
+    if (!toast) return;
+    const t = toast;
+    setToast(null);
+    if (t.id) {
+      await createClient().from("notifications").update({ read_at: new Date().toISOString() }).eq("id", t.id);
+      setItems((prev) => prev.map((n) => (n.id === t.id ? { ...n, read_at: new Date().toISOString() } : n)));
+    }
+    if (t.href) router.push(t.href);
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -300,6 +356,24 @@ function NotificationBell({ setId }: { setId: string }) {
 
   return (
     <div ref={ref} className="relative">
+      {toast ? (
+        <Portal>
+          <div className="fixed inset-x-3 top-[calc(env(safe-area-inset-top)+4.1rem)] z-[70] flex justify-center sm:inset-x-auto sm:right-5 sm:w-[22rem]" role="status" aria-live="polite">
+            <div className="card animate-pop flex w-full items-start gap-3 p-3.5 shadow-xl">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--color-brand-soft)] text-[var(--color-brand-dark)]">
+                <IconBell size={17} />
+              </span>
+              <button type="button" onClick={openToast} className="min-w-0 flex-1 text-left">
+                <span className="block text-sm font-semibold leading-snug">{toast.title}</span>
+                {toast.body ? <span className="mt-0.5 line-clamp-2 block text-xs text-[var(--color-muted)]">{toast.body}</span> : null}
+              </button>
+              <button type="button" onClick={() => setToast(null)} className="btn btn-quiet btn-icon -mr-1 -mt-1 h-8 w-8" aria-label="Dismiss">
+                <IconClose size={14} />
+              </button>
+            </div>
+          </div>
+        </Portal>
+      ) : null}
       <button
         type="button"
         onClick={() => {

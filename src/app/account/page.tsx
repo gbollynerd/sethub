@@ -174,8 +174,8 @@ export default async function AccountPage() {
             <Field label="Organisation" name="employer" defaultValue={profile?.employer ?? ""} />
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="LinkedIn" name="linkedin_url" type="url" defaultValue={profile?.linkedin_url ?? ""} />
-            <Field label="Website" name="website_url" type="url" defaultValue={profile?.website_url ?? ""} />
+            <Field label="LinkedIn URL" name="linkedin_url" type="url" defaultValue={profile?.linkedin_url ?? ""} placeholder="https://www.linkedin.com/in/your-name" hint="Paste the link to your LinkedIn profile." />
+            <Field label="Website URL" name="website_url" type="url" defaultValue={profile?.website_url ?? ""} placeholder="https://" />
           </div>
           <SubmitButton className="btn btn-primary" pendingLabel="Saving…">Save profile</SubmitButton>
         </form>

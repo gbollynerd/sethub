@@ -10,6 +10,7 @@ import { Icon, IconArrow, IconDepartment, IconMegaphone, IconSparkle, IconWhatsa
 import { compactMoney, formatDate, formatTime, money, num, relativeTime, titleCase, plural } from "@/lib/format";
 import type { DashboardData } from "@/lib/types";
 import { Greeting } from "@/components/dashboard/greeting";
+import { ActivityItem } from "@/components/activity/activity-list";
 import { ProfileProgress, type ProfileStep } from "@/components/dashboard/profile-progress";
 import { CelebrationsCard, type BirthdayRow } from "@/components/dashboard/celebrations-card";
 import { daysUntil, readSettings } from "@/lib/set-settings";
@@ -438,24 +439,12 @@ export default async function DashboardPage({
             </Card>
           ) : null}
 
-          {/* Activity — hidden on phones to keep Home short */}
+          {/* Activity: the latest few here; See all has the full history. */}
           <Card className="max-sm:!hidden">
-            <SectionHeader title="Recent activity" />
+            <SectionHeader title="Recent activity" href={`/s/${setId}/activity`} />
             {d.activity?.length ? (
               <ul className="space-y-3.5">
-                {d.activity.map((a, i) => (
-                  <li key={i} className="flex items-start gap-3">
-                    <Avatar name={a.actor} src={a.avatar_url} size={30} href={profileHref(setId, { userId: a.actor_id })} />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm leading-snug">
-                        <PersonLink href={profileHref(setId, { userId: a.actor_id })} className="font-semibold">{a.actor ?? "Someone"}</PersonLink>{" "}
-                        <span className="text-[var(--color-muted)]">{a.verb}</span>
-                        {a.object_label ? <span className="font-medium"> {a.object_label}</span> : null}
-                      </p>
-                      <p className="mt-0.5 text-xs text-[var(--color-subtle)]">{relativeTime(a.created_at)}</p>
-                    </div>
-                  </li>
-                ))}
+                {d.activity.slice(0, 6).map((a, i) => <ActivityItem key={i} a={a} setId={setId} compact />)}
               </ul>
             ) : (
               <p className="py-6 text-center text-sm text-[var(--color-subtle)]">
@@ -463,6 +452,19 @@ export default async function DashboardPage({
               </p>
             )}
           </Card>
+          {/* Phones: a short link instead of the full card, to keep Home short. */}
+          <Link href={`/s/${setId}/activity`} className="card card-hover flex items-center gap-3.5 p-5 sm:hidden">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[var(--color-positive-soft)] text-[var(--color-positive-ink)]">
+              <Icon name="sparkle" size={20} />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="font-display text-sm font-semibold">Recent activity</p>
+              <p className="truncate text-xs text-[var(--color-muted)]">
+                {d.activity?.[0] ? `${d.activity[0].actor ?? "Someone"} ${d.activity[0].verb}${d.activity[0].object_label ? ` ${d.activity[0].object_label}` : ""}` : "Who joined and what's new"}
+              </p>
+            </div>
+            <IconArrow size={17} className="shrink-0 text-[var(--color-subtle)]" />
+          </Link>
 
           <Link href={`/s/${setId}/resources`} className="card card-hover flex items-center gap-3.5 p-5">
             <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[var(--color-plum-soft)] text-[var(--color-plum)]">

@@ -88,6 +88,12 @@ export default async function QuizPage({
     });
   }
   const myAttempts = (attempts ?? []).filter((a) => a.membership_id === ws.membershipId).length;
+  const { count: running } = await supabase
+    .from("quiz_attempts")
+    .select("id", { count: "exact", head: true })
+    .eq("quiz_id", quizId)
+    .eq("membership_id", ws.membershipId)
+    .is("submitted_at", null);
   const now = Date.now();
   const isOpen = quiz.status === "open" && (!quiz.opens_at || Date.parse(quiz.opens_at) <= now) && (!quiz.closes_at || Date.parse(quiz.closes_at) > now);
   const upcoming = quiz.status === "scheduled" || (quiz.status === "open" && quiz.opens_at && Date.parse(quiz.opens_at) > now);
@@ -223,6 +229,7 @@ export default async function QuizPage({
               title={quiz.title}
               kind={quiz.kind}
               attemptsUsed={myAttempts}
+              inProgress={(running ?? 0) > 0}
               attemptsAllowed={quiz.attempts_allowed}
               timeLimitS={quiz.time_limit_s}
               questionTimeS={quiz.question_time_s}

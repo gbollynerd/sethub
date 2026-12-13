@@ -37,7 +37,7 @@ interface Lock { correct: string[]; ok: boolean | null; chosen: string[] }
 
 const LETTERS = "ABCDEFGH";
 const SAVE = (attempt: string) => `sethub-quiz-${attempt}`;
-interface Saved { i: number; picked: Record<string, string[]>; texts: Record<string, string> }
+interface Saved { i: number; picked: Record<string, string[]>; texts: Record<string, string>; locks?: Record<string, Lock> }
 function loadSaved(attempt: string): Saved | null {
   try {
     const raw = localStorage.getItem(SAVE(attempt));
@@ -102,6 +102,7 @@ export function QuizPlayer({
   showAnswers,
   passMark,
   preview = false,
+  inProgress = false,
 }: {
   quizId: string;
   setId: string;
@@ -116,6 +117,8 @@ export function QuizPlayer({
   showAnswers: boolean;
   passMark: number | null;
   preview?: boolean;
+  /** You started an attempt and haven't handed it in: the clock is still running. */
+  inProgress?: boolean;
 }) {
   const router = useRouter();
   const theme = themeOf(kind);
@@ -175,7 +178,7 @@ export function QuizPlayer({
     submitting.current = false;
     setResult(null);
     setReview(null);
-    setLocks({});
+    setLocks(saved?.locks ?? {});
     setPlay(p);
     setI(saved ? Math.min(saved.i, p.questions.length - 1) : 0);
     setPicked(saved?.picked ?? {});
@@ -191,11 +194,11 @@ export function QuizPlayer({
   useEffect(() => {
     if (!play?.attempt_id || result) return;
     try {
-      localStorage.setItem(SAVE(play.attempt_id), JSON.stringify({ i, picked, texts }));
+      localStorage.setItem(SAVE(play.attempt_id), JSON.stringify({ i, picked, texts, locks }));
     } catch {
       /* storage may be unavailable */
     }
-  }, [play, i, picked, texts, result]);
+  }, [play, i, picked, texts, locks, result]);
 
   const submit = useCallback(async () => {
     if (!play || !startedAt || submitting.current) return;
@@ -453,7 +456,7 @@ export function QuizPlayer({
           <span className="mx-auto grid h-16 w-16 place-items-center rounded-full text-white" style={{ background: `linear-gradient(135deg, ${theme.from}, ${theme.to})` }}>
             <theme.Icon size={28} />
           </span>
-          <h2 className="t-h3 mt-4">{preview ? `Test ${title}` : `Ready for ${title}?`}</h2>
+          <h2 className="t-h3 mt-4">{preview ? "Play as a test" : inProgress ? "Pick up where you left off" : used > 0 ? "Ready for another go?" : "Ready to play?"}</h2>
           <div className="mt-4 flex flex-wrap justify-center gap-2">
             <Chip>{questionCount} question{questionCount === 1 ? "" : "s"}</Chip>
             {timeLimitS ? <Chip tone="warm"><IconClock size={13} /> {clock(timeLimitS)} to finish</Chip> : null}
@@ -463,6 +466,8 @@ export function QuizPlayer({
           <p className="mx-auto mt-4 max-w-md text-sm text-[var(--color-muted)]">
             {preview
               ? "Play it exactly as members will. Your answers and score aren't saved and don't count."
+              : inProgress
+                ? "You started this quiz and the clock is still running. Your answers so far are saved."
               : timeLimitS
                 ? "The clock starts when you tap Play and keeps running if you leave. When time's up, your answers are handed in."
                 : "Take your time. Your score and how long you took both count in the standings."}
@@ -473,7 +478,7 @@ export function QuizPlayer({
             <p className="mt-5 text-sm font-semibold">You&apos;ve used all your attempts. See where you placed in the leaderboard below.</p>
           ) : (
             <button type="button" onClick={start} disabled={loading} className="btn btn-primary mt-6 h-12 w-full text-base sm:w-auto sm:px-10">
-              {loading ? <><Spinner /> Loading…</> : preview ? "Play as a test" : used > 0 ? "Try again" : "Play"}
+              {loading ? <><Spinner /> Loading…</> : preview ? "Play as a test" : inProgress ? "Continue" : used > 0 ? "Try again" : "Play"}
             </button>
           )}
         </div>

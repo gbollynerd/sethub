@@ -2,7 +2,9 @@ import Link from "next/link";
 import { ensureSaved } from "@/lib/form-errors";
 import { redirect } from "next/navigation";
 import { Pagination } from "@/components/pagination";
-import { readPaging } from "@/lib/paging";
+import { readPaging, withParams } from "@/lib/paging";
+import { readDateRange, groupByDay } from "@/lib/date-range";
+import { DateFilter, DayDivider } from "@/components/feed/feed-parts";
 import { createClient } from "@/lib/supabase/server";
 import { getWorkspace } from "@/lib/workspace";
 import { PageHeader, EmptyState } from "@/components/ui";
@@ -18,7 +20,7 @@ export default async function NotificationsPage({
   searchParams,
 }: {
   params: Promise<{ setId: string }>;
-  searchParams: Promise<{ page?: string; filter?: string }>;
+  searchParams: Promise<{ page?: string; filter?: string; when?: string; from?: string; to?: string }>;
 }) {
   const { setId } = await params;
   const sp = await searchParams;
@@ -28,14 +30,18 @@ export default async function NotificationsPage({
   const pg = readPaging(sp, { allowed: [30], defaultPer: 30 });
 
   const unreadOnly = filter === "unread";
+  const range = readDateRange(sp);
+  const path = `/s/${setId}/notifications`;
 
   let query = supabase
     .from("notifications")
-    .select("id, kind, title, body, href, read_at, created_at, priority", { count: "exact" })
+    .select("id, kind, title, body, href, read_at, created_at, priority, icon", { count: "exact" })
     .is("archived_at", null)
     .order("created_at", { ascending: false })
     .range(pg.from, pg.to);
   if (unreadOnly) query = query.is("read_at", null);
+  if (range.since) query = query.gte("created_at", range.since);
+  if (range.until) query = query.lt("created_at", range.until);
 
   const { data: notifications, count: notificationsTotal } = await query;
 
@@ -45,7 +51,7 @@ export default async function NotificationsPage({
     const workspace = await getWorkspace(setId);
     if (!workspace.userId) return;
     ensureSaved(await supabase.from("notifications").update({ read_at: new Date().toISOString() }).is("read_at", null), `/s/${setId}/notifications`);
-    redirect(`/s/${setId}/notifications${unreadOnly ? "?filter=unread" : ""}`);
+    redirect(withParams(`/s/${setId}/notifications`, sp as Record<string, string | undefined>, { page: null }));
   }
 
   return (
@@ -61,36 +67,50 @@ export default async function NotificationsPage({
         }
       />
 
-      <div className="mb-4 flex gap-2">
-        <Link
-          href={`/s/${setId}/notifications`}
-          className={`btn btn-sm ${!unreadOnly ? "btn-primary" : "btn-ghost"}`}
-        >
-          All
-        </Link>
-        <Link
-          href={`/s/${setId}/notifications?filter=unread`}
-          className={`btn btn-sm ${unreadOnly ? "btn-primary" : "btn-ghost"}`}
-        >
-          Unread
-        </Link>
+      <div className="mb-4 space-y-3">
+        <nav aria-label="Show" className="flex gap-1.5">
+          <Link
+            href={withParams(path, sp, { filter: null, page: null })}
+            scroll={false}
+            aria-current={!unreadOnly ? "page" : undefined}
+            className={`btn btn-sm ${!unreadOnly ? "btn-primary" : "btn-ghost"}`}
+          >
+            All
+          </Link>
+          <Link
+            href={withParams(path, sp, { filter: "unread", page: null })}
+            scroll={false}
+            aria-current={unreadOnly ? "page" : undefined}
+            className={`btn btn-sm ${unreadOnly ? "btn-primary" : "btn-ghost"}`}
+          >
+            Unread
+          </Link>
+        </nav>
+        <DateFilter path={path} sp={sp} when={range.when} fromDay={range.fromDay} toDay={range.toDay} today={range.today} />
       </div>
 
       <div className="card overflow-hidden !p-0">
         {!notifications || notifications.length === 0 ? (
           <EmptyState
             icon="bell"
-            title={unreadOnly ? "You're all caught up" : "Nothing here yet"}
+            title={range.when !== "any" ? "Nothing in these dates" : unreadOnly ? "You're all caught up" : "Nothing here yet"}
             description={
-              unreadOnly
-                ? "No unread notifications."
-                : "Notifications about events, elections, polls, quizzes, projects and more will show up here."
+              range.when !== "any"
+                ? "Try a wider date range."
+                : unreadOnly
+                  ? "No unread notifications."
+                  : "Notifications about events, elections, polls, quizzes, projects and more will show up here."
             }
           />
         ) : (
           <ul>
-            {(notifications as NotificationItem[]).map((n) => (
-              <NotificationRow key={n.id} notification={n} />
+            {groupByDay(notifications as NotificationItem[]).map((g) => (
+              <li key={g.day}>
+                <ul>
+                  <DayDivider day={g.day} />
+                  {g.items.map((n) => <NotificationRow key={n.id} notification={n} />)}
+                </ul>
+              </li>
             ))}
           </ul>
         )}

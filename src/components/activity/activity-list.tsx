@@ -2,6 +2,8 @@ import Link from "next/link";
 import { Avatar, PersonLink, profileHref } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import { relativeTime } from "@/lib/format";
+import { activityLook } from "@/components/feed/feed-look";
+import { FeedIcon, ViewButton } from "@/components/feed/feed-parts";
 
 export interface ActivityRow {
   id?: number | string;
@@ -15,27 +17,9 @@ export interface ActivityRow {
   avatar_url: string | null;
 }
 
-/** Colour and icon for each kind of activity, matched to its meaning. */
-function look(a: ActivityRow): { icon: string; bg: string; fg: string } {
-  const v = a.verb;
-  if (v.includes("birthday")) return { icon: "cake", bg: "#FDE7EF", fg: "#C2418F" };
-  if (v.startsWith("joined")) return { icon: "user-plus", bg: "var(--color-positive-soft)", fg: "var(--color-positive-ink)" };
-  if (v.startsWith("took office")) return { icon: "exco", bg: "var(--color-plum-soft)", fg: "var(--color-plum-ink)" };
-  if (v.includes("announcement")) return { icon: "megaphone", bg: "var(--color-caution-soft)", fg: "var(--color-caution-ink)" };
-  if (v.includes("event")) return { icon: "calendar", bg: "var(--color-info-soft)", fg: "var(--color-info-ink)" };
-  if (v.includes("poll")) return { icon: "poll", bg: "var(--color-brand-soft)", fg: "var(--color-brand-deep)" };
-  if (v.includes("quiz")) return { icon: "quiz", bg: "var(--color-brand-soft)", fg: "var(--color-brand-deep)" };
-  if (v.includes("results")) return { icon: "trophy", bg: "#FFF4D6", fg: "#9A6B00" };
-  if (v.includes("nominations") || v.includes("voting")) return { icon: "vote", bg: "var(--color-plum-soft)", fg: "var(--color-plum-ink)" };
-  if (v.includes("album")) return { icon: "photo", bg: "var(--color-info-soft)", fg: "var(--color-info-ink)" };
-  if (v.includes("document")) return { icon: "document", bg: "var(--color-surface-2)", fg: "var(--color-ink-2)" };
-  if (v.includes("link")) return { icon: "link", bg: "var(--color-surface-2)", fg: "var(--color-ink-2)" };
-  return { icon: a.icon ?? "sparkle", bg: "var(--color-surface-2)", fg: "var(--color-ink-2)" };
-}
-
 /** One line of activity: who, what, and a link to the thing itself. */
 export function ActivityItem({ a, setId, compact = false }: { a: ActivityRow; setId: string; compact?: boolean }) {
-  const l = look(a);
+  const l = activityLook(a.verb, a.icon);
   const who = profileHref(setId, { userId: a.actor_id });
   return (
     <li className="flex items-start gap-3">
@@ -66,6 +50,28 @@ export function ActivityItem({ a, setId, compact = false }: { a: ActivityRow; se
       {a.href && !a.object_label && !compact ? (
         <Link href={a.href} className="btn btn-quiet btn-sm shrink-0">View</Link>
       ) : null}
+    </li>
+  );
+}
+
+/** A full-width row on the Recent activity page, laid out like a notification. */
+export function ActivityRowItem({ a, setId }: { a: ActivityRow; setId: string }) {
+  const l = activityLook(a.verb, a.icon);
+  const who = profileHref(setId, { userId: a.actor_id });
+  return (
+    <li className="flex items-start gap-3 border-b border-[var(--color-line)] px-4 py-3.5 last:border-0">
+      <FeedIcon look={l} />
+      <div className="min-w-0 flex-1">
+        <p className="text-sm leading-snug">
+          <PersonLink href={who} className="font-semibold">{a.actor ?? "Someone"}</PersonLink>{" "}
+          <span className="text-[var(--color-muted)]">{a.verb}</span>
+          {a.object_label ? (
+            a.href ? <> <Link href={a.href} className="font-medium hover:underline">{a.object_label}</Link></> : <span className="font-medium"> {a.object_label}</span>
+          ) : null}
+        </p>
+        <p className="mt-1 text-xs text-[var(--color-subtle)]">{relativeTime(a.created_at)}</p>
+      </div>
+      {a.href ? <ViewButton href={a.href} /> : null}
     </li>
   );
 }

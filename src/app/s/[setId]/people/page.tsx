@@ -389,7 +389,10 @@ export default async function PeoplePage({
         description={`${plural(ws.set.member_count, "member")} in ${ws.set.name}. Search by name, or filter by house, hostel, department, city or work.`}
         action={
           <>
-            <Link href={`/s/${setId}/settings/profile`} className="btn btn-primary btn-sm">Edit my set profile</Link>
+            <Link href={`/s/${setId}/settings/profile`} className="btn btn-primary btn-sm">
+              <span className="sm:hidden">My profile</span>
+              <span className="hidden sm:inline">Edit my set profile</span>
+            </Link>
             <Link href={`/s/${setId}/people/businesses`} className="btn btn-ghost btn-sm"><IconBriefcase size={15} /> Businesses</Link>
             <Link href={`/s/${setId}/excos`} className="btn btn-ghost btn-sm"><IconExco size={15} /> EXCO</Link>
           </>
@@ -407,7 +410,7 @@ export default async function PeoplePage({
 
       {/* One set of controls for the whole page: view, sort and page size apply to
           "People near you" and to everyone below it. */}
-      <div className="mb-4 flex justify-end">
+      <div className="mb-4 flex sm:justify-end">
         <PeopleToolbar view={view} sort={sort} dir={dir} per={per} sortOptions={SORTS} perOptions={PER_PAGE_OPTIONS} />
       </div>
 

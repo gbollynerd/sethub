@@ -42,7 +42,8 @@ export function PeopleToolbar({
   const selectCls = "field w-auto py-1.5 pl-3 pr-8 text-sm";
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    // Phones: one full-width row (Sort by · choice · direction). Wider screens: compact, on the right.
+    <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
       <div role="group" aria-label="Layout" className="hidden rounded-full sm:inline-flex border border-[var(--color-line)] bg-[var(--color-surface)] p-0.5">
         {([["grid", "Grid", IconGrid], ["list", "List", IconList]] as const).map(([v, label, Icon]) => (
           <Link
@@ -63,14 +64,14 @@ export function PeopleToolbar({
         ))}
       </div>
 
-      <div className="flex items-center gap-1.5">
-        <label htmlFor="people-sort" className="hidden text-sm text-[var(--color-muted)] sm:inline">Sort by</label>
-        <select id="people-sort" className={selectCls} value={sort} onChange={(e) => go({ sort: e.target.value })}>
+      <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:flex-none">
+        <label htmlFor="people-sort" className="shrink-0 text-sm text-[var(--color-muted)]">Sort by</label>
+        <select id="people-sort" className={`${selectCls} min-w-0 flex-1 sm:flex-none`} value={sort} onChange={(e) => go({ sort: e.target.value })}>
           {sortOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
         <button
           type="button"
-          className="btn btn-ghost btn-sm"
+          className="btn btn-ghost btn-sm shrink-0"
           onClick={() => go({ dir: dir === "asc" ? "desc" : null })}
           aria-label={dir === "asc" ? "Ascending. Switch to descending" : "Descending. Switch to ascending"}
           title={dir === "asc" ? "Ascending" : "Descending"}

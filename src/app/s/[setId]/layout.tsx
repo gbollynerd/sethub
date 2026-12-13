@@ -8,7 +8,9 @@ import { KeyboardAware } from "@/components/shell/keyboard-aware";
 import { BottomNav } from "@/components/shell/bottom-nav";
 import { SectionTabs } from "@/components/shell/section-tabs";
 import { PwaManager } from "@/components/pwa/pwa-manager";
+import { PullToRefresh } from "@/components/shell/pull-to-refresh";
 import { VerificationNotice } from "@/components/verification/verification-notice";
+import { getAttention, navCounts } from "@/lib/attention";
 
 export default async function SetLayout({
   children,
@@ -22,21 +24,24 @@ export default async function SetLayout({
   const supabase = await createClient();
 
   const community = ws.communities.find((c) => c.set_id === setId)!;
-  const [{ data: shareRaw }, user, { data: seenRow }, { count: pending }] = await Promise.all([
+  const [{ data: shareRaw }, user, { data: seenRow }, { count: pending }, attention] = await Promise.all([
     supabase.rpc("member_share_invite", { p_set: setId }),
     getUser(),
     supabase.rpc("my_invite_prompt_seen", { p_set: setId }),
     supabase.from("set_memberships").select("id", { count: "exact", head: true }).eq("set_id", setId).eq("status", "pending"),
+    getAttention(setId),
   ]);
   const shareInvite = (shareRaw ?? null) as ShareInviteData | null;
   const canInvite = can(ws, "members.invite");
   const setLabel = `${ws.set.institution.short_name ?? ws.set.institution.name} ${ws.set.name}`;
 
-  const counts = {
-    unread: community.unread_count ?? 0,
+  // Badges: chat counts unread channels; the rest count things waiting on you.
+  const canApprove = ws.isOwner || can(ws, "members.approve");
+  const counts = navCounts(attention, {
     dues: Number(community.outstanding) > 0 ? 1 : 0,
-    pending: pending ?? 0,
-  };
+    pending: canApprove ? pending ?? 0 : 0,
+    canApprove,
+  });
 
   // The owner can do everything, even if a permission wasn't listed for them.
   const navPermissions = ws.isOwner
@@ -81,7 +86,7 @@ export default async function SetLayout({
           logoUrl={resolveSetLogo(ws.set.logo_choice, ws.set.logo_url, ws.set.institution.logo_url)}
         />
         <main id="main" tabIndex={-1} className="app-main min-w-0 flex-1 outline-none px-4 pt-5 sm:px-7 sm:pt-8 lg:pb-8">
-          <SectionTabs setId={setId} canAdminister={isAdmin(ws)} departmentsEnabled={ws.set.departments_enabled} permissions={navPermissions} />
+          <SectionTabs setId={setId} counts={counts} canAdminister={isAdmin(ws)} departmentsEnabled={ws.set.departments_enabled} permissions={navPermissions} />
           {ws.isOwner || can(ws, "settings.manage") ? (
             <VerificationNotice setId={setId} manager status={ws.set.status} />
           ) : null}
@@ -101,6 +106,7 @@ export default async function SetLayout({
         canInvite={canInvite}
       />
       <PwaManager />
+      <PullToRefresh />
       {shareInvite ? (
         <InvitePrompt setId={setId} invite={shareInvite} setLabel={setLabel} signInKey={user?.last_sign_in_at ?? ""} seenKey={(seenRow as string | null) ?? null} />
       ) : null}

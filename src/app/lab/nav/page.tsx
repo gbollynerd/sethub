@@ -26,7 +26,7 @@ const iso = (d: number) => new Date(Date.now() + d * day).toISOString();
 
 export default function NavLab() {
   if (process.env.LAYOUT_LAB !== "1") notFound();
-  const counts = { unread: 3, dues: 1, pending: 2 };
+  const counts = { unread: 3, dues: 1, pending: 2, community: 2, polls: 1, quizzes: 1, events: 1, birthdays: 2, excos: 1, elections: 1, settings: 3 };
   return (
     <div className="flex min-h-dvh lg:min-h-[100lvh]">
       <Sidebar setId="lab" communities={[]} departments={[]} counts={counts} canAdminister permissions={["finance.statements", "finance.dues_manage", "finance.payments_confirm", "finance.expenses_record", "finance.export"]} departmentsEnabled shareInvite={null} canInvite setLabel="Mayflower 2008" />

@@ -9,14 +9,10 @@ import { openInstallSheet } from "@/components/pwa/pwa-manager";
 import { isStandaloneNow } from "@/lib/install-env";
 import { ShareInviteButton, type ShareInviteData } from "@/components/invite/share-invite";
 import type { IconName } from "@/components/icons";
-import { bestMatch, navigation } from "@/lib/nav";
+import { badgeOf, bestMatch, navigation, type NavCounts } from "@/lib/nav";
 import { Portal } from "@/components/portal";
 
-interface Counts {
-  unread: number;
-  dues: number;
-  pending: number;
-}
+type Counts = NavCounts;
 
 function Badge({ n }: { n: number }) {
   if (n <= 0) return null;
@@ -73,11 +69,10 @@ export function BottomNav({
   const tabs: Array<{ label: string; href: string; icon: IconName; match: (p: string) => boolean; badge?: number }> = [
     { label: "Home", href: base, icon: "home", match: (p) => p === base },
     { label: "People", href: `${base}/people`, icon: "people", match: (p) => p.startsWith(`${base}/people`) },
-    { label: "Chat", href: `${base}/chat`, icon: "chat", match: (p) => p.startsWith(`${base}/chat`), badge: counts.unread },
-    { label: "Community", href: `${base}/community`, icon: "community", match: (p) => p.startsWith(`${base}/community`) },
+    { label: "Chat", href: `${base}/chat`, icon: "chat", match: (p) => p.startsWith(`${base}/chat`), badge: counts.unread ?? 0 },
+    { label: "Community", href: `${base}/community`, icon: "community", match: (p) => p.startsWith(`${base}/community`), badge: counts.community ?? 0 },
   ];
   const onTab = tabs.some((t) => t.match(pathname));
-  const moreBadge = counts.dues + (canAdminister ? counts.pending : 0);
 
   // Everything not already on the tab bar, flattened into tiles.
   const navSections = navigation(setId, { departments: departmentsEnabled, permissions }).filter(
@@ -85,6 +80,8 @@ export function BottomNav({
   );
   const current = bestMatch(navSections, pathname, base);
   const tiles = navSections.flatMap((s) => s.items).filter((i) => !tabs.some((t) => t.href === i.href));
+  // "More" carries the total of everything waiting inside it.
+  const moreBadge = tiles.reduce((n, i) => n + badgeOf(counts, i.badge), 0);
 
   return (
     <>
@@ -158,8 +155,7 @@ export function BottomNav({
               {tiles.map((item) => {
                 const I = ICONS[item.icon];
                 const active = current === item.href || (item.children ?? []).some((c) => c.href === current);
-                const badge =
-                  item.badge === "dues" ? counts.dues : item.badge === "pending" ? counts.pending : 0;
+                const badge = badgeOf(counts, item.badge);
                 return (
                   <li key={item.href}>
                     <Link

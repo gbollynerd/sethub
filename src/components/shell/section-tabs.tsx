@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { bestMatch, navigation } from "@/lib/nav";
+import { badgeOf, bestMatch, navigation, type BadgeKey, type NavCounts } from "@/lib/nav";
 
 /**
  * On phones, sections with sub-pages (Community, Finances, Events, Resources,
@@ -12,11 +12,13 @@ import { bestMatch, navigation } from "@/lib/nav";
  */
 export function SectionTabs({
   setId,
+  counts = {},
   canAdminister,
   departmentsEnabled = true,
   permissions = [],
 }: {
   setId: string;
+  counts?: NavCounts;
   canAdminister: boolean;
   departmentsEnabled?: boolean;
   permissions?: string[];
@@ -60,7 +62,7 @@ export function SectionTabs({
 
   if (!section) return null;
 
-  const tabs: Array<{ label: string; href: string; group?: string }> = [
+  const tabs: Array<{ label: string; href: string; group?: string; badge?: BadgeKey }> = [
     ...(section.children!.some((c) => c.href === section.href) ? [] : [{ label: "Overview", href: section.href }]),
     ...section.children!,
   ];
@@ -91,13 +93,18 @@ export function SectionTabs({
             href={t.href}
             aria-current={on ? "page" : undefined}
             data-active={on}
-            className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-2 text-[0.82rem] font-semibold transition ${
+            className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-2 text-[0.82rem] font-semibold transition ${
               on
                 ? "border-transparent bg-[var(--color-ink)] text-white"
                 : "border-[var(--color-line)] bg-[var(--color-surface)] text-[var(--color-ink-2)]"
             }`}
           >
             {t.label}
+            {badgeOf(counts, t.badge) > 0 ? (
+              <span className="tabular grid h-[1.05rem] min-w-[1.05rem] place-items-center rounded-full bg-[var(--color-brand-strong)] px-1 text-[0.6rem] font-bold text-white">
+                {badgeOf(counts, t.badge) > 99 ? "99+" : badgeOf(counts, t.badge)}
+              </span>
+            ) : null}
           </Link>
           </span>
         );

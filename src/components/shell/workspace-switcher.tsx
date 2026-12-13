@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Avatar, Badge } from "@/components/ui";
-import { IconChevronDown, IconPlus, IconSchool, IconUserPlus } from "@/components/icons";
+import { IconChevronDown, IconPlus, IconUserPlus } from "@/components/icons";
 import type { Community, SetDepartment } from "@/lib/types";
 import { money, plural } from "@/lib/format";
 
@@ -113,17 +113,6 @@ export function WorkspaceSwitcher({
             <div className="px-2 pb-2">
               <p className="t-eyebrow mb-1.5">{departments.length === 1 ? "Your department" : "Your departments"}</p>
               <ul className="space-y-0.5">
-                <li>
-                  <Link
-                    href={`/s/${activeSetId}`}
-                    onClick={() => setOpen(false)}
-                    data-active={!activeDepartmentId}
-                    className="nav-item w-full"
-                  >
-                    <IconSchool size={18} />
-                    <span className="truncate">Whole set</span>
-                  </Link>
-                </li>
                 {departments.map((d) => (
                   <li key={d.id}>
                     <Link

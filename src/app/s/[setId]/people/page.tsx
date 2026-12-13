@@ -262,7 +262,6 @@ export default async function PeoplePage({
   };
 
   // Near-you people follow the page's sort too.
-  const nearReason = new Map(near.map((n) => [n.membership_id, n.reason]));
   const sortValue = (d: Detail): string | number | null => {
     const i = info(d);
     switch (sort) {
@@ -285,12 +284,6 @@ export default async function PeoplePage({
     return dir === "asc" ? c : -c;
   });
   nearPeople.splice(0, nearPeople.length, ...sortedNear);
-  // Why they're near you, plus whatever you sorted by.
-  const nearSubtitle = (d: Detail, reason: string) => {
-    const st = subtitle(d);
-    const extra = !byName && !st.muted && st.text !== reason ? st.text : null;
-    return { text: [reason, extra].filter(Boolean).join(" · ") || st.text, muted: false };
-  };
 
   // The same layout for every list on the page: rows on phones; cards or a
   // sortable table on larger screens, following the Grid/List choice.
@@ -425,7 +418,8 @@ export default async function PeoplePage({
             People near you
             <span className="ml-2 text-sm font-normal text-[var(--color-muted)]">{plural(nearPeople.length, "member")}</span>
           </h2>
-          {renderPeople(nearPeople.map((n) => n.d), (d) => nearSubtitle(d, nearReason.get(d.id) ?? ""))}
+          {/* The line under each name follows the sort and filters, exactly like the list below. */}
+          {renderPeople(nearPeople.map((n) => n.d), subtitle)}
         </section>
       ) : null}
 

@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { Avatar, PageHeader } from "@/components/ui";
 import { Icon, IconChevron } from "@/components/icons";
 import { CookieSettingsLink } from "@/components/consent/cookie-banner";
+import { getAttention, platformTotal } from "@/lib/attention";
 
 export const metadata = { title: "Settings" };
 export const dynamic = "force-dynamic";
@@ -13,6 +14,8 @@ interface Row {
   icon: string;
   title: string;
   hint: string;
+  /** Items waiting for you here, shown as a count like the menu's. */
+  badge?: number;
 }
 
 function Group({ title, rows }: { title: string; rows: Row[] }) {
@@ -31,6 +34,14 @@ function Group({ title, rows }: { title: string; rows: Row[] }) {
                 <span className="block text-sm font-semibold">{r.title}</span>
                 <span className="block truncate text-xs text-[var(--color-muted)]">{r.hint}</span>
               </span>
+              {r.badge && r.badge > 0 ? (
+                <span
+                  className="tabular grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-[var(--color-brand-strong)] px-1.5 text-[0.66rem] font-bold text-white"
+                  aria-label={`${r.badge} waiting`}
+                >
+                  {r.badge > 99 ? "99+" : r.badge}
+                </span>
+              ) : null}
               <IconChevron size={16} className="shrink-0 text-[var(--color-subtle)]" />
             </Link>
           </li>
@@ -61,9 +72,26 @@ export default async function SettingsHub({ params }: { params: Promise<{ setId:
 
   const verified = ws.set.status === "verified";
   const supabase = await createClient();
-  const { data: isPlatformAdmin } = await supabase.rpc("am_platform_admin");
+  const canApprove = ws.isOwner || can(ws, "members.approve");
+  const [{ data: isPlatformAdmin }, attention, { count: pendingMembers }] = await Promise.all([
+    supabase.rpc("am_platform_admin"),
+    getAttention(setId),
+    canApprove
+      ? supabase.from("set_memberships").select("id", { count: "exact", head: true }).eq("set_id", setId).eq("status", "pending")
+      : Promise.resolve({ count: 0 }),
+  ]);
+  const q = attention.platform;
+  const waiting = platformTotal(q);
+  const queueHint = q && waiting
+    ? [
+        q.verify ? `${q.verify} verification` : null,
+        q.schools ? `${q.schools} school suggestion${q.schools === 1 ? "" : "s"}` : null,
+        q.reports ? `${q.reports} report${q.reports === 1 ? "" : "s"}` : null,
+        q.deletions ? `${q.deletions} deletion request${q.deletions === 1 ? "" : "s"}` : null,
+      ].filter(Boolean).join(" · ") + " waiting"
+    : "Verify any set, review requests, reports and claims";
   const sethubAdmin: Row[] = isPlatformAdmin
-    ? [{ href: "/platform", icon: "shield", title: "SetHub admin · Verify sets", hint: "Verify any set, review requests, reports and claims" }]
+    ? [{ href: "/platform", icon: "shield", title: "SetHub admin · Verify sets", hint: queueHint, badge: waiting }]
     : [];
   const trust: Row[] = [
     ws.isOwner
@@ -76,7 +104,7 @@ export default async function SettingsHub({ params }: { params: Promise<{ setId:
     ...(can(ws, "settings.manage") ? [{ href: `${base}/admin/automations`, icon: "sparkle", title: "Automations & links", hint: "WhatsApp group link, birthdays, welcome messages, templates" }] : []),
     ...(can(ws, "members.invite") ? [{ href: `${base}/admin/invites`, icon: "user-plus", title: "Invite links", hint: "Create links, and the link members can share" }] : []),
     ...(can(ws, "settings.manage") || ws.isOwner ? [{ href: `${base}/admin/school`, icon: "home", title: "Houses & hostels", hint: "Your school's real house and hostel names" }] : []),
-    ...(can(ws, "members.approve") || can(ws, "members.remove") || can(ws, "members.suspend") ? [{ href: `${base}/admin/members`, icon: "people", title: "Members", hint: "Approve, suspend or remove members" }] : []),
+    ...(can(ws, "members.approve") || can(ws, "members.remove") || can(ws, "members.suspend") ? [{ href: `${base}/admin/members`, icon: "people", title: "Members", hint: pendingMembers ? `${pendingMembers} waiting for approval` : "Approve, suspend or remove members", badge: canApprove ? pendingMembers ?? 0 : 0 }] : []),
     ...(can(ws, "roles.manage") || can(ws, "roles.assign") ? [{ href: `${base}/admin/roles`, icon: "shield", title: "Roles & permissions", hint: "What each role can do" }] : []),
     ...(can(ws, "exco.assign") || can(ws, "exco.manage_terms") ? [{ href: `${base}/excos`, icon: "exco", title: "EXCO", hint: "Positions, terms and who holds office" }] : []),
   ];

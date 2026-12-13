@@ -1,12 +1,26 @@
 import type { IconName } from "@/components/icons";
 
+/**
+ * What a menu badge counts. "unread" is unread chat channels; "dues" is 1 when
+ * you owe; "pending" is members waiting for approval; the rest are things that
+ * want your response (open polls/quizzes you haven't done, elections you
+ * haven't voted in, events awaiting your RSVP, birthdays today, and items in
+ * the settings queues).
+ */
+export type BadgeKey =
+  | "unread" | "dues" | "pending" | "settings" | "platform"
+  | "community" | "polls" | "quizzes" | "excos" | "elections"
+  | "events" | "birthdays";
+export type NavCounts = Partial<Record<BadgeKey, number>>;
+export const badgeOf = (counts: NavCounts, key?: BadgeKey) => (key ? counts[key] ?? 0 : 0);
+
 export interface NavItem {
   label: string;
   href: string;
   icon: IconName;
   /** Permission required to see the item at all. */
   permission?: string;
-  badge?: "unread" | "dues" | "pending";
+  badge?: BadgeKey;
   children?: NavChild[];
   /** Distinct name where the label alone would be ambiguous (phone tiles, screen readers). */
   altLabel?: string;
@@ -21,6 +35,7 @@ export interface NavChild {
   group?: string;
   /** Hide the link unless the viewer has this permission (or any of these). */
   permission?: string | string[];
+  badge?: BadgeKey;
 }
 
 /** Sub-links the viewer may see (permission-gated ones dropped). */
@@ -79,8 +94,9 @@ export function navigation(
           label: "Events",
           href: `${base}/events`,
           icon: "calendar",
+          badge: "events",
           children: [
-            { label: "All events", href: `${base}/events` },
+            { label: "All events", href: `${base}/events`, badge: "events" },
             { label: "Calendar", href: `${base}/calendar` },
           ],
         },
@@ -88,21 +104,23 @@ export function navigation(
           label: "Community",
           href: `${base}/community`,
           icon: "community",
+          badge: "community",
           children: [
             { label: "Announcements", href: `${base}/community/announcements` },
             { label: "Groups & committees", href: `${base}/community/groups` },
-            { label: "Polls", href: `${base}/community/polls` },
-            { label: "Quizzes & trivia", href: `${base}/community/quizzes` },
+            { label: "Polls", href: `${base}/community/polls`, badge: "polls" },
+            { label: "Quizzes & trivia", href: `${base}/community/quizzes`, badge: "quizzes" },
           ],
         },
-        { label: "Birthdays", href: `${base}/birthdays`, icon: "cake" },
+        { label: "Birthdays", href: `${base}/birthdays`, icon: "cake", badge: "birthdays" },
         {
           label: "EXCOs",
           href: `${base}/excos`,
           icon: "exco",
+          badge: "excos",
           children: [
             { label: "Current EXCO", href: `${base}/excos` },
-            { label: "Elections", href: `${base}/elections` },
+            { label: "Elections", href: `${base}/elections`, badge: "elections" },
           ],
         },
         { label: "Projects", href: `${base}/projects`, icon: "project" },
@@ -149,7 +167,7 @@ export function navigation(
           icon: "briefcase",
           badge: "pending",
           children: [
-            { label: "Members", href: `${base}/admin/members` },
+            { label: "Members", href: `${base}/admin/members`, badge: "pending" },
             { label: "Houses & hostels", href: `${base}/admin/school` },
             { label: "EXCO", href: `${base}/excos` },
             { label: "Roles & permissions", href: `${base}/admin/roles` },
@@ -176,8 +194,9 @@ export function navigation(
           label: "Settings",
           href: `${base}/settings`,
           icon: "settings",
+          badge: "settings",
           children: [
-            { label: "All settings", href: `${base}/settings` },
+            { label: "All settings", href: `${base}/settings`, badge: "settings" },
             { label: "Edit my set profile", href: `${base}/settings/profile` },
           ],
         },

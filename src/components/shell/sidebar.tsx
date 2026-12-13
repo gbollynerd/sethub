@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ICONS, IconChevronDown, IconClose, IconMenu } from "@/components/icons";
 import { WorkspaceSwitcher } from "@/components/shell/workspace-switcher";
-import { bestMatch, navigation, type NavChild } from "@/lib/nav";
+import { badgeOf, bestMatch, navigation, type NavChild, type NavCounts } from "@/lib/nav";
 import { ShareInviteButton, type ShareInviteData } from "@/components/invite/share-invite";
 import type { Community, SetDepartment } from "@/lib/types";
 import { Logo, LogoMark } from "@/components/brand";
@@ -16,7 +16,7 @@ interface Props {
   communities: Community[];
   departments: SetDepartment[];
   activeDepartmentId?: string | null;
-  counts: { unread: number; dues: number; pending: number };
+  counts: NavCounts;
   canAdminister: boolean;
   /** The viewer's permissions in this set, for permission-gated sub-links. */
   permissions?: string[];
@@ -123,11 +123,7 @@ function SidebarBody({
                 {section.items.map((item) => {
                   const Icon = ICONS[item.icon];
                   const active = current === item.href || (item.children ?? []).some((c) => c.href === current);
-                  const badge =
-                    item.badge === "unread" ? counts.unread
-                    : item.badge === "dues" ? counts.dues
-                    : item.badge === "pending" ? counts.pending
-                    : 0;
+                  const badge = badgeOf(counts, item.badge);
 
                   return (
                     <li key={item.href}>
@@ -139,6 +135,7 @@ function SidebarBody({
                         icon={<Icon size={19} />}
                         badge={badge}
                         childrenLinks={item.children}
+                        counts={counts}
                         current={current}
                         onNavigate={onNavigate}
                         collapsed={collapsed}
@@ -193,11 +190,13 @@ function NavRow({
   active,
   badge,
   childrenLinks,
+  counts = {},
   current,
   onNavigate,
   collapsed = false,
   altLabel,
 }: {
+  counts?: NavCounts;
   href: string;
   label: string;
   altLabel?: string;
@@ -227,13 +226,14 @@ function NavRow({
           className={`nav-item min-w-0 flex-1 ${collapsed ? "justify-center px-0" : ""}`}
           title={collapsed ? label : undefined}
         >
-          {icon}
+          <span className="relative grid place-items-center">
+            {icon}
+            {collapsed && badge > 0 ? (
+              <span className="absolute -right-1.5 -top-1 h-2.5 w-2.5 rounded-full bg-[var(--color-brand-strong)] ring-2 ring-[var(--color-canvas-2)]" aria-hidden="true" />
+            ) : null}
+          </span>
           {!collapsed ? <span className="min-w-0 flex-1 truncate">{label}</span> : null}
-          {badge > 0 && !collapsed ? (
-            <span className="tabular grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-[var(--color-brand-strong)] px-1.5 text-[0.66rem] font-bold text-white">
-              {badge > 99 ? "99+" : badge}
-            </span>
-          ) : null}
+          {!collapsed ? <CountPill n={badge} /> : null}
         </Link>
         {childrenLinks?.length && !collapsed ? (
           <button
@@ -262,14 +262,27 @@ function NavRow({
                 onClick={onNavigate}
                 data-active={current === c.href}
                 aria-current={current === c.href ? "page" : undefined}
-                className="block rounded-[var(--radius-xs)] px-2 py-1.5 text-[0.83rem] font-medium text-[var(--color-muted)] transition hover:bg-[var(--color-surface)] hover:text-[var(--color-ink)] data-[active=true]:font-semibold data-[active=true]:text-[var(--color-brand-deep)]"
+                className="flex items-center gap-2 rounded-[var(--radius-xs)] px-2 py-1.5 text-[0.83rem] font-medium text-[var(--color-muted)] transition hover:bg-[var(--color-surface)] hover:text-[var(--color-ink)] data-[active=true]:font-semibold data-[active=true]:text-[var(--color-brand-deep)]"
               >
-                {c.label}
+                <span className="min-w-0 flex-1 truncate">{c.label}</span>
+                <CountPill n={badgeOf(counts, c.badge)} small />
               </Link>
             </li>
           ))}
         </ul>
       ) : null}
     </>
+  );
+}
+
+/** The number next to a menu link: same look for every feature (Finance, Chat, Settings…). */
+function CountPill({ n, small = false }: { n: number; small?: boolean }) {
+  if (n <= 0) return null;
+  return (
+    <span
+      className={`tabular grid shrink-0 place-items-center rounded-full bg-[var(--color-brand-strong)] font-bold text-white ${small ? "h-[1.05rem] min-w-[1.05rem] px-1 text-[0.6rem]" : "h-5 min-w-5 px-1.5 text-[0.66rem]"}`}
+    >
+      {n > 99 ? "99+" : n}
+    </span>
   );
 }

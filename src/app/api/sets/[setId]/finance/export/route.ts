@@ -1,12 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { toCsv } from "@/lib/format";
-
-const SCOPES = [
-  "ledger", "payments", "dues", "expenses", "donations", "members", "full_report",
-] as const;
-
-type Scope = (typeof SCOPES)[number];
+import { fileBase, periodLabel, scopeDef, toReportCsv, REPORT_SCOPES, type ReportScope } from "@/lib/finance-report";
 
 /**
  * Financial export. The database function does the permission check
@@ -14,57 +8,53 @@ type Scope = (typeof SCOPES)[number];
  *
  *   GET /api/sets/:setId/finance/export?scope=ledger&format=csv&from=2026-01-01
  *
- * `format=csv` is written with a UTF-8 BOM so Excel opens it cleanly.
+ * CSV uses the same columns and labels as the printable/PDF report, with a
+ * UTF-8 marker so Excel shows ₦ and names correctly. Amounts stay numbers.
+ * On an error the browser goes back to Reports with the reason shown.
  */
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ setId: string }> },
-) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ setId: string }> }) {
   const { setId } = await params;
   const url = new URL(request.url);
+  const back = (msg: string) =>
+    NextResponse.redirect(new URL(`/s/${setId}/finances/reports?export_error=${encodeURIComponent(msg)}`, url.origin), 303);
 
-  const scope = (url.searchParams.get("scope") ?? "ledger") as Scope;
-  const format = url.searchParams.get("format") ?? "csv";
-  const from = url.searchParams.get("from");
-  const to = url.searchParams.get("to");
-  const departmentId = url.searchParams.get("department");
-
-  if (!SCOPES.includes(scope)) {
-    return NextResponse.json({ error: `Unknown scope "${scope}"` }, { status: 400 });
-  }
+  const scope = (url.searchParams.get("scope") ?? "full_report") as ReportScope;
+  if (!REPORT_SCOPES.some((s) => s.value === scope)) return back(`Unknown report "${scope}".`);
+  const def = scopeDef(scope);
+  const format = url.searchParams.get("format") === "json" ? "json" : "csv";
+  const from = def.dated ? url.searchParams.get("from") || null : null;
+  const to = def.dated ? url.searchParams.get("to") || null : null;
+  if (from && to && from > to) return back("The start date is after the end date.");
+  const departmentId = url.searchParams.get("department") || null;
 
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return NextResponse.redirect(new URL(`/login?next=/s/${setId}/finances/reports`, url.origin), 303);
 
-  const { data, error } = await supabase.rpc("finance_export_data", {
-    p_set_id: setId,
-    p_scope: scope,
-    p_from: from || null,
-    p_to: to || null,
-    p_department_id: departmentId || null,
-  });
+  const [{ data, error }, { data: set }] = await Promise.all([
+    supabase.rpc("finance_export_data", {
+      p_set_id: setId, p_scope: scope, p_from: from, p_to: to, p_department_id: departmentId,
+    }),
+    supabase.from("sets").select("name, currency, institutions ( name )").eq("id", setId).maybeSingle(),
+  ]);
+  if (error) return back(error.message.includes("permission") ? "You don't have permission to export financial data." : error.message);
 
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 403 });
-  }
-
-  const stamp = new Date().toISOString().slice(0, 10);
-  const base = `sethub-${scope}-${stamp}`;
+  const setName = (set?.name as string) ?? "set";
+  const institution = (set?.institutions as unknown as { name?: string } | null)?.name ?? "";
+  const currency = (set?.currency as string) ?? "NGN";
+  const base = fileBase(setName, scope, from, to);
 
   // Record the export so the audit trail shows who pulled what.
   await supabase.from("finance_exports").insert({
     set_id: setId,
-    department_id: departmentId || null,
+    department_id: departmentId,
     scope,
-    format: format === "json" ? "json" : "csv",
-    period_start: from || null,
-    period_end: to || null,
+    format,
+    period_start: from,
+    period_end: to,
     status: "ready",
     row_count: Array.isArray(data) ? data.length : null,
-    file_name: `${base}.${format === "json" ? "json" : "csv"}`,
+    file_name: `${base}.${format}`,
     requested_by: user.id,
     completed_at: new Date().toISOString(),
   });
@@ -74,13 +64,15 @@ export async function GET(
       headers: {
         "content-type": "application/json; charset=utf-8",
         "content-disposition": `attachment; filename="${base}.json"`,
+        "cache-control": "no-store",
       },
     });
   }
 
-  const rows = Array.isArray(data) ? (data as Record<string, unknown>[]) : flatten(data);
-  const csv = rows.length ? toCsv(rows) : "No data for the selected period";
-
+  const csv = toReportCsv(scope, data, currency, {
+    title: [institution, setName].filter(Boolean).join(" — "),
+    period: def.dated ? periodLabel(from, to) : "As of today",
+  });
   return new NextResponse(`﻿${csv}`, {
     headers: {
       "content-type": "text/csv; charset=utf-8",
@@ -88,20 +80,4 @@ export async function GET(
       "cache-control": "no-store",
     },
   });
-}
-
-/** The full_report scope returns an object of sections; flatten it for CSV. */
-function flatten(data: unknown): Record<string, unknown>[] {
-  if (!data || typeof data !== "object") return [];
-  const out: Record<string, unknown>[] = [];
-  for (const [section, value] of Object.entries(data as Record<string, unknown>)) {
-    if (Array.isArray(value)) {
-      for (const row of value) {
-        out.push({ section, ...(row as Record<string, unknown>) });
-      }
-    } else if (value && typeof value === "object") {
-      out.push({ section, ...(value as Record<string, unknown>) });
-    }
-  }
-  return out;
 }

@@ -24,7 +24,7 @@ export default async function FinancesPage({ params }: { params: Promise<{ setId
     { data: statements },
   ] = await Promise.all([
     supabase.from("set_finance_summary").select("*").eq("set_id", setId).maybeSingle(),
-    supabase.from("monthly_cashflow").select("*").eq("set_id", setId).order("month", { ascending: false }).limit(6),
+    supabase.from("set_monthly_cashflow").select("month, income, expense").eq("set_id", setId).order("month", { ascending: false }).limit(6),
     supabase
       .from("ledger_entries")
       .select("id, occurred_on, direction, amount, currency, description, source_type, finance_categories ( name )")

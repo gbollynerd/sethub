@@ -13,6 +13,8 @@
   "dependencies": {
     "@supabase/ssr": "^0.5.2",
     "@supabase/supabase-js": "^2.47.10",
+    "jspdf": "^2.5.2",
+    "jspdf-autotable": "^3.8.4",
     "next": "15.5.23",
     "qrcode": "^1.5.4",
     "react": "19.0.0",

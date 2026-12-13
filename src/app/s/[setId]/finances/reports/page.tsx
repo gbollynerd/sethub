@@ -10,8 +10,15 @@ import { formatDate, money, titleCase } from "@/lib/format";
 export const metadata = { title: "Financial reports & export" };
 export const dynamic = "force-dynamic";
 
-export default async function ReportsPage({ params }: { params: Promise<{ setId: string }> }) {
+export default async function ReportsPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ setId: string }>;
+  searchParams: Promise<{ export_error?: string }>;
+}) {
   const { setId } = await params;
+  const { export_error: exportError } = await searchParams;
   const ws = await getWorkspace(setId);
   // Members follow their own dues on Dues & payments; this page is for finance officers.
   if (!canAny(ws, FINANCE_ADMIN_PERMS)) redirect(`/s/${setId}/finances/my-dues`);
@@ -35,7 +42,7 @@ export default async function ReportsPage({ params }: { params: Promise<{ setId:
           .order("created_at", { ascending: false })
           .limit(10)
       : Promise.resolve({ data: [] as Array<Record<string, unknown>> }),
-    supabase.from("monthly_cashflow").select("*").eq("set_id", setId).order("month", { ascending: false }).limit(12),
+    supabase.from("set_monthly_cashflow").select("month, income, expense").eq("set_id", setId).order("month", { ascending: false }).limit(12),
   ]);
 
   return (
@@ -43,16 +50,21 @@ export default async function ReportsPage({ params }: { params: Promise<{ setId:
       <PageHeader
         eyebrow={`Manage set · Finances · ${ws.set.name}`}
         title="Reports & export"
-        description="Download financial records as CSV files for meetings, audits or members."
+        description="Financial reports as PDF documents or Excel files, for meetings, audits or members."
       />
+      {exportError ? (
+        <p role="alert" className="mb-5 rounded-[var(--radius-md)] bg-[var(--color-critical-soft)] p-3.5 text-sm text-[var(--color-critical-ink)]">
+          That export didn’t work: {exportError}
+        </p>
+      ) : null}
 
       <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr]">
         <div className="space-y-6">
           {canExport ? (
             <Card>
               <SectionHeader
-                title="Export financial data"
-                hint="CSV opens directly in Excel, Numbers or Google Sheets"
+                title="Reports & export"
+                hint="PDF to share or print · Excel for working with the numbers"
               />
               <ExportPanel setId={setId} departments={ws.departments} />
             </Card>

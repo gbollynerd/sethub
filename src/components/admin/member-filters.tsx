@@ -138,7 +138,7 @@ export function ActiveMemberFilters({ columns, filters }: { columns: FilterColum
     <div className="mb-4 flex flex-wrap items-center gap-2" aria-label="Filters in use">
       {filters.map((f, i) => (
         <span key={`${f.col}-${i}`} className="chip chip-brand">
-          <span className="truncate">{describeFilter(f, columns)}</span>
+          <span className="min-w-0 truncate">{describeFilter(f, columns)}</span>
           <button
             type="button"
             onClick={() => write(filters.filter((_, j) => j !== i))}

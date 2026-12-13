@@ -1,4 +1,4 @@
-import { plural } from "@/lib/format";
+import { plural, relativeTime } from "@/lib/format";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
@@ -53,6 +53,7 @@ type Detail = {
   was_prefect: boolean | null;
   prefect_position: string | null;
   is_founder: boolean | null;
+  joined_at: string | null;
   profiles: unknown;
   set_departments: unknown;
   institution_houses: unknown;
@@ -160,7 +161,7 @@ export default async function PeoplePage({
     ? await supabase
         .from("set_memberships")
         .select(
-          `id, nickname, course, class_arm, was_prefect, prefect_position, is_founder,
+          `id, nickname, course, class_arm, was_prefect, prefect_position, is_founder, joined_at,
            profiles!set_memberships_user_id_fkey ( display_name, first_name, last_name, avatar_url, profession, employment, city ),
            set_departments ( name ), institution_houses ( name ), institution_hostels ( name )`,
         )
@@ -199,6 +200,43 @@ export default async function PeoplePage({
     const fact = house ?? cls ?? dept ?? p?.profession ?? hostel ?? null;
     return { p, name: full || "Member", firstName, lastName, house, hostel, dept, cls, fact };
   };
+
+  // The line under a name shows what you sorted or filtered by, so the list
+  // explains itself (e.g. sorted by house → each person's house). Sorting by
+  // first or last name falls back to the most useful other fact.
+  const subtitle = (d: Detail): { text: string; muted: boolean } => {
+    const i = info(d);
+    const parts: string[] = [];
+    let missing: string | null = null;
+    const add = (v: string | null | undefined, missingLabel: string) => {
+      if (v && !parts.includes(v)) parts.push(v);
+      else if (!v && !missing) missing = missingLabel;
+    };
+    switch (sort) {
+      case "student_id": add(studentIds.get(d.id) ? `Student no. ${studentIds.get(d.id)}` : null, "No student number"); break;
+      case "class": add(i.cls, isUni ? "No course added" : "No class added"); break;
+      case "house": add(i.house, "No house added"); break;
+      case "hostel": add(i.hostel, "No hostel added"); break;
+      case "department": add(i.dept, "No department"); break;
+      case "recent": add(d.joined_at ? `Joined ${relativeTime(d.joined_at)}` : null, "Joined"); break;
+    }
+    for (const f of filters) {
+      switch (f.col) {
+        case "department": add(i.dept, "No department"); break;
+        case "house": add(i.house, "No house added"); break;
+        case "hostel": add(i.hostel, "No hostel added"); break;
+        case "city": add(i.p?.city, "No city added"); break;
+        case "profession": add(i.p?.profession, "No profession added"); break;
+        case "employment": add(i.p?.employment ? EMPLOYMENT_LABELS[i.p.employment] ?? i.p.employment : null, "Work status not added"); break;
+        case "prefect": add(d.was_prefect ? (d.prefect_position || "Former prefect") : "Not a prefect", ""); break;
+      }
+    }
+    if (parts.length) return { text: parts.join(" · "), muted: false };
+    if (missing) return { text: missing, muted: true };
+    return { text: i.fact ?? "Member of this set", muted: !i.fact };
+  };
+  const subtitleCls = (muted: boolean) =>
+    `block truncate text-sm ${muted ? "italic text-[var(--color-subtle)]" : "text-[var(--color-muted)]"}`;
 
   const pages = Math.max(1, Math.ceil(total / per));
   const approx = (n: number) => (n >= 10_000 ? `about ${(Math.round(n / 1000) * 1000).toLocaleString()}` : n.toLocaleString());
@@ -330,7 +368,7 @@ export default async function PeoplePage({
                         <span className="truncate font-semibold">{i.name}</span>
                         {birthday(d.id)}
                       </span>
-                      <span className="block truncate text-sm text-[var(--color-muted)]">{i.fact ?? "Member of this set"}</span>
+                      {(() => { const st = subtitle(d); return <span className={subtitleCls(st.muted)}>{st.text}</span>; })()}
                     </span>
                     <IconChevron size={14} className="shrink-0 text-[var(--color-subtle)]" />
                   </Link>
@@ -398,7 +436,7 @@ export default async function PeoplePage({
                           <span className="truncate font-display text-[0.98rem] font-semibold leading-snug">{i.name}</span>
                           {birthday(d.id)}
                         </span>
-                        <span className="mt-0.5 block truncate text-sm text-[var(--color-muted)]">{i.fact ?? "Member of this set"}</span>
+                        {(() => { const st = subtitle(d); return <span className={`mt-0.5 ${subtitleCls(st.muted)}`}>{st.text}</span>; })()}
                       </span>
                     </Link>
                   );

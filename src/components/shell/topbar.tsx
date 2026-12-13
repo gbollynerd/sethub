@@ -250,6 +250,7 @@ function NotificationBell({ setId }: { setId: string }) {
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<Notification[]>([]);
   const [toast, setToast] = useState<{ id: string | null; title: string; body: string | null; href: string | null; at: number } | null>(null);
+  const [ringing, setRinging] = useState(false);
   const router = useRouter();
   const ref = useRef<HTMLDivElement>(null);
   const unread = items.filter((n) => !n.read_at).length;
@@ -280,6 +281,8 @@ function NotificationBell({ setId }: { setId: string }) {
       seen.set(key, now);
       if (n.href && n.href.split("?")[0] === window.location.pathname) return;
       setToast({ id: n.id ?? null, title: n.title, body: n.body ?? null, href: n.href ?? null, at: now });
+      setRinging(true);
+      setTimeout(() => setRinging(false), 1300);
     };
 
     // iPhones drop the live connection while the app is in the background, so
@@ -317,6 +320,12 @@ function NotificationBell({ setId }: { setId: string }) {
       if (channel) supabase.removeChannel(channel);
     };
   }, []);
+
+  // Unread count in the browser tab title too: "(2) People · SetHub".
+  useEffect(() => {
+    const base = document.title.replace(/^\(\d+\+?\)\s*/, "");
+    document.title = unread > 0 ? `(${unread > 9 ? "9+" : unread}) ${base}` : base;
+  }, [unread]);
 
   // Pop-ups fade by themselves after a few seconds.
   useEffect(() => {
@@ -382,12 +391,15 @@ function NotificationBell({ setId }: { setId: string }) {
           if (r) setPanelTop(Math.round(r.bottom + 8));
           setOpen((v) => !v);
         }}
-        className="btn btn-ghost btn-icon relative"
+        className={`btn btn-ghost btn-icon relative ${unread > 0 ? "bg-[var(--color-brand-soft)] text-[var(--color-brand-dark)]" : ""}`}
         aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`}
+        data-unread={unread > 0 ? "true" : undefined}
       >
-        <IconBell size={19} />
+        <span className={`inline-flex ${ringing ? "bell-ring" : ""}`}>
+          <IconBell size={19} />
+        </span>
         {unread > 0 ? (
-          <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-[var(--color-critical-ink)] px-1 text-[0.6rem] font-bold text-white">
+          <span className="absolute -right-1 -top-1 grid h-[1.2rem] min-w-[1.2rem] place-items-center rounded-full bg-[var(--color-critical-ink)] px-1 text-[0.68rem] font-bold leading-none text-white ring-2 ring-[var(--color-canvas)]">
             {unread > 9 ? "9+" : unread}
           </span>
         ) : null}

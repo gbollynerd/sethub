@@ -756,3 +756,15 @@ h1, h2, h3, h4, .font-display {
   0%, 60% { box-shadow: 0 0 0 3px var(--color-brand), 0 0 0 8px var(--color-brand-soft); }
   100% { box-shadow: 0 0 0 0 transparent; }
 }
+
+/* Notification bell: a short ring when something new arrives. */
+@keyframes bell-ring {
+  0%, 100% { transform: rotate(0); }
+  15% { transform: rotate(16deg); }
+  30% { transform: rotate(-14deg); }
+  45% { transform: rotate(10deg); }
+  60% { transform: rotate(-6deg); }
+  75% { transform: rotate(3deg); }
+}
+.bell-ring { animation: bell-ring 1.2s ease-in-out; transform-origin: 50% 10%; }
+@media (prefers-reduced-motion: reduce) { .bell-ring { animation: none; } }

@@ -384,7 +384,7 @@ export default async function PeoplePage({
             {view === "list" ? (
               <div className="card overflow-hidden p-0">
                 <div className="scroll-slim overflow-x-auto">
-                  <table className="w-full min-w-[46rem] text-left text-sm">
+                  <table className="w-full min-w-[46rem] whitespace-nowrap text-left text-sm">
                     <thead className="bg-[var(--color-surface-2)] text-xs uppercase tracking-wide text-[var(--color-muted)] shadow-[0_1px_0_var(--color-line)]">
                       <tr>
                         <SortHeader label="First name" active={sort === "first_name"} dir={dir} href={sortHref("first_name")} sticky />

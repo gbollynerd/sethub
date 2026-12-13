@@ -324,7 +324,7 @@ export function JoinWizard({ mode }: { mode: "join" | "create" }) {
 
           <div className={sets.length && mode === "join" ? "mt-7 border-t border-[var(--color-line)] pt-6" : ""}>
             <h2 className="t-h3 mb-1.5">
-              {mode === "create" ? "Which year did you graduate?" : "Don&apos;t see your set?"}
+              {mode === "create" ? "Which year did you graduate?" : "Don’t see your set?"}
             </h2>
             <p className="mb-4 text-sm text-[var(--color-muted)]">
               Create it and you become its first custodian. New sets start <strong className="text-[var(--color-ink)]">unverified</strong>: everything works except dues and fundraising, which unlock once SetHub confirms you represent the class. Anyone who disagrees can report or claim the set.

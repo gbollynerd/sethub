@@ -29,7 +29,11 @@ export function ReportToolbar({
     setBusy(true);
     try {
       const { downloadReportPdf } = await import("@/components/finance/report-pdf");
-      downloadReportPdf({ ...meta, generatedAt: generated }, data);
+      // All-time reports are named by today's date: use the reader's own date, not the server's (UTC).
+      const d = new Date();
+      const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      const fileName = meta.fileName.replace(/\d{4}-\d{2}-\d{2}$/, (m) => (meta.fileName.includes("_to_") ? m : today));
+      downloadReportPdf({ ...meta, fileName, generatedAt: generated }, data);
     } finally {
       setBusy(false);
     }

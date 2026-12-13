@@ -590,6 +590,18 @@ h1, h2, h3, h4, .font-display {
 @media (min-width: 640px) { .chat-frame { height: calc(100dvh - 4.1rem - var(--tabbar-h) - env(safe-area-inset-bottom)); } }
 /* Keyboard open on a phone: no tab bar, chat fills what's left above the keyboard. */
 .kb-open .bottom-nav { display: none; }
+/* iPhone Safari moves its toolbar while you scroll and repositions fixed
+   bars a moment late, which left a strip of page showing under the tab bar.
+   Extend the bar's background below the screen edge so that strip is always
+   covered, whatever the toolbar is doing. */
+.bottom-nav::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 100%;
+  height: 160px;
+  background: var(--color-surface);
+  pointer-events: none;
+}
 @media (max-width: 1023px) {
   .kb-open .chat-frame { height: calc(var(--vvh, 100dvh) - 3.6rem); }
   .kb-open .chat-frame .chat-hint { display: none; }

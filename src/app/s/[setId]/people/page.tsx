@@ -146,7 +146,7 @@ export default async function PeoplePage({
     byName
       ? supabase.rpc("people_letters", { p_set: setId, p_by: sort, p_q: q || null, ...filterArgs })
       : Promise.resolve({ data: [] }),
-    browsing ? supabase.rpc("people_near_me", { p_set: setId, p_limit: Math.min(per, 48) }) : Promise.resolve({ data: [] }),
+    browsing ? supabase.rpc("your_people", { p_set: setId, p_limit: 12 }) : Promise.resolve({ data: [] }),
     supabase.rpc("set_birthdays", { p_set: setId, p_days: 31 }),
   ]);
   const hits = (hitRows ?? []) as Array<{ membership_id: string; student_id: string | null; total: number }>;
@@ -409,18 +409,21 @@ export default async function PeoplePage({
       <ActiveMemberFilters columns={filterColumns} filters={filters} />
 
       {/* One set of controls for the whole page: view, sort and page size apply to
-          "People near you" and to everyone below it. */}
+          "Your people" and to everyone below it. */}
       <div className="mb-4 flex sm:justify-end">
         <PeopleToolbar view={view} sort={sort} dir={dir} per={per} sortOptions={SORTS} perOptions={PER_PAGE_OPTIONS} />
       </div>
 
-      {/* People near you: shown while browsing, before the full list, in the same layout. */}
+      {/* Your people: shown while browsing, before the full list, in the same layout. */}
       {nearPeople.length ? (
         <section aria-labelledby="near-you" className="mb-7">
-          <h2 id="near-you" className="mb-2.5 font-display text-[1.05rem] font-semibold">
-            People near you
+          <h2 id="near-you" className="font-display text-[1.05rem] font-semibold">
+            Your people
             <span className="ml-2 text-sm font-normal text-[var(--color-muted)]">{plural(nearPeople.length, "member")}</span>
           </h2>
+          <p className="mb-2.5 mt-0.5 text-sm text-[var(--color-subtle)]">
+            Classmates you visit and chat with most, and those who shared your house, hostel, department or class.
+          </p>
           {/* The line under each name follows the sort and filters, exactly like the list below. */}
           {renderPeople(nearPeople.map((n) => n.d), subtitle)}
         </section>

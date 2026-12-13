@@ -1,6 +1,7 @@
 import { safeHref } from "@/lib/validate";
 import { CoverLayer } from "@/components/cover/cover-layer";
 import Link from "next/link";
+import { after } from "next/server";
 import { encodeFilters } from "@/lib/member-filters";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -43,6 +44,12 @@ export default async function MemberProfilePage({
     .maybeSingle();
 
   if (!m) notFound();
+  // Count the visit (privately, for "Your people" on the People page) without slowing the page.
+  if (m.id !== ws.membershipId) {
+    after(async () => {
+      await supabase.rpc("record_profile_view", { p_membership: m.id }).then(() => undefined, () => undefined);
+    });
+  }
 
   const p = first(m.profiles) as {
     id: string; display_name: string | null; avatar_url: string | null; bio: string | null;

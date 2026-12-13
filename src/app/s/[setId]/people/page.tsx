@@ -146,7 +146,7 @@ export default async function PeoplePage({
     byName
       ? supabase.rpc("people_letters", { p_set: setId, p_by: sort, p_q: q || null, ...filterArgs })
       : Promise.resolve({ data: [] }),
-    browsing ? supabase.rpc("people_near_me", { p_set: setId, p_limit: 12 }) : Promise.resolve({ data: [] }),
+    browsing ? supabase.rpc("people_near_me", { p_set: setId, p_limit: Math.min(per, 48) }) : Promise.resolve({ data: [] }),
     supabase.rpc("set_birthdays", { p_set: setId, p_days: 31 }),
   ]);
   const hits = (hitRows ?? []) as Array<{ membership_id: string; student_id: string | null; total: number }>;
@@ -261,6 +261,134 @@ export default async function PeoplePage({
     );
   };
 
+  // Near-you people follow the page's sort too.
+  const nearReason = new Map(near.map((n) => [n.membership_id, n.reason]));
+  const sortValue = (d: Detail): string | number | null => {
+    const i = info(d);
+    switch (sort) {
+      case "first_name": return (i.firstName || i.name).toLowerCase();
+      case "last_name": return (i.lastName || i.name).toLowerCase();
+      case "student_id": return studentIds.get(d.id) ?? null;
+      case "class": return i.cls?.toLowerCase() ?? null;
+      case "house": return i.house?.toLowerCase() ?? null;
+      case "hostel": return i.hostel?.toLowerCase() ?? null;
+      case "department": return i.dept?.toLowerCase() ?? null;
+      case "recent": return d.joined_at ? -new Date(d.joined_at).getTime() : null; // newest first
+    }
+  };
+  const sortedNear = [...nearPeople].sort((a, b) => {
+    const x = sortValue(a.d), y = sortValue(b.d);
+    if (x === null && y === null) return 0;
+    if (x === null) return 1; // missing values last
+    if (y === null) return -1;
+    const c = typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y), undefined, { numeric: true });
+    return dir === "asc" ? c : -c;
+  });
+  nearPeople.splice(0, nearPeople.length, ...sortedNear);
+  // Why they're near you, plus whatever you sorted by.
+  const nearSubtitle = (d: Detail, reason: string) => {
+    const st = subtitle(d);
+    const extra = !byName && !st.muted && st.text !== reason ? st.text : null;
+    return { text: [reason, extra].filter(Boolean).join(" · ") || st.text, muted: false };
+  };
+
+  // The same layout for every list on the page: rows on phones; cards or a
+  // sortable table on larger screens, following the Grid/List choice.
+  const renderPeople = (list: Detail[], sub: (d: Detail) => { text: string; muted: boolean }) => (
+    <>
+      <ul className="card divide-y divide-[var(--color-line)] overflow-hidden p-0 sm:hidden">
+        {list.map((d) => {
+          const i = info(d);
+          const st = sub(d);
+          return (
+            <li key={d.id}>
+              <Link href={`${path}/${d.id}`} className="flex min-h-16 items-center gap-3 px-3.5 py-2.5 active:bg-[var(--color-surface-2)]">
+                <Avatar name={i.name} src={i.p?.avatar_url} size={40} />
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center">
+                    <span className="truncate font-semibold">{i.name}</span>
+                    {birthday(d.id)}
+                  </span>
+                  <span className={subtitleCls(st.muted)}>{st.text}</span>
+                </span>
+                <IconChevron size={14} className="shrink-0 text-[var(--color-subtle)]" />
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+
+      <div className="hidden sm:block">
+        {view === "list" ? (
+          <div className="card overflow-hidden p-0">
+            <div className="scroll-slim overflow-x-auto">
+              <table className="w-full min-w-[46rem] whitespace-nowrap text-left text-sm">
+                <thead className="bg-[var(--color-surface-2)] text-xs uppercase tracking-wide text-[var(--color-muted)] shadow-[0_1px_0_var(--color-line)]">
+                  <tr>
+                    <SortHeader label="First name" active={sort === "first_name"} dir={dir} href={sortHref("first_name")} sticky />
+                    <SortHeader label="Last name" active={sort === "last_name"} dir={dir} href={sortHref("last_name")} />
+                    {showStudentCol ? <SortHeader label="Student no." active={sort === "student_id"} dir={dir} href={sortHref("student_id")} /> : null}
+                    <SortHeader label={isUni ? "Course" : "Class"} active={sort === "class"} dir={dir} href={sortHref("class")} />
+                    {hasHouses ? <SortHeader label="House" active={sort === "house"} dir={dir} href={sortHref("house")} /> : null}
+                    {hasHostels ? <SortHeader label="Hostel" active={sort === "hostel"} dir={dir} href={sortHref("hostel")} /> : null}
+                    {hasDepts ? <SortHeader label="Department" active={sort === "department"} dir={dir} href={sortHref("department")} /> : null}
+                    <th scope="col" className="px-4 py-3 font-semibold">City</th>
+                    <th scope="col" className="px-4 py-3 font-semibold">Profession</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {list.map((d) => {
+                    const i = info(d);
+                    const href = `${path}/${d.id}`;
+                    return (
+                      <tr key={d.id} className="group border-t border-[var(--color-line)] transition-colors hover:bg-[var(--color-canvas-2)]">
+                        <td className="sticky left-0 bg-[var(--color-surface)] px-4 py-2.5 group-hover:bg-[var(--color-canvas-2)]">
+                          <Link href={href} className="flex items-center gap-2.5 font-semibold hover:underline">
+                            <Avatar name={i.name} src={i.p?.avatar_url} size={30} />
+                            {i.firstName || "Member"}
+                            {birthday(d.id)}
+                          </Link>
+                        </td>
+                        <td className="px-4 py-2.5"><Link href={href} className="hover:underline">{i.lastName || dash}</Link></td>
+                        {showStudentCol ? <td className="tabular px-4 py-2.5">{studentIds.get(d.id) ?? dash}</td> : null}
+                        <td className="px-4 py-2.5">{i.cls || dash}</td>
+                        {hasHouses ? <td className="px-4 py-2.5">{i.house ?? dash}</td> : null}
+                        {hasHostels ? <td className="px-4 py-2.5">{i.hostel ?? dash}</td> : null}
+                        {hasDepts ? <td className="px-4 py-2.5">{i.dept ?? dash}</td> : null}
+                        <td className="px-4 py-2.5 text-[var(--color-muted)]">{i.p?.city ?? dash}</td>
+                        <td className="max-w-[14rem] truncate px-4 py-2.5 text-[var(--color-muted)]">{i.p?.profession ?? dash}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {list.map((d) => {
+              const i = info(d);
+              const st = sub(d);
+              return (
+                <Link key={d.id} href={`${path}/${d.id}`} className="card card-hover flex items-center gap-3 p-4">
+                  <Avatar name={i.name} src={i.p?.avatar_url} size={46} />
+                  <span className="min-w-0 flex-1">
+                    {/* Full names wrap to a second line rather than being cut off in narrow columns. */}
+                    <span className="line-clamp-2 break-words font-display text-[0.98rem] font-semibold leading-snug" title={i.name}>
+                      {i.name}
+                      {birthday(d.id)}
+                    </span>
+                    <span className={`mt-0.5 ${subtitleCls(st.muted)}`}>{st.text}</span>
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </>
+  );
+
   return (
     <div className="mx-auto max-w-[76rem]">
       <PageHeader
@@ -284,22 +412,20 @@ export default async function PeoplePage({
       </div>
       <ActiveMemberFilters columns={filterColumns} filters={filters} />
 
-      {/* People near you: shown while browsing, before the full list. */}
+      {/* One set of controls for the whole page: view, sort and page size apply to
+          "People near you" and to everyone below it. */}
+      <div className="mb-4 flex justify-end">
+        <PeopleToolbar view={view} sort={sort} dir={dir} per={per} sortOptions={SORTS} perOptions={PER_PAGE_OPTIONS} />
+      </div>
+
+      {/* People near you: shown while browsing, before the full list, in the same layout. */}
       {nearPeople.length ? (
-        <section aria-labelledby="near-you" className="mb-6">
-          <h2 id="near-you" className="mb-2.5 font-display text-[1.05rem] font-semibold">People near you</h2>
-          <div className="scroll-slim -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
-            {nearPeople.map(({ d, reason }) => {
-              const i = info(d);
-              return (
-                <Link key={d.id} href={`${path}/${d.id}`} className="card card-hover flex w-36 shrink-0 snap-start flex-col items-center gap-2 p-3.5 text-center">
-                  <Avatar name={i.name} src={i.p?.avatar_url} size={48} />
-                  <span className="w-full truncate text-sm font-semibold">{i.name}</span>
-                  <span className="w-full truncate text-xs text-[var(--color-muted)]">{reason}</span>
-                </Link>
-              );
-            })}
-          </div>
+        <section aria-labelledby="near-you" className="mb-7">
+          <h2 id="near-you" className="mb-2.5 font-display text-[1.05rem] font-semibold">
+            People near you
+            <span className="ml-2 text-sm font-normal text-[var(--color-muted)]">{plural(nearPeople.length, "member")}</span>
+          </h2>
+          {renderPeople(nearPeople.map((n) => n.d), (d) => nearSubtitle(d, nearReason.get(d.id) ?? ""))}
         </section>
       ) : null}
 
@@ -333,13 +459,15 @@ export default async function PeoplePage({
       ) : null}
 
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-[var(--color-muted)]">
-          <span className="tabular font-semibold text-[var(--color-ink)]">{approx(total)}</span>{" "}
-          {total === 1 ? "member" : "members"}
-          {q ? <> matching &ldquo;{q}&rdquo;</> : null}
-          {letter ? <> starting with {letter === "#" ? "a number or symbol" : letter}</> : null}
-        </p>
-        <PeopleToolbar view={view} sort={sort} dir={dir} per={per} sortOptions={SORTS} perOptions={PER_PAGE_OPTIONS} />
+        <h2 className="font-display text-[1.05rem] font-semibold">
+          {nearPeople.length ? "Everyone" : null}
+          <span className={`text-sm font-normal text-[var(--color-muted)] ${nearPeople.length ? "ml-2" : ""}`}>
+            <span className="tabular font-semibold text-[var(--color-ink)]">{approx(total)}</span>{" "}
+            {total === 1 ? "member" : "members"}
+            {q ? <> matching &ldquo;{q}&rdquo;</> : null}
+            {letter ? <> starting with {letter === "#" ? "a number or symbol" : letter}</> : null}
+          </span>
+        </h2>
       </div>
 
       {rows.length === 0 ? (
@@ -357,96 +485,7 @@ export default async function PeoplePage({
         />
       ) : (
         <>
-          {/* Phones: compact rows, about 64px each. */}
-          <ul className="card divide-y divide-[var(--color-line)] overflow-hidden p-0 sm:hidden">
-            {rows.map((d) => {
-              const i = info(d);
-              return (
-                <li key={d.id}>
-                  <Link href={`${path}/${d.id}`} className="flex min-h-16 items-center gap-3 px-3.5 py-2.5 active:bg-[var(--color-surface-2)]">
-                    <Avatar name={i.name} src={i.p?.avatar_url} size={40} />
-                    <span className="min-w-0 flex-1">
-                      <span className="flex items-center">
-                        <span className="truncate font-semibold">{i.name}</span>
-                        {birthday(d.id)}
-                      </span>
-                      {(() => { const st = subtitle(d); return <span className={subtitleCls(st.muted)}>{st.text}</span>; })()}
-                    </span>
-                    <IconChevron size={14} className="shrink-0 text-[var(--color-subtle)]" />
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-
-          {/* Desktop: cards or a sortable list. */}
-          <div className="hidden sm:block">
-            {view === "list" ? (
-              <div className="card overflow-hidden p-0">
-                <div className="scroll-slim overflow-x-auto">
-                  <table className="w-full min-w-[46rem] whitespace-nowrap text-left text-sm">
-                    <thead className="bg-[var(--color-surface-2)] text-xs uppercase tracking-wide text-[var(--color-muted)] shadow-[0_1px_0_var(--color-line)]">
-                      <tr>
-                        <SortHeader label="First name" active={sort === "first_name"} dir={dir} href={sortHref("first_name")} sticky />
-                        <SortHeader label="Last name" active={sort === "last_name"} dir={dir} href={sortHref("last_name")} />
-                        {showStudentCol ? <SortHeader label="Student no." active={sort === "student_id"} dir={dir} href={sortHref("student_id")} /> : null}
-                        <SortHeader label={isUni ? "Course" : "Class"} active={sort === "class"} dir={dir} href={sortHref("class")} />
-                        {hasHouses ? <SortHeader label="House" active={sort === "house"} dir={dir} href={sortHref("house")} /> : null}
-                        {hasHostels ? <SortHeader label="Hostel" active={sort === "hostel"} dir={dir} href={sortHref("hostel")} /> : null}
-                        {hasDepts ? <SortHeader label="Department" active={sort === "department"} dir={dir} href={sortHref("department")} /> : null}
-                        <th scope="col" className="px-4 py-3 font-semibold">City</th>
-                        <th scope="col" className="px-4 py-3 font-semibold">Profession</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {rows.map((d) => {
-                        const i = info(d);
-                        const href = `${path}/${d.id}`;
-                        return (
-                          <tr key={d.id} className="group border-t border-[var(--color-line)] transition-colors hover:bg-[var(--color-canvas-2)]">
-                            <td className="sticky left-0 bg-[var(--color-surface)] px-4 py-2.5 group-hover:bg-[var(--color-canvas-2)]">
-                              <Link href={href} className="flex items-center gap-2.5 font-semibold hover:underline">
-                                <Avatar name={i.name} src={i.p?.avatar_url} size={30} />
-                                {i.firstName || "Member"}
-                                {birthday(d.id)}
-                              </Link>
-                            </td>
-                            <td className="px-4 py-2.5"><Link href={href} className="hover:underline">{i.lastName || dash}</Link></td>
-                            {showStudentCol ? <td className="tabular px-4 py-2.5">{studentIds.get(d.id) ?? dash}</td> : null}
-                            <td className="px-4 py-2.5">{i.cls || dash}</td>
-                            {hasHouses ? <td className="px-4 py-2.5">{i.house ?? dash}</td> : null}
-                            {hasHostels ? <td className="px-4 py-2.5">{i.hostel ?? dash}</td> : null}
-                            {hasDepts ? <td className="px-4 py-2.5">{i.dept ?? dash}</td> : null}
-                            <td className="px-4 py-2.5 text-[var(--color-muted)]">{i.p?.city ?? dash}</td>
-                            <td className="max-w-[14rem] truncate px-4 py-2.5 text-[var(--color-muted)]">{i.p?.profession ?? dash}</td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            ) : (
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {rows.map((d) => {
-                  const i = info(d);
-                  return (
-                    <Link key={d.id} href={`${path}/${d.id}`} className="card card-hover flex items-center gap-3 p-4">
-                      <Avatar name={i.name} src={i.p?.avatar_url} size={46} />
-                      <span className="min-w-0 flex-1">
-                        {/* Full names wrap to a second line rather than being cut off in narrow columns. */}
-                        <span className="line-clamp-2 break-words font-display text-[0.98rem] font-semibold leading-snug" title={i.name}>
-                          {i.name}
-                          {birthday(d.id)}
-                        </span>
-                        {(() => { const st = subtitle(d); return <span className={`mt-0.5 ${subtitleCls(st.muted)}`}>{st.text}</span>; })()}
-                      </span>
-                    </Link>
-                  );
-                })}
-              </div>
-            )}
-          </div>
+          {renderPeople(rows, subtitle)}
 
           {/* Desktop paging: Previous / Next with a readable position. */}
           {pages > 1 ? (

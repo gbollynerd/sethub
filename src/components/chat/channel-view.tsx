@@ -4,6 +4,7 @@ import { confirmDialog } from "@/lib/confirm-dialog";
 import { useDialog } from "@/lib/use-dialog";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { Linkify } from "@/components/linkify";
 import { createClient } from "@/lib/supabase/client";
 import { Avatar, Badge, PersonLink } from "@/components/ui";
 import { Spinner } from "@/components/forms";
@@ -738,7 +739,7 @@ export function ChannelView({
                         ) : null}
                         {m.body ? (
                           <p className="whitespace-pre-wrap break-words text-[0.94rem] leading-relaxed text-[var(--color-ink-2)]">
-                            {m.body}
+                            <Linkify text={m.body} />
                             {m.edited_at ? (
                               <span className="ml-1.5 text-[0.7rem] text-[var(--color-subtle)]">(edited)</span>
                             ) : null}
@@ -1010,7 +1011,7 @@ export function ChannelView({
               <ul className="space-y-1.5">
                 {pinned.map((m) => (
                   <li key={m.id} className="rounded-[var(--radius-sm)] border border-[var(--color-line)] bg-[var(--color-surface)] p-3">
-                    <p className="line-clamp-3 text-sm leading-relaxed">{m.body}</p>
+                    <p className="line-clamp-3 break-words text-sm leading-relaxed">{m.body ? <Linkify text={m.body} /> : null}</p>
                     <p className="mt-1.5 text-[0.68rem] text-[var(--color-subtle)]">
                       {relativeTime(m.created_at)}
                     </p>
@@ -1102,7 +1103,7 @@ export function ChannelView({
               <ul className="space-y-1.5">
                 {pinned.map((m) => (
                   <li key={m.id} className="rounded-[var(--radius-sm)] border border-[var(--color-line)] bg-[var(--color-surface)] p-3">
-                    <p className="line-clamp-3 text-sm leading-relaxed">{m.body}</p>
+                    <p className="line-clamp-3 break-words text-sm leading-relaxed">{m.body ? <Linkify text={m.body} /> : null}</p>
                     <p className="mt-1.5 text-[0.68rem] text-[var(--color-subtle)]">
                       {relativeTime(m.created_at)}
                     </p>

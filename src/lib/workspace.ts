@@ -63,12 +63,27 @@ export interface Workspace {
   departmentAdminIds: string[];
 }
 
-export const getUser = cache(async () => {
+export type SessionUser = { id: string; email: string | null; last_sign_in_at: string | null };
+
+/**
+ * The signed-in person, from their session token. The token's signature is
+ * checked on this server against SetHub's public signing key (fetched once and
+ * kept in memory), so this no longer waits on a round trip to Supabase Auth on
+ * every page.
+ */
+export const getUser = cache(async (): Promise<SessionUser | null> => {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  return user;
+  const { data, error } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  if (error || !claims?.sub) return null;
+  // amr lists how and when this session signed in; the latest is the sign-in time.
+  const amr = (claims.amr as Array<{ timestamp?: number }> | undefined) ?? [];
+  const signedInAt = amr.reduce((t, a) => Math.max(t, a.timestamp ?? 0), 0);
+  return {
+    id: claims.sub,
+    email: (claims.email as string | undefined) ?? null,
+    last_sign_in_at: signedInAt ? new Date(signedInAt * 1000).toISOString() : null,
+  };
 });
 
 export const getCommunities = cache(async (): Promise<Community[]> => {
@@ -101,22 +116,16 @@ export const getWorkspace = cache(async (setId: string): Promise<Workspace> => {
   const asked = safeNext((await headers()).get(REQUESTED_PATH_HEADER), `/s/${setId}`);
   if (!user) redirect(`/login?next=${encodeURIComponent(asked)}`);
 
-  const [{ data: profile }, communities] = await Promise.all([
-    supabase
-      .from("profiles")
-      .select("id, first_name, last_name, display_name, avatar_url, onboarded_at")
-      .eq("id", user.id)
-      .maybeSingle(),
-    getCommunities(),
-  ]);
-
-  const membership = communities.find((c) => c.set_id === setId);
-  // Not in this set yet (e.g. opened a shared link): offer to join, then return to the link.
-  if (!membership) redirect(`/app/join/${setId}?next=${encodeURIComponent(asked)}`);
-  if (membership.status === "pending") redirect(`/app/pending/${setId}`);
-
-  const [{ data: set }, { data: departments }, { data: myDepartmentRows }, { data: permissions }] =
+  // Everything in one round: membership checks happen on the results below,
+  // and row-level security keeps these queries to what the viewer may see.
+  const [{ data: profile }, communities, { data: set }, { data: departments }, { data: myDepartmentRows }, { data: permissions }] =
     await Promise.all([
+      supabase
+        .from("profiles")
+        .select("id, first_name, last_name, display_name, avatar_url, onboarded_at")
+        .eq("id", user.id)
+        .maybeSingle(),
+      getCommunities(),
       supabase
         .from("sets")
         .select(
@@ -126,7 +135,7 @@ export const getWorkspace = cache(async (setId: string): Promise<Workspace> => {
              has_houses, has_hostels, has_departments, has_prefects )`,
         )
         .eq("id", setId)
-        .single(),
+        .maybeSingle(),
       supabase
         .from("set_departments")
         .select(
@@ -135,13 +144,20 @@ export const getWorkspace = cache(async (setId: string): Promise<Workspace> => {
         .eq("set_id", setId)
         .is("archived_at", null)
         .order("name"),
+      // My departments in this set, found through my membership row.
       supabase
         .from("department_memberships")
-        .select("department_id, role, is_primary, status")
-        .eq("membership_id", membership.membership_id)
+        .select("department_id, role, is_primary, status, set_memberships!inner(set_id, user_id)")
+        .eq("set_memberships.set_id", setId)
+        .eq("set_memberships.user_id", user.id)
         .eq("status", "active"),
       supabase.rpc("effective_permissions", { p_set: setId }),
     ]);
+
+  const membership = communities.find((c) => c.set_id === setId);
+  // Not in this set yet (e.g. opened a shared link): offer to join, then return to the link.
+  if (!membership) redirect(`/app/join/${setId}?next=${encodeURIComponent(asked)}`);
+  if (membership.status === "pending") redirect(`/app/pending/${setId}`);
 
   if (!set) redirect("/app");
 

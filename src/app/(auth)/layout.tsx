@@ -33,7 +33,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             </p>
 
             <ul className="mt-10 space-y-3.5" aria-label="What happens in a set">
-              <li className="w-[19rem] rounded-[var(--radius-lg)] bg-[var(--color-surface)] p-4 text-[var(--color-ink)] shadow-[0_18px_40px_-20px_rgba(0,0,0,0.5)]">
+              <li className="w-[21rem] rounded-[var(--radius-lg)] bg-[var(--color-surface)] p-4 text-[var(--color-ink)] shadow-[0_18px_40px_-20px_rgba(0,0,0,0.5)]">
                 <div className="flex items-center gap-3">
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[var(--color-caution-soft)] text-[var(--color-caution-ink)]"><IconCake size={18} /></span>
                   <div className="min-w-0">
@@ -42,11 +42,11 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
                   </div>
                 </div>
               </li>
-              <li className="ml-12 w-[19rem] rounded-[var(--radius-lg)] bg-[var(--color-surface)] p-4 text-[var(--color-ink)] shadow-[0_18px_40px_-20px_rgba(0,0,0,0.5)]">
+              <li className="ml-12 w-[21rem] rounded-[var(--radius-lg)] bg-[var(--color-surface)] p-4 text-[var(--color-ink)] shadow-[0_18px_40px_-20px_rgba(0,0,0,0.5)]">
                 <div className="flex items-center gap-3">
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[var(--color-info-soft)] text-[var(--color-info-ink)]"><IconCalendar size={18} /></span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold">Reunion, Sat 12 Sept</p>
+                    <p className="whitespace-nowrap text-sm font-semibold">Reunion, Sat 12 Sept</p>
                     <p className="text-xs text-[var(--color-muted)]">64 going, 12 maybe</p>
                   </div>
                   <span className="flex -space-x-2" aria-hidden="true">
@@ -56,7 +56,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
                   </span>
                 </div>
               </li>
-              <li className="ml-4 w-[19rem] rounded-[var(--radius-lg)] bg-[var(--color-surface)] p-4 text-[var(--color-ink)] shadow-[0_18px_40px_-20px_rgba(0,0,0,0.5)]">
+              <li className="ml-4 w-[21rem] rounded-[var(--radius-lg)] bg-[var(--color-surface)] p-4 text-[var(--color-ink)] shadow-[0_18px_40px_-20px_rgba(0,0,0,0.5)]">
                 <div className="flex items-center gap-3">
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[var(--color-positive-soft)] text-[var(--color-positive-ink)]"><IconWallet size={18} /></span>
                   <div className="min-w-0 flex-1">

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Card } from "@/components/ui";
 import { Field, Select, SubmitButton, TextArea, Toggle } from "@/components/forms";
+import { QuizTimerFields } from "@/components/community/quiz-timer-fields";
 import { QuizQuestionBuilder } from "@/components/community/quiz-question-builder";
 import { isoToWallTime, wallTimeToIso } from "@/lib/datetime";
 import { createClient } from "@/lib/supabase/server";
@@ -133,10 +134,7 @@ export default async function NewQuizPage({ params }: { params: Promise<{ setId:
           </section>
 
           <section className="space-y-4 border-t border-[var(--color-line)] pt-6">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Time limit (seconds)" name="time_limit_s" type="number" min={0} placeholder="No limit" />
-              <Field label="Time per question (seconds)" name="question_time_s" type="number" min={0} placeholder="No limit" />
-            </div>
+            <QuizTimerFields />
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Attempts allowed" name="attempts_allowed" type="number" min={1} defaultValue={1} />
               <Field label="Pass mark" name="pass_mark" type="number" min={0} placeholder="None" />

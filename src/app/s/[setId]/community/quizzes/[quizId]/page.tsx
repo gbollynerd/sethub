@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { duration } from "@/components/community/quiz-rows";
 import { ShareLink } from "@/components/share-link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -98,8 +99,8 @@ export default async function QuizPage({
       <Card>
         <div className="flex flex-wrap gap-1.5">
           <Badge>{titleCase(quiz.kind)}</Badge>
-          <Badge>{quiz.attempts_allowed} attempt{quiz.attempts_allowed === 1 ? "" : "s"} allowed</Badge>
-          {quiz.time_limit_s ? <Badge icon="clock">{Math.round(quiz.time_limit_s / 60)} min total</Badge> : null}
+          <Badge>{myAttempts} of {quiz.attempts_allowed} attempt{quiz.attempts_allowed === 1 ? "" : "s"} used</Badge>
+          {quiz.time_limit_s ? <Badge icon="clock">{duration(quiz.time_limit_s)} to finish</Badge> : null}
           {quiz.question_time_s ? <Badge icon="clock">{quiz.question_time_s}s per question</Badge> : null}
           {quiz.pass_mark !== null ? <Badge>Pass mark {quiz.pass_mark}</Badge> : null}
           {quiz.prize ? <Badge tone="caution" icon="trophy">{quiz.prize}</Badge> : null}
@@ -115,8 +116,17 @@ export default async function QuizPage({
       ) : null}
 
       <div className="mt-6">
-        {isOpen && myAttempts < quiz.attempts_allowed ? (
-          <QuizPlayer quizId={quizId} title={quiz.title} />
+        {isOpen ? (
+          // Stays mounted after the last attempt, so the result stays on screen.
+          <QuizPlayer
+            quizId={quizId}
+            title={quiz.title}
+            attemptsUsed={myAttempts}
+            attemptsAllowed={quiz.attempts_allowed}
+            timeLimitS={quiz.time_limit_s}
+            questionTimeS={quiz.question_time_s}
+            questionCount={questions?.length ?? 0}
+          />
         ) : !canManage ? (
           <div className="card p-5 text-center text-sm text-[var(--color-muted)]">
             {myAttempts >= quiz.attempts_allowed && isOpen
@@ -130,7 +140,7 @@ export default async function QuizPage({
 
       {board.length ? (
         <div className="mt-6">
-          <SectionHeader title="Leaderboard" hint={`${board.length} player${board.length === 1 ? "" : "s"}`} />
+          <SectionHeader title="Leaderboard" hint={`${board.length} player${board.length === 1 ? "" : "s"} · best score, then fastest time`} />
           <ol className="card divide-y divide-[var(--color-line)] p-0">
             {board.map(([id, b], n) => (
               <li key={id} className="flex items-center gap-3 px-4 py-3">
@@ -138,7 +148,10 @@ export default async function QuizPage({
                 <Avatar name={b.name} src={b.avatar} size={30} href={`/s/${setId}/people/${id}`} />
                 <Link href={`/s/${setId}/people/${id}`} className="min-w-0 flex-1 truncate text-sm font-medium hover:underline">{b.name}</Link>
                 <span className="tabular text-sm font-semibold">{b.score}/{b.max}</span>
-                {b.secs != null ? <span className="tabular hidden text-xs text-[var(--color-subtle)] sm:inline">{Math.floor(b.secs / 60)}:{String(b.secs % 60).padStart(2, "0")}</span> : null}
+                <span className="tabular flex w-14 shrink-0 items-center justify-end gap-1 text-xs text-[var(--color-muted)]" title="Time taken">
+                  <IconClock size={12} />
+                  {b.secs != null ? `${Math.floor(b.secs / 60)}:${String(b.secs % 60).padStart(2, "0")}` : "–"}
+                </span>
               </li>
             ))}
           </ol>

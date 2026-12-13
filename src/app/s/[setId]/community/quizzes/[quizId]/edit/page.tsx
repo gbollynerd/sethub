@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { QuizTimerFields } from "@/components/community/quiz-timer-fields";
 import { FormErrorBanner } from "@/components/form-error-banner";
 import { Suspense } from "react";
 import { ensureSaved } from "@/lib/form-errors";
@@ -113,10 +114,7 @@ export default async function EditQuizPage({
           </section>
 
           <section className="space-y-4 border-t border-[var(--color-line)] pt-6">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Time limit (seconds)" name="time_limit_s" type="number" min={0} defaultValue={quiz.time_limit_s ?? undefined} placeholder="No limit" />
-              <Field label="Time per question (seconds)" name="question_time_s" type="number" min={0} defaultValue={quiz.question_time_s ?? undefined} placeholder="No limit" />
-            </div>
+            <QuizTimerFields total={quiz.time_limit_s} perQuestion={quiz.question_time_s} />
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Attempts allowed" name="attempts_allowed" type="number" min={1} defaultValue={quiz.attempts_allowed} />
               <Field label="Pass mark" name="pass_mark" type="number" min={0} defaultValue={quiz.pass_mark ?? undefined} placeholder="None" />

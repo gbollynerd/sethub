@@ -85,8 +85,8 @@ export default function LayoutLab() {
             />
           </ul>
           <ul className="space-y-2">
-            <QuizPastRow quiz={{ id: "q2", title: "Class of 2008 end of year quiz night with questions about every house, hostel and prefect", kind: "quiz", status: "closed", opens_at: iso(-30) }} />
-            <QuizPastRow quiz={{ id: "q3", title: "Draft quiz", kind: "quiz", status: "draft", opens_at: null }} />
+            <QuizPastRow href="#q2" quiz={{ id: "q2", title: "Class of 2008 end of year quiz night with questions about every house, hostel and prefect", kind: "quiz", status: "closed", opens_at: iso(-30) }} />
+            <QuizPastRow href="#q3" editHref="#edit" quiz={{ id: "q3", title: "Draft quiz", kind: "quiz", status: "draft", opens_at: null }} />
           </ul>
         </section>
 

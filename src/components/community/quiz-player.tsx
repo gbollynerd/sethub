@@ -17,6 +17,9 @@ interface PlayQuestion {
 
 interface Play {
   is_open: boolean;
+  attempt_id: string | null;
+  started_at: string | null;
+  server_now: string;
   attempts_used: number;
   attempts_allowed: number;
   time_limit_s: number | null;
@@ -25,6 +28,7 @@ interface Play {
 }
 
 interface Result {
+  duration_s?: number;
   score: number;
   max_score: number;
   show_answers: boolean;
@@ -36,12 +40,39 @@ function clock(s: number) {
   return `${m}:${String(s % 60).padStart(2, "0")}`;
 }
 
+const SAVE = (attempt: string) => `sethub-quiz-${attempt}`;
+interface Saved { i: number; picked: Record<string, string[]>; texts: Record<string, string> }
+function loadSaved(attempt: string): Saved | null {
+  try {
+    const raw = localStorage.getItem(SAVE(attempt));
+    return raw ? (JSON.parse(raw) as Saved) : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Take a quiz: one question per screen, optional per-question and overall
  * timers, graded on the server by submit_quiz_attempt (members never see the
  * answer key until they've submitted, and only if the quiz shows answers).
  */
-export function QuizPlayer({ quizId, title }: { quizId: string; title: string }) {
+export function QuizPlayer({
+  quizId,
+  title,
+  attemptsUsed: initialUsed,
+  attemptsAllowed,
+  timeLimitS,
+  questionTimeS,
+  questionCount,
+}: {
+  quizId: string;
+  title: string;
+  attemptsUsed: number;
+  attemptsAllowed: number;
+  timeLimitS: number | null;
+  questionTimeS: number | null;
+  questionCount: number;
+}) {
   const router = useRouter();
   const [play, setPlay] = useState<Play | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -55,12 +86,15 @@ export function QuizPlayer({ quizId, title }: { quizId: string; title: string })
   const [result, setResult] = useState<Result | null>(null);
   const [review, setReview] = useState<Record<string, string[]> | null>(null);
   const submitting = useRef(false);
+  const [used, setUsed] = useState(initialUsed);
+  const [resumed, setResumed] = useState(false);
 
   const start = async () => {
     setLoading(true);
     setError(null);
     const supabase = createClient();
-    const { data, error: err } = await supabase.rpc("get_quiz_play", { p_quiz: quizId });
+    // The server opens (or resumes) the attempt and owns the clock.
+    const { data, error: err } = await supabase.rpc("start_quiz_attempt", { p_quiz: quizId });
     setLoading(false);
     if (err) {
       setError(err.message);
@@ -71,7 +105,8 @@ export function QuizPlayer({ quizId, title }: { quizId: string; title: string })
       setError("This quiz isn't open right now.");
       return;
     }
-    if (p.attempts_used >= p.attempts_allowed) {
+    setUsed(p.attempts_used);
+    if (p.attempts_used >= p.attempts_allowed || !p.attempt_id || !p.started_at) {
       setError("You've used all your attempts for this quiz.");
       return;
     }
@@ -79,11 +114,33 @@ export function QuizPlayer({ quizId, title }: { quizId: string; title: string })
       setError("This quiz has no questions yet.");
       return;
     }
+    // Server time → this device's clock, so a wrong phone clock can't add time.
+    const offset = Date.parse(p.server_now) - Date.now();
+    const started = Date.parse(p.started_at) - offset;
+    const saved = loadSaved(p.attempt_id);
+    const isResume = Date.now() - started > 3000;
+    submitting.current = false;
+    setResult(null);
+    setReview(null);
     setPlay(p);
-    setI(0);
-    setStartedAt(Date.now());
+    setI(saved ? Math.min(saved.i, p.questions.length - 1) : 0);
+    setPicked(saved?.picked ?? {});
+    setTexts(saved?.texts ?? {});
+    setResumed(isResume);
+    setStartedAt(started);
     setQStartedAt(Date.now());
+    setNow(Date.now());
   };
+
+  // Keep answers on this device while the attempt runs, so a reload doesn't lose them.
+  useEffect(() => {
+    if (!play?.attempt_id || result) return;
+    try {
+      localStorage.setItem(SAVE(play.attempt_id), JSON.stringify({ i, picked, texts }));
+    } catch {
+      /* storage may be unavailable */
+    }
+  }, [play, i, picked, texts, result]);
 
   const submit = useCallback(async () => {
     if (!play || !startedAt || submitting.current) return;
@@ -107,6 +164,12 @@ export function QuizPlayer({ quizId, title }: { quizId: string; title: string })
       return;
     }
     const r = data as Result;
+    try {
+      if (play.attempt_id) localStorage.removeItem(SAVE(play.attempt_id));
+    } catch {
+      /* ignore */
+    }
+    setUsed((u) => u + 1);
     setResult(r);
     if (r.show_answers) {
       const { data: key } = await supabase
@@ -163,6 +226,23 @@ export function QuizPlayer({ quizId, title }: { quizId: string; title: string })
         <p className="mt-2 text-sm text-[var(--color-muted)]">
           {pct}%{result.pass_mark != null ? (passed ? " — you passed!" : ` — pass mark is ${result.pass_mark}`) : ""}
         </p>
+        <div className="mt-4 flex flex-wrap justify-center gap-2 text-xs">
+          {result.duration_s != null ? (
+            <span className="flex items-center gap-1 rounded-full bg-[var(--color-surface-2)] px-3 py-1.5 font-semibold">
+              <IconClock size={13} /> Time taken {clock(result.duration_s)}
+            </span>
+          ) : null}
+          <span className="rounded-full bg-[var(--color-surface-2)] px-3 py-1.5 font-semibold">
+            Attempt {used} of {attemptsAllowed}
+          </span>
+        </div>
+        {used < attemptsAllowed ? (
+          <button type="button" onClick={start} disabled={loading} className="btn btn-primary mt-5 w-full sm:w-auto">
+            {loading ? <><Spinner /> Loading…</> : `Try again · ${attemptsAllowed - used} attempt${attemptsAllowed - used === 1 ? "" : "s"} left`}
+          </button>
+        ) : (
+          <p className="mt-4 text-xs text-[var(--color-subtle)]">That was your last attempt. Your best score counts on the leaderboard.</p>
+        )}
 
         {review ? (
           <ol className="mt-6 space-y-3 text-left">
@@ -213,11 +293,35 @@ export function QuizPlayer({ quizId, title }: { quizId: string; title: string })
           <IconTrophy size={26} />
         </span>
         <h2 className="t-h3 mt-3">Ready for {title}?</h2>
-        <p className="mt-1 text-sm text-[var(--color-muted)]">Once you start, the clock starts. Your answers are submitted at the end.</p>
+        <div className="mt-3 flex flex-wrap justify-center gap-2 text-xs">
+          <span className="rounded-full bg-[var(--color-surface-2)] px-3 py-1.5 font-semibold">{questionCount} question{questionCount === 1 ? "" : "s"}</span>
+          {timeLimitS ? (
+            <span className="flex items-center gap-1 rounded-full bg-[var(--color-caution-soft)] px-3 py-1.5 font-semibold text-[var(--color-caution-ink)]">
+              <IconClock size={13} /> {clock(timeLimitS)} to finish
+            </span>
+          ) : null}
+          {questionTimeS ? (
+            <span className="flex items-center gap-1 rounded-full bg-[var(--color-surface-2)] px-3 py-1.5 font-semibold">
+              <IconClock size={13} /> {questionTimeS}s per question
+            </span>
+          ) : null}
+          <span className="rounded-full bg-[var(--color-surface-2)] px-3 py-1.5 font-semibold">
+            {used} of {attemptsAllowed} attempt{attemptsAllowed === 1 ? "" : "s"} used
+          </span>
+        </div>
+        <p className="mt-3 text-sm text-[var(--color-muted)]">
+          {timeLimitS
+            ? "The clock starts when you tap Start and keeps running if you leave. When time is up, your answers are handed in."
+            : "Your answers are handed in at the end. Your time counts on the leaderboard."}
+        </p>
         {error ? <div className="mt-4"><Alert tone="error">{error}</Alert></div> : null}
-        <button type="button" onClick={start} disabled={loading} className="btn btn-primary mt-5 w-full sm:w-auto">
-          {loading ? <><Spinner /> Loading…</> : "Start quiz"}
-        </button>
+        {used < attemptsAllowed ? (
+          <button type="button" onClick={start} disabled={loading} className="btn btn-primary mt-5 w-full sm:w-auto">
+            {loading ? <><Spinner /> Loading…</> : used > 0 ? "Try again" : "Start quiz"}
+          </button>
+        ) : (
+          <p className="mt-4 text-sm font-semibold">You&apos;ve used all your attempts. See where you placed on the leaderboard.</p>
+        )}
       </div>
     );
   }
@@ -242,10 +346,16 @@ export function QuizPlayer({ quizId, title }: { quizId: string; title: string })
           <span>Question {i + 1} of {play.questions.length} · {q.points} pt{q.points === 1 ? "" : "s"}</span>
           <span className="flex items-center gap-3">
             {qLeft != null ? <span className={`flex items-center gap-1 tabular font-semibold ${qLeft <= 5 ? "text-[var(--color-critical-ink)]" : ""}`}><IconClock size={13} /> {qLeft}s</span> : null}
+            {totalLeft == null && startedAt ? <span className="flex items-center gap-1 tabular"><IconClock size={13} /> {clock(Math.max(0, Math.floor((now - startedAt) / 1000)))}</span> : null}
             {totalLeft != null ? <span className={`flex items-center gap-1 tabular font-semibold ${totalLeft <= 30 ? "text-[var(--color-critical-ink)]" : ""}`}><IconClock size={13} /> {clock(totalLeft)}</span> : null}
           </span>
         </div>
 
+        {resumed ? (
+          <p className="mt-2 rounded-[var(--radius-sm)] bg-[var(--color-caution-soft)] px-3 py-2 text-xs text-[var(--color-caution-ink)]">
+            You&apos;re back in the attempt you started. The clock kept running.
+          </p>
+        ) : null}
         <h2 className="mt-3 font-display text-[1.2rem] font-semibold leading-snug">{q.prompt}</h2>
         {q.image_url ? (
           // eslint-disable-next-line @next/next/no-img-element

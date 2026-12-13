@@ -912,7 +912,7 @@ export function ChannelView({
               <EmojiPicker onPick={insertEmoji} onClose={() => setShowComposerEmoji(false)} />
             </div>
           ) : null}
-          <p className="mt-1.5 text-center text-[0.68rem] text-[var(--color-subtle)]">
+          <p className="chat-hint mt-1.5 text-center text-[0.68rem] text-[var(--color-subtle)]">
             <span className="hidden sm:inline">Enter to send · Shift + Enter for a new line · </span>Photos and files up to {MAX_FILE_MB} MB
           </p>
         </div>

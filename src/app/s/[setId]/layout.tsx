@@ -4,6 +4,7 @@ import { can, getUser, getWorkspace, isAdmin } from "@/lib/workspace";
 import { InvitePrompt, type ShareInviteData } from "@/components/invite/share-invite";
 import { Sidebar } from "@/components/shell/sidebar";
 import { TopBar } from "@/components/shell/topbar";
+import { KeyboardAware } from "@/components/shell/keyboard-aware";
 import { BottomNav } from "@/components/shell/bottom-nav";
 import { SectionTabs } from "@/components/shell/section-tabs";
 import { PwaManager } from "@/components/pwa/pwa-manager";
@@ -88,6 +89,7 @@ export default async function SetLayout({
         </main>
       </div>
 
+      <KeyboardAware />
       <BottomNav
         setId={setId}
         setName={`${ws.set.institution.short_name ?? ws.set.institution.name} · ${ws.set.name}`}

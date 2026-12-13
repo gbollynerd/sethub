@@ -530,6 +530,12 @@ h1, h2, h3, h4, .font-display {
 /* Chat fills the space between the top bar and the tab bar. */
 .chat-frame { height: calc(100dvh - 3.6rem - var(--tabbar-h) - env(safe-area-inset-bottom)); margin-bottom: calc(-1 * (var(--tabbar-h) + env(safe-area-inset-bottom) + 1rem)); }
 @media (min-width: 640px) { .chat-frame { height: calc(100dvh - 4.1rem - var(--tabbar-h) - env(safe-area-inset-bottom)); } }
+/* Keyboard open on a phone: no tab bar, chat fills what's left above the keyboard. */
+.kb-open .bottom-nav { display: none; }
+@media (max-width: 1023px) {
+  .kb-open .chat-frame { height: calc(var(--vvh, 100dvh) - 3.6rem); }
+  .kb-open .chat-frame .chat-hint { display: none; }
+}
 @media (min-width: 1024px) { .chat-frame { height: calc(100dvh - 4.1rem); margin-bottom: -2rem; } }
 
 @media (max-width: 639.98px) {
@@ -662,3 +668,11 @@ h1, h2, h3, h4, .font-display {
 /* Solid red for the confirm button of a destructive dialog. */
 .btn-danger-solid { background: var(--color-critical-ink); color: #fff; --icon-accent: currentColor; }
 .btn-danger-solid:hover:not(:disabled) { filter: brightness(0.92); }
+
+/* iOS zooms into any field whose text is under 16px and stays zoomed. Touch
+   screens get 16px fields everywhere (outside layers so it beats utilities). */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+  textarea,
+  select { font-size: 16px; }
+}

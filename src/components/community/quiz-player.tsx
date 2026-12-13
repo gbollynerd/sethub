@@ -347,7 +347,7 @@ export function QuizPlayer({
     return (
       <div ref={topRef} className="card overflow-hidden p-0">
         {passed ? <Confetti /> : null}
-        <div className="px-5 pb-6 pt-7 text-center sm:px-8" style={{ background: `linear-gradient(160deg, ${theme.from}22, transparent 70%)` }}>
+        <div className="px-5 pb-6 pt-7 text-center sm:px-8">
           {preview ? <p className="mb-3 inline-block rounded-full bg-[var(--color-caution-soft)] px-3 py-1 text-xs font-semibold text-[var(--color-caution-ink)]">Test play · nothing was saved</p> : null}
           <span className={`mx-auto grid h-16 w-16 place-items-center rounded-full ${passed ? "bg-[var(--color-gold)] text-[var(--color-ink)]" : "bg-[var(--color-surface-2)] text-[var(--color-muted)]"}`}>
             <IconTrophy size={30} />
@@ -451,9 +451,9 @@ export function QuizPlayer({
     const outOfAttempts = !preview && used >= attemptsAllowed;
     return (
       <div ref={topRef} className="card overflow-hidden p-0">
-        <div className="px-5 py-7 text-center sm:px-8" style={{ background: `linear-gradient(160deg, ${theme.from}1f, transparent 70%)` }}>
+        <div className="px-5 py-7 text-center sm:px-8">
           {preview ? <p className="mb-3 inline-block rounded-full bg-[var(--color-caution-soft)] px-3 py-1 text-xs font-semibold text-[var(--color-caution-ink)]">Test play · nothing is saved</p> : null}
-          <span className="mx-auto grid h-16 w-16 place-items-center rounded-full text-white" style={{ background: `linear-gradient(135deg, ${theme.from}, ${theme.to})` }}>
+          <span className="mx-auto grid h-16 w-16 place-items-center rounded-full text-white" style={{ background: theme.from }}>
             <theme.Icon size={28} />
           </span>
           <h2 className="t-h3 mt-4">{preview ? "Play as a test" : inProgress ? "Pick up where you left off" : used > 0 ? "Ready for another go?" : "Ready to play?"}</h2>

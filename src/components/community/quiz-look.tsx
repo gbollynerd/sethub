@@ -8,9 +8,10 @@ import { IconPoll, IconQuiz, IconSparkle } from "@/components/icons";
 export type QuizKind = "quiz" | "trivia" | "survey";
 
 export const QUIZ_THEME: Record<QuizKind, { label: string; from: string; to: string; ink: string; Icon: typeof IconQuiz }> = {
-  quiz: { label: "Quiz", from: "#0898A0", to: "#0B6E8A", ink: "#E8FAFA", Icon: IconQuiz },
-  trivia: { label: "Trivia", from: "#7A5AF8", to: "#C2418F", ink: "#F6F0FF", Icon: IconSparkle },
-  survey: { label: "Survey", from: "#E8A317", to: "#D9622B", ink: "#FFF7E6", Icon: IconPoll },
+  // Flat colours, dark enough for white text to pass contrast (4.5:1 or better).
+  quiz: { label: "Quiz", from: "#0B6E75", to: "#0B6E75", ink: "#FFFFFF", Icon: IconQuiz },
+  trivia: { label: "Trivia", from: "#6544C9", to: "#6544C9", ink: "#FFFFFF", Icon: IconSparkle },
+  survey: { label: "Survey", from: "#A84E16", to: "#A84E16", ink: "#FFFFFF", Icon: IconPoll },
 };
 
 export const themeOf = (kind: string | null | undefined) => QUIZ_THEME[(kind as QuizKind) in QUIZ_THEME ? (kind as QuizKind) : "quiz"];
@@ -56,39 +57,31 @@ export function bestLabel(best: number | null | undefined, max: number | null | 
   return best == null ? "Not played yet" : `Best ${Number(best)}/${Number(max ?? 0)}`;
 }
 
-/** The coloured header of a quiz card: cover image if there is one, else the type's gradient and icon. */
+/** The coloured header of a quiz card: its cover image if it has one, else the type's flat colour. */
 export function QuizArt({
   kind,
   coverUrl,
   className = "",
-  iconSize = 34,
   children,
 }: {
   kind: string;
   coverUrl?: string | null;
   className?: string;
+  /** Kept for existing callers; the art no longer draws an icon. */
   iconSize?: number;
   children?: React.ReactNode;
 }) {
   const t = themeOf(kind);
-  const Icon = t.Icon;
   return (
-    <div
-      className={`relative overflow-hidden ${className}`}
-      style={{ background: `linear-gradient(135deg, ${t.from}, ${t.to})`, color: t.ink }}
-    >
+    <div className={`relative overflow-hidden ${className}`} style={{ background: t.from, color: t.ink }}>
       {coverUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={coverUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
-      ) : (
         <>
-          {/* Soft shapes so a card without a photo still has character. */}
-          <span aria-hidden="true" className="absolute -right-6 -top-8 h-28 w-28 rounded-full bg-white/12" />
-          <span aria-hidden="true" className="absolute -bottom-10 left-6 h-24 w-24 rounded-full bg-black/10" />
-          <Icon size={iconSize} className="absolute bottom-3 right-3 opacity-90" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={coverUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
+          {/* A flat shade so white text stays readable on any photo. */}
+          <span aria-hidden="true" className="absolute inset-0 bg-black/50" />
         </>
-      )}
-      {coverUrl ? <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/45 to-transparent" /> : null}
+      ) : null}
       <div className="relative">{children}</div>
     </div>
   );

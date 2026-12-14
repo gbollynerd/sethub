@@ -596,7 +596,9 @@ h1, h2, h3, h4, .font-display {
 /* iPhone Safari moves its toolbar while you scroll and repositions fixed
    bars a moment late, which left a strip of page showing under the tab bar.
    Extend the bar's background below the screen edge so that strip is always
-   covered, whatever the toolbar is doing. */
+   covered, whatever the toolbar is doing. --nav-fix (set by KeyboardAware)
+   moves the bar down to the real bottom when iOS draws it too high. */
+.bottom-nav { transform: translate3d(0, var(--nav-fix, 0px), 0); }
 .bottom-nav::after {
   content: "";
   position: absolute;

@@ -115,6 +115,23 @@ export default async function AccountPage() {
     redirect("/account?privacy=1");
   }
 
+  // "My department only" means something only when one of my sets has departments set up.
+  const deptSetIds = communities
+    .filter((c) => c.status === "active" && c.departments_enabled)
+    .map((c) => c.set_id);
+  let hasDepartments = false;
+  if (deptSetIds.length) {
+    const { count } = await supabase
+      .from("set_departments")
+      .select("id", { count: "exact", head: true })
+      .in("set_id", deptSetIds)
+      .is("archived_at", null);
+    hasDepartments = (count ?? 0) > 0;
+  }
+  // Keep the option for a field already set to it, so saving never changes it silently.
+  const privacyOptions = (current: string | null | undefined) =>
+    hasDepartments || current === "department" ? PRIVACY : PRIVACY.filter((o) => o.value !== "department");
+
   const communityLabel = `${communities.length} ${communities.length === 1 ? "Community" : "Communities"}`;
 
   return (
@@ -189,15 +206,15 @@ export default async function AccountPage() {
         />
         <form action={savePrivacy} className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Select label="Birthday (day & month only)" name="date_of_birth" id="privacy-date_of_birth" options={PRIVACY} defaultValue={privacy?.date_of_birth ?? "set_members"} />
-            <Select label="Phone number" name="phone" id="privacy-phone" options={PRIVACY} defaultValue={privacy?.phone ?? "set_members"} />
-            <Select label="WhatsApp “Message” button" name="whatsapp" id="privacy-whatsapp" options={PRIVACY} defaultValue={privacy?.whatsapp ?? "set_members"} />
-            <Select label="Email address" name="email" id="privacy-email" options={PRIVACY} defaultValue={privacy?.email ?? "admins"} />
-            <Select label="Employment" name="employment" id="privacy-employment" options={PRIVACY} defaultValue={privacy?.employment ?? "set_members"} />
-            <Select label="Business" name="business" id="privacy-business" options={PRIVACY} defaultValue={privacy?.business ?? "public"} />
-            <Select label="Location" name="location" id="privacy-location" options={PRIVACY} defaultValue={privacy?.location ?? "set_members"} />
-            <Select label="Hostel" name="hostel" id="privacy-hostel" options={PRIVACY} defaultValue={privacy?.hostel ?? "set_members"} />
-            <Select label="House" name="house" id="privacy-house" options={PRIVACY} defaultValue={privacy?.house ?? "set_members"} />
+            <Select label="Birthday (day & month only)" name="date_of_birth" id="privacy-date_of_birth" options={privacyOptions(privacy?.date_of_birth)} defaultValue={privacy?.date_of_birth ?? "set_members"} />
+            <Select label="Phone number" name="phone" id="privacy-phone" options={privacyOptions(privacy?.phone)} defaultValue={privacy?.phone ?? "set_members"} />
+            <Select label="WhatsApp “Message” button" name="whatsapp" id="privacy-whatsapp" options={privacyOptions(privacy?.whatsapp)} defaultValue={privacy?.whatsapp ?? "set_members"} />
+            <Select label="Email address" name="email" id="privacy-email" options={privacyOptions(privacy?.email)} defaultValue={privacy?.email ?? "admins"} />
+            <Select label="Employment" name="employment" id="privacy-employment" options={privacyOptions(privacy?.employment)} defaultValue={privacy?.employment ?? "set_members"} />
+            <Select label="Business" name="business" id="privacy-business" options={privacyOptions(privacy?.business)} defaultValue={privacy?.business ?? "public"} />
+            <Select label="Location" name="location" id="privacy-location" options={privacyOptions(privacy?.location)} defaultValue={privacy?.location ?? "set_members"} />
+            <Select label="Hostel" name="hostel" id="privacy-hostel" options={privacyOptions(privacy?.hostel)} defaultValue={privacy?.hostel ?? "set_members"} />
+            <Select label="House" name="house" id="privacy-house" options={privacyOptions(privacy?.house)} defaultValue={privacy?.house ?? "set_members"} />
           </div>
           <SubmitButton className="btn btn-primary" pendingLabel="Saving…">Save privacy settings</SubmitButton>
           <p className="flex items-center gap-2 text-xs text-[var(--color-subtle)]">

@@ -101,7 +101,7 @@ export function SectionTabs({
           >
             {t.label}
             {badgeOf(counts, t.badge) > 0 ? (
-              <span className="tabular grid h-[1.05rem] min-w-[1.05rem] place-items-center rounded-full bg-[var(--color-brand-strong)] px-1 text-[0.6rem] font-bold text-white">
+              <span className="tabular grid h-[1.05rem] min-w-[1.05rem] place-items-center rounded-full bg-[var(--color-brand-strong)] px-1 text-[0.6rem] font-semibold text-white">
                 {badgeOf(counts, t.badge) > 99 ? "99+" : badgeOf(counts, t.badge)}
               </span>
             ) : null}

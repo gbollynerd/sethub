@@ -204,7 +204,7 @@ export default async function DepartmentOverviewPage({
                       className="flex items-center gap-3 rounded-[var(--radius-md)] border border-[var(--color-line)] p-3 transition hover:border-[var(--color-line-strong)]"
                     >
                       <div className="grid h-11 w-11 shrink-0 place-items-center rounded-[var(--radius-sm)] bg-[var(--color-brand-soft)] text-center">
-                        <span className="font-display text-xs font-bold leading-none text-[var(--color-brand-deep)]">
+                        <span className="font-display text-xs font-semibold leading-none text-[var(--color-brand-deep)]">
                           {dateParts(e.starts_at).day}
                           <br />
                           {dateParts(e.starts_at).month}

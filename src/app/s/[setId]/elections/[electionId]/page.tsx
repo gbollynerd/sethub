@@ -165,7 +165,7 @@ export default async function ElectionPage({
 
         {election.rules ? (
           <div className="mt-5 rounded-[var(--radius-md)] bg-[var(--color-surface-2)] p-4">
-            <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.1em] text-[var(--color-subtle)]">
+            <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.1em] text-[var(--color-subtle)]">
               <IconShield size={14} /> Rules
             </p>
             <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-[var(--color-ink-2)]">
@@ -308,7 +308,7 @@ export default async function ElectionPage({
 function Timeline({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-[0.7rem] font-bold uppercase tracking-[0.1em] text-[var(--color-subtle)]">{label}</dt>
+      <dt className="text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-[var(--color-subtle)]">{label}</dt>
       <dd className="mt-1 text-sm font-medium">{value}</dd>
     </div>
   );

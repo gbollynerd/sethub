@@ -67,7 +67,7 @@ function CountdownRing({ left, total, label }: { left: number; total: number; la
           style={{ transition: "stroke-dashoffset 250ms linear, stroke 300ms" }}
         />
       </svg>
-      <span className="tabular relative text-[0.78rem] font-bold" style={{ color: frac <= 0.2 ? "var(--color-critical-ink)" : undefined }}>
+      <span className="tabular relative text-[0.78rem] font-semibold" style={{ color: frac <= 0.2 ? "var(--color-critical-ink)" : undefined }}>
         {left >= 60 ? clock(left) : `${left}s`}
       </span>
     </span>
@@ -579,7 +579,7 @@ export function QuizPlayer({
                       className={`flex min-h-[3.5rem] w-full items-center gap-3 rounded-[var(--radius-md)] border-2 px-3.5 py-3 text-left text-[0.98rem] font-medium transition duration-150 active:scale-[0.97] disabled:cursor-default ${state} ${lock && right ? "answer-right" : ""} ${wrong ? "answer-wrong" : ""}`}
                     >
                       <span
-                        className={`grid h-8 w-8 shrink-0 place-items-center text-sm font-bold ${multi ? "rounded-[0.55rem]" : "rounded-full"} ${
+                        className={`grid h-8 w-8 shrink-0 place-items-center text-sm font-semibold ${multi ? "rounded-[0.55rem]" : "rounded-full"} ${
                           lock && right ? "bg-[var(--color-positive)] text-white"
                           : wrong ? "bg-[var(--color-critical)] text-white"
                           : on ? "bg-[var(--color-brand-strong)] text-white"

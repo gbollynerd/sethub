@@ -283,7 +283,7 @@ export default async function ProjectPage({
 
             {stakeholders?.length ? (
               <div className="mt-4 border-t border-[var(--color-line)] pt-4">
-                <p className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.1em] text-[var(--color-subtle)]">
+                <p className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.1em] text-[var(--color-subtle)]">
                   <IconPeople size={13} /> Stakeholders
                 </p>
                 <ul className="space-y-1.5 text-sm">

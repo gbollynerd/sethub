@@ -107,7 +107,7 @@ export default async function FinanceReportDocument({
                 ["Closing balance", report.summary?.closing_balance],
               ].map(([label, value]) => (
                 <div key={String(label)} className="rounded-[var(--radius-md)] border border-[var(--color-line)] p-3.5">
-                  <p className="text-[0.66rem] font-bold uppercase tracking-[0.1em] text-[var(--color-subtle)]">{label}</p>
+                  <p className="text-[0.66rem] font-semibold uppercase tracking-[0.1em] text-[var(--color-subtle)]">{label}</p>
                   <p className="tabular mt-1 font-display text-lg font-semibold">{m(value)}</p>
                 </div>
               ))}

@@ -129,7 +129,7 @@ export function QuizQuestionBuilder() {
         {questions.map((q, index) => (
           <div key={q.id} className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-surface-2)] p-4">
             <div className="mb-3 flex items-center justify-between gap-3">
-              <p className="text-xs font-bold uppercase tracking-[0.1em] text-[var(--color-subtle)]">Question {index + 1}</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[var(--color-subtle)]">Question {index + 1}</p>
               {questions.length > 1 ? (
                 <button
                   type="button"

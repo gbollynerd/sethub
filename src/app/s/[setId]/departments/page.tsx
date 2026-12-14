@@ -97,19 +97,19 @@ export default async function DepartmentsPage({
         <>
           <div className="mb-5 grid gap-3 sm:grid-cols-3">
             <Card className="!p-4">
-              <p className="text-[0.7rem] font-bold uppercase tracking-[0.1em] text-[var(--color-subtle)]">
+              <p className="text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-[var(--color-subtle)]">
                 Departments
               </p>
               <p className="tabular mt-1.5 font-display text-2xl font-semibold">{ws.departments.length}</p>
             </Card>
             <Card className="!p-4">
-              <p className="text-[0.7rem] font-bold uppercase tracking-[0.1em] text-[var(--color-subtle)]">
+              <p className="text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-[var(--color-subtle)]">
                 You belong to
               </p>
               <p className="tabular mt-1.5 font-display text-2xl font-semibold">{ws.myDepartments.length}</p>
             </Card>
             <Card className="!p-4">
-              <p className="text-[0.7rem] font-bold uppercase tracking-[0.1em] text-[var(--color-subtle)]">
+              <p className="text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-[var(--color-subtle)]">
                 You administer
               </p>
               <p className="tabular mt-1.5 font-display text-2xl font-semibold">{ws.departmentAdminIds.length}</p>
@@ -177,7 +177,7 @@ export default async function DepartmentsPage({
                     <article key={d.id} className="card flex flex-col p-5">
                       <div className="flex items-start gap-3.5">
                         <span
-                          className="grid h-11 w-11 shrink-0 place-items-center rounded-[var(--radius-md)] font-display text-sm font-bold text-white"
+                          className="grid h-11 w-11 shrink-0 place-items-center rounded-[var(--radius-md)] font-display text-sm font-semibold text-white"
                           style={{ background: d.color ?? "var(--color-brand)" }}
                         >
                           {d.name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase()}

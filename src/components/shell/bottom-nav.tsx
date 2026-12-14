@@ -17,7 +17,7 @@ type Counts = NavCounts;
 function Badge({ n }: { n: number }) {
   if (n <= 0) return null;
   return (
-    <span className="absolute -right-2 -top-1.5 grid h-[1.05rem] min-w-[1.05rem] place-items-center rounded-full bg-[var(--color-critical-ink)] px-1 text-[0.6rem] font-bold leading-none text-white ring-2 ring-[var(--color-surface)]">
+    <span className="absolute -right-2 -top-1.5 grid h-[1.05rem] min-w-[1.05rem] place-items-center rounded-full bg-[var(--color-critical-ink)] px-1 text-[0.6rem] font-semibold leading-none text-white ring-2 ring-[var(--color-surface)]">
       {n > 99 ? "99+" : n}
     </span>
   );

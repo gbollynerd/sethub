@@ -221,7 +221,7 @@ export function PwaManager() {
     return (
       <div className="pwa-toast fixed inset-x-3 z-[45] lg:inset-x-auto lg:right-6 lg:w-[23rem]" role="dialog" aria-label="Get the SetHub app">
         <div className="card animate-pop flex items-start gap-3 p-4 shadow-xl">
-          <LogoMark size={40} />
+          <LogoMark size={40} variant="tile" />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold">{inApp ? "Open SetHub in your browser" : "Get the SetHub app"}</p>
             <p className="mt-0.5 text-xs leading-relaxed text-[var(--color-muted)]">
@@ -322,7 +322,7 @@ function InstallSheet({
       >
         <div className="mx-auto mb-3 mt-1 h-1.5 w-10 rounded-full bg-[var(--color-line-strong)] sm:hidden" aria-hidden="true" />
         <div className="flex items-start gap-3">
-          <LogoMark size={44} />
+          <LogoMark size={44} variant="tile" />
           <div className="min-w-0 flex-1">
             <h2 id="install-title" className="font-display text-[1.12rem] font-semibold leading-snug">
               {env.standalone || installed ? "SetHub is installed" : plan.title}
@@ -362,7 +362,7 @@ function InstallSheet({
               <ol className="mt-5 space-y-3">
                 {plan.steps.map((s, i) => (
                   <li key={i} className="flex items-center gap-3 rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-surface)] p-3">
-                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[var(--color-ink)] text-xs font-bold text-white">{i + 1}</span>
+                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[var(--color-ink)] text-xs font-semibold text-white">{i + 1}</span>
                     <span className="min-w-0 flex-1 text-sm leading-snug">{s.text}</span>
                     <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[0.7rem] bg-[var(--color-brand-soft)] text-[var(--color-brand-dark)]">{s.glyph}</span>
                   </li>

@@ -47,7 +47,7 @@ export function SiteFooter() {
         </div>
         {COLUMNS.map((c) => (
           <nav key={c.title} aria-label={c.title}>
-            <p className="text-[0.72rem] font-bold uppercase tracking-[0.14em] text-[var(--color-subtle)]">{c.title}</p>
+            <p className="text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-[var(--color-subtle)]">{c.title}</p>
             <ul className="t-small mt-3 space-y-2">
               {c.links.map(([label, href]) => (
                 <li key={href}>

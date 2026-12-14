@@ -291,7 +291,7 @@ export default async function QuizPage({
                 <li key={s.id}>
                   <details className="group" open={n === 0 && pct < 100}>
                     <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3 hover:bg-[var(--color-canvas-2)] [&::-webkit-details-marker]:hidden">
-                      <span className="grid h-7 min-w-7 shrink-0 place-items-center rounded-full bg-[var(--color-surface-2)] px-1.5 text-xs font-bold text-[var(--color-muted)]">Q{s.position + 1}</span>
+                      <span className="grid h-7 min-w-7 shrink-0 place-items-center rounded-full bg-[var(--color-surface-2)] px-1.5 text-xs font-semibold text-[var(--color-muted)]">Q{s.position + 1}</span>
                       <span className="min-w-0 flex-1">
                         <span className="line-clamp-2 text-sm font-semibold leading-snug">{s.prompt}</span>
                         <span className="mt-1.5 flex items-center gap-2">
@@ -356,7 +356,7 @@ export default async function QuizPage({
                   <li key={q.id}>
                     <details className="group">
                       <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3 hover:bg-[var(--color-canvas-2)] [&::-webkit-details-marker]:hidden">
-                        <span className="grid h-7 min-w-7 shrink-0 place-items-center rounded-full bg-[var(--color-surface-2)] px-1.5 text-xs font-bold text-[var(--color-muted)]">{i + 1}</span>
+                        <span className="grid h-7 min-w-7 shrink-0 place-items-center rounded-full bg-[var(--color-surface-2)] px-1.5 text-xs font-semibold text-[var(--color-muted)]">{i + 1}</span>
                         <span className="min-w-0 flex-1">
                           <span className="line-clamp-2 text-sm font-semibold leading-snug">{q.prompt}</span>
                           <span className="mt-0.5 block truncate text-xs text-[var(--color-muted)]">
@@ -372,7 +372,7 @@ export default async function QuizPage({
                           <ul className="mt-2 space-y-1.5">
                             {answers.map((a, n) => (
                               <li key={a.id} className={`flex items-center gap-2 text-sm ${a.is_correct ? "font-semibold text-[var(--color-positive-ink)]" : ""}`}>
-                                <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full text-[0.62rem] font-bold ${a.is_correct ? "bg-[var(--color-positive)] text-white" : "bg-[var(--color-surface-2)] text-[var(--color-muted)]"}`}>
+                                <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full text-[0.62rem] font-semibold ${a.is_correct ? "bg-[var(--color-positive)] text-white" : "bg-[var(--color-surface-2)] text-[var(--color-muted)]"}`}>
                                   {a.is_correct ? <IconCheck size={11} /> : "ABCDEFGH"[n]}
                                 </span>
                                 <span className="min-w-0 break-words">{a.label}</span>

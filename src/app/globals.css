@@ -6,31 +6,49 @@
    soft cards and restrained motion — the Risevest posture, our own palette.
    ========================================================================== */
 
-/* Manrope, self-hosted (public/fonts/manrope, SIL Open Font License). Each
-   subset downloads only when a page uses its characters: Vietnamese covers
-   Yoruba ẹ and ọ, Latin Extended covers ṣ and the naira sign. */
+/* Brand type (SetHub brand identity): Outfit for display, Plus Jakarta Sans for
+   body. Both self-hosted from public/fonts (SIL Open Font License). Unicode
+   ranges mean the Vietnamese file (combining accents for Yoruba tone marks) and
+   the extended-Latin file (₦) only load when a page uses them. Outfit has no
+   Vietnamese subset, so headings fall back to Plus Jakarta Sans for those marks. */
 @font-face {
-  font-family: "Manrope";
+  font-family: "Plus Jakarta Sans";
   font-style: normal;
   font-display: swap;
-  font-weight: 200 800;
-  src: url("/fonts/manrope/manrope-vietnamese-wght-normal.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  src: url("/fonts/plus-jakarta-sans/plus-jakarta-sans-vietnamese-wght-normal.woff2") format("woff2-variations");
   unicode-range: U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;
 }
 @font-face {
-  font-family: "Manrope";
+  font-family: "Plus Jakarta Sans";
   font-style: normal;
   font-display: swap;
-  font-weight: 200 800;
-  src: url("/fonts/manrope/manrope-latin-ext-wght-normal.woff2") format("woff2-variations");
-  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;
+  font-weight: 100 900;
+  src: url("/fonts/plus-jakarta-sans/plus-jakarta-sans-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
 }
 @font-face {
-  font-family: "Manrope";
+  font-family: "Plus Jakarta Sans";
   font-style: normal;
   font-display: swap;
-  font-weight: 200 800;
-  src: url("/fonts/manrope/manrope-latin-wght-normal.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  src: url("/fonts/plus-jakarta-sans/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: "Outfit";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/outfit/outfit-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: "Outfit";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/outfit/outfit-latin-wght-normal.woff2") format("woff2-variations");
   unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
 }
 
@@ -48,7 +66,7 @@
   /* Ink */
   --color-ink: #1b1b2f;
   --color-ink-2: #3c3a56;
-  --color-muted: #625f84;
+  --color-muted: #5f616b; /* brand muted: 5.59:1 on cream */
   --color-subtle: #5f616b; /* 5.6:1 on canvas, 5.4:1 on brand-soft (WCAG AA) */
 
   /* Brand */
@@ -60,6 +78,9 @@
   --color-brand-tint: #cdecee;
   /* Button fill: white text on --color-brand is only 3.5:1; this is 5:1. */
   --color-brand-strong: #077279;
+  /* Fixed brand inks: the seal and wordmark on teal or ink grounds. */
+  --color-cream: #f6f4ec;
+  --color-deep-ink: #1b1b2f;
 
   /* Semantic */
   --color-positive: #0f9d74;
@@ -88,17 +109,15 @@
   --radius-xs: 8px;
   --radius-sm: 12px;
   --radius-md: 16px;
-  --radius-lg: 22px;
+  --radius-lg: 20px; /* brand radius-lg: cards, sheets, dialogs */
   --radius-xl: 28px;
   --radius-2xl: 36px;
   --radius-pill: 999px;
 
   /* Type */
-  /* One family for everything, like okrasolar.com. Manrope is the free (SIL OFL)
-     match for their PP Mori. With a PP Mori web licence, add its @font-face
-     below and put "PP Mori" first in both lists. */
-  --font-display: "Manrope", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  /* Outfit for headings and display; Plus Jakarta Sans for everything you read. */
+  --font-display: "Outfit", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 
   /* Shadow */
   --shadow-card: 0 1px 2px rgba(27, 27, 47, 0.04), 0 8px 28px -18px rgba(27, 27, 47, 0.28);
@@ -159,13 +178,13 @@ body {
 h1, h2, h3, h4, .font-display {
   font-family: var(--font-display);
   letter-spacing: -0.01em;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* --------------------------------------------------------------------------
-   Typography scale, modelled on okrasolar.com: one family, bold headings at a
-   calm size (48px hero and section titles on desktop) with open 1.25 leading,
-   18/28 lead text and 15/26 small copy.
+   Typography scale (SetHub brand identity): Outfit SemiBold headings with
+   tight tracking and 1.0–1.2 leading at display sizes; Plus Jakarta Sans for
+   body text at 16–18px with 1.5 leading.
    -------------------------------------------------------------------------- */
 /* Component classes live in the components layer so Tailwind utilities
    (hidden, sm:inline-flex, text-white, w-full…) can override them. */
@@ -177,27 +196,27 @@ h1, h2, h3, h4, .font-display {
 .t-hero {
   font-family: var(--font-display);
   font-size: 2.5rem;
-  line-height: 3rem;
-  letter-spacing: -0.01em;
-  font-weight: 700;
+  line-height: 2.75rem;
+  letter-spacing: -0.02em;
+  font-weight: 600;
 }
-@media (max-width: 359px) { .t-hero { font-size: 2.125rem; line-height: 2.625rem; } }
-@media (min-width: 992px) { .t-hero { font-size: 3rem; line-height: 3.75rem; } }
+@media (max-width: 359px) { .t-hero { font-size: 2.125rem; line-height: 2.375rem; } }
+@media (min-width: 992px) { .t-hero { font-size: 3.5rem; line-height: 3.75rem; } }
 .t-h1 {
   font-family: var(--font-display);
   font-size: 1.875rem;
-  line-height: 2.375rem;
-  letter-spacing: -0.01em;
-  font-weight: 700;
+  line-height: 2.25rem;
+  letter-spacing: -0.015em;
+  font-weight: 600;
 }
 @media (min-width: 640px) { .t-h1 { font-size: 2.5rem; line-height: 3rem; } }
-@media (min-width: 992px) { .t-h1 { font-size: 2.8rem; line-height: 3.5rem; } }
+@media (min-width: 992px) { .t-h1 { font-size: 2.5rem; line-height: 2.75rem; } }
 .t-h2 {
   font-family: var(--font-display);
   font-size: 1.5rem;
   line-height: 2rem;
   letter-spacing: -0.01em;
-  font-weight: 700;
+  font-weight: 600;
 }
 @media (min-width: 992px) { .t-h2 { font-size: 2rem; line-height: 2.5rem; } }
 .t-h3 {
@@ -205,14 +224,14 @@ h1, h2, h3, h4, .font-display {
   font-size: 1.125rem;
   line-height: 1.5rem;
   letter-spacing: -0.005em;
-  font-weight: 700;
+  font-weight: 600;
 }
 .t-eyebrow {
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-brand-dark);
+  color: var(--color-brand-strong);
 }
 /* Lead: 16/24 on phones (Okra 16/22, opened up for longer paragraphs), 18/28 from tablets. */
 .t-lead {

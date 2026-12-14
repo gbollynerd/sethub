@@ -156,7 +156,7 @@ export function EventList({ setId, items }: { setId: string; items: EventItem[] 
                 <span className="block text-[1.35rem] font-semibold">
                   {dateParts(e.starts_at).day}
                 </span>
-                <span className="mt-1 block text-[0.68rem] font-bold uppercase tracking-[0.08em]">
+                <span className="mt-1 block text-[0.68rem] font-semibold uppercase tracking-[0.08em]">
                   {dateParts(e.starts_at).month}
                 </span>
               </span>

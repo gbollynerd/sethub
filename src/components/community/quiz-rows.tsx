@@ -224,12 +224,12 @@ export function QuizStandings({
                 <span className={`block rounded-full ring-[3px] ring-offset-2 ring-offset-[var(--color-surface)] ${p.ring}`}>
                   <Avatar name={r.name} src={r.avatar_url} size={p.place === 1 ? 60 : 48} />
                 </span>
-                <span className={`absolute -bottom-1.5 left-1/2 grid h-6 w-6 -translate-x-1/2 place-items-center rounded-full text-[0.7rem] font-bold shadow ${p.medal}`}>{r.rank}</span>
+                <span className={`absolute -bottom-1.5 left-1/2 grid h-6 w-6 -translate-x-1/2 place-items-center rounded-full text-[0.7rem] font-semibold shadow ${p.medal}`}>{r.rank}</span>
               </Link>
               <span className={`mt-3 w-full truncate text-xs font-semibold ${r.membership_id === meId ? "text-[var(--color-brand-deep)]" : ""}`}>
                 {r.membership_id === meId ? "You" : r.name.split(" ")[0]}
               </span>
-              <span className="tabular text-sm font-bold">{score(r)}</span>
+              <span className="tabular text-sm font-semibold">{score(r)}</span>
               {mode === "quiz" && r.avg_secs != null ? <span className="tabular text-[0.68rem] text-[var(--color-subtle)]">{clock(r.avg_secs)}</span> : null}
               <div className={`mt-1.5 w-full rounded-t-[0.8rem] bg-gradient-to-b from-[var(--color-brand-soft)] to-[var(--color-canvas-2)] ${p.h}`} />
             </li>
@@ -240,7 +240,7 @@ export function QuizStandings({
         <ol className="mt-3 divide-y divide-[var(--color-line)] border-t border-[var(--color-line)]">
           {rest.map((r) => (
             <li key={r.membership_id} className={`flex items-center gap-3 py-2.5 ${r.membership_id === meId ? "-mx-2 rounded-[var(--radius-sm)] bg-[var(--color-brand-tint)] px-2" : ""}`}>
-              <span className="tabular w-6 shrink-0 text-center text-xs font-bold text-[var(--color-subtle)]">{r.rank}</span>
+              <span className="tabular w-6 shrink-0 text-center text-xs font-semibold text-[var(--color-subtle)]">{r.rank}</span>
               <Avatar name={r.name} src={r.avatar_url} size={32} href={`/s/${setId}/people/${r.membership_id}`} />
               <span className="min-w-0 flex-1">
                 <Link href={`/s/${setId}/people/${r.membership_id}`} className="block truncate text-sm font-semibold hover:underline">
@@ -248,7 +248,7 @@ export function QuizStandings({
                 </Link>
                 <span className="block truncate text-xs text-[var(--color-subtle)]">{sub(r)}</span>
               </span>
-              <span className="tabular shrink-0 text-sm font-bold text-[var(--color-brand-deep)]">{score(r)}</span>
+              <span className="tabular shrink-0 text-sm font-semibold text-[var(--color-brand-deep)]">{score(r)}</span>
             </li>
           ))}
         </ol>

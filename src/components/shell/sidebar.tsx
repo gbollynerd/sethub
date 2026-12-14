@@ -113,7 +113,7 @@ function SidebarBody({
           return (
             <div key={section.title ?? si}>
               {section.title && !collapsed ? (
-                <p className="mb-1.5 px-2 text-[0.68rem] font-bold uppercase tracking-[0.13em] text-[var(--color-subtle)]">
+                <p className="mb-1.5 px-2 text-[0.68rem] font-semibold uppercase tracking-[0.13em] text-[var(--color-subtle)]">
                   {section.title}
                 </p>
               ) : collapsed && section.title ? (
@@ -280,7 +280,7 @@ function CountPill({ n, small = false }: { n: number; small?: boolean }) {
   if (n <= 0) return null;
   return (
     <span
-      className={`tabular grid shrink-0 place-items-center rounded-full bg-[var(--color-brand-strong)] font-bold text-white ${small ? "h-[1.05rem] min-w-[1.05rem] px-1 text-[0.6rem]" : "h-5 min-w-5 px-1.5 text-[0.66rem]"}`}
+      className={`tabular grid shrink-0 place-items-center rounded-full bg-[var(--color-brand-strong)] font-semibold text-white ${small ? "h-[1.05rem] min-w-[1.05rem] px-1 text-[0.6rem]" : "h-5 min-w-5 px-1.5 text-[0.66rem]"}`}
     >
       {n > 99 ? "99+" : n}
     </span>

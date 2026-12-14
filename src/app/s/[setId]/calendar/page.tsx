@@ -152,7 +152,7 @@ export default async function CalendarPage({
           <h2 className="t-h3 mb-3 px-1">{MONTHS[month]} {year}</h2>
           <div className="grid grid-cols-7 gap-1 text-center">
             {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
-              <div key={d} className="pb-1.5 text-[0.62rem] font-bold uppercase tracking-[0.08em] text-[var(--color-subtle)]">
+              <div key={d} className="pb-1.5 text-[0.62rem] font-semibold uppercase tracking-[0.08em] text-[var(--color-subtle)]">
                 {d}
               </div>
             ))}
@@ -167,7 +167,7 @@ export default async function CalendarPage({
                     list.length ? "border-[var(--color-line-strong)] bg-[var(--color-surface-2)]" : "border-[var(--color-line)]"
                   } ${isToday ? "ring-2 ring-[var(--color-brand)]" : ""}`}
                 >
-                  <span className={`tabular text-[0.7rem] font-bold ${isToday ? "text-[var(--color-brand-deep)]" : "text-[var(--color-subtle)]"}`}>{day}</span>
+                  <span className={`tabular text-[0.7rem] font-semibold ${isToday ? "text-[var(--color-brand-deep)]" : "text-[var(--color-subtle)]"}`}>{day}</span>
                   {/* Phones: coloured dots. Larger screens: labels. */}
                   <div className="mt-1 flex flex-wrap gap-0.5 sm:hidden">
                     {list.slice(0, 4).map((e) => (
@@ -212,7 +212,7 @@ export default async function CalendarPage({
                   const past = isThisMonth && e.day < now.d;
                   const body = (
                     <>
-                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[var(--radius-sm)] text-center text-[0.62rem] font-bold uppercase leading-tight text-white" style={{ background: e.color }}>
+                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[var(--radius-sm)] text-center text-[0.62rem] font-semibold uppercase leading-tight text-white" style={{ background: e.color }}>
                         {MONTHS[month].slice(0, 3)}<br />{e.day}
                       </span>
                       <span className="min-w-0 flex-1">

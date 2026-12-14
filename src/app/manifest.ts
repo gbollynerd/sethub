@@ -3,7 +3,7 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/app",
-    name: "SetHub — your school set, in one place",
+    name: "SetHub — Your set, all in one place",
     short_name: "SetHub",
     description: "Your class community: chat, dues, events, elections, birthdays and projects.",
     start_url: "/app?source=pwa",

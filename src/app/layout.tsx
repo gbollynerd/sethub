@@ -4,21 +4,27 @@ import "./globals.css";
 import { CookieBanner } from "@/components/consent/cookie-banner";
 
 /**
- * Type: Manrope for everything, self-hosted from /public/fonts/manrope and
- * declared in globals.css (with unicode ranges so Yoruba and naira characters
- * load only when used). The Latin file is preloaded for a fast first paint.
+ * Type (SetHub brand identity): Outfit for headings, Plus Jakarta Sans for body,
+ * self-hosted from /public/fonts and declared in globals.css (with unicode
+ * ranges so Yoruba and naira characters load only when used). Both Latin files
+ * are preloaded for a fast first paint.
  */
 
 export const metadata: Metadata = {
   title: {
-    default: "SetHub — the private home for your school set",
+    default: "SetHub — Your set, all in one place",
     template: "%s · SetHub",
   },
   description:
     "SetHub gives each graduating class a private space to find classmates, celebrate birthdays, plan events, run elections and keep dues transparent. One account works for every school you attended.",
   applicationName: "SetHub",
   icons: {
-    icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
+    icon: [
+      { url: "/icons/favicon.svg", type: "image/svg+xml" },
+      { url: "/icons/favicon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/icons/favicon-48.png", sizes: "48x48", type: "image/png" },
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
     apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
   },
   appleWebApp: { capable: true, title: "SetHub", statusBarStyle: "default" },
@@ -28,11 +34,13 @@ export const metadata: Metadata = {
     "alumni platform Nigeria", "school reunion", "alumni dues",
   ],
   openGraph: {
-    title: "SetHub — the private home for your school set",
+    title: "SetHub — Your set, all in one place",
+    siteName: "SetHub",
     description:
       "Find classmates, celebrate birthdays, plan events, run elections and keep dues transparent.",
     type: "website",
   },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {
@@ -47,7 +55,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <head>
-        <link rel="preload" href="/fonts/manrope/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossOrigin="" />
+        <link rel="preload" href="/fonts/plus-jakarta-sans/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossOrigin="" />
+        <link rel="preload" href="/fonts/outfit/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossOrigin="" />
       </head>
       <body>
         {children}

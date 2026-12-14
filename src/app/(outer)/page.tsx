@@ -138,7 +138,7 @@ export default function LandingPage() {
             </FloatCard>
 
             <FloatCard className="float-slower -left-3 top-[44%] hidden w-[13.5rem] sm:block" style={{ ["--tilt" as string]: "-2deg" }}>
-              <p className="text-[0.68rem] font-bold uppercase tracking-[0.1em] text-[var(--color-subtle)]">Reunion · Sat 12 Sept</p>
+              <p className="text-[0.68rem] font-semibold uppercase tracking-[0.1em] text-[var(--color-subtle)]">Reunion · Sat 12 Sept</p>
               <p className="mt-1 text-sm font-semibold">64 going · 12 maybe</p>
               <div className="mt-2 flex -space-x-2">
                 {["#0898A0", "#D9791C", "#6E6B8F", "#0F9D74", "#F0C875"].map((c, i) => (
@@ -166,7 +166,7 @@ export default function LandingPage() {
         <div className="marquee-track gap-10">
           {[0, 1].map((dup) => (
             <div key={dup} className="flex shrink-0 items-center gap-10 pr-10" aria-hidden={dup === 1}>
-              <span className="whitespace-nowrap text-[0.7rem] font-bold uppercase tracking-[0.14em] text-[var(--color-brand-dark)]">In the school directory</span>
+              <span className="whitespace-nowrap text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-[var(--color-brand-dark)]">In the school directory</span>
               {SCHOOLS.map((n) => (
                 <span key={`${dup}-${n}`} className="whitespace-nowrap font-display text-[0.95rem] font-medium text-[var(--color-subtle)]">{n}</span>
               ))}
@@ -379,7 +379,7 @@ export default function LandingPage() {
             <Photo name="graduates" focus="50% 42%" className="absolute inset-0 h-full w-full" rounded="rounded-none" sizes="100vw" />
             <div className="absolute inset-0 bg-[var(--color-brand-deep)]/85" />
             <div className="relative max-w-xl p-8 sm:p-14">
-              <LogoMark size={44} />
+              <LogoMark size={44} tone="cream" />
               <h2 className="t-h1 mt-6 text-white text-balance">Start your set on SetHub</h2>
               <p className="mt-4 text-[1.05rem] leading-relaxed text-white/85">
                 Create your set, invite your classmates and keep your records in one place.
@@ -417,7 +417,7 @@ function DepartmentPreview() {
       <ul className="mt-4 space-y-2">
         {departments.map((d) => (
           <li key={d.n} className="flex items-center gap-3 rounded-[var(--radius-md)] border border-[var(--color-line)] p-3">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[var(--radius-sm)] font-display text-xs font-bold text-white" style={{ background: d.c }}>
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[var(--radius-sm)] font-display text-xs font-semibold text-white" style={{ background: d.c }}>
               {d.n.split(" ").map((w) => w[0]).join("").slice(0, 2)}
             </span>
             <div className="min-w-0 flex-1">
@@ -522,7 +522,7 @@ function FinancePreview() {
           { l: "Collection rate", v: "86%" },
         ].map((s) => (
           <div key={s.l}>
-            <p className="text-[0.68rem] font-bold uppercase tracking-[0.09em] text-[var(--color-subtle)]">{s.l}</p>
+            <p className="text-[0.68rem] font-semibold uppercase tracking-[0.09em] text-[var(--color-subtle)]">{s.l}</p>
             <p className="tabular mt-1 font-display text-lg font-semibold">{s.v}</p>
           </div>
         ))}

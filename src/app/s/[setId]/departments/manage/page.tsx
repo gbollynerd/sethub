@@ -168,7 +168,7 @@ export default async function ManageDepartmentsPage({
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {[...facultyGroups, ...(noFaculty.length ? [{ id: "none", name: "Other", items: noFaculty }] : [])].map((g) => (
                   <fieldset key={g.id} className="rounded-[var(--radius-md)] border border-[var(--color-line)] p-3">
-                    <legend className="px-1 text-xs font-bold uppercase tracking-[0.08em] text-[var(--color-subtle)]">{g.name}</legend>
+                    <legend className="px-1 text-xs font-semibold uppercase tracking-[0.08em] text-[var(--color-subtle)]">{g.name}</legend>
                     <ul className="space-y-1.5">
                       {g.items.map((c) => (
                         <li key={c.id}>

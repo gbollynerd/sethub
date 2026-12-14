@@ -82,7 +82,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
                   size={64}
                   ring
                 />
-                <p className="mt-5 text-xs font-bold uppercase tracking-[0.14em] text-white/65">
+                <p className="mt-5 text-xs font-semibold uppercase tracking-[0.14em] text-white/65">
                   You have been invited to join
                 </p>
                 <h1 className="mt-2 font-display text-[1.9rem] font-semibold leading-tight tracking-tight">

@@ -82,7 +82,7 @@ export function CelebrationsCard({
           ))}
           {dates.map((d) => (
             <li key={d.id} className="flex items-center gap-3">
-              <span className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-[var(--radius-sm)] bg-[var(--color-gold-soft,#fbf0d6)] text-center text-[0.58rem] font-bold uppercase leading-tight text-[var(--color-ink-2)]">
+              <span className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-[var(--radius-sm)] bg-[var(--color-gold-soft,#fbf0d6)] text-center text-[0.58rem] font-semibold uppercase leading-tight text-[var(--color-ink-2)]">
                 {MONTHS[d.month - 1]}<br />{d.day}
               </span>
               <span className="min-w-0 flex-1">

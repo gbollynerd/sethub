@@ -240,7 +240,7 @@ export default async function MemberProfilePage({
             ) : null}
             {m.fun_fact ? (
               <div className="mt-5 rounded-[var(--radius-md)] bg-[var(--color-brand-soft)] p-4">
-                <p className="text-xs font-bold uppercase tracking-[0.1em] text-[var(--color-brand-dark)]">
+                <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-dark)]">
                   One thing about them
                 </p>
                 <p className="mt-1.5 text-sm leading-relaxed text-[var(--color-brand-deep)]">{m.fun_fact}</p>
@@ -496,7 +496,7 @@ export default async function MemberProfilePage({
 function Detail({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
     <div>
-      <dt className="text-[0.72rem] font-bold uppercase tracking-[0.1em] text-[var(--color-subtle)]">{label}</dt>
+      <dt className="text-[0.72rem] font-semibold uppercase tracking-[0.1em] text-[var(--color-subtle)]">{label}</dt>
       <dd className="mt-0.5 text-sm font-medium text-[var(--color-ink)]">{value}</dd>
       {note ? <p className="text-[0.68rem] text-[var(--color-subtle)]">{note}</p> : null}
     </div>

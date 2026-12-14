@@ -501,7 +501,7 @@ export function PlatformView({ sp, data }: { sp: PlatformParams; data: PlatformD
               aria-current={active ? "page" : undefined}
               className={`card card-hover flex flex-col gap-1 p-3.5 transition sm:p-4 ${active ? "!border-[var(--color-brand)] ring-2 ring-[var(--color-brand-soft)]" : ""}`}
             >
-              <span className="text-[0.72rem] font-bold uppercase tracking-[0.08em] text-[var(--color-subtle)]">{qu.label}</span>
+              <span className="text-[0.72rem] font-semibold uppercase tracking-[0.08em] text-[var(--color-subtle)]">{qu.label}</span>
               <span className="flex items-baseline gap-2">
                 <span className={`tabular font-display text-2xl font-semibold ${qu.count ? "" : "text-[var(--color-subtle)]"}`}>{qu.count}</span>
                 {qu.urgent ? <span className="text-xs font-semibold text-[var(--color-critical-ink)]">{qu.urgent} urgent</span> : null}

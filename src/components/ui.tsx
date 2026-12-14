@@ -327,7 +327,7 @@ export function Table({
               {headers.map((h) => (
                 <th
                   key={h}
-                  className={`whitespace-nowrap px-4 text-left text-[0.72rem] font-bold uppercase tracking-[0.1em] text-[var(--color-subtle)] ${
+                  className={`whitespace-nowrap px-4 text-left text-[0.72rem] font-semibold uppercase tracking-[0.1em] text-[var(--color-subtle)] ${
                     dense ? "py-2.5" : "py-3.5"
                   }`}
                 >
@@ -550,7 +550,7 @@ export function AffiliationChip({
   const tone = kind === "department" ? "chip chip-plum" : "chip";
   return (
     <span className={`${tone} max-w-full`} title={`${label}: ${name}${detail ? ` · ${detail}` : ""}`}>
-      <span className="shrink-0 text-[0.6rem] font-bold uppercase tracking-[0.1em] opacity-75">{label}</span>
+      <span className="shrink-0 text-[0.6rem] font-semibold uppercase tracking-[0.1em] opacity-75">{label}</span>
       {kind === "house" && color ? (
         <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-black/10" style={{ background: color }} />
       ) : kind === "hostel" ? (

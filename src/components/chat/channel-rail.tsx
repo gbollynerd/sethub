@@ -156,7 +156,7 @@ function Group({
 }) {
   return (
     <div className="mb-4">
-      <p className="mb-1 flex items-center gap-2 px-2 text-[0.66rem] font-bold uppercase tracking-[0.13em] text-[var(--color-subtle)]">
+      <p className="mb-1 flex items-center gap-2 px-2 text-[0.66rem] font-semibold uppercase tracking-[0.13em] text-[var(--color-subtle)]">
         {accent ? <span className="h-2 w-2 rounded-full" style={{ background: accent }} /> : null}
         <span className="truncate">{title}</span>
         {note ? <span className="ml-auto font-medium normal-case tracking-normal">{note}</span> : null}

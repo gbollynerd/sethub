@@ -144,7 +144,7 @@ export default async function EventPage({
                 <IconClock size={19} />
               </span>
               <div className="min-w-0">
-                <p className="text-[0.72rem] font-bold uppercase tracking-[0.1em] text-[var(--color-subtle)]">When</p>
+                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.1em] text-[var(--color-subtle)]">When</p>
                 <p className="mt-0.5 font-medium">
                   {formatDate(event.starts_at, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
                 </p>
@@ -162,7 +162,7 @@ export default async function EventPage({
                 {event.is_virtual ? <IconGlobe size={19} /> : <IconPin size={19} />}
               </span>
               <div className="min-w-0">
-                <p className="text-[0.72rem] font-bold uppercase tracking-[0.1em] text-[var(--color-subtle)]">Where</p>
+                <p className="text-[0.72rem] font-semibold uppercase tracking-[0.1em] text-[var(--color-subtle)]">Where</p>
                 <p className="mt-0.5 font-medium">
                   {event.is_virtual ? event.meeting_provider ?? "Online" : event.location_name ?? "To be announced"}
                 </p>

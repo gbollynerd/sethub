@@ -196,7 +196,7 @@ export function JoinWizard({ mode }: { mode: "join" | "create" }) {
           return (
             <li key={label} className="flex flex-1 items-center gap-2">
               <span
-                className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-xs font-bold transition ${
+                className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-xs font-semibold transition ${
                   done ? "bg-[var(--color-brand-strong)] text-white"
                   : step === n ? "bg-[var(--color-brand-soft)] text-[var(--color-brand-deep)] ring-2 ring-[var(--color-brand)]"
                   : "bg-[var(--color-surface-2)] text-[var(--color-subtle)]"
@@ -302,7 +302,7 @@ export function JoinWizard({ mode }: { mode: "join" | "create" }) {
                     onClick={() => { setChosenSet(s); setStep(3); }}
                     className="card card-hover flex w-full items-center gap-4 p-4 text-left"
                   >
-                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[var(--radius-sm)] bg-[var(--color-brand-soft)] font-display text-sm font-bold text-[var(--color-brand-deep)]">
+                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[var(--radius-sm)] bg-[var(--color-brand-soft)] font-display text-sm font-semibold text-[var(--color-brand-deep)]">
                       {String(s.graduation_year).slice(-2)}
                     </span>
                     <div className="min-w-0 flex-1">

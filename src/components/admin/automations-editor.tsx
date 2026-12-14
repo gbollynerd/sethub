@@ -130,7 +130,7 @@ export function AutomationsEditor({ setId, rawSettings, initial }: { setId: stri
           <ul className="divide-y divide-[var(--color-line)] rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-surface)]">
             {s.celebrations.map((c) => (
               <li key={c.id} className="flex items-center gap-3 px-4 py-3">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[var(--radius-sm)] bg-[var(--color-brand-soft)] text-center text-[0.68rem] font-bold uppercase leading-tight text-[var(--color-brand-deep)]">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[var(--radius-sm)] bg-[var(--color-brand-soft)] text-center text-[0.68rem] font-semibold uppercase leading-tight text-[var(--color-brand-deep)]">
                   {MONTHS[c.month - 1]}<br />{c.day}
                 </span>
                 <span className="min-w-0 flex-1">

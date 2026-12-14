@@ -268,13 +268,13 @@ export default async function GroupsPage({
         </div>
       ) : null}
 
-      <nav aria-label="Group filter" className="mb-5 flex flex-wrap gap-2">
+      <nav aria-label="Group filter" className="mb-5 no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 pb-0.5 sm:mx-0 sm:flex-wrap sm:gap-2 sm:overflow-visible sm:px-0">
         {tabs.map(([t, label]) => (
           <Link
             key={t}
             href={t === "all" ? path : `${path}?tab=${t}`}
             aria-current={tab === t ? "page" : undefined}
-            className={`chip transition ${tab === t ? "chip-brand" : "hover:border-[var(--color-ink)]"}`}
+            className={`chip shrink-0 whitespace-nowrap transition ${tab === t ? "chip-brand" : "hover:border-[var(--color-ink)]"}`}
           >
             {label}
           </Link>

@@ -86,57 +86,89 @@ export default async function PaymentsPage({
         </div>
       ) : null}
 
-      <div className="mb-5 flex flex-wrap gap-2">
+      <nav aria-label="Payment status" className="mb-5 no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 pb-0.5 sm:mx-0 sm:flex-wrap sm:gap-2 sm:overflow-visible sm:px-0">
         {filters.map((f) => (
           <a
             key={f || "all"}
             href={f ? `/s/${setId}/finances/payments?status=${f}` : `/s/${setId}/finances/payments`}
             aria-current={(sp.status ?? "") === f ? "page" : undefined}
-            className={`chip transition ${(sp.status ?? "") === f ? "chip-brand" : "hover:border-[var(--color-ink)]"}`}
+            className={`chip shrink-0 whitespace-nowrap transition ${(sp.status ?? "") === f ? "chip-brand" : "hover:border-[var(--color-ink)]"}`}
           >
-            {f ? PAYMENT_STATUS[f]?.label ?? titleCase(f) : "All payments"}
+            {f ? PAYMENT_STATUS[f]?.label ?? titleCase(f) : "All"}
           </a>
         ))}
-      </div>
+      </nav>
 
       {rows.length === 0 ? (
         <EmptyState icon="finance" title="No payments yet" description="Members record payments from their dues page." />
       ) : (
-        <Table headers={["Member", "For", "Amount", "Method", "Date", "Status", ""]}>
-          {rows.map((r) => (
-            <Tr key={r.id}>
-              <Td>
-                <Link
-                  href={`/s/${setId}/finances/payments/${r.id}`}
-                  className="flex items-center gap-2.5 hover:underline"
-                >
-                  <Avatar name={r.payer} src={r.avatar} size={30} />
-                  <span className="truncate font-medium">{r.payer}</span>
-                </Link>
-              </Td>
-              <Td className="max-w-[12rem] truncate text-[var(--color-muted)]">
-                {r.due ?? r.note ?? "—"}
-                {r.reference ? <span className="block text-xs text-[var(--color-subtle)]">Ref {r.reference}</span> : null}
-              </Td>
-              <Td className="tabular whitespace-nowrap font-semibold">{money(r.amount, r.currency)}</Td>
-              <Td className="whitespace-nowrap text-[var(--color-muted)]">{titleCase(r.method)}</Td>
-              <Td className="whitespace-nowrap text-[var(--color-muted)]">{formatDate(r.paidAt)}</Td>
-              <Td>
-                <Badge tone={(PAYMENT_STATUS[r.status] ?? PAYMENT_STATUS.submitted).tone}>
-                  {(PAYMENT_STATUS[r.status] ?? { label: titleCase(r.status) }).label}
-                </Badge>
-              </Td>
-              <Td className="text-right">
-                <span className="flex items-center justify-end gap-2">
-                  {canConfirm && (r.status === "submitted" || r.status === "pending") ? <ConfirmPaymentButton paymentId={r.id} /> : null}
-                  <Link href={`/s/${setId}/finances/payments/${r.id}`} className="btn btn-quiet btn-sm">
-                    View
+        <>
+          {/* Phones: one card per payment, the whole card opens it. */}
+          <ul className="card divide-y divide-[var(--color-line)] overflow-hidden p-0 sm:hidden">
+            {rows.map((r) => {
+              const st = PAYMENT_STATUS[r.status] ?? { tone: PAYMENT_STATUS.submitted.tone, label: titleCase(r.status) };
+              return (
+                <li key={r.id} className="px-4 py-3.5">
+                  <Link href={`/s/${setId}/finances/payments/${r.id}`} className="flex items-start gap-3">
+                    <Avatar name={r.payer} src={r.avatar} size={40} />
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-baseline justify-between gap-3">
+                        <span className="truncate font-semibold">{r.payer}</span>
+                        <span className="tabular shrink-0 font-semibold">{money(r.amount, r.currency)}</span>
+                      </span>
+                      <span className="block truncate text-sm text-[var(--color-muted)]">{r.due ?? r.note ?? "Payment"}</span>
+                      <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--color-subtle)]">
+                        <Badge tone={st.tone}>{st.label}</Badge>
+                        <span>{formatDate(r.paidAt)} · {titleCase(r.method)}{r.reference ? ` · Ref ${r.reference}` : ""}</span>
+                      </span>
+                    </span>
                   </Link>
-                </span>
-              </Td>
-            </Tr>
-          ))}
-        </Table>
+                  {canConfirm && (r.status === "submitted" || r.status === "pending") ? (
+                    <div className="mt-2.5 pl-[3.25rem]"><ConfirmPaymentButton paymentId={r.id} /></div>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+
+          <div className="hidden sm:block">
+          <Table headers={["Member", "For", "Amount", "Method", "Date", "Status", ""]}>
+            {rows.map((r) => (
+              <Tr key={r.id}>
+                <Td>
+                  <Link
+                    href={`/s/${setId}/finances/payments/${r.id}`}
+                    className="flex items-center gap-2.5 hover:underline"
+                  >
+                    <Avatar name={r.payer} src={r.avatar} size={30} />
+                    <span className="truncate font-medium">{r.payer}</span>
+                  </Link>
+                </Td>
+                <Td className="max-w-[12rem] truncate text-[var(--color-muted)]">
+                  {r.due ?? r.note ?? "—"}
+                  {r.reference ? <span className="block text-xs text-[var(--color-subtle)]">Ref {r.reference}</span> : null}
+                </Td>
+                <Td className="tabular whitespace-nowrap font-semibold">{money(r.amount, r.currency)}</Td>
+                <Td className="whitespace-nowrap text-[var(--color-muted)]">{titleCase(r.method)}</Td>
+                <Td className="whitespace-nowrap text-[var(--color-muted)]">{formatDate(r.paidAt)}</Td>
+                <Td>
+                  <Badge tone={(PAYMENT_STATUS[r.status] ?? PAYMENT_STATUS.submitted).tone}>
+                    {(PAYMENT_STATUS[r.status] ?? { label: titleCase(r.status) }).label}
+                  </Badge>
+                </Td>
+                <Td className="text-right">
+                  <span className="flex items-center justify-end gap-2">
+                    {canConfirm && (r.status === "submitted" || r.status === "pending") ? <ConfirmPaymentButton paymentId={r.id} /> : null}
+                    <Link href={`/s/${setId}/finances/payments/${r.id}`} className="btn btn-quiet btn-sm">
+                      View
+                    </Link>
+                  </span>
+                </Td>
+              </Tr>
+            ))}
+          </Table>
+          </div>
+        </>
       )}
       <Pagination path={`/s/${setId}/finances/payments`} searchParams={sp as Record<string, string | undefined>} page={pg.page} per={pg.per} total={paymentsTotal ?? 0} noun="payments" />
     </div>

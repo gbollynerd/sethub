@@ -14,6 +14,8 @@ export function ShareLink({
   title,
   cta,
   className = "",
+  whatsappClassName = "",
+  copyClassName = "btn-quiet",
 }: {
   /** Path inside the app, e.g. /s/<set>/community/polls/<id>. */
   path: string;
@@ -22,7 +24,12 @@ export function ShareLink({
   title: string;
   /** Line before the link, e.g. "Vote here". */
   cta: string;
+  /** Wrapper classes. Pass "contents" to let the two buttons join a parent grid. */
   className?: string;
+  /** Extra classes for the WhatsApp button (e.g. to span a grid row). */
+  whatsappClassName?: string;
+  /** Button style for "Copy link" (default quiet). */
+  copyClassName?: string;
 }) {
   const [copied, setCopied] = useState(false);
   const [url, setUrl] = useState(path);
@@ -51,16 +58,16 @@ export function ShareLink({
   };
 
   return (
-    <div className={`flex flex-wrap items-center gap-2 ${className}`}>
+    <div className={className.includes("contents") ? className : `flex flex-wrap items-center gap-2 ${className}`}>
       <a
         href={`https://wa.me/?text=${encodeURIComponent(message)}`}
         target="_blank"
         rel="noopener noreferrer"
-        className="btn btn-soft btn-sm whitespace-nowrap"
+        className={`btn btn-soft btn-sm whitespace-nowrap ${whatsappClassName}`}
       >
         <IconWhatsapp size={15} /> Share on WhatsApp
       </a>
-      <button type="button" onClick={copy} className="btn btn-quiet btn-sm whitespace-nowrap" aria-live="polite">
+      <button type="button" onClick={copy} className={`btn ${copyClassName} btn-sm whitespace-nowrap`} aria-live="polite">
         <IconCopy size={15} /> {copied ? "Link copied" : "Copy link"}
       </button>
     </div>

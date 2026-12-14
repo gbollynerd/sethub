@@ -196,7 +196,13 @@ export default async function QuizPage({
             <form action={duplicateQuiz} className="contents">
               <SubmitButton className="btn btn-ghost btn-sm" pendingLabel="Duplicating…"><IconCopy size={14} /> Duplicate</SubmitButton>
             </form>
-            <ShareLink path={base} label={t.label} title={quiz.title} cta={isOpen ? "Play here" : "See the results"} className="col-span-2 sm:col-span-1" />
+            {/* Phones: Edit | Play, Duplicate | Copy link, then WhatsApp across the full width. */}
+            <ShareLink
+              path={base} label={t.label} title={quiz.title} cta={isOpen ? "Play here" : "See the results"}
+              className="contents"
+              copyClassName="btn-ghost"
+              whatsappClassName="order-last col-span-2 sm:order-none sm:col-span-1"
+            />
           </div>
         </section>
       ) : null}

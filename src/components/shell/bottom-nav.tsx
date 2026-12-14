@@ -87,7 +87,7 @@ export function BottomNav({
     <>
       <nav
         aria-label="Main"
-        className="bottom-nav fixed inset-x-0 bottom-0 z-40 border-t border-[var(--color-line)] bg-[var(--color-surface)]/95 backdrop-blur-md lg:hidden"
+        className="bottom-nav fixed inset-x-0 bottom-0 z-40 border-t border-[var(--color-line)] bg-[var(--color-surface)] lg:hidden"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
         <ul className="mx-auto grid h-[var(--tabbar-h)] max-w-lg grid-cols-5">

@@ -8,6 +8,7 @@ import { IconDocument, IconDownload, IconUpload } from "@/components/icons";
 import { first } from "@/lib/rows";
 import { formatDate, titleCase } from "@/lib/format";
 import { Alert } from "@/components/forms";
+import { ShareLink } from "@/components/share-link";
 import { RemoveOwnItem } from "@/components/resources/review-actions";
 import { RESOURCE_STATUS, visibleTo, type ResourceStatus } from "@/lib/resource-status";
 
@@ -126,6 +127,9 @@ export default async function DocumentsPage({
                     <a href={`/s/${setId}/files/document/${d.id}`} className="btn btn-ghost btn-sm whitespace-nowrap">
                       <IconDownload size={15} /> Download
                     </a>
+                    {d.status === "approved" ? (
+                      <ShareLink compact path={`/s/${setId}/files/document/${d.id}`} label="Document" title={d.title as string} cta="Open it here" />
+                    ) : null}
                     {canDelete ? (
                       <RemoveOwnItem table="documents" id={d.id as string} bucket="documents" path={d.storage_path as string} label={`"${d.title}"`} />
                     ) : null}
@@ -177,6 +181,9 @@ export default async function DocumentsPage({
                   <Td className="whitespace-nowrap text-right">
                     <span className="inline-flex items-center gap-1">
                       <a href={`/s/${setId}/files/document/${d.id}`} className="btn btn-quiet btn-sm"><IconDownload size={14} /> Download</a>
+                      {d.status === "approved" ? (
+                        <ShareLink compact path={`/s/${setId}/files/document/${d.id}`} label="Document" title={d.title as string} cta="Open it here" />
+                      ) : null}
                       {canManage || d.uploaded_by === ws.userId ? (
                         <RemoveOwnItem table="documents" id={d.id as string} bucket="documents" path={d.storage_path as string} label={`"${d.title}"`} />
                       ) : null}

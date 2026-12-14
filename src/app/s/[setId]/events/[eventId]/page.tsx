@@ -7,6 +7,7 @@ import { can, getWorkspace } from "@/lib/workspace";
 import { Avatar, Badge, Card, SectionHeader, PersonLink, profileHref } from "@/components/ui";
 import { IconClock, IconGlobe, IconPin, IconPeople, IconDownload, IconPhoto } from "@/components/icons";
 import { RsvpControl } from "@/components/events/rsvp-control";
+import { ShareLink } from "@/components/share-link";
 import { first } from "@/lib/rows";
 import { signAlbumPaths } from "@/lib/album-photos";
 import { PhotoGrid } from "@/components/resources/photo-grid";
@@ -207,6 +208,14 @@ export default async function EventPage({
             <a href={calendarLink} download={`${event.title}.ics`} className="btn btn-ghost btn-sm">
               <IconDownload size={15} /> Add to calendar
             </a>
+            <ShareLink
+              path={`/s/${setId}/events/${eventId}`}
+              label="Event"
+              title={`${event.title} — ${formatDate(event.starts_at, { weekday: "short", day: "numeric", month: "short" })}`}
+              cta={event.requires_rsvp && upcoming ? "RSVP here" : "Details here"}
+              className="contents"
+              copyClassName="btn-ghost"
+            />
             {can(ws, "events.manage", event.department_id as string | null) ? (
               <Link href={`/s/${setId}/events/${eventId}/edit`} className="btn btn-ghost btn-sm">
                 Edit event

@@ -1,3 +1,4 @@
+import { CopyButton } from "@/components/share-link";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { RemoveOwnItem } from "@/components/resources/review-actions";
@@ -122,11 +123,12 @@ export default async function LinksPage({
                 </span>
                 <Badge>{titleCase(l.category)}</Badge>
               </a>
-              {!canManage && l.created_by === ws.userId ? (
-                <div className="mt-1 flex justify-end">
+              <div className="mt-1 flex items-center justify-end gap-1">
+                <CopyButton value={l.url as string} />
+                {!canManage && l.created_by === ws.userId ? (
                   <RemoveOwnItem table="useful_links" id={l.id as string} label={`"${l.title}"`} />
-                </div>
-              ) : null}
+                ) : null}
+              </div>
             </li>
           ))}
         </ul>

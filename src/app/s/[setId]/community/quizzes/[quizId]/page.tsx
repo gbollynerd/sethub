@@ -10,7 +10,8 @@ import { QuizStatusControl } from "@/components/community/quiz-status-control";
 import { QuizStandings, type StandingRow } from "@/components/community/quiz-rows";
 import { ClosesIn } from "@/components/community/quiz-live";
 import { QuizArt, duration, themeOf, whenShort } from "@/components/community/quiz-look";
-import { IconCheck, IconClock, IconCopy, IconPeople, IconTrophy } from "@/components/icons";
+import { IconCheck, IconChevronDown, IconClock, IconCopy, IconPeople, IconTrophy } from "@/components/icons";
+import { ExpandAll } from "@/components/community/expand-all";
 import { formatDate, titleCase } from "@/lib/format";
 import { first } from "@/lib/rows";
 
@@ -273,42 +274,56 @@ export default async function QuizPage({
 
       {canManage && hardest.length ? (
         <section aria-labelledby="question-stats" className="mt-8">
-          <h2 id="question-stats" className="font-display text-[1.1rem] font-semibold">How players did</h2>
-          <p className="mt-0.5 text-sm text-[var(--color-subtle)]">
-            Hardest questions first{isOpen ? ", so far" : ""}. Only hosts see this.
-          </p>
-          <ul className="mt-3 grid gap-3 md:grid-cols-2">
+          <div className="flex items-end justify-between gap-3">
+            <div className="min-w-0">
+              <h2 id="question-stats" className="font-display text-[1.1rem] font-semibold">How players did</h2>
+              <p className="mt-0.5 text-sm text-[var(--color-subtle)]">
+                Hardest first{isOpen ? ", so far" : ""}. Tap a question to see the answers. Only hosts see this.
+              </p>
+            </div>
+            <ExpandAll target="question-stats-list" />
+          </div>
+          <ul id="question-stats-list" className="card mt-3 divide-y divide-[var(--color-line)] overflow-hidden p-0">
             {hardest.map((s, n) => {
               const pct = Math.round((s.correct / s.answered) * 100);
+              const tone = pct >= 70 ? "var(--color-positive)" : pct >= 40 ? "var(--color-caution)" : "var(--color-critical)";
               return (
-                <li key={s.id} className="card p-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <p className="text-sm font-semibold">Q{s.position + 1}. {s.prompt}</p>
-                    {n === 0 && pct < 100 ? <Badge tone="critical">Hardest</Badge> : null}
-                  </div>
-                  <div className="mt-3 flex items-center gap-3">
-                    <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-[var(--color-surface-2)]">
-                      <div className="h-full rounded-full" style={{ width: `${pct}%`, background: pct >= 70 ? "var(--color-positive)" : pct >= 40 ? "var(--color-caution)" : "var(--color-critical)" }} />
+                <li key={s.id}>
+                  <details className="group" open={n === 0 && pct < 100}>
+                    <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3 hover:bg-[var(--color-canvas-2)] [&::-webkit-details-marker]:hidden">
+                      <span className="grid h-7 min-w-7 shrink-0 place-items-center rounded-full bg-[var(--color-surface-2)] px-1.5 text-xs font-bold text-[var(--color-muted)]">Q{s.position + 1}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="line-clamp-2 text-sm font-semibold leading-snug">{s.prompt}</span>
+                        <span className="mt-1.5 flex items-center gap-2">
+                          <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--color-surface-2)]">
+                            <span className="block h-full rounded-full" style={{ width: `${pct}%`, background: tone }} />
+                          </span>
+                          <span className="tabular shrink-0 text-xs font-semibold">{pct}% right</span>
+                        </span>
+                      </span>
+                      {n === 0 && pct < 100 ? <span className="hidden sm:inline"><Badge tone="critical">Hardest</Badge></span> : null}
+                      <IconChevronDown size={16} className="shrink-0 text-[var(--color-subtle)] transition-transform group-open:rotate-180" />
+                    </summary>
+                    <div className="px-4 pb-4 pl-14">
+                      {s.answers.length ? (
+                        <ul className="space-y-1.5">
+                          {s.answers.map((a) => {
+                            const share = Math.round((a.picks / s.answered) * 100);
+                            return (
+                              <li key={a.id} className="flex items-center gap-2 text-sm">
+                                <span className={`flex min-w-0 flex-1 items-center gap-1.5 ${a.is_correct ? "font-semibold text-[var(--color-positive-ink)]" : "text-[var(--color-muted)]"}`}>
+                                  {a.is_correct ? <IconCheck size={13} className="shrink-0" /> : <span className="w-[13px] shrink-0" />}
+                                  <span className="min-w-0 break-words">{a.label}</span>
+                                </span>
+                                <span className="tabular shrink-0 text-right text-xs text-[var(--color-subtle)]">{a.picks} · {share}%</span>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      ) : <p className="text-xs text-[var(--color-subtle)]">Typed answers, marked by hand.</p>}
+                      <p className="mt-2 text-xs text-[var(--color-subtle)]">{s.answered} answered</p>
                     </div>
-                    <span className="tabular w-24 shrink-0 text-right text-xs font-semibold">{pct}% got it right</span>
-                  </div>
-                  {s.answers.length ? (
-                    <ul className="mt-3 space-y-1.5">
-                      {s.answers.map((a) => {
-                        const share = Math.round((a.picks / s.answered) * 100);
-                        return (
-                          <li key={a.id} className="flex items-center gap-2 text-xs">
-                            <span className={`flex min-w-0 flex-1 items-center gap-1.5 truncate ${a.is_correct ? "font-semibold text-[var(--color-positive-ink)]" : "text-[var(--color-muted)]"}`}>
-                              {a.is_correct ? <IconCheck size={12} className="shrink-0" /> : <span className="w-3 shrink-0" />}
-                              {a.label}
-                            </span>
-                            <span className="tabular w-16 shrink-0 text-right text-[var(--color-subtle)]">{a.picks} · {share}%</span>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  ) : <p className="mt-2 text-xs text-[var(--color-subtle)]">Typed answers, marked by hand.</p>}
-                  <p className="mt-2 text-[0.7rem] text-[var(--color-subtle)]">{s.answered} answered</p>
+                  </details>
                 </li>
               );
             })}
@@ -319,41 +334,56 @@ export default async function QuizPage({
       {canManage ? (
         <section aria-labelledby="questions" className="mt-8">
           <div className="flex items-end justify-between gap-3">
-            <div>
+            <div className="min-w-0">
               <h2 id="questions" className="font-display text-[1.1rem] font-semibold">Questions</h2>
               <p className="mt-0.5 text-sm text-[var(--color-subtle)]">{questionCount} in total · only hosts see the answers</p>
             </div>
-            <Link href={`${base}/edit`} className="btn btn-ghost btn-sm">Edit questions</Link>
+            <div className="flex shrink-0 items-center gap-1.5">
+              {questions && questions.length > 1 ? <ExpandAll target="questions-list" /> : null}
+              <Link href={`${base}/edit`} className="btn btn-ghost btn-sm whitespace-nowrap">Edit</Link>
+            </div>
           </div>
           {!questions || questions.length === 0 ? (
             <div className="mt-3"><EmptyState icon="quiz" title="No questions yet" description="Add questions from the edit page." /></div>
           ) : (
-            <ul className="mt-3 grid gap-3 md:grid-cols-2">
+            <ul id="questions-list" className="card mt-3 divide-y divide-[var(--color-line)] overflow-hidden p-0">
               {questions.map((q, i) => {
                 const answers = ((q.quiz_answers ?? []) as Array<{ id: string; label: string; is_correct: boolean; sort_order: number }>)
                   .slice()
                   .sort((a, b) => a.sort_order - b.sort_order);
+                const right = answers.filter((a) => a.is_correct).map((a) => a.label).join(", ");
                 return (
-                  <li key={q.id} className="card p-4">
-                    <div className="flex items-start justify-between gap-3">
-                      <p className="text-sm font-semibold">{i + 1}. {q.prompt}</p>
-                      <Badge>{q.points} pt{q.points === 1 ? "" : "s"}</Badge>
-                    </div>
-                    <p className="mt-1 text-[0.68rem] font-semibold uppercase tracking-[0.08em] text-[var(--color-subtle)]">{titleCase(q.kind)}</p>
-                    {answers.length ? (
-                      <ul className="mt-2.5 space-y-1.5">
-                        {answers.map((a, n) => (
-                          <li key={a.id} className={`flex items-center gap-2 text-sm ${a.is_correct ? "font-semibold text-[var(--color-positive-ink)]" : ""}`}>
-                            <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full text-[0.62rem] font-bold ${a.is_correct ? "bg-[var(--color-positive)] text-white" : "bg-[var(--color-surface-2)] text-[var(--color-muted)]"}`}>
-                              {a.is_correct ? <IconCheck size={11} /> : "ABCDEFGH"[n]}
-                            </span>
-                            {a.label}
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <p className="mt-2 text-xs text-[var(--color-subtle)]">Typed answer, marked by hand.</p>
-                    )}
+                  <li key={q.id}>
+                    <details className="group">
+                      <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3 hover:bg-[var(--color-canvas-2)] [&::-webkit-details-marker]:hidden">
+                        <span className="grid h-7 min-w-7 shrink-0 place-items-center rounded-full bg-[var(--color-surface-2)] px-1.5 text-xs font-bold text-[var(--color-muted)]">{i + 1}</span>
+                        <span className="min-w-0 flex-1">
+                          <span className="line-clamp-2 text-sm font-semibold leading-snug">{q.prompt}</span>
+                          <span className="mt-0.5 block truncate text-xs text-[var(--color-muted)]">
+                            {right ? <span className="text-[var(--color-positive-ink)]">✓ {right}</span> : titleCase(q.kind)}
+                          </span>
+                        </span>
+                        <span className="tabular shrink-0 text-xs font-semibold text-[var(--color-subtle)]">{q.points} pt{q.points === 1 ? "" : "s"}</span>
+                        <IconChevronDown size={16} className="shrink-0 text-[var(--color-subtle)] transition-transform group-open:rotate-180" />
+                      </summary>
+                      <div className="px-4 pb-4 pl-14">
+                        <p className="text-[0.68rem] font-semibold uppercase tracking-[0.08em] text-[var(--color-subtle)]">{titleCase(q.kind)}</p>
+                        {answers.length ? (
+                          <ul className="mt-2 space-y-1.5">
+                            {answers.map((a, n) => (
+                              <li key={a.id} className={`flex items-center gap-2 text-sm ${a.is_correct ? "font-semibold text-[var(--color-positive-ink)]" : ""}`}>
+                                <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full text-[0.62rem] font-bold ${a.is_correct ? "bg-[var(--color-positive)] text-white" : "bg-[var(--color-surface-2)] text-[var(--color-muted)]"}`}>
+                                  {a.is_correct ? <IconCheck size={11} /> : "ABCDEFGH"[n]}
+                                </span>
+                                <span className="min-w-0 break-words">{a.label}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <p className="mt-2 text-xs text-[var(--color-subtle)]">Typed answer, marked by hand.</p>
+                        )}
+                      </div>
+                    </details>
                   </li>
                 );
               })}

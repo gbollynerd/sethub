@@ -69,7 +69,7 @@ export function RemoveOwnItem({ table, id, bucket, path, label }: { table: Table
       <button
         type="button"
         disabled={pending}
-        className="btn btn-quiet btn-sm text-[var(--color-critical-ink)]"
+        className="btn btn-quiet btn-sm whitespace-nowrap text-[var(--color-critical-ink)]"
         onClick={async () => {
           if (!(await confirmDialog({ title: `Delete ${label}?`, message: "This can't be undone.", confirmLabel: "Delete", tone: "danger" }))) return;
           start(async () => {

@@ -91,8 +91,8 @@ export default async function AuditPage({
         <AuditFilters />
       </Suspense>
 
-      <nav aria-label="Audit categories" className="mb-5 flex flex-wrap gap-2">
-        <Link href={hrefFor(null)} aria-current={!cat ? "page" : undefined} className={`chip transition ${!cat ? "chip-brand" : "hover:border-[var(--color-ink)]"}`}>
+      <nav aria-label="Audit categories" className="no-scrollbar -mx-4 mb-5 flex gap-1.5 overflow-x-auto px-4 pb-0.5 sm:mx-0 sm:flex-wrap sm:gap-2 sm:overflow-visible sm:px-0">
+        <Link href={hrefFor(null)} aria-current={!cat ? "page" : undefined} className={`chip shrink-0 whitespace-nowrap transition ${!cat ? "chip-brand" : "hover:border-[var(--color-ink)]"}`}>
           All ({allCount})
         </Link>
         {chips.map((c) => (
@@ -100,7 +100,7 @@ export default async function AuditPage({
             key={c.key}
             href={hrefFor(c.key)}
             aria-current={cat === c.key ? "page" : undefined}
-            className={`chip transition ${cat === c.key ? "chip-brand" : "hover:border-[var(--color-ink)]"}`}
+            className={`chip shrink-0 whitespace-nowrap transition ${cat === c.key ? "chip-brand" : "hover:border-[var(--color-ink)]"}`}
           >
             {c.label} ({countOf.get(c.key) ?? 0})
           </Link>

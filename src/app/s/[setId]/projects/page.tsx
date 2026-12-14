@@ -80,16 +80,16 @@ export default async function ProjectsPage({
         <StatTile label="Your set has contributed" value={compactMoney(myContribution, ws.set.currency)} icon="wallet" tone="info" />
       </div>
 
-      <div className="mb-5 flex flex-wrap gap-2">
+      <div className="no-scrollbar -mx-4 mb-5 flex gap-1.5 overflow-x-auto px-4 pb-0.5 sm:mx-0 sm:flex-wrap sm:gap-2 sm:overflow-visible sm:px-0">
         <Link
           href={`/s/${setId}/projects`}
-          className={`chip transition ${sp.view !== "history" ? "chip-brand" : "hover:border-[var(--color-ink)]"}`}
+          className={`chip shrink-0 whitespace-nowrap transition ${sp.view !== "history" ? "chip-brand" : "hover:border-[var(--color-ink)]"}`}
         >
           Live projects
         </Link>
         <Link
           href={`/s/${setId}/projects?view=history`}
-          className={`chip transition ${sp.view === "history" ? "chip-brand" : "hover:border-[var(--color-ink)]"}`}
+          className={`chip shrink-0 whitespace-nowrap transition ${sp.view === "history" ? "chip-brand" : "hover:border-[var(--color-ink)]"}`}
         >
           Completed & historical
         </Link>

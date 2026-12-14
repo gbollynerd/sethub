@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { isStandaloneNow } from "@/lib/install-env";
 
 /**
  * Phones: when the on-screen keyboard opens, mark <html> with .kb-open and
@@ -18,7 +19,16 @@ export function KeyboardAware() {
       // iPhone Safari and Chrome (both WebKit) sometimes leave bottom: 0 bars
       // above the real bottom of the screen while the toolbar moves, and after
       // the keyboard closes. Line the tab bar up with the visible bottom edge.
-      const shift = open || vv.scale > 1.01 ? 0 : Math.round(vv.offsetTop + vv.height - window.innerHeight);
+      // Not needed, and harmful, when there's no browser toolbar to chase: in the
+      // installed app, on pages too short to scroll, and during the rubber-band
+      // bounce past either end (which used to leave the bar stuck too high with
+      // a strip of white under it).
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      const bouncing = window.scrollY < 0 || window.scrollY > maxScroll;
+      const shift =
+        open || vv.scale > 1.01 || isStandaloneNow() || maxScroll <= 1 || bouncing
+          ? 0
+          : Math.round(vv.offsetTop + vv.height - window.innerHeight);
       root.style.setProperty("--nav-shift", `${Math.max(-160, Math.min(160, shift))}px`);
       if (open !== root.classList.contains("kb-open")) {
         root.classList.toggle("kb-open", open);
@@ -35,7 +45,13 @@ export function KeyboardAware() {
     vv.addEventListener("scroll", update);
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("orientationchange", update);
+    // After a fling or bounce settles, measure once more.
+    let settle = 0;
+    const afterTouch = () => { window.clearTimeout(settle); settle = window.setTimeout(update, 350); };
+    window.addEventListener("touchend", afterTouch, { passive: true });
     return () => {
+      window.clearTimeout(settle);
+      window.removeEventListener("touchend", afterTouch);
       window.removeEventListener("scroll", update);
       window.removeEventListener("orientationchange", update);
       vv.removeEventListener("resize", update);

@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
 import { IconHash, IconLock, IconMegaphone, IconPlus, IconSearch, IconDepartment } from "@/components/icons";
 import type { ChannelRow, SetDepartment } from "@/lib/types";
 
@@ -12,6 +13,7 @@ export function ChannelRail({
   departments,
   myDepartmentIds,
   membership,
+  unread: initialUnread = {},
   canCreate,
 }: {
   setId: string;
@@ -19,6 +21,8 @@ export function ChannelRail({
   departments: SetDepartment[];
   myDepartmentIds: string[];
   membership: Array<{ channelId: string; lastReadAt: string | null }>;
+  /** Unread messages per channel id (others' messages since I last read). */
+  unread?: Record<string, number>;
   canCreate: boolean;
 }) {
   const pathname = usePathname();
@@ -27,6 +31,33 @@ export function ChannelRail({
   const [filter, setFilter] = useState("");
 
   const joined = useMemo(() => new Set(membership.map((m) => m.channelId)), [membership]);
+
+  // Unread counts per channel. The layout doesn't re-render as you move
+  // between channels, so refresh them here: when you switch channel or come
+  // back to the list, when the app returns to the foreground, and every 30s.
+  const [unread, setUnread] = useState<Record<string, number>>(initialUnread);
+  useEffect(() => {
+    const supabase = createClient();
+    let alive = true;
+    const load = async () => {
+      const { data, error } = await supabase.rpc("my_unread_channels", { p_set: setId });
+      if (!alive || error || !data) return;
+      setUnread(Object.fromEntries((data as Array<{ channel_id: string; unread: number }>).map((r) => [r.channel_id, r.unread])));
+    };
+    // Give the open channel a moment to mark itself read first.
+    const first = window.setTimeout(load, 1500);
+    const timer = window.setInterval(load, 30000);
+    const onVisible = () => { if (document.visibilityState === "visible") void load(); };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      alive = false;
+      window.clearTimeout(first);
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [setId, pathname]);
+  // The channel you're reading counts as read.
+  const unreadFor = (id: string, active: boolean) => (active ? 0 : unread[id] ?? 0);
 
   const visible = channels.filter((c) =>
     filter ? c.name.toLowerCase().includes(filter.toLowerCase()) : true,
@@ -81,6 +112,7 @@ export function ChannelRail({
               channel={c}
               active={activeId === c.id || pathname.endsWith(c.id)}
               joined={joined.has(c.id)}
+              unread={unreadFor(c.id, activeId === c.id || pathname.endsWith(c.id))}
             />
           ))}
           {setChannels.length === 0 ? (
@@ -98,6 +130,7 @@ export function ChannelRail({
                 label={shortName(c.name, department)}
                 active={activeId === c.id}
                 joined={joined.has(c.id)}
+                unread={unreadFor(c.id, activeId === c.id)}
               />
             ))}
           </Group>
@@ -173,6 +206,7 @@ function ChannelLink({
   active,
   joined,
   locked,
+  unread = 0,
 }: {
   setId: string;
   channel: ChannelRow;
@@ -180,6 +214,7 @@ function ChannelLink({
   active: boolean;
   joined: boolean;
   locked?: boolean;
+  unread?: number;
 }) {
   const Icon = channel.is_announcement ? IconMegaphone : channel.visibility === "private" ? IconLock : IconHash;
   return (
@@ -190,7 +225,15 @@ function ChannelLink({
         className={`nav-item w-full ${locked ? "opacity-55" : ""}`}
       >
         <Icon size={16} />
-        <span className="min-w-0 flex-1 truncate">{label ?? channel.name}</span>
+        <span className={`min-w-0 flex-1 truncate ${unread > 0 ? "font-bold text-[var(--color-ink)]" : ""}`}>{label ?? channel.name}</span>
+        {unread > 0 ? (
+          <span
+            className="tabular grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-[var(--color-brand)] px-1.5 text-[0.68rem] font-bold leading-none text-white"
+            aria-label={`${unread >= 99 ? "99+" : unread} unread`}
+          >
+            {unread >= 99 ? "99+" : unread}
+          </span>
+        ) : null}
         {!joined && !locked ? <span className="chip px-1.5 py-0.5 text-[0.6rem]">Join</span> : null}
       </Link>
     </li>

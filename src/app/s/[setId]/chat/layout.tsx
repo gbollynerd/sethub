@@ -23,13 +23,17 @@ export default async function ChatLayout({
     .order("is_default", { ascending: false })
     .order("name");
 
-  const [{ data: myChannels }, { data: groupNames }] = await Promise.all([
+  const [{ data: myChannels }, { data: groupNames }, { data: unreadRows }] = await Promise.all([
     supabase
       .from("channel_members")
       .select("channel_id, last_read_at, notify_level")
       .eq("membership_id", ws.membershipId),
     supabase.from("groups").select("channel_id, name").eq("set_id", setId).not("channel_id", "is", null),
+    supabase.rpc("my_unread_channels", { p_set: setId }),
   ]);
+  const unread = Object.fromEntries(
+    ((unreadRows ?? []) as Array<{ channel_id: string; unread: number }>).map((r) => [r.channel_id, r.unread]),
+  );
   // Committee channels show the committee's name, not the address-style slug.
   const groupName = new Map((groupNames ?? []).map((g) => [g.channel_id as string, g.name as string]));
   const named = (channels ?? []).map((c) => (c.group_id && groupName.get(c.id) ? { ...c, name: groupName.get(c.id)! } : c));
@@ -45,6 +49,7 @@ export default async function ChatLayout({
           channelId: c.channel_id as string,
           lastReadAt: c.last_read_at as string | null,
         }))}
+        unread={unread}
         canCreate={can(ws, "channels.create")}
       />
       <div className="flex min-w-0 flex-1 flex-col bg-[var(--color-surface)]">{children}</div>

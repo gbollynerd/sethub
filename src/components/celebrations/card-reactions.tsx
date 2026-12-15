@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 export interface CardReaction {
@@ -70,52 +70,92 @@ export function CardReactions({
     }
   };
 
+  // Close the picker on a tap elsewhere or Escape.
+  const wrapRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!picking) return;
+    const away = (e: PointerEvent) => { if (!wrapRef.current?.contains(e.target as Node)) setPicking(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setPicking(false); };
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("pointerdown", away);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [picking]);
+
+  // Nothing to show for the card's sender until someone reacts.
+  if (!membershipId && items.length === 0) return null;
+
   return (
-    <div className="mt-2 px-1">
+    <div ref={wrapRef} className="relative mt-2 px-1">
       <div className="flex flex-wrap items-center gap-1.5">
         {items.map((r) => (
           <button
             key={r.emoji}
             type="button"
-            onClick={() => choose(r.emoji)}
+            // Your own reaction opens the picker (to change or remove it);
+            // anyone else's adds or switches to that emoji in one tap.
+            onClick={() => (r.mine ? setPicking((p) => !p) : choose(r.emoji))}
             disabled={!membershipId}
             aria-pressed={r.mine}
-            aria-label={`${r.emoji} ${r.count}${r.mine ? ", your reaction. Tap to remove it" : myEmoji ? `. Tap to change your reaction to ${r.emoji}` : ". Tap to react"}`}
-            className={`inline-flex h-8 items-center gap-1 rounded-full border px-2.5 text-sm transition ${
+            aria-expanded={r.mine ? picking : undefined}
+            aria-label={`${r.emoji} ${r.count}${r.mine ? ", your reaction. Tap to change or remove it" : myEmoji ? `. Tap to switch to ${r.emoji}` : ". Tap to react"}`}
+            className={`inline-flex h-8 items-center gap-1 rounded-full border px-2.5 text-sm transition active:scale-95 disabled:cursor-default ${
               r.mine
                 ? "border-[var(--color-brand)] bg-[var(--color-brand-soft)] text-[var(--color-brand-deep)]"
-                : "border-[var(--color-line)] bg-[var(--color-surface)] hover:border-[var(--color-line-strong)]"
+                : "border-[var(--color-line)] bg-[var(--color-surface)] enabled:hover:border-[var(--color-line-strong)]"
             }`}
           >
             <span aria-hidden="true">{r.emoji}</span>
             <span className="tabular text-xs font-semibold">{r.count}</span>
           </button>
         ))}
-        {membershipId ? (
+        {membershipId && !myEmoji ? (
           <button
             type="button"
             onClick={() => setPicking((p) => !p)}
             aria-expanded={picking}
-            className="inline-flex h-8 items-center gap-1 rounded-full border border-dashed border-[var(--color-line-strong)] px-2.5 text-xs font-semibold text-[var(--color-muted)] hover:text-[var(--color-ink)]"
+            aria-label="Add a reaction"
+            title="Add a reaction"
+            className="grid h-8 w-8 place-items-center rounded-full border border-[var(--color-line)] bg-[var(--color-surface)] text-[var(--color-muted)] transition hover:border-[var(--color-line-strong)] hover:text-[var(--color-ink)] active:scale-95"
           >
-            <span aria-hidden="true">{myEmoji ? myEmoji : "🙂"}</span> {myEmoji ? "Change" : "React"}
+            {/* smiley with a plus */}
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+              <path d="M20.5 11.5a8.5 8.5 0 1 1-6.2-8.2" />
+              <path d="M8.5 14.5a4.5 4.5 0 0 0 7 0" />
+              <circle cx="9" cy="10" r="0.6" fill="currentColor" />
+              <circle cx="15" cy="10" r="0.6" fill="currentColor" />
+              <path d="M19 2.5v5M16.5 5h5" />
+            </svg>
           </button>
         ) : null}
       </div>
       {picking ? (
-        <div role="group" aria-label="Pick a reaction" className="mt-1.5 inline-flex gap-1 rounded-full border border-[var(--color-line)] bg-[var(--color-surface)] p-1 shadow-sm">
-          {QUICK.map((e) => (
-            <button
-              key={e}
-              type="button"
-              onClick={() => choose(e)}
-              aria-pressed={myEmoji === e}
-              className={`grid h-9 w-9 place-items-center rounded-full text-lg transition hover:bg-[var(--color-surface-2)] ${myEmoji === e ? "bg-[var(--color-brand-soft)] ring-2 ring-[var(--color-brand)]" : ""}`}
-              aria-label={myEmoji === e ? `Remove your ${e}` : `React ${e}`}
-            >
-              {e}
-            </button>
-          ))}
+        <div
+          role="group"
+          aria-label={myEmoji ? "Change or remove your reaction" : "Pick a reaction"}
+          className="sheet-up absolute bottom-full left-0 z-20 mb-2 flex gap-0.5 rounded-full border border-[var(--color-line)] bg-[var(--color-surface)] p-1 shadow-lg"
+        >
+          {QUICK.map((e) => {
+            const current = myEmoji === e;
+            return (
+              <button
+                key={e}
+                type="button"
+                onClick={() => choose(e)}
+                aria-pressed={current}
+                aria-label={current ? `Remove your ${e}` : myEmoji ? `Switch to ${e}` : `React ${e}`}
+                className={`relative grid h-10 w-10 place-items-center rounded-full text-xl transition hover:scale-110 active:scale-95 ${current ? "bg-[var(--color-brand-soft)]" : "hover:bg-[var(--color-surface-2)]"}`}
+              >
+                {e}
+                {current ? (
+                  // Tapping your current one takes it back.
+                  <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 grid h-4 w-4 place-items-center rounded-full bg-[var(--color-ink)] text-[0.6rem] font-bold leading-none text-white">×</span>
+                ) : null}
+              </button>
+            );
+          })}
         </div>
       ) : null}
       {error ? <p role="status" className="mt-1 text-xs text-[var(--color-critical-ink)]">{error}</p> : null}

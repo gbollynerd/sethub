@@ -19,6 +19,13 @@ const nextConfig: NextConfig = {
   },
   experimental: { optimizePackageImports: [] },
   poweredByHeader: false,
+  // Share images read their fonts and lock-up from src/app/og at request time;
+  // without this, Vercel leaves those files out of the function (ENOENT).
+  outputFileTracingIncludes: {
+    "/opengraph-image": ["./src/app/og/**/*"],
+    "/twitter-image": ["./src/app/og/**/*"],
+    "/invite/[token]/opengraph-image": ["./src/app/og/**/*"],
+  },
   async headers() {
     return [
       {

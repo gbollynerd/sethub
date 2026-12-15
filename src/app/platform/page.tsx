@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { PullToRefresh } from "@/components/shell/pull-to-refresh";
+import { DeviceCheck } from "@/components/platform/device-check";
 import { PlatformView, type PlatformData, type PlatformParams } from "@/components/platform/platform-view";
 
 export const metadata = { title: "SetHub admin" };
@@ -60,6 +61,7 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
   return (
     <>
       <PlatformView sp={sp} data={data} />
+      <DeviceCheck />
       <PullToRefresh />
     </>
   );

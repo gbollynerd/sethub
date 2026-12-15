@@ -12,8 +12,8 @@ export interface CardReaction {
 const QUICK = ["❤️", "😂", "🙏", "🎉", "😍", "👍"];
 
 /**
- * Emoji reactions under a greeting card. Tap an emoji to add yours, tap it
- * again to take it back. The card's sender is told who reacted (by the
+ * Emoji reactions under a greeting card. Each person has one reaction:
+ * tap an emoji to react, another to change it, the same one to take it back. The card's sender is told who reacted (by the
  * database, with a link back to the card).
  */
 export function CardReactions({
@@ -34,24 +34,35 @@ export function CardReactions({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const toggle = async (emoji: string) => {
+  // One reaction each: tapping your emoji removes it, tapping another one
+  // switches to it.
+  const myEmoji = items.find((r) => r.mine)?.emoji ?? null;
+
+  const choose = async (emoji: string) => {
     if (!membershipId || busy) return;
     setPicking(false);
     setError(null);
-    const had = items.find((r) => r.emoji === emoji)?.mine ?? false;
     const before = items;
+    const removing = myEmoji === emoji;
     // Show it straight away; put it back if the save fails.
     setItems((list) => {
-      const found = list.find((r) => r.emoji === emoji);
-      if (had) return list.map((r) => (r.emoji === emoji ? { ...r, count: r.count - 1, mine: false } : r)).filter((r) => r.count > 0);
-      if (found) return list.map((r) => (r.emoji === emoji ? { ...r, count: r.count + 1, mine: true } : r));
-      return [...list, { emoji, count: 1, mine: true }];
+      let next = list;
+      if (myEmoji) next = next.map((r) => (r.emoji === myEmoji ? { ...r, count: r.count - 1, mine: false } : r));
+      if (!removing) {
+        next = next.some((r) => r.emoji === emoji)
+          ? next.map((r) => (r.emoji === emoji ? { ...r, count: r.count + 1, mine: true } : r))
+          : [...next, { emoji, count: 1, mine: true }];
+      }
+      return next.filter((r) => r.count > 0);
     });
     setBusy(true);
     const supabase = createClient();
-    const { error: err } = had
-      ? await supabase.from("card_reactions").delete().eq("card_id", cardId).eq("membership_id", membershipId).eq("emoji", emoji)
-      : await supabase.from("card_reactions").insert({ card_id: cardId, set_id: setId, membership_id: membershipId, emoji });
+    const mine = supabase.from("card_reactions");
+    const { error: err } = removing
+      ? await mine.delete().eq("card_id", cardId).eq("membership_id", membershipId)
+      : myEmoji
+        ? await mine.update({ emoji }).eq("card_id", cardId).eq("membership_id", membershipId)
+        : await mine.insert({ card_id: cardId, set_id: setId, membership_id: membershipId, emoji });
     setBusy(false);
     if (err) {
       setItems(before);
@@ -66,10 +77,10 @@ export function CardReactions({
           <button
             key={r.emoji}
             type="button"
-            onClick={() => toggle(r.emoji)}
+            onClick={() => choose(r.emoji)}
             disabled={!membershipId}
             aria-pressed={r.mine}
-            aria-label={`${r.emoji} ${r.count}${r.mine ? ", including you. Tap to remove yours" : ". Tap to react"}`}
+            aria-label={`${r.emoji} ${r.count}${r.mine ? ", your reaction. Tap to remove it" : myEmoji ? `. Tap to change your reaction to ${r.emoji}` : ". Tap to react"}`}
             className={`inline-flex h-8 items-center gap-1 rounded-full border px-2.5 text-sm transition ${
               r.mine
                 ? "border-[var(--color-brand)] bg-[var(--color-brand-soft)] text-[var(--color-brand-deep)]"
@@ -87,7 +98,7 @@ export function CardReactions({
             aria-expanded={picking}
             className="inline-flex h-8 items-center gap-1 rounded-full border border-dashed border-[var(--color-line-strong)] px-2.5 text-xs font-semibold text-[var(--color-muted)] hover:text-[var(--color-ink)]"
           >
-            <span aria-hidden="true">🙂</span> React
+            <span aria-hidden="true">{myEmoji ? myEmoji : "🙂"}</span> {myEmoji ? "Change" : "React"}
           </button>
         ) : null}
       </div>
@@ -97,9 +108,10 @@ export function CardReactions({
             <button
               key={e}
               type="button"
-              onClick={() => toggle(e)}
-              className="grid h-9 w-9 place-items-center rounded-full text-lg transition hover:bg-[var(--color-surface-2)]"
-              aria-label={`React ${e}`}
+              onClick={() => choose(e)}
+              aria-pressed={myEmoji === e}
+              className={`grid h-9 w-9 place-items-center rounded-full text-lg transition hover:bg-[var(--color-surface-2)] ${myEmoji === e ? "bg-[var(--color-brand-soft)] ring-2 ring-[var(--color-brand)]" : ""}`}
+              aria-label={myEmoji === e ? `Remove your ${e}` : `React ${e}`}
             >
               {e}
             </button>

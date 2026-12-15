@@ -49,11 +49,14 @@ export function ChannelRail({
     const timer = window.setInterval(load, 30000);
     const onVisible = () => { if (document.visibilityState === "visible") void load(); };
     document.addEventListener("visibilitychange", onVisible);
+    const onRead = () => void load();
+    window.addEventListener("sethub:read", onRead);
     return () => {
       alive = false;
       window.clearTimeout(first);
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("sethub:read", onRead);
     };
   }, [setId, pathname]);
   // The channel you're reading counts as read.

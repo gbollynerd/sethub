@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
@@ -17,6 +18,7 @@ export default async function IntegrationsPage({ params }: { params: Promise<{ s
 
   const canManage = can(ws, "integrations.manage");
   const canBroadcast = can(ws, "broadcast.send");
+  const canManageSettings = can(ws, "settings.manage");
   if (!canManage && !canBroadcast) redirect(`/s/${setId}`);
 
   const [{ data: integrations }, { data: deliveries }, { data: broadcasts }] = await Promise.all([
@@ -160,10 +162,14 @@ export default async function IntegrationsPage({ params }: { params: Promise<{ s
               <IconWhatsapp size={17} /> Connecting WhatsApp
             </p>
             <p className="mt-2 text-sm leading-relaxed text-[var(--color-brand-dark)]">
-              Automatic sending to WhatsApp is not available yet. For now, save your WhatsApp group
-              link under Automations so new members can find it, and use Share to WhatsApp on
-              announcements.
+              Automatic sending to WhatsApp is not available yet. Add your WhatsApp group link so
+              members get a one-tap button on Home, and use Share to WhatsApp on announcements.
             </p>
+            {canManageSettings ? (
+              <Link href={`/s/${setId}/admin/automations#whatsapp`} className="btn btn-primary btn-sm mt-3">
+                <IconWhatsapp size={15} /> Add WhatsApp group link
+              </Link>
+            ) : null}
             <p className="mt-3 flex items-center gap-2 text-xs text-[var(--color-brand-dark)]">
               <IconGlobe size={14} /> Telegram, Slack, SMS and generic webhooks work the same way.
             </p>

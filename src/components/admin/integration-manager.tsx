@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -203,6 +204,16 @@ export function IntegrationManager({
               </button>
             ))}
           </div>
+
+          {provider === "whatsapp" ? (
+            <div className="mt-3 rounded-[var(--radius-sm)] bg-[var(--color-brand-soft)] px-3 py-2.5 text-sm text-[var(--color-brand-deep)]">
+              Just want members to see the group link on Home?{" "}
+              <Link href={`/s/${setId}/admin/automations#whatsapp`} className="font-semibold underline underline-offset-2">
+                Add it here instead
+              </Link>
+              .
+            </div>
+          ) : null}
 
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <div>

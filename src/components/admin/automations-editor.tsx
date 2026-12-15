@@ -44,9 +44,20 @@ export function AutomationsEditor({ setId, rawSettings, initial }: { setId: stri
     setS((prev) => ({ ...prev, ...patch }));
   };
 
+  /** Pull the link out of whatever was pasted (WhatsApp's share text includes a sentence). */
+  const waLink = (v: string) => {
+    const m = v.match(/https?:\/\/(?:chat\.whatsapp\.com|wa\.me|(?:www\.)?whatsapp\.com)\/\S+/i);
+    return m ? m[0].replace(/^http:/i, "https:").replace(/[).,]+$/, "") : v.trim();
+  };
+  const waValid = (v: string) => !v || /^https:\/\/(chat\.whatsapp\.com|wa\.me|(www\.)?whatsapp\.com)\//i.test(v);
+
   const save = () =>
     start(async () => {
       setError(null);
+      if (!waValid(waLink(s.whatsappGroupUrl))) {
+        setError("That WhatsApp link doesn't look right. It should start with https://chat.whatsapp.com/");
+        return;
+      }
       const badTemplate = s.templates.find((t) => !t.title.trim() || t.title.length > 80 || t.body.length > 2000);
       if (badTemplate) {
         setError("Every template needs a name (up to 80 characters) and text under 2,000 characters.");
@@ -59,7 +70,7 @@ export function AutomationsEditor({ setId, rawSettings, initial }: { setId: stri
       const supabase = createClient();
       const { data, error: err } = await supabase
         .from("sets")
-        .update({ settings: { ...rawSettings, ...s } })
+        .update({ settings: { ...rawSettings, ...s, whatsappGroupUrl: waLink(s.whatsappGroupUrl) } })
         .eq("id", setId)
         .select("id");
       if (err || !data?.length) {
@@ -84,7 +95,7 @@ export function AutomationsEditor({ setId, rawSettings, initial }: { setId: stri
     <div className="space-y-8">
       {error ? <Alert tone="error">{error}</Alert> : null}
 
-      <section className="space-y-3">
+      <section id="whatsapp" className="scroll-mt-24 space-y-3">
         <h2 className="t-h3">Class WhatsApp group</h2>
         <p className="text-sm text-[var(--color-muted)]">
           Paste the group&apos;s invite link (WhatsApp → group info → Invite via link). Members get a one-tap
@@ -96,9 +107,16 @@ export function AutomationsEditor({ setId, rawSettings, initial }: { setId: stri
           value={s.whatsappGroupUrl}
           onChange={(e) => update({ whatsappGroupUrl: e.target.value })}
         />
-        {s.whatsappGroupUrl && !/^https:\/\/(chat\.whatsapp\.com|wa\.me|whatsapp\.com)\//i.test(s.whatsappGroupUrl.trim()) ? (
+        {s.whatsappGroupUrl && !waValid(waLink(s.whatsappGroupUrl)) ? (
           <p className="text-xs text-[var(--color-critical-ink)]">That doesn&apos;t look like a WhatsApp link — it should start with https://chat.whatsapp.com/</p>
         ) : null}
+        {/* Saving is also at the bottom of the page, past the templates; this one is right where you paste. */}
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" onClick={save} disabled={pending} className="btn btn-primary btn-sm">
+            {pending ? <Spinner /> : null} Save link
+          </button>
+          {saved ? <span className="flex items-center gap-1.5 text-xs font-medium text-[var(--color-positive-ink)]"><IconCheck size={14} /> {s.whatsappGroupUrl ? "Saved. Members now see it on Home." : "Saved."}</span> : null}
+        </div>
       </section>
 
       <section className="space-y-3">

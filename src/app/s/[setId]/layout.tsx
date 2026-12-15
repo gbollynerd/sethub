@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { AppBadgeSync } from "@/components/pwa/app-badge-sync";
 import { resolveSetLogo } from "@/lib/set-logo";
 import { can, getUser, getWorkspace, isAdmin } from "@/lib/workspace";
 import { InvitePrompt, type ShareInviteData } from "@/components/invite/share-invite";
@@ -108,6 +109,7 @@ export default async function SetLayout({
         canInvite={canInvite}
       />
       <PwaManager />
+      <AppBadgeSync />
       <PullToRefresh />
       <PresencePing />
       {shareInvite ? (

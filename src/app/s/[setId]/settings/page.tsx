@@ -101,7 +101,7 @@ export default async function SettingsHub({ params }: { params: Promise<{ setId:
 
   const admin: Row[] = [
     ...(can(ws, "settings.manage") ? [{ href: `${base}/settings/set`, icon: "settings", title: "Set details", hint: "Name, motto, joining rules, departments" }] : []),
-    ...(can(ws, "settings.manage") ? [{ href: `${base}/admin/automations`, icon: "sparkle", title: "Automations & links", hint: "WhatsApp group link, birthdays, welcome messages, templates" }] : []),
+    ...(can(ws, "settings.manage") ? [{ href: `${base}/admin/automations#whatsapp`, icon: "sparkle", title: "Automations & links", hint: "WhatsApp group link, birthdays, welcome messages, templates" }] : []),
     ...(can(ws, "members.invite") ? [{ href: `${base}/admin/invites`, icon: "user-plus", title: "Invite links", hint: "Create links, and the link members can share" }] : []),
     ...(can(ws, "settings.manage") || ws.isOwner ? [{ href: `${base}/admin/school`, icon: "home", title: "Houses & hostels", hint: "Your school's real house and hostel names" }] : []),
     ...(can(ws, "members.approve") || can(ws, "members.remove") || can(ws, "members.suspend") ? [{ href: `${base}/admin/members`, icon: "people", title: "Members", hint: pendingMembers ? `${pendingMembers} waiting for approval` : "Approve, suspend or remove members", badge: canApprove ? pendingMembers ?? 0 : 0 }] : []),

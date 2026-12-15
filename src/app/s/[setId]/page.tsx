@@ -128,8 +128,8 @@ export default async function DashboardPage({
             <a href={settings.whatsappGroupUrl} target="_blank" rel="noreferrer" className="btn btn-sm bg-[#25D366] text-[#073b26] hover:bg-[#1ebe5b]">
               <IconWhatsapp size={15} /> WhatsApp group
             </a>
-          ) : admin ? (
-            <Link href={`/s/${setId}/admin/automations`} className="btn btn-quiet btn-sm">
+          ) : can(ws, "settings.manage") ? (
+            <Link href={`/s/${setId}/admin/automations#whatsapp`} className="btn btn-quiet btn-sm">
               <IconWhatsapp size={15} /> Add WhatsApp group link
             </Link>
           ) : null}

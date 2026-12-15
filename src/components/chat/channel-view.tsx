@@ -354,15 +354,25 @@ export function ChannelView({
     return () => { supabase.removeChannel(ch); };
   }, [channel.id, supabase, scrollToBottom]);
 
-  /* Mark read on mount and when new messages land */
+  /* Mark read on mount and when new messages land. Then tell the rest of the
+     app (channel list, icon badge) and, the first time for this channel,
+     refresh the menu counts so the Chat badge clears once you've read it. */
+  const refreshedFor = useRef<string | null>(null);
   useEffect(() => {
     supabase
       .from("channel_members")
       .update({ last_read_at: new Date().toISOString() })
       .eq("channel_id", channel.id)
       .eq("membership_id", membershipId)
-      .then(() => undefined);
-  }, [channel.id, membershipId, messages.length, supabase]);
+      .then(({ error }) => {
+        if (error) return;
+        window.dispatchEvent(new Event("sethub:read"));
+        if (refreshedFor.current !== channel.id) {
+          refreshedFor.current = channel.id;
+          router.refresh();
+        }
+      });
+  }, [channel.id, membershipId, messages.length, supabase, router]);
 
   const loadAttachments = useCallback(async (messageId: string) => {
     const { data } = await supabase

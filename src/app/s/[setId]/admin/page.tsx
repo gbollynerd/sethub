@@ -44,7 +44,10 @@ export default async function AdminPage({ params }: { params: Promise<{ setId: s
     ...(ws.isOwner || can(ws, "finance.payments_confirm")
       ? [{ href: `/s/${setId}/finances/payments`, icon: "chart", title: "Payments", body: "Match payments members record against the bank statement and confirm them." }]
       : []),
-    { href: `/s/${setId}/admin/integrations`, icon: "whatsapp", title: "Integrations", body: "Push announcements and events into your WhatsApp group, Telegram, SMS or a webhook." },
+    ...(ws.isOwner || can(ws, "settings.manage")
+      ? [{ href: `/s/${setId}/admin/automations#whatsapp`, icon: "whatsapp", title: "WhatsApp link & automations", body: "Add your set's WhatsApp group link, birthday shout-outs, welcome messages and templates." }]
+      : []),
+    { href: `/s/${setId}/admin/integrations`, icon: "link", title: "Integrations", body: "Connect Telegram, Slack, SMS or a webhook to receive copies of announcements and events." },
     { href: `/s/${setId}/admin/audit`, icon: "document", title: "Audit log", body: "Every administrative action, permanently recorded and searchable." },
     { href: `/s/${setId}/settings`, icon: "settings", title: "Set settings", body: "Name, branding, join policy, departments and ownership transfer." },
     { href: `/s/${setId}/departments`, icon: "department", title: "Departments", body: "Create the department sub-communities and appoint their administrators." },

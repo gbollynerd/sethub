@@ -9,6 +9,16 @@ import { safeInviteToken, safeNext } from "@/lib/safe-redirect";
 import { isEmail, isPersonName, passwordProblem } from "@/lib/validate";
 import { phoneFromForm } from "@/lib/phone";
 
+/** Turnstile token from the form, if CAPTCHA is on (see components/auth/captcha.tsx). */
+function captchaToken(formData: FormData): string | undefined {
+  const t = String(formData.get("cf-turnstile-response") ?? "").trim();
+  return t ? t.slice(0, 2048) : undefined;
+}
+
+function isCaptchaError(message: string) {
+  return /captcha/i.test(message);
+}
+
 export interface AuthState {
   error?: string;
   message?: string;
@@ -49,9 +59,10 @@ export async function signIn(_prev: AuthState, formData: FormData): Promise<Auth
 
   await setRemember(remember);
   const supabase = await createClient({ remember });
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { error } = await supabase.auth.signInWithPassword({ email, password, options: { captchaToken: captchaToken(formData) } });
 
   if (error) {
+    if (isCaptchaError(error.message)) return { error: "Please complete the security check and try again.", values };
     if (error.message.toLowerCase().includes("email not confirmed")) {
       return { error: "Confirm your email address first — check your inbox for the link.", values };
     }
@@ -72,7 +83,8 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
   const inviteToken = safeInviteToken(String(formData.get("invite") ?? ""));
   const asked = safeNext(String(formData.get("next") ?? ""), "");
   const after = inviteToken ? `/invite/${inviteToken}` : asked || "/onboarding";
-  const values = { first_name: firstName, last_name: lastName, email, phone: phoneRaw.trim(), phone_country: String(formData.get("phone_country") ?? "") };
+  const ageConfirmed = formData.get("age_confirmed") === "on";
+  const values = { first_name: firstName, last_name: lastName, email, phone: phoneRaw.trim(), phone_country: String(formData.get("phone_country") ?? ""), age_confirmed: ageConfirmed ? "on" : "" };
 
   // Bot checks: a hidden field people never see, and a form sent within
   // three seconds of appearing. Both get the same plain message.
@@ -91,6 +103,7 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
   if (phone === null) return { error: "Check your phone number: choose your country, then type the number.", values };
   const pwProblem = passwordProblem(password);
   if (pwProblem) return { error: pwProblem, values };
+  if (!ageConfirmed) return { error: "SetHub is for alumni aged 18 and over. Tick the box to confirm.", values };
 
   await setRemember(true);
   const supabase = await createClient({ remember: true });
@@ -100,12 +113,14 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
     email,
     password,
     options: {
-      data: { first_name: firstName, last_name: lastName, phone },
+      data: { first_name: firstName, last_name: lastName, phone, age_confirmed: true },
       emailRedirectTo: `${base}/auth/callback?next=${encodeURIComponent(after)}`,
+      captchaToken: captchaToken(formData),
     },
   });
 
   if (error) {
+    if (isCaptchaError(error.message)) return { error: "Please complete the security check and try again.", values };
     if (error.message.toLowerCase().includes("already registered")) {
       return { error: "There is already an account with that email. Try signing in instead.", values };
     }
@@ -140,9 +155,11 @@ export async function requestPasswordReset(_prev: AuthState, formData: FormData)
   const base = await siteUrl();
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: `${base}/auth/callback?next=/reset-password`,
+    captchaToken: captchaToken(formData),
   });
 
   if (error) {
+    if (isCaptchaError(error.message)) return { error: "Please complete the security check and try again." };
     if (error.status === 429 || error.message.toLowerCase().includes("rate limit")) {
       return { error: "Too many emails have gone out in the last hour. Please try again in a few minutes." };
     }
@@ -189,6 +206,7 @@ export async function completeProfile(_prev: AuthState, formData: FormData): Pro
     return { error: "Names can only use letters, spaces, hyphens and apostrophes (up to 60 characters)." };
   }
   if (phone === null) return { error: "Check your phone number: choose your country, then type the number." };
+  if (formData.get("age_confirmed") !== "on") return { error: "SetHub is for alumni aged 18 and over. Tick the box to confirm." };
 
   const supabase = await createClient();
   const {
@@ -198,7 +216,7 @@ export async function completeProfile(_prev: AuthState, formData: FormData): Pro
 
   const { error } = await supabase
     .from("profiles")
-    .update({ first_name: firstName, last_name: lastName, ...(phone ? { phone } : {}) })
+    .update({ first_name: firstName, last_name: lastName, age_confirmed_at: new Date().toISOString(), ...(phone ? { phone } : {}) })
     .eq("id", user.id);
   if (error) return { error: "We couldn't save that. Please try again." };
 

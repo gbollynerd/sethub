@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { signIn, type AuthState } from "../actions";
 import { Alert, Field, SubmitButton } from "@/components/forms";
+import { Captcha } from "@/components/auth/captcha";
 import { SocialButtons } from "@/components/auth/social-buttons";
 import { safeNext } from "@/lib/safe-redirect";
 
@@ -66,6 +67,7 @@ function LoginForm() {
           </Link>
         </div>
 
+        <Captcha />
         <SubmitButton pendingLabel="Signing you in…">Sign in</SubmitButton>
       </form>
 

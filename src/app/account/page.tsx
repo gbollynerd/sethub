@@ -10,6 +10,7 @@ import { Field, Select, SubmitButton, TextArea } from "@/components/forms";
 import { IconLock } from "@/components/icons";
 import { ProfilePhotoUploader } from "@/components/account/profile-photo-uploader";
 import { PhoneWhatsappFields } from "@/components/account/phone-whatsapp-fields";
+import { YourData } from "@/components/account/your-data";
 
 export const metadata = { title: "My account" };
 export const dynamic = "force-dynamic";
@@ -43,16 +44,36 @@ const COUNTRIES = COUNTRY_CODES.map((code) => {
   return { value: country, label: country };
 }).sort((a, b) => a.label.localeCompare(b.label));
 
-export default async function AccountPage() {
+export default async function AccountPage({ searchParams }: { searchParams: Promise<{ data_error?: string }> }) {
   const user = await getUser();
   if (!user) redirect("/login");
+  const { data_error: dataError } = await searchParams;
 
   const supabase = await createClient();
-  const [{ data: profile }, { data: privacy }, communities] = await Promise.all([
+  const [{ data: profile }, { data: privacy }, communities, { data: deletion }] = await Promise.all([
     supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
     supabase.from("profile_privacy").select("*").eq("user_id", user.id).maybeSingle(),
     getCommunities(),
+    supabase.rpc("my_account_deletion"),
   ]);
+  const scheduledFor = ((deletion ?? []) as { purge_after: string }[])[0]?.purge_after ?? null;
+
+  async function requestDeletion(formData: FormData) {
+    "use server";
+    const supabase = await createClient();
+    const { error } = await supabase.rpc("request_account_deletion", {
+      p_reason: String(formData.get("reason") ?? "").slice(0, 500) || null,
+    });
+    if (error) redirect(`/account?data_error=${encodeURIComponent(error.message)}#your-data`);
+    redirect("/account#your-data");
+  }
+
+  async function cancelDeletion() {
+    "use server";
+    const supabase = await createClient();
+    await supabase.rpc("cancel_account_deletion");
+    redirect("/account#your-data");
+  }
 
   async function saveProfile(formData: FormData) {
     "use server";
@@ -222,6 +243,13 @@ export default async function AccountPage() {
           </p>
         </form>
       </Card>
+
+      <YourData
+        scheduledFor={scheduledFor}
+        error={dataError ? dataError.slice(0, 300) : null}
+        requestDeletion={requestDeletion}
+        cancelDeletion={cancelDeletion}
+      />
     </div>
   );
 }

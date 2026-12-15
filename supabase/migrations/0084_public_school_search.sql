@@ -1,4 +1,4 @@
--- 0081: "Find your school" on the public home page.
+-- 0084: "Find your school" on the public home page.
 --
 -- Signed-out visitors can search the school directory by name. Only public
 -- facts about a school come back (name, short name, type, city, state); never

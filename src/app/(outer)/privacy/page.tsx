@@ -112,7 +112,12 @@ export default function PrivacyPage() {
         <li>Financial records and audit logs: for up to 6 years, so associations can meet accounting and audit needs.</li>
         <li>Technical logs: for a short period, usually no more than 30 days.</li>
       </ul>
-      <p>When you delete your account, we delete or anonymise your personal data unless we must keep it by law.</p>
+      <p>
+        You can delete your account yourself under My account → Your data. We wait 30 days so you can change your
+        mind, then wipe your name, photo, contact details and profile, remove you from every set and close the
+        account. Payments, messages and votes that form part of a set&apos;s records stay, shown as &ldquo;Former
+        member&rdquo;, so the set&apos;s finances and history remain accurate.
+      </p>
 
       <h2 id="rights">9. Your rights</h2>
       <p>Depending on where you live, you have the right to:</p>
@@ -125,7 +130,8 @@ export default function PrivacyPage() {
         <li>withdraw consent at any time.</li>
       </ul>
       <p>
-        You can edit most of your profile and privacy settings in the app. For anything else, email {mail}. We reply
+        You can edit most of your profile and privacy settings in the app, download a copy of your data and delete
+        your account under My account → Your data. For anything else, email {mail}. We reply
         within 30 days. You can also complain to the Nigeria Data Protection Commission or to the data protection
         authority where you live.
       </p>

@@ -16,5 +16,5 @@ export const SITE = {
   governingLaw: "the Federal Republic of Nigeria",
   legalUpdated: "10 December 2026",
   /** Minimum age to hold an account. */
-  minimumAge: 16,
+  minimumAge: 18,
 };

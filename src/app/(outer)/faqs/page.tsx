@@ -31,7 +31,7 @@ const SECTIONS: Array<{ title: string; items: Array<[string, React.ReactNode]> }
       ["Who can see my phone number?", "By default, only members of your sets. In My account, under Privacy, you can change it to administrators only or only you. The same goes for your WhatsApp button, email, birthday and location."],
       ["What is a verified set?", "The SetHub team checks that the people running a set represent the class. A set must be verified before it can collect dues or run fundraising."],
       ["Do you sell my data or show ads?", "No. We don't sell personal data and we don't show ads."],
-      ["How do I delete my account?", <>Email <a className="link" href={`mailto:${SITE.emails.privacy}`}>{SITE.emails.privacy}</a> from the address on your account and we will delete it.</>],
+      ["How do I delete my account?", <>Go to My account → Your data and choose <strong>Delete my account</strong>. You have 30 days to change your mind. If you run a set, hand it over to another member first. You can also download a copy of your data there. Stuck? Email <a className="link" href={`mailto:${SITE.emails.privacy}`}>{SITE.emails.privacy}</a>.</>],
     ],
   },
   {

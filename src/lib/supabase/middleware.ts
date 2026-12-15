@@ -32,6 +32,18 @@ const PROTECTED = ["/app", "/account", "/s", "/print", "/sets", "/platform", "/o
 
 export async function updateSession(request: NextRequest) {
   request.headers.set(REQUESTED_PATH_HEADER, request.nextUrl.pathname + request.nextUrl.search);
+
+  // Fast path for signed-out visitors (most launch-day traffic): with no auth
+  // cookie there is no session to check or refresh, so skip Supabase entirely.
+  const path = request.nextUrl.pathname;
+  const isPublic = PUBLIC.some((p) => path === p || path.startsWith(`${p}/`));
+  const isProtected = PROTECTED.some((p) => path === p || path.startsWith(`${p}/`));
+  const hasAuthCookie = request.cookies.getAll().some((c) => c.name.startsWith("sb-") && c.name.includes("-auth-token"));
+  if (!hasAuthCookie) {
+    if (isProtected && !isPublic) return toLogin(request, path);
+    return NextResponse.next({ request });
+  }
+
   let response = NextResponse.next({ request });
   const remember = rememberFromCookie(request.cookies.get(REMEMBER_COOKIE)?.value);
 
@@ -60,19 +72,7 @@ export async function updateSession(request: NextRequest) {
   const { data: claimsData } = await supabase.auth.getClaims();
   const user = claimsData?.claims?.sub ? claimsData.claims : null;
 
-  const path = request.nextUrl.pathname;
-  const isPublic = PUBLIC.some((p) => path === p || path.startsWith(`${p}/`));
-
-  const isProtected = PROTECTED.some((p) => path === p || path.startsWith(`${p}/`));
-
-  if (!user && isProtected && !isPublic) {
-    const redirect = request.nextUrl.clone();
-    redirect.pathname = "/login";
-    // Keep the whole address, query included, so a shared link opens after sign-in.
-    redirect.search = "";
-    redirect.searchParams.set("next", path + request.nextUrl.search);
-    return NextResponse.redirect(redirect);
-  }
+  if (!user && isProtected && !isPublic) return toLogin(request, path);
 
   if (user && (path === "/login" || path === "/signup")) {
     // Already signed in: go where the link meant to go (e.g. a school picked on
@@ -83,4 +83,13 @@ export async function updateSession(request: NextRequest) {
   }
 
   return response;
+}
+
+function toLogin(request: NextRequest, path: string) {
+  const redirect = request.nextUrl.clone();
+  redirect.pathname = "/login";
+  // Keep the whole address, query included, so a shared link opens after sign-in.
+  redirect.search = "";
+  redirect.searchParams.set("next", path + request.nextUrl.search);
+  return NextResponse.redirect(redirect);
 }

@@ -14,8 +14,13 @@ export default async function AutomationsPage({ params }: { params: Promise<{ se
   if (!can(ws, "settings.manage")) redirect(`/s/${setId}/admin`);
 
   const supabase = await createClient();
-  const { data } = await supabase.from("sets").select("settings").eq("id", setId).maybeSingle();
-  const raw = (data?.settings ?? {}) as Record<string, unknown>;
+  const [{ data }, { data: priv }] = await Promise.all([
+    supabase.from("sets").select("settings").eq("id", setId).maybeSingle(),
+    supabase.from("set_private_settings").select("whatsapp_group_url").eq("set_id", setId).maybeSingle(),
+  ]);
+  // The WhatsApp link is kept in set_private_settings (members only). Saving still sends it with the
+  // settings; a database trigger moves it across, so it never sits in the widely readable settings.
+  const raw = { ...((data?.settings ?? {}) as Record<string, unknown>), whatsappGroupUrl: priv?.whatsapp_group_url ?? "" };
 
   return (
     <div className="mx-auto max-w-[76rem]">

@@ -18,6 +18,7 @@ import { formatDate, formatTime, relativeTime, plural } from "@/lib/format";
 import { ReportDialog } from "@/components/moderation/report-dialog";
 import { ChannelMembersPanel, type PanelMember } from "@/components/chat/channel-members-panel";
 import { ChannelNotifyMenu } from "@/components/chat/channel-notify-menu";
+import { shrinkImage } from "@/lib/shrink-image";
 
 interface Message {
   id: string;
@@ -466,20 +467,27 @@ export function ChannelView({
     };
 
     // Upload first, so a failed upload doesn't leave an empty message behind.
-    const uploaded: Array<{ path: string; file: File }> = [];
+    const uploaded: Array<{ path: string; file: File; type: string; size: number }> = [];
     for (const file of files) {
-      const ext = (file.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 6) || "bin";
+      // Photos are resized on the device first; other files go up as they are.
+      const shrunk = file.type.startsWith("image/") ? await shrinkImage(file) : null;
+      const ext = shrunk?.changed ? shrunk.ext : (file.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 6) || "bin";
       const path = `${setId}/${channel.id}/${crypto.randomUUID()}.${ext}`;
-      const { error: upErr } = await supabase.storage.from("messages").upload(path, file, {
-        contentType: file.type || "application/octet-stream",
+      const { error: upErr } = await supabase.storage.from("messages").upload(path, shrunk?.changed ? shrunk.blob : file, {
+        contentType: shrunk?.changed ? shrunk.type : file.type || "application/octet-stream",
         upsert: false,
+        cacheControl: "31536000",
       });
       if (upErr) {
         if (uploaded.length) await supabase.storage.from("messages").remove(uploaded.map((u) => u.path));
         restore(`Couldn't upload ${file.name}: ${upErr.message}`);
         return;
       }
-      uploaded.push({ path, file });
+      uploaded.push({
+        path, file,
+        type: shrunk?.changed ? shrunk.type : file.type,
+        size: shrunk?.changed ? shrunk.blob.size : file.size,
+      });
     }
 
     const { data, error: err } = await supabase
@@ -504,14 +512,14 @@ export function ChannelView({
 
     if (uploaded.length) {
       const { error: attErr } = await supabase.from("message_attachments").insert(
-        uploaded.map(({ path, file }) => ({
+        uploaded.map(({ path, file, type, size }) => ({
           message_id: data.id,
           channel_id: channel.id,
           kind: file.type.startsWith("image/") ? "image" : "document",
           storage_path: path,
           file_name: file.name.slice(0, 200),
-          mime_type: file.type || null,
-          byte_size: file.size,
+          mime_type: type || null,
+          byte_size: size,
           uploaded_by: userId,
         })),
       );

@@ -38,7 +38,7 @@ export async function GET(request: NextRequest) {
 
   if (!ok) return NextResponse.redirect(`${origin}/login?error=link_expired`);
 
-  // Social sign-in may not give us a full name; ask once on /welcome.
+  // Social sign-in may not give us a full name or an age confirmation; ask once on /welcome.
   if (next !== "/reset-password") {
     const {
       data: { user },
@@ -46,10 +46,10 @@ export async function GET(request: NextRequest) {
     if (user) {
       const { data: profile } = await supabase
         .from("profiles")
-        .select("first_name, last_name")
+        .select("first_name, last_name, age_confirmed_at")
         .eq("id", user.id)
         .maybeSingle();
-      if (!profile?.first_name?.trim() || !profile?.last_name?.trim()) {
+      if (!profile?.first_name?.trim() || !profile?.last_name?.trim() || !profile?.age_confirmed_at) {
         return NextResponse.redirect(`${origin}/welcome?next=${encodeURIComponent(next)}`);
       }
     }

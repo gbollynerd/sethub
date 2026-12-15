@@ -30,7 +30,7 @@ export default async function DashboardPage({
   const ws = await getWorkspace(setId);
   const supabase = await createClient();
 
-  const [{ data: dashboardRaw }, { data: myDepartments }, { data: me }, { data: myMembership }, { data: setRow }, myDues, { data: bdays }] = await Promise.all([
+  const [{ data: dashboardRaw }, { data: myDepartments }, { data: me }, { data: myMembership }, { data: setRow }, { data: privateRow }, myDues, { data: bdays }] = await Promise.all([
     supabase.rpc("set_dashboard", { p_set_id: setId, p_department_id: ws.primaryDepartmentId }),
     supabase
       .from("department_memberships")
@@ -48,11 +48,13 @@ export default async function DashboardPage({
       .eq("id", ws.membershipId)
       .maybeSingle(),
     supabase.from("sets").select("settings").eq("id", setId).maybeSingle(),
+    supabase.from("set_private_settings").select("whatsapp_group_url").eq("set_id", setId).maybeSingle(),
     getMyDues(supabase, setId, ws.membershipId),
     supabase.rpc("set_birthdays", { p_set: setId, p_days: 7 }),
   ]);
 
-  const settings = readSettings(setRow?.settings);
+  // The WhatsApp group link lives in a members-only table (0081), not in sets.settings.
+  const settings = { ...readSettings(setRow?.settings), whatsappGroupUrl: privateRow?.whatsapp_group_url ?? "" };
 
   // Birthday shout-outs: the first visit of the day notifies the set (idempotent).
   // Runs after the page is sent, so nobody waits on it.

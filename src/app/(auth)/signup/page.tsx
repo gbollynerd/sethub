@@ -6,6 +6,7 @@ import { Suspense, useActionState, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { signUp, type AuthState } from "../actions";
 import { Alert, Field, SubmitButton } from "@/components/forms";
+import { Captcha } from "@/components/auth/captcha";
 import { SocialButtons } from "@/components/auth/social-buttons";
 import { safeInviteToken, safeNext } from "@/lib/safe-redirect";
 
@@ -76,6 +77,12 @@ function SignupForm() {
           placeholder="At least 8 characters" hint="At least 8 characters with a letter and a number. Don't reuse one from elsewhere."
         />
 
+        <label className="flex cursor-pointer items-start gap-3 text-sm text-[var(--color-ink)]">
+          <input type="checkbox" name="age_confirmed" required defaultChecked={v.age_confirmed === "on"} className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--color-brand)]" />
+          <span>I&apos;m 18 or older. SetHub is for alumni, not current students.</span>
+        </label>
+
+        <Captcha />
         <SubmitButton pendingLabel="Creating your account…">Create account</SubmitButton>
 
         <p className="text-center text-xs leading-relaxed text-[var(--color-subtle)]">

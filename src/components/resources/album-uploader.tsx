@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Alert, Spinner } from "@/components/forms";
 import { IconUpload } from "@/components/icons";
+import { shrinkImage } from "@/lib/shrink-image";
 
 const MAX_MB = 15;
 
@@ -34,17 +35,20 @@ export function AlbumUploader({ setId, albumId }: { setId: string; albumId: stri
       if (!file.type.startsWith("image/")) { skipped.push(`${file.name} (not an image)`); continue; }
       if (file.size > MAX_MB * 1024 * 1024) { skipped.push(`${file.name} (over ${MAX_MB} MB)`); continue; }
       setBusy(`Uploading ${done + 1} of ${list.length}…`);
-      const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 5) || "jpg";
-      const path = `${setId}/${albumId}/${crypto.randomUUID()}.${ext}`;
-      const { error: upErr } = await supabase.storage.from("albums").upload(path, file, { contentType: file.type, upsert: false });
+      // Resized on the phone first: smaller uploads, and much faster albums for everyone.
+      const shrunk = await shrinkImage(file);
+      const path = `${setId}/${albumId}/${crypto.randomUUID()}.${shrunk.ext}`;
+      const { error: upErr } = await supabase.storage.from("albums").upload(path, shrunk.blob, {
+        contentType: shrunk.type, upsert: false, cacheControl: "31536000",
+      });
       if (upErr) { skipped.push(`${file.name} (${upErr.message})`); continue; }
       const { data: row, error: rowErr } = await supabase.from("album_media").insert({
         album_id: albumId,
         kind: "image",
         storage_path: path,
         file_name: file.name.slice(0, 200),
-        mime_type: file.type,
-        byte_size: file.size,
+        mime_type: shrunk.type,
+        byte_size: shrunk.blob.size,
         uploaded_by: auth.user.id,
       }).select("status").single();
       if (row?.status === "pending") waiting++;

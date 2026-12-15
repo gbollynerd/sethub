@@ -25,6 +25,10 @@ export function WelcomeForm({
           <Field label="Last name" name="last_name" required maxLength={60} autoComplete="family-name" defaultValue={lastName} placeholder="Doe" />
         </div>
         <PhoneInput name="phone" id="phone" label="Phone number" defaultValue={phone} guessCountry hint="Optional. Used for WhatsApp and dues reminders." />
+        <label className="flex cursor-pointer items-start gap-3 text-sm text-[var(--color-ink)]">
+          <input type="checkbox" name="age_confirmed" required className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--color-brand)]" />
+          <span>I&apos;m 18 or older. SetHub is for alumni, not current students.</span>
+        </label>
         <SubmitButton pendingLabel="Saving…">Continue</SubmitButton>
       </form>
     </div>

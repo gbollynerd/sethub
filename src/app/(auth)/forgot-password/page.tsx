@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { requestPasswordReset, type AuthState } from "../actions";
 import { Alert, Field, SubmitButton } from "@/components/forms";
+import { Captcha } from "@/components/auth/captcha";
 
 export default function ForgotPasswordPage() {
   const [state, action] = useActionState<AuthState, FormData>(requestPasswordReset, {});
@@ -19,6 +20,7 @@ export default function ForgotPasswordPage() {
         {state.error ? <Alert tone="error">{state.error}</Alert> : null}
         {state.message ? <Alert tone="success">{state.message}</Alert> : null}
         <Field label="Email address" name="email" type="email" required autoComplete="email" />
+        <Captcha />
         <SubmitButton pendingLabel="Sending the link…">Send reset link</SubmitButton>
       </form>
 

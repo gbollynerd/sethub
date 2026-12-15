@@ -6,7 +6,7 @@
 export const SITE = {
   name: "SetHub",
   legalName: "SetHub",
-  url: "https://www.joinsethub.com",
+  url: "https://joinsethub.com",
   emails: {
     hello: "hello@joinsethub.com",
     privacy: "privacy@joinsethub.com",

@@ -13,7 +13,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const SUBJECT = "https://sethub-eta.vercel.app";
+const SUBJECT = "https://joinsethub.com";
 
 type Item = { user_id: string; title: string; body?: string | null; href?: string | null; tag?: string | null; priority?: string | null };
 type Target = { user_id: string; endpoint: string; p256dh: string; auth: string; badge: number; quiet_start: string | null; quiet_end: string | null; timezone: string | null };

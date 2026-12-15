@@ -155,7 +155,7 @@ export function CardWall({
                     </button>
                   ) : null}
                   {reactable ? (
-                    <CardReactions cardId={c.id} setId={reactable.setId} membershipId={reactable.membershipId} initial={c.reactions ?? []} />
+                    <CardReactions cardId={c.id} setId={reactable.setId} membershipId={c.mine ? null : reactable.membershipId} initial={c.reactions ?? []} />
                   ) : null}
                 </li>
               );

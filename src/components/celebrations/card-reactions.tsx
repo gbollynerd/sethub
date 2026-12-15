@@ -24,7 +24,8 @@ export function CardReactions({
 }: {
   cardId: string;
   setId: string;
-  /** The viewer's membership in this set; reacting needs one. */
+  /** The viewer's membership in this set; reacting needs one. Null for the
+   *  card's sender, who sees the reactions but can't add any. */
   membershipId: string | null;
   initial: CardReaction[];
 }) {

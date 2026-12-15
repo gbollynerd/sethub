@@ -25,7 +25,7 @@ Production, Preview **and** Development:
 | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | `https://jzqttnzeraaubjsvxdjc.supabase.co` |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `sb_publishable_CaO-H3VRh-fDQC1xzaMS6w_gZtVOfmo` |
-| `NEXT_PUBLIC_SITE_URL` | your Vercel domain, e.g. `https://sethub.vercel.app` |
+| `NEXT_PUBLIC_SITE_URL` | `https://www.joinsethub.com` (the main domain; joinsethub.com redirects to it) |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase → Project Settings → API → `service_role` |
 
 Do this **before** the first deploy, or redeploy afterwards — the build reads

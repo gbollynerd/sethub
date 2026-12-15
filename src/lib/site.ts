@@ -6,7 +6,7 @@
 export const SITE = {
   name: "SetHub",
   legalName: "SetHub",
-  url: "https://sethub-eta.vercel.app",
+  url: "https://www.joinsethub.com",
   emails: {
     hello: "hello@joinsethub.com",
     privacy: "privacy@joinsethub.com",

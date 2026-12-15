@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { ConfirmHost } from "@/components/confirm-host";
 import "./globals.css";
+import { SITE } from "@/lib/site";
 import { CookieBanner } from "@/components/consent/cookie-banner";
 
 /**
@@ -11,6 +12,8 @@ import { CookieBanner } from "@/components/consent/cookie-banner";
  */
 
 export const metadata: Metadata = {
+  // Share images and canonical links use the main domain.
+  metadataBase: new URL(SITE.url),
   title: {
     default: "SetHub — Your set, all in one place",
     template: "%s · SetHub",

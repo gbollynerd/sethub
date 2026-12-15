@@ -483,10 +483,15 @@ export function PlatformView({ sp, data }: { sp: PlatformParams; data: PlatformD
             {waitingTotal ? `${waitingTotal} item${waitingTotal === 1 ? "" : "s"} waiting across ${queues.filter((x) => x.count).length} queue${queues.filter((x) => x.count).length === 1 ? "" : "s"}.` : "Nothing waiting. All clear."}
           </p>
         </div>
-        <Link href="/platform?show=sets" aria-current={tab === "sets" ? "page" : undefined}
-          className={`btn btn-sm ${tab === "sets" ? "btn-primary" : "btn-ghost"}`}>
-          All sets ({allSets.length})
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/platform/schools" className="btn btn-sm btn-ghost">
+            Schools ({schoolList.length})
+          </Link>
+          <Link href="/platform?show=sets" aria-current={tab === "sets" ? "page" : undefined}
+            className={`btn btn-sm ${tab === "sets" ? "btn-primary" : "btn-ghost"}`}>
+            All sets ({allSets.length})
+          </Link>
+        </div>
       </div>
 
       {/* Each queue as a tile: how many, the oldest wait, and it's the tab too. */}

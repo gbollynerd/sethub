@@ -119,6 +119,21 @@ export default async function MemberProfilePage({
       mine: c.sender_membership_id === ws.membershipId,
     };
   });
+  // Emoji reactions on the visible cards.
+  const { data: reactionRows } = wall.length
+    ? await supabase.from("card_reactions").select("card_id, emoji, membership_id").in("card_id", wall.map((c) => c.id))
+    : { data: [] as Array<{ card_id: string; emoji: string; membership_id: string }> };
+  const reactionsFor = (cardId: string) => {
+    const by = new Map<string, { emoji: string; count: number; mine: boolean }>();
+    for (const r of (reactionRows ?? []) as Array<{ card_id: string; emoji: string; membership_id: string }>) {
+      if (r.card_id !== cardId) continue;
+      const cur = by.get(r.emoji) ?? { emoji: r.emoji, count: 0, mine: false };
+      cur.count += 1;
+      if (r.membership_id === ws.membershipId) cur.mine = true;
+      by.set(r.emoji, cur);
+    }
+    return [...by.values()];
+  };
   const thisYear = new Date().getFullYear();
   const birthdaySigners = wall.filter((c) => c.occasion === "birthday" && new Date(c.created_at).getFullYear() === thisYear).length;
 
@@ -203,7 +218,9 @@ export default async function MemberProfilePage({
             canRemove: c.mine || isSelf,
             mine: c.mine,
             pinned: c.id === m.pinned_card_id,
+            reactions: reactionsFor(c.id),
           }))}
+        reactable={{ setId, membershipId: ws.membershipId ?? null }}
         empty={isSelf ? "Cards your classmates send you will appear here." : "No cards yet."}
         storageKey={`sh-cardwall-${membershipId}`}
         startOpen

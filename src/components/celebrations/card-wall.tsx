@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { GreetingCard } from "@/components/celebrations/greeting-card";
 import { RemoveCardButton } from "@/components/celebrations/remove-card-button";
 import { IconChevron } from "@/components/icons";
+import { CardReactions, type CardReaction } from "@/components/celebrations/card-reactions";
 
 export interface WallCard {
   id: string;
@@ -17,6 +18,8 @@ export interface WallCard {
   mine: boolean;
   /** The member's pinned favourite; shown first with a label. */
   pinned?: boolean;
+  /** Emoji reactions, when the wall supports them. */
+  reactions?: CardReaction[];
 }
 
 /** Cards shown before "Show all": 3 on phones, 6 on wider screens. */
@@ -38,7 +41,10 @@ export function CardWall({
   startOpen = true,
   className = "mt-6",
   note,
+  reactable,
 }: {
+  /** Lets viewers react with an emoji; the card's sender is notified. */
+  reactable?: { setId: string; membershipId: string | null };
   title: string;
   hint?: string;
   cards: WallCard[];
@@ -55,6 +61,13 @@ export function CardWall({
   const [readMore, setReadMore] = useState<Set<string>>(new Set());
 
   useEffect(() => {
+    const target = window.location.hash.startsWith("#card-") ? window.location.hash.slice(1) : null;
+    if (target) {
+      setOpen(true);
+      setAll(true);
+      window.setTimeout(() => document.getElementById(target)?.scrollIntoView({ behavior: "smooth", block: "center" }), 150);
+      return;
+    }
     try {
       const saved = window.localStorage.getItem(storageKey);
       if (saved === "closed") setOpen(false);
@@ -110,7 +123,7 @@ export function CardWall({
               const long = c.message.length > LONG;
               const expanded = readMore.has(c.id);
               return (
-                <li key={c.id} className={`relative ${hide}`} data-testid="wall-card">
+                <li key={c.id} id={`card-${c.id}`} className={`relative scroll-mt-24 ${hide}`} data-testid="wall-card">
                   {c.canRemove ? <RemoveCardButton cardId={c.id} mine={c.mine} /> : null}
                   {c.pinned ? (
                     <span className="mb-1 inline-flex items-center gap-1 px-1 text-[0.7rem] font-semibold text-[var(--color-brand-dark)]">📌 Pinned</span>
@@ -140,6 +153,9 @@ export function CardWall({
                     >
                       {expanded ? "Show less" : "Read more"}
                     </button>
+                  ) : null}
+                  {reactable ? (
+                    <CardReactions cardId={c.id} setId={reactable.setId} membershipId={reactable.membershipId} initial={c.reactions ?? []} />
                   ) : null}
                 </li>
               );

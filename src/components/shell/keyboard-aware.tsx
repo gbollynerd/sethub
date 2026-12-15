@@ -41,6 +41,9 @@ export function KeyboardAware() {
     const measure = () => {
       if (!vv) return;
       root.style.setProperty("--vvh", `${Math.round(vv.height)}px`);
+      // Where the visible area starts: iOS pans the page under the keyboard,
+      // so the chat pins itself here rather than trusting the page position.
+      root.style.setProperty("--vvt", `${Math.max(0, Math.round(vv.offsetTop))}px`);
       const open = window.innerHeight - vv.height > 140 || root.classList.contains("typing");
       if (open !== root.classList.contains("kb-open")) {
         root.classList.toggle("kb-open", open);
@@ -73,12 +76,14 @@ export function KeyboardAware() {
     document.addEventListener("focusin", onFocusIn);
     document.addEventListener("focusout", onFocusOut);
     vv?.addEventListener("resize", measure);
+    vv?.addEventListener("scroll", measure);
     window.addEventListener("orientationchange", measure);
     return () => {
       timers.forEach((t) => window.clearTimeout(t));
       document.removeEventListener("focusin", onFocusIn);
       document.removeEventListener("focusout", onFocusOut);
       vv?.removeEventListener("resize", measure);
+      vv?.removeEventListener("scroll", measure);
       window.removeEventListener("orientationchange", measure);
       root.classList.remove("kb-open", "typing");
     };

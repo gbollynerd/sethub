@@ -627,7 +627,17 @@ h1, h2, h3, h4, .font-display {
   pointer-events: none;
 }
 @media (max-width: 1023px) {
-  .kb-open .chat-frame { height: calc(var(--vvh, 100dvh) - 3.6rem); }
+  /* Keyboard up: pin the chat to exactly the visible area above the keyboard.
+     Sizing it within the page left a gap, because iOS also slides the page
+     up under the keyboard by an amount the page can't predict. */
+  .kb-open .chat-frame {
+    position: fixed;
+    left: 0; right: 0;
+    top: var(--vvt, 0px);
+    height: var(--vvh, 100dvh);
+    margin: 0;
+    z-index: 45;
+  }
   .kb-open .chat-frame .chat-hint { display: none; }
 }
 @media (min-width: 1024px) { .chat-frame { height: calc(100dvh - 4.1rem); margin-bottom: -2rem; } }

@@ -103,7 +103,7 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
   if (phone === null) return { error: "Check your phone number: choose your country, then type the number.", values };
   const pwProblem = passwordProblem(password);
   if (pwProblem) return { error: pwProblem, values };
-  if (!ageConfirmed) return { error: "SetHub is for alumni aged 18 and over. Tick the box to confirm.", values };
+  if (!ageConfirmed) return { error: "Please tick the box to confirm you're 18 or older.", values };
 
   await setRemember(true);
   const supabase = await createClient({ remember: true });
@@ -206,7 +206,7 @@ export async function completeProfile(_prev: AuthState, formData: FormData): Pro
     return { error: "Names can only use letters, spaces, hyphens and apostrophes (up to 60 characters)." };
   }
   if (phone === null) return { error: "Check your phone number: choose your country, then type the number." };
-  if (formData.get("age_confirmed") !== "on") return { error: "SetHub is for alumni aged 18 and over. Tick the box to confirm." };
+  if (formData.get("age_confirmed") !== "on") return { error: "Please tick the box to confirm you're 18 or older." };
 
   const supabase = await createClient();
   const {

@@ -38,7 +38,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
                 <div className="flex items-center gap-3">
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[var(--color-caution-soft)] text-[var(--color-caution-ink)]"><IconCake size={18} /></span>
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold">Tolu&apos;s birthday is today</p>
+                    <p className="text-sm font-semibold">A classmate&apos;s birthday is today</p>
                     <p className="text-xs text-[var(--color-muted)]">23 classmates signed her card</p>
                   </div>
                 </div>

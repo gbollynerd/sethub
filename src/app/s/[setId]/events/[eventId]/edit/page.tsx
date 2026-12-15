@@ -154,7 +154,7 @@ export default async function EditEventPage({
             <Field label="Venue name" name="location_name" defaultValue={event.location_name ?? ""} placeholder="Sheraton Hotel, Ikeja" />
             <Field label="City" name="city" defaultValue={event.city ?? ""} placeholder="Lagos" />
           </div>
-          <Field label="Address" name="address" defaultValue={event.address ?? ""} placeholder="30 Mobolaji Bank Anthony Way" />
+          <Field label="Address" name="address" defaultValue={event.address ?? ""} placeholder="Street address" />
           <Field label="Meeting link (online events)" name="meeting_url" type="url" defaultValue={event.meeting_url ?? ""} placeholder="https://meet.google.com/…" />
 
           <div className="grid gap-4 sm:grid-cols-2">

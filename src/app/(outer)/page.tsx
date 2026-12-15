@@ -144,7 +144,7 @@ export default function LandingPage() {
               <div className="flex items-center gap-2.5">
                 <span className="grid h-9 w-9 place-items-center rounded-full bg-[var(--color-caution-soft)] text-[var(--color-caution-ink)]"><IconCake size={17} /></span>
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold leading-snug">Tolu&apos;s birthday is today</p>
+                  <p className="text-sm font-semibold leading-snug">A classmate&apos;s birthday is today</p>
                   <p className="text-xs text-[var(--color-muted)]">23 classmates signed her card</p>
                 </div>
               </div>
@@ -248,7 +248,7 @@ export default function LandingPage() {
             ]}
             href="/features#celebrate"
             linkLabel="How birthdays and cards work"
-            visual={<Photo name="birthdayCake" className="aspect-[5/4] shadow-[var(--shadow-card)]" caption={<>🎂 23 classmates signed Tolu&apos;s birthday card</>} />}
+            visual={<Photo name="birthdayCake" className="aspect-[5/4] shadow-[var(--shadow-card)]" caption={<>🎂 23 classmates signed a birthday card&apos;s birthday card</>} />}
           />
           <FeatureRow
             eyebrow="Money in the open"

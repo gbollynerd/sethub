@@ -352,7 +352,7 @@ export function QuizPlayer({
           <span className={`mx-auto grid h-16 w-16 place-items-center rounded-full ${passed ? "bg-[var(--color-gold)] text-[var(--color-ink)]" : "bg-[var(--color-surface-2)] text-[var(--color-muted)]"}`}>
             <IconTrophy size={30} />
           </span>
-          <p className="mt-4 font-display text-xl font-semibold">{passed ? "Well played!" : "Good effort!"}</p>
+          <p className="mt-4 font-display text-xl font-semibold">{passed ? "Well played." : "Good effort."}</p>
           <p className="tabular mt-1 font-display text-6xl font-semibold leading-none">
             {result.score}<span className="text-3xl text-[var(--color-subtle)]">/{result.max_score}</span>
           </p>

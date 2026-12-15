@@ -8,9 +8,9 @@ export const SITE = {
   legalName: "SetHub",
   url: "https://sethub-eta.vercel.app",
   emails: {
-    hello: "hello@sethub.app",
-    privacy: "privacy@sethub.app",
-    sales: "sales@sethub.app",
+    hello: "hello@joinsethub.com",
+    privacy: "privacy@joinsethub.com",
+    sales: "sales@joinsethub.com",
   },
   /** Country whose courts and law govern the Terms. */
   governingLaw: "the Federal Republic of Nigeria",

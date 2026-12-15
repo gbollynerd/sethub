@@ -64,8 +64,8 @@ function SignupForm() {
         {state.message ? <Alert tone="success">{state.message}</Alert> : null}
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="First name" name="first_name" required maxLength={60} autoComplete="given-name" placeholder="John" defaultValue={v.first_name} />
-          <Field label="Last name" name="last_name" required maxLength={60} autoComplete="family-name" placeholder="Doe" defaultValue={v.last_name} />
+          <Field label="First name" name="first_name" required maxLength={60} autoComplete="given-name" defaultValue={v.first_name} />
+          <Field label="Last name" name="last_name" required maxLength={60} autoComplete="family-name" defaultValue={v.last_name} />
         </div>
         <Field label="Email address" name="email" type="email" required maxLength={254} autoComplete="email" placeholder="you@example.com" defaultValue={v.email} />
         <PhoneInput
@@ -74,12 +74,12 @@ function SignupForm() {
         />
         <Field
           label="Password" name="password" type="password" required minLength={8} maxLength={72} autoComplete="new-password"
-          placeholder="At least 8 characters" hint="At least 8 characters with a letter and a number. Don't reuse one from elsewhere."
+          placeholder="At least 8 characters" hint="At least 8 characters with a letter and a number."
         />
 
         <label className="flex cursor-pointer items-start gap-3 text-sm text-[var(--color-ink)]">
-          <input type="checkbox" name="age_confirmed" required defaultChecked={v.age_confirmed === "on"} className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--color-brand)]" />
-          <span>I&apos;m 18 or older. SetHub is for alumni, not current students.</span>
+          <input type="checkbox" name="age_confirmed" required defaultChecked={v.age_confirmed === "on"} className="h-6 w-6 shrink-0 accent-[var(--color-brand-strong)]" />
+          <span>I&apos;m 18 or older.</span>
         </label>
 
         <Captcha />

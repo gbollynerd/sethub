@@ -67,7 +67,7 @@ export default async function AnnouncementsPage({ params, searchParams }: { para
       const names = joined.map((j) => (first(j.profiles as unknown as { display_name: string | null }) as { display_name: string | null } | null)?.display_name).filter(Boolean);
       lines.push(`*Welcome* to ${names.length} new member${names.length === 1 ? "" : "s"}: ${names.slice(0, 8).join(", ")}${names.length > 8 ? " and more" : ""} 👋`, "");
     }
-    if (lines.length <= 2) lines.push("Quiet week! Catch up on the directory, events and dues on the app.", "");
+    if (lines.length <= 2) lines.push("A quiet week. Catch up on the directory, events and dues on SetHub.", "");
     lines.push(`Open SetHub: ${origin}/s/${setId}`, "Not on SetHub yet? Ask an EXCO member for the invite link.");
     digest = lines.join("\n");
   }

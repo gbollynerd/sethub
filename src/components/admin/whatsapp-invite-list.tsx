@@ -95,7 +95,7 @@ export function WhatsappInviteList({ setId, setName }: { setId: string; setName:
             rows={5}
             value={raw}
             onChange={(e) => setRaw(e.target.value)}
-            placeholder={"John Doe, 0803 123 4567\nJane Doe, +44 7700 900123\n08051234567"}
+            placeholder={"Name, 0803 123 4567\nName, +44 7700 900123\n08051234567"}
           />
           <p className="mt-1.5 text-xs text-[var(--color-subtle)]">
             One per line. Local numbers starting with 0 are treated as Nigerian (+234).

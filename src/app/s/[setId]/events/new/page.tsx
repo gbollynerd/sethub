@@ -122,7 +122,7 @@ export default async function NewEventPage({
             <Field label="Venue name" name="location_name" placeholder="Sheraton Hotel, Ikeja" />
             <Field label="City" name="city" placeholder="Lagos" />
           </div>
-          <Field label="Address" name="address" placeholder="30 Mobolaji Bank Anthony Way" />
+          <Field label="Address" name="address" placeholder="Street address" />
           <Field label="Meeting link (online events)" name="meeting_url" type="url" placeholder="https://meet.google.com/…" />
 
           <div className="grid gap-4 sm:grid-cols-2">

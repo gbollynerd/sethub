@@ -68,11 +68,11 @@ export default async function RecommendPage({ searchParams }: { searchParams: Pr
       <Suspense fallback={null}><FormErrorBanner /></Suspense>
       {sent ? (
         <div className="mb-6">
-          <Alert tone="success">Thanks! We&apos;ll review it and let you know here and in your notifications.</Alert>
+          <Alert tone="success">Thanks. We&apos;ll review it and let you know here and in your notifications.</Alert>
         </div>
       ) : null}
       <form action={submitRecommendation} className="card space-y-4 p-6">
-        <Field label="School name" name="name" required placeholder="Federal Government College, Odogbolu" />
+        <Field label="School name" name="name" required placeholder="Your school's full name" />
         <div className="grid gap-4 sm:grid-cols-2">
           <Select label="Institution type" name="type" required options={TYPES} placeholder="Choose a type…" />
           <Field label="Year founded" name="founded_year" type="number" min={1700} max={new Date().getFullYear()} placeholder="1978" />

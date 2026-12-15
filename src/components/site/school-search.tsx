@@ -84,7 +84,7 @@ export function SchoolSearch() {
           type="search"
           inputMode="search"
           autoComplete="off"
-          placeholder="Type your school's name, e.g. Mayflower"
+          placeholder="Type your school's name"
           value={q}
           onChange={(e) => setQ(e.target.value)}
           aria-describedby={resultsId}

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Reset your password</title>
+</head>
+<body style="margin:0;padding:0;background:#F6F4EC;">
+<!-- SetHub brand email: cream ground, lock-up, one white card, one teal button. -->
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">Choose a new password for SetHub.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F6F4EC;">
+  <tr>
+    <td align="center" style="padding:40px 16px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;">
+        <tr>
+          <td style="padding:0 8px 28px 8px;">
+            <img src="{{ .SiteURL }}/brand/email-lockup.png" width="160" height="37" alt="SetHub" style="display:block;border:0;width:160px;height:auto;">
+          </td>
+        </tr>
+        <tr>
+          <td style="background:#FFFFFF;border:1px solid #E4E1D4;border-radius:20px;padding:36px 32px;font-family:'Plus Jakarta Sans',-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1B1B2F;">
+            <h1 style="margin:0 0 12px 0;font-family:'Outfit','Plus Jakarta Sans',-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;font-size:26px;line-height:32px;font-weight:600;letter-spacing:-0.3px;color:#1B1B2F;">Reset your password</h1>
+            <p style="margin:0 0 28px 0;font-size:16px;line-height:24px;color:#3C3D4A;">Someone asked to reset the password for your SetHub account. Choose a new one with the button below.</p>
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td style="border-radius:999px;background:#077279;">
+                  <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:14px 28px;font-size:16px;line-height:20px;font-weight:600;color:#FFFFFF;text-decoration:none;border-radius:999px;">Choose a new password</a>
+                </td>
+              </tr>
+            </table>
+            <p style="margin:28px 0 0 0;font-size:13px;line-height:20px;color:#5F616B;">This link works once and expires after a short time. If you didn&rsquo;t ask for this, you can ignore this email; your password stays the same.</p>
+            <p style="margin:16px 0 0 0;font-size:12px;line-height:18px;color:#5F616B;">If the button doesn&rsquo;t work, copy this link into your browser:<br><a href="{{ .ConfirmationURL }}" style="color:#077279;word-break:break-all;">{{ .ConfirmationURL }}</a></p>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:24px 8px 0 8px;font-family:'Plus Jakarta Sans',-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;line-height:18px;color:#5F616B;">
+            Your set, all in one place.<br>
+            You&rsquo;re getting this because someone used {{ .Email }} on SetHub. Questions? <a href="mailto:hello@joinsethub.com" style="color:#077279;">hello@joinsethub.com</a>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>

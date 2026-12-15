@@ -8,7 +8,18 @@ import { IconDepartment, IconPeople, IconSchool } from "@/components/icons";
 import { RedeemInvite } from "@/components/invite/redeem-invite";
 import type { JoinOptions } from "@/components/onboarding/join-details";
 
-export const metadata = { title: "You have been invited" };
+import type { Metadata } from "next";
+import { getInvitePreview } from "./preview";
+
+/** Link previews (WhatsApp, iMessage) show the set's name and school; the image comes from opengraph-image. */
+export async function generateMetadata({ params }: { params: Promise<{ token: string }> }): Promise<Metadata> {
+  const { token } = await params;
+  const invite = await getInvitePreview(token);
+  if (!invite || !invite.is_valid) return { title: "You have been invited" };
+  const title = `Join ${invite.set_name} on SetHub`;
+  const description = `${invite.institution_name} · Class of ${invite.graduation_year}. Your set, all in one place.`;
+  return { title, description, openGraph: { title, description }, twitter: { card: "summary_large_image", title, description } };
+}
 
 interface Preview {
   invite_id: string;

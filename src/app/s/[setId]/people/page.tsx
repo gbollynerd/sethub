@@ -408,9 +408,12 @@ export default async function PeoplePage({
         description={`${plural(ws.set.member_count, "member")} in ${ws.set.name}. Search by name, or filter by house, hostel, department, city or work.`}
         action={
           <>
-            <Link href={`/s/${setId}/settings/profile`} className="btn btn-primary btn-sm">
-              <span className="sm:hidden">My profile</span>
-              <span className="hidden sm:inline">Edit my set profile</span>
+            {/* Phones: "My profile" opens the profile itself (it has its own Edit). */}
+            <Link href={`/s/${setId}/people/${ws.membershipId}`} className="btn btn-primary btn-sm sm:hidden">
+              My profile
+            </Link>
+            <Link href={`/s/${setId}/settings/profile`} className="btn btn-primary btn-sm hidden sm:inline-flex">
+              Edit my set profile
             </Link>
             <Link href={`/s/${setId}/people/businesses`} className="btn btn-ghost btn-sm"><IconBriefcase size={15} /> Businesses</Link>
             <Link href={`/s/${setId}/excos`} className="btn btn-ghost btn-sm"><IconExco size={15} /> EXCO</Link>

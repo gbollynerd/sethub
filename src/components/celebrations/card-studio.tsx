@@ -5,10 +5,20 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Alert, Spinner } from "@/components/forms";
-import { IconClose, IconDownload, IconHeart, IconSend } from "@/components/icons";
+import { confirmDialog } from "@/lib/confirm-dialog";
+import { IconCheck, IconClose, IconDownload, IconHeart, IconSend } from "@/components/icons";
 import { GreetingCard } from "@/components/celebrations/greeting-card";
 import { CARD_DESIGNS, OCCASIONS, SUGGESTED, designFor, occasionFor } from "@/lib/card-designs";
 import { Portal } from "@/components/portal";
+
+/**
+ * Longest card message. Chosen to fit every place a card appears without
+ * being cut: about 5 lines on a phone-width card on the profile wall (no
+ * "Read more"), 6 lines on the downloadable picture, and the notification.
+ */
+export const CARD_MESSAGE_MAX = 200;
+/** Line breaks eat lines on the card, so cap them too. */
+const CARD_MAX_LINES = 6;
 
 function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number) {
   const lines: string[] = [];
@@ -77,12 +87,21 @@ export async function downloadCardArtwork(opts: {
   ctx.font = `700 92px ${display}`;
   ctx.fillText(opts.to.split(" ")[0], W / 2, 590);
 
-  ctx.font = `44px ${body}`;
-  const lines = wrap(ctx, opts.message, W - 200).slice(0, 10);
-  lines.forEach((l, i) => ctx.fillText(l, W / 2, 720 + i * 62));
+  // Fit the message between the name and the footer: shrink the type a
+  // little rather than cut words off.
+  let size = 44;
+  let lines: string[] = [];
+  for (; size >= 32; size -= 4) {
+    ctx.font = `${size}px ${body}`;
+    lines = wrap(ctx, opts.message, W - 200);
+    if (lines.length <= 7) break;
+  }
+  lines = lines.slice(0, 8);
+  const lh = Math.round(size * 1.4);
+  lines.forEach((l, i) => ctx.fillText(l, W / 2, 720 + i * lh));
 
   ctx.font = `600 40px ${body}`;
-  ctx.fillText(`— ${opts.from}`, W / 2, 720 + lines.length * 62 + 70);
+  ctx.fillText(`— ${opts.from}`, W / 2, 720 + lines.length * lh + 60);
 
   ctx.globalAlpha = 0.75;
   ctx.font = `30px ${body}`;
@@ -132,13 +151,34 @@ export function CardStudio({
     setMessage((SUGGESTED[k]?.[0] ?? "").replace("{first}", first));
   };
 
-  const send = () =>
+  /** Keep within the character and line limits, even when pasting. */
+  const changeMessage = (v: string) => {
+    const lines = v.split("\n");
+    const capped = lines.length > CARD_MAX_LINES ? lines.slice(0, CARD_MAX_LINES).join("\n") : v;
+    setMessage(capped.slice(0, CARD_MESSAGE_MAX));
+  };
+  const count = message.length;
+  const left = CARD_MESSAGE_MAX - count;
+
+  const send = async () => {
+    setError(null);
+    if (!message.trim()) {
+      setError("Write a message first.");
+      return;
+    }
+    if (message.length > CARD_MESSAGE_MAX) {
+      setError(`Keep the message to ${CARD_MESSAGE_MAX} characters.`);
+      return;
+    }
+    const ok = await confirmDialog({
+      title: `Send this card to ${first}?`,
+      message: `${first} will get a notification and the card goes on their profile. You can take it back later from their profile.`,
+      confirmLabel: "Send card",
+      cancelLabel: "Keep editing",
+      tone: "default",
+    });
+    if (!ok) return;
     start(async () => {
-      setError(null);
-      if (!message.trim()) {
-        setError("Write a message first.");
-        return;
-      }
       const supabase = createClient();
       const { error: err } = await supabase.from("greeting_cards").insert({
         set_id: setId,
@@ -155,6 +195,7 @@ export function CardStudio({
       setSent(true);
       router.refresh();
     });
+  };
 
   return (
     <>
@@ -178,8 +219,14 @@ export function CardStudio({
 
             {sent ? (
               <div className="mt-5 space-y-4 text-center">
+                <div className="flex flex-col items-center gap-2" role="status">
+                  <span className="grid h-12 w-12 place-items-center rounded-full bg-[var(--color-positive)] text-white">
+                    <IconCheck size={22} />
+                  </span>
+                  <p className="font-display text-lg font-semibold">Card sent</p>
+                  <p className="text-sm text-[var(--color-muted)]">{first} has been notified and it&apos;s on their profile.</p>
+                </div>
                 <GreetingCard design={design} occasion={occasion} message={message} from={myName} to={recipientName} />
-                <p className="text-sm text-[var(--color-muted)]">Sent! {first} has been notified and it&apos;s on their wall.</p>
                 <div className="flex flex-wrap justify-center gap-2">
                   <button
                     type="button"
@@ -226,10 +273,23 @@ export function CardStudio({
                   </div>
                   <div>
                     <label className="field-label" htmlFor="card-msg">Your message</label>
-                    <textarea id="card-msg" className="field" rows={4} maxLength={600} value={message} onChange={(e) => setMessage(e.target.value)} />
+                    <textarea
+                      id="card-msg" className="field" rows={4} maxLength={CARD_MESSAGE_MAX}
+                      value={message} onChange={(e) => changeMessage(e.target.value)}
+                      aria-describedby="card-msg-count"
+                    />
+                    <p
+                      id="card-msg-count"
+                      aria-live="polite"
+                      className={`mt-1 text-right text-xs tabular ${
+                        left <= 0 ? "font-semibold text-[var(--color-critical-ink)]" : left <= 20 ? "font-medium text-[var(--color-caution-ink)]" : "text-[var(--color-subtle)]"
+                      }`}
+                    >
+                      {count}/{CARD_MESSAGE_MAX}{left <= 0 ? " · that's the limit" : ""}
+                    </p>
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
                       {(SUGGESTED[occasion] ?? []).map((t, i) => (
-                        <button key={i} type="button" onClick={() => setMessage(t.replace("{first}", first))} className="chip text-[0.68rem]">
+                        <button key={i} type="button" onClick={() => changeMessage(t.replace("{first}", first))} className="chip text-[0.68rem]">
                           Idea {i + 1}
                         </button>
                       ))}

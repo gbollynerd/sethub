@@ -91,7 +91,10 @@ export function JoinWizard({ mode, initialQuery = "" }: { mode: "join" | "create
         .eq("is_active", true)
         .order("name")
         .limit(24);
-      if (query.trim().length >= 2) q = q.ilike("name", `%${query.trim()}%`);
+      // Match the full name or the short name (e.g. "UNILAG"), like the homepage search.
+      // Commas and brackets would break the filter syntax, so leave them out.
+      const term = query.trim().replace(/[,()*%\\]/g, " ").replace(/\s+/g, " ").trim();
+      if (term.length >= 2) q = q.or(`name.ilike.%${term}%,short_name.ilike.%${term}%`);
       if (typeFilter) q = q.eq("type", typeFilter);
       const { data } = await q;
       if (!cancelled) {

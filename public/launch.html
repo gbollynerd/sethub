@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" style="background:#F6F4EC">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#F6F4EC" />
+<title>SetHub</title>
+<style>
+  html,body{height:100%;margin:0;background:#F6F4EC}
+  body{display:grid;place-items:center;color:#1B1B2F;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{display:flex;flex-direction:column;align-items:center;gap:22px}
+  .logo{width:72px;height:72px;border-radius:20px;box-shadow:0 6px 20px rgba(27,27,47,.10)}
+  .spin{width:34px;height:34px;color:#0898A0;animation:spin .9s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.spin{animation-duration:2.4s}}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+  <main role="status" aria-live="polite">
+    <img class="logo" src="/icons/icon-192.png" alt="" />
+    <svg class="spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M20 12a8 8 0 1 1-2.34-5.66" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M20 4v4.5h-4.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span class="sr">Opening SetHub…</span>
+  </main>
+<script>
+  // Shown instantly (from the service worker's cache) when the home-screen
+  // icon is tapped, so the app never opens on a blank white screen. It hands
+  // straight over to the real app; this page stays on screen until that one
+  // has painted.
+  (function () {
+    var q = new URLSearchParams(location.search);
+    q.delete("source");
+    q.set("launched", "1");
+    location.replace("/app?" + q.toString());
+  })();
+</script>
+</body>
+</html>

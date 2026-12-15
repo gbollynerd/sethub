@@ -38,6 +38,7 @@ export function RecordPayment({
   const [method, setMethod] = useState("bank_transfer");
   const [reference, setReference] = useState("");
   const [note, setNote] = useState("");
+  const [receipt, setReceipt] = useState<File | null>(null);
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -53,6 +54,23 @@ export function RecordPayment({
       }
 
       const supabase = createClient();
+
+      // Optional receipt: stored privately under the set, readable only by the
+      // payer and people who can view finances.
+      let proofPath: string | null = null;
+      if (receipt) {
+        const ext = (receipt.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+        const path = `${setId}/payments/${membershipId}/${crypto.randomUUID()}.${ext}`;
+        const { error: upErr } = await supabase.storage
+          .from("receipts")
+          .upload(path, receipt, { contentType: receipt.type || undefined, upsert: false });
+        if (upErr) {
+          setError("The receipt didn't upload. Try again, or send without it.");
+          return;
+        }
+        proofPath = path;
+      }
+
       const { error: err } = await supabase.from("payments").insert({
         set_id: setId,
         membership_id: membershipId,
@@ -65,6 +83,7 @@ export function RecordPayment({
         status: "submitted",
         reference: reference.trim() || null,
         note: note.trim() || null,
+        proof_path: proofPath,
         paid_at: new Date().toISOString(),
       });
 
@@ -73,6 +92,7 @@ export function RecordPayment({
         return;
       }
       setDone(true);
+      setReceipt(null);
       router.refresh();
     });
 
@@ -167,6 +187,27 @@ export function RecordPayment({
           onChange={(e) => setNote(e.target.value)}
           placeholder="Paid two months together"
         />
+      </div>
+
+      <div>
+        <label className="field-label" htmlFor="pay-receipt">Receipt (optional)</label>
+        <input
+          id="pay-receipt" type="file" accept="image/*,application/pdf" className="field file:mr-3 file:rounded-full file:border-0 file:bg-[var(--color-brand-soft)] file:px-3 file:py-1 file:text-xs file:font-semibold file:text-[var(--color-brand-deep)]"
+          onChange={(e) => {
+            const f = e.target.files?.[0] ?? null;
+            if (f && f.size > 10 * 1024 * 1024) {
+              setError("That file is over 10 MB. Try a screenshot instead.");
+              e.target.value = "";
+              setReceipt(null);
+              return;
+            }
+            setError(null);
+            setReceipt(f);
+          }}
+        />
+        <p className="mt-1.5 text-xs text-[var(--color-muted)]">
+          A screenshot or PDF of the transfer helps the treasurer confirm it faster. Only you and the finance officers can see it.
+        </p>
       </div>
 
       <button onClick={submit} disabled={pending} className="btn btn-primary w-full">

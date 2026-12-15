@@ -19,9 +19,9 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     shortcuts: [
-      { name: "Chat", url: "/app?go=chat", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
-      { name: "Dues & payments", url: "/app?go=finances/my-dues", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
-      { name: "Notifications", url: "/app?go=notifications", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: "Chat", url: "/app?source=pwa&go=chat", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: "Dues & payments", url: "/app?source=pwa&go=finances/my-dues", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: "Notifications", url: "/app?source=pwa&go=notifications", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
     ],
   };
 }

@@ -49,6 +49,7 @@ export default async function SetLayout({
     ? [
         ...ws.permissions,
         "finance.dues_manage",
+        "finance.dues_remind",
         "finance.payments_confirm",
         "finance.expenses_record",
         "finance.expenses_approve",

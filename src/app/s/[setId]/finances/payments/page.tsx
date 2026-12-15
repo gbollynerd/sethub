@@ -31,7 +31,7 @@ export default async function PaymentsPage({
 
   let query = supabase
     .from("payments")
-    .select("id, amount, currency, method, status, paid_at, reference, note, payer_name, is_anonymous, set_memberships ( id, profiles!set_memberships_user_id_fkey ( display_name, avatar_url ) ), dues ( title )", { count: "exact" })
+    .select("id, amount, currency, method, status, paid_at, reference, note, proof_path, payer_name, is_anonymous, set_memberships ( id, profiles!set_memberships_user_id_fkey ( display_name, avatar_url ) ), dues ( title )", { count: "exact" })
     .eq("set_id", setId)
     .order("paid_at", { ascending: false })
     .range(pg.from, pg.to);
@@ -55,6 +55,7 @@ export default async function PaymentsPage({
       paidAt: p.paid_at as string,
       reference: p.reference as string | null,
       note: p.note as string | null,
+      hasReceipt: !!p.proof_path,
       payer: p.is_anonymous ? "Anonymous" : (prof?.display_name ?? p.payer_name ?? "Member"),
       avatar: p.is_anonymous ? null : prof?.avatar_url ?? null,
       membershipId: sm?.id ?? "",
@@ -119,7 +120,7 @@ export default async function PaymentsPage({
                       <span className="block truncate text-sm text-[var(--color-muted)]">{r.due ?? r.note ?? "Payment"}</span>
                       <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--color-subtle)]">
                         <Badge tone={st.tone}>{st.label}</Badge>
-                        <span>{formatDate(r.paidAt)} · {titleCase(r.method)}{r.reference ? ` · Ref ${r.reference}` : ""}</span>
+                        <span>{formatDate(r.paidAt)} · {titleCase(r.method)}{r.reference ? ` · Ref ${r.reference}` : ""}{r.hasReceipt ? " · Receipt attached" : ""}</span>
                       </span>
                     </span>
                   </Link>
@@ -147,6 +148,7 @@ export default async function PaymentsPage({
                 <Td className="max-w-[12rem] truncate text-[var(--color-muted)]">
                   {r.due ?? r.note ?? "—"}
                   {r.reference ? <span className="block text-xs text-[var(--color-subtle)]">Ref {r.reference}</span> : null}
+                  {r.hasReceipt ? <span className="block text-xs font-medium text-[var(--color-brand-deep)]">Receipt attached</span> : null}
                 </Td>
                 <Td className="tabular whitespace-nowrap font-semibold">{money(r.amount, r.currency)}</Td>
                 <Td className="whitespace-nowrap text-[var(--color-muted)]">{titleCase(r.method)}</Td>

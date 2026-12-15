@@ -6,9 +6,9 @@
  * - Shows notifications (from the open app, or from Web Push when enabled)
  *   and deep-links into the right page when one is tapped.
  */
-const VERSION = "sethub-v4";
+const VERSION = "sethub-v5";
 const STATIC_CACHE = `${VERSION}-static`;
-const PRECACHE = ["/offline.html", "/icons/icon-192.png", "/icons/badge-96.png"];
+const PRECACHE = ["/offline.html", "/launch.html", "/icons/icon-192.png", "/icons/badge-96.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(STATIC_CACHE).then((c) => c.addAll(PRECACHE)));
@@ -31,6 +31,14 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
 
   if (req.mode === "navigate") {
+    // Tapping the home-screen icon: paint the cached launch screen (logo and
+    // spinner) at once instead of a white page while the app loads.
+    if (url.pathname === "/app" && url.searchParams.get("source") === "pwa") {
+      event.respondWith(
+        caches.match("/launch.html").then((hit) => hit || fetch("/launch.html")).catch(() => fetch(req)),
+      );
+      return;
+    }
     event.respondWith(fetch(req).catch(() => caches.match("/offline.html")));
     return;
   }

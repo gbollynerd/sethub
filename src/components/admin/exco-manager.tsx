@@ -11,6 +11,7 @@ import {
 } from "@/components/icons";
 import { ReorderList } from "@/components/reorder-list";
 import { termYears } from "@/lib/set-settings";
+import { formatDate } from "@/lib/format";
 
 export interface ExcoTerm {
   id: string;
@@ -52,20 +53,13 @@ const MIN_YEAR = 1900;
 const MAX_YEAR = THIS_YEAR + 10;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-function yearOf(date: string | null) {
-  return date ? date.slice(0, 4) : "";
-}
-/** Swap the year on an existing date, keeping its month/day. */
-function withYear(year: string, existing: string | null, fallbackMonthDay: string) {
-  return `${year}-${existing ? existing.slice(5, 10) : fallbackMonthDay}`;
-}
-function checkYears(start: string, end: string): string | null {
-  const s = Number(start);
-  if (!/^\d{4}$/.test(start) || s < MIN_YEAR || s > MAX_YEAR) return `Enter the year they took office (${MIN_YEAR}–${MAX_YEAR}).`;
+/** Dates are kept as YYYY-MM-DD, exactly as the date picker gives them. */
+function checkDates(start: string, end: string): string | null {
+  const ok = (d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d) && Number(d.slice(0, 4)) >= MIN_YEAR && Number(d.slice(0, 4)) <= MAX_YEAR;
+  if (!ok(start)) return "Enter the date they took office.";
   if (end) {
-    const e = Number(end);
-    if (!/^\d{4}$/.test(end) || e < MIN_YEAR || e > MAX_YEAR) return `Enter a valid year they left office, or leave it blank.`;
-    if (e < s) return "The term can't end before it starts.";
+    if (!ok(end)) return "Enter a valid date they left office, or leave it blank.";
+    if (end < start) return "The term can't end before it starts.";
   }
   return null;
 }
@@ -76,14 +70,15 @@ function friendly(message: string) {
   return message;
 }
 
-function YearInput({ value, onChange, label, placeholder }: { value: string; onChange: (v: string) => void; label: string; placeholder?: string }) {
+function DateInput({ value, onChange, label, hint }: { value: string; onChange: (v: string) => void; label: string; hint?: string }) {
   return (
     <div>
       <label className="field-label">{label}</label>
       <input
-        className="field" inputMode="numeric" pattern="\d{4}" maxLength={4} value={value} placeholder={placeholder}
-        onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, 4))}
+        type="date" className="field" value={value} min={`${MIN_YEAR}-01-01`} max={`${MAX_YEAR}-12-31`}
+        onChange={(e) => onChange(e.target.value)}
       />
+      {hint ? <p className="mt-1 text-xs text-[var(--color-muted)]">{hint}</p> : null}
     </div>
   );
 }
@@ -195,15 +190,15 @@ export function ExcoManager({
       const name = newTerm.name.trim();
       if (!name) return "Give the administration a name, e.g. “2016 – 2018 Executive”.";
       if (name.length > 80) return "Keep the name under 80 characters.";
-      const bad = checkYears(newTerm.start, newTerm.end);
+      const bad = checkDates(newTerm.start, newTerm.end);
       if (bad) return bad;
       const { data, error: e } = await supabase
         .from("exco_terms")
         .insert({
           set_id: setId,
           name,
-          starts_on: `${newTerm.start}-01-01`,
-          ends_on: newTerm.end ? `${newTerm.end}-12-31` : null,
+          starts_on: newTerm.start,
+          ends_on: newTerm.end || null,
           is_current: false,
         })
         .select("id")
@@ -226,14 +221,14 @@ export function ExcoManager({
       const name = editTerm.name.trim();
       if (!name) return "Give the administration a name.";
       if (name.length > 80) return "Keep the name under 80 characters.";
-      const bad = checkYears(editTerm.start, editTerm.end);
+      const bad = checkDates(editTerm.start, editTerm.end);
       if (bad) return bad;
       const { error: e } = await supabase
         .from("exco_terms")
         .update({
           name,
-          starts_on: withYear(editTerm.start, t.starts_on, "01-01"),
-          ends_on: editTerm.end ? withYear(editTerm.end, t.ends_on, "12-31") : null,
+          starts_on: editTerm.start,
+          ends_on: editTerm.end || null,
         })
         .eq("id", t.id);
       if (e) return e.message;
@@ -507,8 +502,8 @@ export function ExcoManager({
                     placeholder="2016 – 2018 Executive"
                   />
                 </div>
-                <YearInput label="Took office" value={newTerm.start} placeholder={String(THIS_YEAR)} onChange={(v) => setNewTerm((x) => ({ ...x, start: v }))} />
-                <YearInput label="Left office" value={newTerm.end} placeholder="Optional" onChange={(v) => setNewTerm((x) => ({ ...x, end: v }))} />
+                <DateInput label="Took office" value={newTerm.start} onChange={(v) => setNewTerm((x) => ({ ...x, start: v }))} />
+                <DateInput label="Left office" value={newTerm.end} hint="Leave blank while still in office." onChange={(v) => setNewTerm((x) => ({ ...x, end: v }))} />
               </div>
               <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
                 <label className="flex items-center gap-2 text-sm">
@@ -538,8 +533,8 @@ export function ExcoManager({
                         <label className="field-label">Name</label>
                         <input className="field" value={editTerm.name} maxLength={80} onChange={(e) => setEditTerm({ ...editTerm, name: e.target.value })} />
                       </div>
-                      <YearInput label="Took office" value={editTerm.start} onChange={(v) => setEditTerm({ ...editTerm, start: v })} />
-                      <YearInput label="Left office" value={editTerm.end} placeholder={t.is_current ? "In office" : "Optional"} onChange={(v) => setEditTerm({ ...editTerm, end: v })} />
+                      <DateInput label="Took office" value={editTerm.start} onChange={(v) => setEditTerm({ ...editTerm, start: v })} />
+                      <DateInput label="Left office" value={editTerm.end} hint={t.is_current ? "Leave blank while still in office." : "Optional"} onChange={(v) => setEditTerm({ ...editTerm, end: v })} />
                       <div className="flex gap-2">
                         <button type="button" onClick={() => setEditTerm(null)} className="btn btn-ghost btn-sm">Cancel</button>
                         <button type="button" onClick={saveTerm} disabled={pending} className="btn btn-primary btn-sm">{pending ? <Spinner /> : "Save"}</button>
@@ -550,7 +545,7 @@ export function ExcoManager({
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-medium">{t.name}</p>
                         <p className="text-xs text-[var(--color-muted)]">
-                          {termYears(t.starts_on, t.ends_on, t.is_current)} · {holders.filter((h) => h.termId === t.id).length} officer(s)
+                          {formatDate(t.starts_on, { timeZone: "UTC" })}{t.ends_on ? ` – ${formatDate(t.ends_on, { timeZone: "UTC" })}` : t.is_current ? " – present" : ""} · {holders.filter((h) => h.termId === t.id).length} officer(s)
                         </p>
                       </div>
                       {t.is_current ? <Badge tone="brand">Current</Badge> : null}
@@ -573,7 +568,7 @@ export function ExcoManager({
                         ) : null}
                         <button
                           type="button" className="btn btn-quiet btn-icon" aria-label={`Edit ${t.name}`} title="Edit name and years"
-                          onClick={() => setEditTerm({ id: t.id, name: t.name, start: yearOf(t.starts_on), end: yearOf(t.ends_on) })}
+                          onClick={() => setEditTerm({ id: t.id, name: t.name, start: t.starts_on ?? "", end: t.ends_on ?? "" })}
                         >
                           <IconEdit size={15} />
                         </button>

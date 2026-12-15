@@ -25,7 +25,7 @@ export default async function PaymentDetailPage({
   const { data: payment } = await supabase
     .from("payments")
     .select(
-      "id, amount, currency, method, status, paid_at, reference, provider, note, payer_name, is_anonymous, rejected_reason, confirmed_at, membership_id, set_memberships ( id, user_id, profiles!set_memberships_user_id_fkey ( display_name, avatar_url ) ), dues ( id, title )",
+      "id, amount, currency, method, status, paid_at, reference, provider, note, proof_path, payer_name, is_anonymous, rejected_reason, confirmed_at, membership_id, set_memberships ( id, user_id, profiles!set_memberships_user_id_fkey ( display_name, avatar_url ) ), dues ( id, title )",
     )
     .eq("id", paymentId)
     .eq("set_id", setId)
@@ -64,6 +64,15 @@ export default async function PaymentDetailPage({
       isMine: n.author_id === ws.userId,
     };
   });
+
+  // Receipt the member attached, if any (private bucket; short-lived link).
+  let receiptUrl: string | null = null;
+  const proofPath = payment.proof_path as string | null;
+  const receiptIsPdf = !!proofPath && /\.pdf$/i.test(proofPath);
+  if (proofPath) {
+    const { data: signed } = await supabase.storage.from("receipts").createSignedUrl(proofPath, 3600);
+    receiptUrl = signed?.signedUrl ?? null;
+  }
 
   const payer = payment.is_anonymous ? "Anonymous" : (prof?.display_name ?? payment.payer_name ?? "Member");
 
@@ -109,6 +118,22 @@ export default async function PaymentDetailPage({
             <div className="sm:col-span-2">
               <dt className="text-xs text-[var(--color-subtle)]">Note</dt>
               <dd>{payment.note}</dd>
+            </div>
+          ) : null}
+          {receiptUrl ? (
+            <div className="sm:col-span-2">
+              <dt className="text-xs text-[var(--color-subtle)]">Receipt</dt>
+              <dd className="mt-1.5">
+                {receiptIsPdf ? (
+                  <a href={receiptUrl} target="_blank" rel="noopener noreferrer" className="btn btn-soft btn-sm">Open receipt (PDF)</a>
+                ) : (
+                  <a href={receiptUrl} target="_blank" rel="noopener noreferrer" className="inline-block">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={receiptUrl} alt="Payment receipt" className="max-h-80 rounded-[var(--radius-md)] border border-[var(--color-line)] object-contain" />
+                    <span className="mt-1 block text-xs font-semibold text-[var(--color-brand-deep)]">Open full size</span>
+                  </a>
+                )}
+              </dd>
             </div>
           ) : null}
           {payment.status === "failed" && payment.rejected_reason ? (

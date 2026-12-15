@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { can, canAny, FINANCE_ADMIN_PERMS, getWorkspace } from "@/lib/workspace";
 import { PageHeader, StatTile } from "@/components/ui";
 import { DuesList } from "@/components/lists";
+import { SendAllDuesRemindersButton } from "@/components/finance/send-all-dues-reminders-button";
 import { IconPlus } from "@/components/icons";
 import { first } from "@/lib/rows";
 import { money, pct } from "@/lib/format";
@@ -39,6 +40,11 @@ export default async function DuesPage({ params, searchParams }: { params: Promi
   const expected = (sums ?? []).reduce((s, d) => s + Number(d.expected_total), 0);
   const collected = (sums ?? []).reduce((s, d) => s + Number(d.collected_total), 0);
 
+  const canRemind = canAny(ws, ["finance.dues_remind", "finance.dues_manage"]);
+  const { count: owingCount } = canRemind
+    ? await supabase.from("set_dues_outstanding").select("membership_id", { count: "exact", head: true }).eq("set_id", setId).gt("outstanding", 0)
+    : { count: 0 };
+
   return (
     <div className="mx-auto max-w-[76rem]">
       <PageHeader
@@ -46,10 +52,15 @@ export default async function DuesPage({ params, searchParams }: { params: Promi
         title="Dues & levies"
         description="Dues and levies for this set, with the collection rate for each."
         action={
-          can(ws, "finance.dues_manage") ? (
-            <Link href={`/s/${setId}/finances/dues/new`} className="btn btn-primary btn-sm">
-              <IconPlus size={15} /> Create dues
-            </Link>
+          canRemind || can(ws, "finance.dues_manage") ? (
+            <div className="flex flex-wrap items-start gap-2">
+              {canRemind && (owingCount ?? 0) > 0 ? <SendAllDuesRemindersButton setId={setId} owingCount={owingCount ?? undefined} /> : null}
+              {can(ws, "finance.dues_manage") ? (
+                <Link href={`/s/${setId}/finances/dues/new`} className="btn btn-primary btn-sm">
+                  <IconPlus size={15} /> Create dues
+                </Link>
+              ) : null}
+            </div>
           ) : undefined
         }
       />

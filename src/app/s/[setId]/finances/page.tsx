@@ -4,6 +4,7 @@ import { can, canAny, FINANCE_ADMIN_PERMS, getWorkspace } from "@/lib/workspace"
 import { BarPair, Card, Donut, EmptyState, PageHeader, Progress, SectionHeader, StatTile, Table, Td, Tr } from "@/components/ui";
 import { IconDownload, IconPlus, IconWallet } from "@/components/icons";
 import { first } from "@/lib/rows";
+import { SendAllDuesRemindersButton } from "@/components/finance/send-all-dues-reminders-button";
 import { compactMoney, formatDate, money, num, pct, titleCase } from "@/lib/format";
 
 export const metadata = { title: "Finances" };
@@ -14,6 +15,10 @@ export default async function FinancesPage({ params }: { params: Promise<{ setId
   const ws = await getWorkspace(setId);
   const supabase = await createClient();
   const currency = ws.set.currency;
+  const canRemind = canAny(ws, ["finance.dues_remind", "finance.dues_manage"]);
+  const { count: owingCount } = canRemind
+    ? await supabase.from("set_dues_outstanding").select("membership_id", { count: "exact", head: true }).eq("set_id", setId).gt("outstanding", 0)
+    : { count: 0 };
 
   const [
     { data: summary },
@@ -89,6 +94,7 @@ export default async function FinancesPage({ params }: { params: Promise<{ setId
                 <IconWallet size={15} /> Payment accounts
               </Link>
             ) : null}
+            {canRemind && (owingCount ?? 0) > 0 ? <SendAllDuesRemindersButton setId={setId} owingCount={owingCount ?? undefined} /> : null}
             {can(ws, "finance.dues_manage") ? (
               <Link href={`/s/${setId}/finances/dues/new`} className="btn btn-primary btn-sm">
                 <IconPlus size={15} /> Create dues

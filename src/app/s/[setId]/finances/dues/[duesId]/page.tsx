@@ -80,11 +80,13 @@ export default async function DuesDetailPage({
         title={due.title}
         description={due.description ?? undefined}
         action={
-          manage ? (
+          manage || can(ws, "finance.dues_remind") ? (
             <div className="flex items-center gap-2">
-              <Link href={`/s/${setId}/finances/dues/${duesId}/edit`} className="btn btn-ghost btn-sm">
-                Edit
-              </Link>
+              {manage ? (
+                <Link href={`/s/${setId}/finances/dues/${duesId}/edit`} className="btn btn-ghost btn-sm">
+                  Edit
+                </Link>
+              ) : null}
               {owingCount > 0 ? <SendDuesRemindersButton duesId={duesId} owingCount={owingCount} /> : null}
             </div>
           ) : undefined

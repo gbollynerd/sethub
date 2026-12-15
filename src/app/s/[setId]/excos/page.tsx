@@ -4,6 +4,7 @@ import { can, getWorkspace } from "@/lib/workspace";
 import { Avatar, Badge, Card, EmptyState, PageHeader, SectionHeader } from "@/components/ui";
 import { IconEyeOff, IconTrophy } from "@/components/icons";
 import { first } from "@/lib/rows";
+import { formatDate } from "@/lib/format";
 import { excoHistoryVisible, termYears } from "@/lib/set-settings";
 import { ExcoManager, type ExcoHolder, type ExcoTerm } from "@/components/admin/exco-manager";
 
@@ -126,7 +127,7 @@ export default async function ExcoPage({ params }: { params: Promise<{ setId: st
 
       {current ? (
         <section className="mb-9">
-          <SectionHeader title={current.name} hint={`In office ${termYears(current.starts_on, current.ends_on, true)}`} />
+          <SectionHeader title={current.name} hint={current.ends_on ? `In office ${formatDate(current.starts_on, { timeZone: "UTC" })} – ${formatDate(current.ends_on, { timeZone: "UTC" })}` : `In office since ${formatDate(current.starts_on, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}`} />
           {currentExco.length === 0 ? (
             <EmptyState
               icon="trophy"

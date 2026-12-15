@@ -18,14 +18,17 @@ const SECTIONS: Array<{ title: string; items: Array<[string, React.ReactNode]> }
       ["My school isn't in the list.", "Recommend it from the onboarding screen. Our team reviews every recommendation and adds the school to the directory once it is approved."],
       ["Can I belong to more than one set?", "Yes. One account works for every set you belong to, such as your secondary school and your university. You can switch between them at any time."],
       ["Can I sign in with Google?", "Yes. You can sign up and sign in with Google or with an email and password."],
-      ["Is there a mobile app?", "SetHub works in any mobile browser. You can also add it to your phone's home screen so it opens like an app."],
-      ["How much does it cost?", <>SetHub is free to start. If your association needs help with setup or has several sets, <Link className="link" href="/talk-to-sales">talk to us</Link>.</>],
+      ["Is there a mobile app?", <>SetHub works in any phone browser, and you can add it to your home screen so it opens like an app, with notifications. <Link className="link" href="/#get-the-app">See how to install it</Link>.</>],
+      ["Is SetHub free?", <>Yes. SetHub is free for members and free to run a set. If your association needs help with setup or has several sets, <Link className="link" href="/talk-to-sales">talk to us</Link>.</>],
+      ["Do we need a registered association?", "No. Any graduating class can create a set. Before a set can collect dues or run fundraising, the SetHub team checks that its organisers represent the class."],
+      ["What if only half the class joins?", "That's normal at the start. Everything works with a few members, and each person who joins can share the invite link in the class WhatsApp group. Organisers can also send classmates a personal invite message one by one."],
     ],
   },
   {
     title: "Privacy and safety",
     items: [
       ["Who can see my profile?", "Only approved members of the sets you belong to. You choose who can see your phone number, birthday and location."],
+      ["Who can see my phone number?", "By default, only members of your sets. In My account, under Privacy, you can change it to administrators only or only you. The same goes for your WhatsApp button, email, birthday and location."],
       ["What is a verified set?", "The SetHub team checks that the people running a set represent the class. A set must be verified before it can collect dues or run fundraising."],
       ["Do you sell my data or show ads?", "No. We don't sell personal data and we don't show ads."],
       ["How do I delete my account?", <>Email <a className="link" href={`mailto:${SITE.emails.privacy}`}>{SITE.emails.privacy}</a> from the address on your account and we will delete it.</>],
@@ -36,7 +39,7 @@ const SECTIONS: Array<{ title: string; items: Array<[string, React.ReactNode]> }
     items: [
       ["Does SetHub hold our money?", "No. Members pay into your association's own bank account. They then record the payment in SetHub and upload proof, and the treasurer confirms it."],
       ["Who can see the finances?", "Every member can see the ledger and the balance. Details such as who paid and receipts are visible only to people with finance permissions."],
-      ["Can we export our records?", "Yes. Treasurers can download CSV files and a printable statement."],
+      ["Can the treasurer export records for the AGM?", "Yes. Treasurers can download CSV files and a printable statement of dues, payments and expenses."],
     ],
   },
   {

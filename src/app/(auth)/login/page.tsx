@@ -49,11 +49,11 @@ function LoginForm() {
         <Field label="Password" name="password" type="password" required autoComplete="current-password" placeholder="••••••••" />
 
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <label className="flex cursor-pointer items-start gap-2.5 text-sm">
+          <label className="flex min-h-11 cursor-pointer items-start gap-3 text-sm">
             <input
               type="checkbox" name="remember" checked={remember}
               onChange={(e) => setRemember(e.target.checked)}
-              className="mt-0.5 h-4 w-4 accent-[var(--color-brand)]"
+              className="h-6 w-6 shrink-0 accent-[var(--color-brand-strong)]"
               aria-describedby="remember-hint"
             />
             <span>
@@ -61,7 +61,7 @@ function LoginForm() {
               <span id="remember-hint" className="block text-xs text-[var(--color-subtle)]">Untick on a shared or public computer.</span>
             </span>
           </label>
-          <Link href="/forgot-password" className="text-sm font-semibold text-[var(--color-brand-dark)] hover:text-[var(--color-brand-deep)]">
+          <Link href="/forgot-password" className="inline-flex min-h-6 items-center text-sm font-semibold text-[var(--color-brand-dark)] hover:text-[var(--color-brand-deep)]">
             Forgot password?
           </Link>
         </div>

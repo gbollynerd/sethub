@@ -52,12 +52,12 @@ const TYPE_LABEL = Object.fromEntries(TYPES.map((t) => [t.value, t.label]));
 
 const YEARS = Array.from({ length: new Date().getFullYear() + 6 - 1960 + 1 }, (_, i) => 1960 + i).reverse();
 
-export function JoinWizard({ mode }: { mode: "join" | "create" }) {
+export function JoinWizard({ mode, initialQuery = "" }: { mode: "join" | "create"; initialQuery?: string }) {
   const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
 
   const [step, setStep] = useState(1);
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery);
   const [typeFilter, setTypeFilter] = useState("");
   const [institutions, setInstitutions] = useState<Institution[]>([]);
   const [loading, setLoading] = useState(false);

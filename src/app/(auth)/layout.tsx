@@ -11,13 +11,14 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <main id="main" className="flex flex-1 items-center justify-center py-10">
           <div className="w-full max-w-md">{children}</div>
         </main>
-        <footer className="text-center text-xs text-[var(--color-subtle)] lg:text-left">
-          © {new Date().getFullYear()} SetHub ·{" "}
-          <Link href="/" className="hover:text-[var(--color-ink)]">Back to home</Link> ·{" "}
-          <Link href="/privacy" className="hover:text-[var(--color-ink)]">Privacy</Link> ·{" "}
-          <Link href="/terms" className="hover:text-[var(--color-ink)]">Terms</Link> ·{" "}
-          <Link href="/cookies" className="hover:text-[var(--color-ink)]">Cookies</Link> ·{" "}
-          <CookieSettingsLink className="hover:text-[var(--color-ink)]" />
+        {/* Each link is at least 24px tall (WCAG 2.5.8) and wraps cleanly on phones. */}
+        <footer className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-[var(--color-subtle)] lg:justify-start">
+          <span className="inline-flex min-h-6 items-center">© {new Date().getFullYear()} SetHub</span>
+          <Link href="/" className="inline-flex min-h-6 items-center hover:text-[var(--color-ink)]">Back to home</Link>
+          <Link href="/privacy" className="inline-flex min-h-6 items-center hover:text-[var(--color-ink)]">Privacy</Link>
+          <Link href="/terms" className="inline-flex min-h-6 items-center hover:text-[var(--color-ink)]">Terms</Link>
+          <Link href="/cookies" className="inline-flex min-h-6 items-center hover:text-[var(--color-ink)]">Cookies</Link>
+          <CookieSettingsLink className="inline-flex min-h-6 items-center hover:text-[var(--color-ink)]" />
         </footer>
       </div>
 

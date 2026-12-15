@@ -2,9 +2,10 @@ import Link from "next/link";
 import { LogoMark } from "@/components/brand";
 import { Reveal } from "@/components/reveal";
 import { Photo } from "@/components/site/photo";
+import { SchoolSearch } from "@/components/site/school-search";
 import {
   IconArrow, IconCalendar, IconChat, IconCheck, IconDepartment, IconFinance, IconHeart, IconCake,
-  IconPeople, IconProject, IconResources, IconShield, IconVote, IconWhatsapp, IconQuiz, IconLock,
+  IconPeople, IconProject, IconResources, IconShield, IconVote, IconWhatsapp, IconQuiz, IconSchool, IconWallet,
 } from "@/components/icons";
 
 export const metadata = {
@@ -13,12 +14,6 @@ export const metadata = {
     "Find classmates, celebrate birthdays, plan reunions, run fair elections and keep dues transparent. One account for every school you attended.",
 };
 
-const SCHOOLS = [
-  "University of Lagos", "FGC Lagos", "Obafemi Awolowo University", "Kings College, Lagos",
-  "Yaba College of Technology", "Queens College, Lagos", "University of Ibadan", "Babcock University",
-  "Loyola Jesuit College", "Covenant University", "Government College, Ibadan", "Mayflower School, Ikenne",
-  "University of Nigeria, Nsukka", "Auchi Polytechnic", "Igbobi College", "Ahmadu Bello University",
-];
 
 const MORE = [
   { icon: IconChat, title: "Channels & committees", body: "Topic channels, private committee rooms and pinned decisions." },
@@ -27,6 +22,22 @@ const MORE = [
   { icon: IconProject, title: "School projects", body: "Plan and track projects your set takes on for the school." },
   { icon: IconResources, title: "Albums & documents", body: "Photos, minutes and the constitution in one shared library." },
   { icon: IconQuiz, title: "Quizzes & trivia", body: "Quizzes about your school days, with a leaderboard." },
+];
+
+/** "What kind of set are you?" Each goes to its part of Who it's for. */
+const SET_TYPES = [
+  { id: "secondary", title: "Secondary school", body: "Houses, hostels, prefects and the class you left with.", icon: IconSchool },
+  { id: "university", title: "University", body: "One class, with a private space for every department.", icon: IconDepartment },
+  { id: "polytechnic", title: "Polytechnic or college", body: "Departments and hostels, for polytechnics and colleges of education.", icon: IconProject },
+  { id: "association", title: "Old students association", body: "Several sets from one school, working on projects together.", icon: IconPeople },
+];
+
+/** "Where does your set's money go?" True of the product today. */
+const MONEY_STEPS = [
+  { title: "Your set's own account", body: "The treasurer adds the bank account or payment link your set already uses. Dues are paid straight into it." },
+  { title: "Members pay and upload proof", body: "Each member pays as usual, then records the payment in SetHub with a receipt or screenshot." },
+  { title: "The treasurer confirms it", body: "Nothing counts until the treasurer checks it against the account. Every expense is recorded with who approved it." },
+  { title: "Everyone sees the same ledger", body: "Every member sees the balance and the ledger. Who paid and the receipts stay with the finance team." },
 ];
 
 const FLOW = [
@@ -48,9 +59,11 @@ function Check({ children }: { children: React.ReactNode }) {
 }
 
 function FeatureRow({
-  eyebrow, title, body, points, visual, flip = false, href,
+  eyebrow, title, body, points, visual, flip = false, href, linkLabel,
 }: {
   eyebrow: string; title: string; body: string; points: string[]; visual: React.ReactNode; flip?: boolean; href?: string;
+  /** Says where the link goes, so a screen reader's list of links makes sense on its own. */
+  linkLabel?: string;
 }) {
   return (
     <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
@@ -62,7 +75,7 @@ function FeatureRow({
         <ul className="mt-6 space-y-3">{points.map((p) => <Check key={p}>{p}</Check>)}</ul>
         {href ? (
           <Link href={href} className="group mt-7 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-brand-dark)]">
-            See how it works <IconArrow size={15} className="transition-transform group-hover:translate-x-1" />
+            {linkLabel ?? "See how it works"} <IconArrow size={15} className="transition-transform group-hover:translate-x-1" />
           </Link>
         ) : null}
       </Reveal>
@@ -124,14 +137,14 @@ export default function LandingPage() {
           <div className="relative mx-auto w-full max-w-[34rem] animate-rise" style={{ animationDelay: "0.2s" }}>
             <Photo name="friendsMural" priority data-static className="aspect-[4/5] w-[82%] shadow-[var(--shadow-lift)]" sizes="(min-width: 1024px) 34vw, 80vw" />
             <div className="absolute -bottom-6 right-0 w-[46%] rotate-[3deg] rounded-[var(--radius-xl)] border-4 border-[var(--color-canvas)] shadow-[var(--shadow-lift)]">
-              <Photo name="graduates" className="aspect-[3/4]" sizes="(min-width: 1024px) 18vw, 45vw" rounded="rounded-[calc(var(--radius-xl)-4px)]" />
+              <Photo name="graduates" priority data-static className="aspect-[3/4]" sizes="(min-width: 1024px) 18vw, 45vw" rounded="rounded-[calc(var(--radius-xl)-4px)]" />
             </div>
 
             <FloatCard className="float-slow right-2 top-[6%] w-[13rem] sm:left-[58%] sm:right-auto sm:w-[15rem]">
               <div className="flex items-center gap-2.5">
                 <span className="grid h-9 w-9 place-items-center rounded-full bg-[var(--color-caution-soft)] text-[var(--color-caution-ink)]"><IconCake size={17} /></span>
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold">Tolu&apos;s birthday is today</p>
+                  <p className="text-sm font-semibold leading-snug">Tolu&apos;s birthday is today</p>
                   <p className="text-xs text-[var(--color-muted)]">23 classmates signed her card</p>
                 </div>
               </div>
@@ -157,22 +170,46 @@ export default function LandingPage() {
               </div>
               <p className="mt-1.5 text-xs text-[var(--color-muted)]">78% of the class has paid</p>
             </FloatCard>
+            <p className="absolute -bottom-14 left-0 right-0 text-center text-xs text-[var(--color-subtle)]">
+              Example set. Names and figures are for illustration.
+            </p>
           </div>
         </div>
       </section>
 
-      {/* ── School strip ────────────────────────────────────────────────── */}
-      <section className="marquee overflow-hidden border-y border-[var(--color-line)] bg-[var(--color-canvas-2)] py-4" aria-label="Some of the schools in the SetHub directory">
-        <div className="marquee-track gap-10">
-          {[0, 1].map((dup) => (
-            <div key={dup} className="flex shrink-0 items-center gap-10 pr-10" aria-hidden={dup === 1}>
-              <span className="whitespace-nowrap text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-[var(--color-brand-dark)]">In the school directory</span>
-              {SCHOOLS.map((n) => (
-                <span key={`${dup}-${n}`} className="whitespace-nowrap font-display text-[0.95rem] font-medium text-[var(--color-subtle)]">{n}</span>
-              ))}
-            </div>
-          ))}
+      {/* ── Find your school ─────────────────────────────────────────────
+          Replaces the scrolling list of school names, which read as a list of
+          customers. A real search is honest and leads straight to joining. */}
+      <section className="border-y border-[var(--color-line)] bg-[var(--color-canvas-2)]">
+        <div className="mx-auto max-w-[76rem] px-5 py-12 sm:px-8 sm:py-14">
+          <SchoolSearch />
         </div>
+      </section>
+
+      {/* ── What kind of set ─────────────────────────────────────────────── */}
+      <section className="mx-auto max-w-[76rem] px-5 pt-20 sm:px-8 sm:pt-24">
+        <Reveal className="max-w-2xl">
+          <h2 className="t-h2 text-balance">What kind of set are you?</h2>
+          <p className="t-lead mt-3 text-pretty">SetHub follows how your school was organised.</p>
+        </Reveal>
+        <ul className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {SET_TYPES.map((t, i) => (
+            <Reveal key={t.id} delay={i * 60} as="li">
+              <Link href={`/who-is-sethub-for#${t.id}`} className="card card-hover group flex h-full items-start gap-3.5 p-4 sm:flex-col sm:p-5">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[var(--radius-md)] bg-[var(--color-brand-soft)] text-[var(--color-brand-strong)]">
+                  <t.icon size={20} />
+                </span>
+                <span className="min-w-0">
+                  <span className="flex items-center gap-1.5 font-display text-[1.02rem] font-semibold">
+                    {t.title}
+                    <IconArrow size={14} className="text-[var(--color-brand-strong)] transition-transform group-hover:translate-x-1" />
+                  </span>
+                  <span className="mt-1 block text-[0.9rem] leading-relaxed text-[var(--color-muted)]">{t.body}</span>
+                </span>
+              </Link>
+            </Reveal>
+          ))}
+        </ul>
       </section>
 
       {/* ── Why classmates join ─────────────────────────────────────────── */}
@@ -198,6 +235,7 @@ export default function LandingPage() {
               "You choose what others can see on your profile",
             ]}
             href="/features#connect"
+            linkLabel="How the directory works"
             visual={<Photo name="picnic" className="aspect-[5/4] shadow-[var(--shadow-card)]" caption={<>Find classmates by house, hostel or city</>} />}
           />
           <FeatureRow
@@ -212,6 +250,7 @@ export default function LandingPage() {
               "Members choose whether their birthday is shown",
             ]}
             href="/features#celebrate"
+            linkLabel="How birthdays and cards work"
             visual={<Photo name="birthdayCake" className="aspect-[5/4] shadow-[var(--shadow-card)]" caption={<>🎂 23 classmates signed Tolu&apos;s birthday card</>} />}
           />
           <FeatureRow
@@ -225,6 +264,7 @@ export default function LandingPage() {
               "Statements and exports for audits and AGMs",
             ]}
             href="/features#money"
+            linkLabel="How dues tracking works"
             visual={
               <div className="relative pb-32 sm:pb-36">
                 <Photo name="duesNaira" focus="50% 50%" className="aspect-[4/5] shadow-[var(--shadow-card)] sm:aspect-[1/1]" />
@@ -247,9 +287,36 @@ export default function LandingPage() {
               "Shared albums for the photos afterwards",
             ]}
             href="/features#organise"
+            linkLabel="How events and RSVPs work"
             visual={<Photo name="dancing" className="aspect-[5/4] shadow-[var(--shadow-card)]" caption={<>Reunion 2026 · 64 going</>} />}
           />
         </div>
+      </section>
+
+      {/* ── Where the money goes ─────────────────────────────────────────── */}
+      <section className="mx-auto max-w-[76rem] px-5 pb-20 sm:px-8 sm:pb-28">
+        <Reveal className="max-w-2xl">
+          <p className="t-eyebrow">Your money</p>
+          <h2 className="t-h1 mt-3 text-balance">Where does your set&apos;s money go?</h2>
+          <p className="t-lead mt-4 text-pretty">
+            Straight into your set&apos;s own bank account. SetHub keeps the record, never the money.
+          </p>
+        </Reveal>
+        <ol className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {MONEY_STEPS.map((m, i) => (
+            <Reveal key={m.title} delay={i * 70} as="li">
+              <div className="card h-full p-5 sm:p-6">
+                <span className="grid h-9 w-9 place-items-center rounded-full bg-[var(--color-brand-soft)] font-display text-sm font-semibold text-[var(--color-brand-strong)]">{i + 1}</span>
+                <h3 className="t-h3 mt-4">{m.title}</h3>
+                <p className="mt-2 text-[0.92rem] leading-relaxed text-[var(--color-muted)]">{m.body}</p>
+              </div>
+            </Reveal>
+          ))}
+        </ol>
+        <p className="mt-6 flex max-w-3xl items-start gap-2.5 text-[0.92rem] leading-relaxed text-[var(--color-ink-2)]">
+          <IconWallet size={18} className="mt-0.5 shrink-0 text-[var(--color-brand-strong)]" />
+          <span>SetHub never holds, moves or touches your set&apos;s money. A set can only collect dues after we&apos;ve checked that its organisers represent the class.</span>
+        </p>
       </section>
 
       {/* ── Everything else ─────────────────────────────────────────────── */}
@@ -262,15 +329,16 @@ export default function LandingPage() {
             </div>
             <Link href="/features" className="btn btn-ghost">See all features</Link>
           </Reveal>
-          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {/* Phones: two columns, icon and title only, so six tools fit on one screen. */}
+          <div className="mt-10 grid grid-cols-2 gap-3 sm:mt-12 sm:gap-4 lg:grid-cols-3">
             {MORE.map((f, i) => (
               <Reveal key={f.title} delay={i * 60}>
-                <article className="card card-hover group h-full p-6">
+                <article className="card card-hover group h-full p-4 sm:p-6">
                   <span className="grid h-11 w-11 place-items-center rounded-[var(--radius-md)] bg-[var(--color-brand-soft)] text-[var(--color-brand-dark)] transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-105">
                     <f.icon size={22} />
                   </span>
-                  <h3 className="t-h3 mt-4">{f.title}</h3>
-                  <p className="mt-2 text-[0.92rem] leading-relaxed text-[var(--color-muted)]">{f.body}</p>
+                  <h3 className="t-h3 mt-3 text-[1rem] sm:mt-4 sm:text-[1.125rem]">{f.title}</h3>
+                  <p className="mt-2 hidden text-[0.92rem] leading-relaxed text-[var(--color-muted)] sm:block">{f.body}</p>
                 </article>
               </Reveal>
             ))}
@@ -303,7 +371,7 @@ export default function LandingPage() {
           <div className="card-brand grain relative overflow-hidden p-8 sm:p-12">
             <div className="relative grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:items-center">
               <div>
-                <span className="chip border-white/25 bg-white/12 text-white"><IconLock size={14} /> Safe by design</span>
+                <p className="t-eyebrow text-[var(--color-brand-mid)]!">Safe by design</p>
                 <h2 className="t-h1 mt-4 text-white text-balance">Private sets with verified organisers</h2>
                 <p className="mt-4 max-w-xl text-[1.02rem] leading-relaxed text-white/85">
                   Only members can see inside a set. Before a set can collect dues, the SetHub team checks
@@ -334,7 +402,7 @@ export default function LandingPage() {
           <Photo name="messagingPhone" className="aspect-[4/5] max-w-md shadow-[var(--shadow-card)]" sizes="(min-width: 1024px) 30vw, 90vw" />
         </Reveal>
         <Reveal delay={100}>
-          <span className="chip"><IconWhatsapp size={14} className="text-[#25D366]" /> Works with WhatsApp</span>
+          <p className="t-eyebrow">Works with WhatsApp</p>
           <h2 className="t-h1 mt-4 text-balance">Use SetHub alongside your WhatsApp group</h2>
           <p className="t-lead mt-4 text-pretty">
             Your group chat stays where it is. SetHub keeps the records, and you can share to WhatsApp from SetHub.
@@ -346,6 +414,56 @@ export default function LandingPage() {
             <Check>Link your WhatsApp group from the set dashboard</Check>
           </ul>
         </Reveal>
+      </section>
+
+      {/* ── Install ─────────────────────────────────────────────────────── */}
+      <section id="get-the-app" className="mx-auto max-w-[76rem] scroll-mt-24 px-5 pb-20 sm:px-8 sm:pb-28">
+        <Reveal className="max-w-2xl">
+          <p className="t-eyebrow">On your phone</p>
+          <h2 className="t-h1 mt-3 text-balance">Get SetHub on your phone</h2>
+          <p className="t-lead mt-4 text-pretty">
+            No app store needed. Add SetHub to your home screen and it opens like an app, with notifications for
+            messages, dues and elections.
+          </p>
+        </Reveal>
+        <div className="mt-10 grid gap-4 md:grid-cols-2">
+          {[
+            {
+              title: "iPhone and iPad",
+              steps: [
+                "Open SetHub in Safari.",
+                "Tap the Share button (the square with an arrow).",
+                "Scroll down and tap “Add to Home Screen”, then “Add”.",
+                "Open SetHub from your home screen and allow notifications.",
+              ],
+              note: "Notifications need iOS 16.4 or later, and only work once SetHub is on your home screen.",
+            },
+            {
+              title: "Android",
+              steps: [
+                "Open SetHub in Chrome.",
+                "Tap “Install app” when it appears, or open the ⋮ menu and choose “Install app”.",
+                "Open SetHub from your home screen and allow notifications.",
+              ],
+              note: "Notifications also work in Chrome without installing.",
+            },
+          ].map((d, i) => (
+            <Reveal key={d.title} delay={i * 80}>
+              <div className="card h-full p-5 sm:p-6">
+                <h3 className="t-h3">{d.title}</h3>
+                <ol className="mt-4 space-y-3">
+                  {d.steps.map((step, n) => (
+                    <li key={step} className="flex items-start gap-3 text-[0.95rem] leading-relaxed text-[var(--color-ink-2)]">
+                      <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[var(--color-brand-soft)] text-xs font-semibold text-[var(--color-brand-strong)]">{n + 1}</span>
+                      <span>{step}</span>
+                    </li>
+                  ))}
+                </ol>
+                <p className="mt-4 text-sm text-[var(--color-muted)]">{d.note}</p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
       </section>
 
       {/* ── How ─────────────────────────────────────────────────────────── */}
@@ -369,6 +487,19 @@ export default function LandingPage() {
             ))}
           </ol>
           </div>
+
+          {/* Set-up help: easy to promise while sets are few, and how the first sets are won. */}
+          <Reveal>
+            <div className="mt-6 flex flex-col gap-4 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-surface)] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+              <div className="max-w-xl">
+                <h3 className="t-h3">We&apos;ll set up your set with you</h3>
+                <p className="mt-1.5 text-[0.95rem] leading-relaxed text-[var(--color-muted)]">
+                  Book a free 20-minute call. We&apos;ll create your set, add your EXCO and dues, and write your WhatsApp invite together.
+                </p>
+              </div>
+              <SetupHelpButton />
+            </div>
+          </Reveal>
         </div>
       </section>
 
@@ -454,11 +585,11 @@ function FinancePreview() {
     return `${x},${y}`;
   }).join(" ");
   return (
-    <div className="card p-6 shadow-[var(--shadow-lift)]">
-      <div className="flex items-start justify-between">
-        <div>
-          <p className="t-eyebrow">Set balance</p>
-          <p className="tabular mt-1.5 font-display text-[2.1rem] font-semibold leading-none">₦2,418,500</p>
+    <div className="card p-4 shadow-[var(--shadow-lift)] sm:p-6">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="t-eyebrow">Example set · balance</p>
+          <p className="tabular mt-1.5 whitespace-nowrap font-display text-[1.6rem] font-semibold leading-none sm:text-[2.1rem]">₦2,418,500</p>
         </div>
         <span className="chip chip-positive">+18% this quarter</span>
       </div>
@@ -518,15 +649,34 @@ function FinancePreview() {
       <div className="mt-6 grid grid-cols-3 gap-3 border-t border-[var(--color-line)] pt-5">
         {[
           { l: "Collected", v: "₦3.9m" },
-          { l: "Outstanding", v: "₦640k" },
-          { l: "Collection rate", v: "86%" },
+          { l: "Owed", v: "₦640k" },
+          { l: "Paid rate", v: "86%" },
         ].map((s) => (
-          <div key={s.l}>
-            <p className="text-[0.68rem] font-semibold uppercase tracking-[0.09em] text-[var(--color-subtle)]">{s.l}</p>
-            <p className="tabular mt-1 font-display text-lg font-semibold">{s.v}</p>
+          <div key={s.l} className="min-w-0">
+            <p className="whitespace-nowrap text-[0.75rem] font-semibold text-[var(--color-subtle)]">{s.l}</p>
+            <p className="tabular mt-1 whitespace-nowrap font-display text-base font-semibold sm:text-lg">{s.v}</p>
           </div>
         ))}
       </div>
     </div>
+  );
+}
+
+/**
+ * WhatsApp when a set-up number is configured (NEXT_PUBLIC_SETUP_WHATSAPP, digits
+ * with country code), otherwise the Talk to us page.
+ */
+function SetupHelpButton() {
+  const number = (process.env.NEXT_PUBLIC_SETUP_WHATSAPP ?? "").replace(/\D/g, "");
+  if (number) {
+    const text = encodeURIComponent("Hi SetHub, I'd like help setting up our set.");
+    return (
+      <a href={`https://wa.me/${number}?text=${text}`} target="_blank" rel="noopener noreferrer" className="btn btn-primary shrink-0">
+        <IconWhatsapp size={18} /> Book a set-up call
+      </a>
+    );
+  }
+  return (
+    <Link href="/talk-to-sales" className="btn btn-primary shrink-0">Book a set-up call</Link>
   );
 }

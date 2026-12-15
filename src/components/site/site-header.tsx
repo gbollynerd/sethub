@@ -86,7 +86,7 @@ export function SiteHeader() {
           ) : (
             <>
               <Link href="/login" className="btn btn-quiet btn-sm nav-btn hidden sm:inline-flex">Sign in</Link>
-              <Link href="/signup" className="btn btn-primary btn-sm nav-btn">Get started</Link>
+              <Link href="/signup" className="btn btn-primary btn-sm nav-btn">Find your set</Link>
             </>
           )}
           <button
@@ -123,7 +123,7 @@ export function SiteHeader() {
               ) : (
                 <>
                   <Link href="/login" className="btn btn-ghost">Sign in</Link>
-                  <Link href="/signup" className="btn btn-primary">Get started</Link>
+                  <Link href="/signup" className="btn btn-primary">Find your set</Link>
                 </>
               )}
             </div>

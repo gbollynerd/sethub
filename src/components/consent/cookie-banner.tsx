@@ -70,18 +70,27 @@ export function CookieBanner() {
       <Portal>
         <section
           role="region" aria-label="Cookie choices"
-          className="text-[var(--color-ink)] fixed inset-x-3 bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom)+0.75rem)] z-[95] lg:bottom-5 mx-auto max-w-2xl rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-surface)] p-4 shadow-[var(--shadow-lift)] sm:p-5"
+          className="text-[var(--color-ink)] fixed inset-x-2 bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom)+0.5rem)] z-[95] lg:bottom-5 mx-auto max-w-2xl rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-surface)] p-3 shadow-[var(--shadow-lift)] sm:inset-x-3 sm:p-5"
         >
-          <p className="font-display text-[0.98rem] font-semibold">Cookies on SetHub</p>
-          <p className="mt-1.5 text-sm leading-relaxed text-[var(--color-muted)]">
-            We use essential cookies to keep you signed in and secure. With your OK we&apos;ll also remember small
-            preferences on this device, like your sidebar layout. No advertising or tracking cookies.{" "}
+          {/* Phones get a slim bar: one line of text and two buttons side by side,
+              so the banner never covers the page's main button. */}
+          <p className="hidden font-display text-[0.98rem] font-semibold sm:block">Cookies on SetHub</p>
+          <p className="text-[0.8125rem] leading-snug text-[var(--color-muted)] sm:mt-1.5 sm:text-sm sm:leading-relaxed">
+            <span className="sm:hidden">Essential cookies keep you signed in. No advertising or tracking.{" "}</span>
+            <span className="hidden sm:inline">
+              We use essential cookies to keep you signed in and secure. With your OK we&apos;ll also remember small
+              preferences on this device, like your sidebar layout. No advertising or tracking cookies.{" "}
+            </span>
             <Link href="/cookies" className="font-semibold text-[var(--color-brand-dark)] underline-offset-2 hover:underline">Cookie policy</Link>
+            <span className="sm:hidden">
+              {" · "}
+              <button type="button" onClick={() => setMode("settings")} className="font-semibold text-[var(--color-brand-dark)] underline-offset-2 hover:underline">Choose</button>
+            </span>
           </p>
-          <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
+          <div className="mt-2.5 grid grid-cols-2 gap-2 sm:mt-4 sm:flex sm:items-center">
             <button type="button" onClick={() => choose(false)} className="btn btn-ghost btn-sm sm:flex-1">Necessary only</button>
             <button type="button" onClick={() => choose(true)} className="btn btn-primary btn-sm sm:flex-1">Accept all</button>
-            <button type="button" onClick={() => setMode("settings")} className="btn btn-quiet btn-sm">Choose</button>
+            <button type="button" onClick={() => setMode("settings")} className="btn btn-quiet btn-sm hidden sm:inline-flex">Choose</button>
           </div>
         </section>
       </Portal>

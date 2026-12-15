@@ -1,3 +1,4 @@
+import { safeNext } from "@/lib/safe-redirect";
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { REQUESTED_PATH_HEADER } from "@/lib/requested-path";
@@ -74,9 +75,10 @@ export async function updateSession(request: NextRequest) {
   }
 
   if (user && (path === "/login" || path === "/signup")) {
-    const redirect = request.nextUrl.clone();
-    redirect.pathname = "/app";
-    redirect.search = "";
+    // Already signed in: go where the link meant to go (e.g. a school picked on
+    // the home page), else the app.
+    const next = safeNext(request.nextUrl.searchParams.get("next"), "/app");
+    const redirect = new URL(next, request.url);
     return NextResponse.redirect(redirect);
   }
 

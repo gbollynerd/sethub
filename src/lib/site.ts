@@ -8,9 +8,9 @@ export const SITE = {
   legalName: "SetHub",
   url: "https://joinsethub.com",
   emails: {
-    hello: "hello@joinsethub.com",
-    privacy: "privacy@joinsethub.com",
-    sales: "sales@joinsethub.com",
+    hello: "joinsethub@gmail.com",
+    privacy: "joinsethub@gmail.com",
+    sales: "joinsethub@gmail.com",
   },
   /** Country whose courts and law govern the Terms. */
   governingLaw: "the Federal Republic of Nigeria",

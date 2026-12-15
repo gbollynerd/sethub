@@ -31,6 +31,16 @@ const COLUMNS: Array<{ title: string; links: Array<[string, string]> }> = [
   },
 ];
 
+function InstagramIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2">
+      <rect x="3" y="3" width="18" height="18" rx="5.5" />
+      <circle cx="12" cy="12" r="4.2" />
+      <circle cx="17.3" cy="6.7" r="1.1" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
 export function SiteFooter() {
   return (
     <footer className="border-t border-[var(--color-line)] bg-[var(--color-canvas-2)]">
@@ -44,6 +54,18 @@ export function SiteFooter() {
             <Link href="/signup" className="btn btn-primary btn-sm">Create your set</Link>
             <Link href="/login" className="btn btn-ghost btn-sm">Sign in</Link>
           </div>
+          <a
+            href={SITE.social.instagram.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="t-small mt-5 inline-flex min-h-11 items-center gap-2.5 font-semibold text-[var(--color-ink-2)] transition hover:text-[var(--color-brand-dark)]"
+          >
+            <InstagramIcon />
+            <span>
+              <span className="sr-only">SetHub on Instagram: </span>
+              {SITE.social.instagram.handle}
+            </span>
+          </a>
         </div>
         {COLUMNS.map((c) => (
           <nav key={c.title} aria-label={c.title}>

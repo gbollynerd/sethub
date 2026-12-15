@@ -12,6 +12,9 @@ export const SITE = {
     privacy: "joinsethub@gmail.com",
     sales: "joinsethub@gmail.com",
   },
+  social: {
+    instagram: { handle: "@joinsethub", url: "https://www.instagram.com/joinsethub/" },
+  },
   /** Country whose courts and law govern the Terms. */
   governingLaw: "the Federal Republic of Nigeria",
   legalUpdated: "10 December 2026",

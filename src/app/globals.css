@@ -612,6 +612,9 @@ h1, h2, h3, h4, .font-display {
 @media (min-width: 640px) { .chat-frame { height: calc(100dvh - 4.1rem - var(--tabbar-h) - env(safe-area-inset-bottom)); } }
 /* Keyboard open on a phone: no tab bar, chat fills what's left above the keyboard. */
 .kb-open .bottom-nav, .typing .bottom-nav { display: none; }
+/* Undo iOS's stuck visible-area shift (see KeyboardAware): move the bar
+   down by it. Uses bottom, not transform, so the bar stays untransformed. */
+.bottom-nav { bottom: calc(-1 * var(--vv-stuck, 0px)); }
 /* iPhone Safari moves its toolbar while you scroll and repositions fixed
    bars a moment late, which left a strip of page showing under the tab bar.
    Extend the bar's background below the screen edge so that strip is always

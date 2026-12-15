@@ -32,6 +32,7 @@ export function DeviceCheck() {
         ["Safe area top / bottom", `${cs.paddingTop} / ${cs.paddingBottom}`],
         ["Gap below window", String(screen.height - window.innerHeight)],
         ["Scroll", String(Math.round(window.scrollY))],
+        ["Tab bar correction", getComputedStyle(document.documentElement).getPropertyValue("--vv-stuck").trim() || "0px"],
         ["Pixel ratio", String(window.devicePixelRatio)],
       ]);
     };
@@ -61,8 +62,8 @@ export function DeviceCheck() {
         {marker ? "Hide" : "Show"} bottom-edge marker
       </button>
       {marker ? (
-        <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 bottom-0 z-[60] h-6 bg-[#d6336c]">
-          <span className="block text-center text-[0.65rem] font-bold leading-6 text-white">bottom: 0 is here</span>
+        <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 z-[60] h-6 bg-[#d6336c]" style={{ bottom: "calc(-1 * var(--vv-stuck, 0px))" }}>
+          <span className="block text-center text-[0.65rem] font-bold leading-6 text-white">corrected bottom edge</span>
         </div>
       ) : null}
     </section>

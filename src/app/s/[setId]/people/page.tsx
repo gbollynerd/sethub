@@ -436,13 +436,10 @@ export default async function PeoplePage({
       {/* Your people: shown while browsing, before the full list, in the same layout. */}
       {nearPeople.length ? (
         <section aria-labelledby="near-you" className="mb-7">
-          <h2 id="near-you" className="font-display text-[1.05rem] font-semibold">
+          <h2 id="near-you" className="mb-2.5 font-display text-[1.05rem] font-semibold">
             Your people
             <span className="ml-2 text-sm font-normal text-[var(--color-muted)]">{plural(nearPeople.length, "member")}</span>
           </h2>
-          <p className="mb-2.5 mt-0.5 text-sm text-[var(--color-subtle)]">
-            Classmates you connect with most, and those from your house, hostel, department or class.
-          </p>
           {/* The line under each name follows the sort and filters, exactly like the list below. */}
           {renderPeople(nearPeople.map((n) => n.d), subtitle)}
         </section>

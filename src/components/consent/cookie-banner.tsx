@@ -109,7 +109,7 @@ export function CookieBanner() {
           <div className="mt-4 space-y-2.5">
             <Row title="Strictly necessary" body="Keep you signed in, remember whether to keep you signed in, protect forms, and remember these choices." checked locked note="Always on" />
             <Row title="Preferences" body="Remember your sidebar layout, prompts you've dismissed and where “← Settings” should take you." checked={preferences} onChange={setPreferences} />
-            <Row title="Analytics" body="SetHub doesn't use analytics or advertising cookies." checked={false} locked note="Not used" />
+            <Row title="Analytics" body="SetHub doesn't use analytics or advertising cookies. Visits are counted without cookies." checked={false} locked note="Not used" />
           </div>
           <div className="mt-5 flex flex-col gap-2 sm:flex-row">
             <button type="button" onClick={() => choose(false)} className="btn btn-ghost btn-sm sm:flex-1">Necessary only</button>

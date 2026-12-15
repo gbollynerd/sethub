@@ -484,6 +484,9 @@ export function PlatformView({ sp, data }: { sp: PlatformParams; data: PlatformD
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Link href="/platform/numbers" className="btn btn-sm btn-ghost">
+            Numbers
+          </Link>
           <Link href="/platform/schools" className="btn btn-sm btn-ghost">
             Schools ({schoolList.length})
           </Link>

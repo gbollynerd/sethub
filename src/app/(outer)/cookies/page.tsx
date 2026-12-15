@@ -18,12 +18,12 @@ export default function CookiePolicyPage() {
     <div className="mx-auto max-w-[52rem] px-5 py-14 sm:px-8">
       <p className="t-eyebrow">Privacy</p>
       <h1 className="t-h1 mt-2">Cookie policy</h1>
-      <p className="t-lead mt-3">Last updated 10 December 2026</p>
+      <p className="t-lead mt-3">Last updated 15 December 2026</p>
 
       <div className="mt-8 space-y-4 text-[0.95rem] leading-relaxed text-[var(--color-ink-2)]">
         <p>
-          SetHub uses a small number of cookies and similar browser storage. We don&apos;t use advertising cookies,
-          cross-site tracking or third-party analytics, and we don&apos;t sell or share what&apos;s stored.
+          SetHub uses a small number of cookies and similar browser storage. We don&apos;t use advertising cookies or
+          cross-site tracking, and we don&apos;t sell or share what&apos;s stored.
         </p>
         <p>
           <strong>Strictly necessary</strong> items keep you signed in and secure and remember the choices you make
@@ -73,7 +73,10 @@ export default function CookiePolicyPage() {
         <CookieSettingsLink className="btn btn-primary btn-sm" />
         <p className="text-sm text-[var(--color-muted)]">
           Installing SetHub as an app or turning on notifications are separate choices your browser asks you about.
-          If we ever add analytics, we&apos;ll update this page and ask you again before using it.
+          To see how many people visit SetHub, we use Vercel Web Analytics. It stores nothing on your device, uses no
+          cookies, can&apos;t follow you to other sites and doesn&apos;t know who you are. It counts page visits, the
+          site that sent you, your country and your type of device. Private links, such as invite links and pages inside
+          a set, are counted without their codes or IDs.
         </p>
       </div>
     </div>

@@ -58,7 +58,7 @@ export default function PrivacyPage() {
       <h3>Data we collect automatically</h3>
       <ul>
         <li><strong>Technical data:</strong> IP address, browser and device type, and request logs, kept by our hosting providers for security and troubleshooting.</li>
-        <li><strong>Cookies and local storage:</strong> see our <Link href="/cookies">cookie policy</Link>. We do not use advertising or third-party analytics cookies.</li>
+        <li><strong>Cookies and local storage:</strong> see our <Link href="/cookies">cookie policy</Link>. We do not use advertising or analytics cookies. We count visits with Vercel Web Analytics, which uses no cookies and doesn&apos;t identify you.</li>
       </ul>
 
       <h2 id="use">3. How we use it</h2>

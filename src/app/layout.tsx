@@ -3,6 +3,7 @@ import { ConfirmHost } from "@/components/confirm-host";
 import "./globals.css";
 import { SITE } from "@/lib/site";
 import { CookieBanner } from "@/components/consent/cookie-banner";
+import { SiteAnalytics } from "@/components/site/site-analytics";
 
 /**
  * Type (SetHub brand identity): Outfit for headings, Plus Jakarta Sans for body,
@@ -65,6 +66,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <CookieBanner />
         <ConfirmHost />
+        <SiteAnalytics />
       </body>
     </html>
   );

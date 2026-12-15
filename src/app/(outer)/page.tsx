@@ -24,7 +24,7 @@ const MORE = [
   { icon: IconQuiz, title: "Quizzes & trivia", body: "Quizzes about your school days, with a leaderboard." },
 ];
 
-/** "What kind of set are you?" Each goes to its part of Who it's for. */
+/** "What kind of set are you?" Information cards, not links. */
 const SET_TYPES = [
   { id: "secondary", title: "Secondary school", body: "Houses, hostels, prefects and the class you left with.", icon: IconSchool },
   { id: "university", title: "University", body: "One class, with a private space for every department.", icon: IconDepartment },
@@ -195,18 +195,15 @@ export default function LandingPage() {
         <ul className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {SET_TYPES.map((t, i) => (
             <Reveal key={t.id} delay={i * 60} as="li">
-              <Link href={`/who-is-sethub-for#${t.id}`} className="card card-hover group flex h-full items-start gap-3.5 p-4 sm:flex-col sm:p-5">
+              <div className="card flex h-full items-start gap-3.5 p-4 sm:flex-col sm:p-5">
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[var(--radius-md)] bg-[var(--color-brand-soft)] text-[var(--color-brand-strong)]">
                   <t.icon size={20} />
                 </span>
                 <span className="min-w-0">
-                  <span className="flex items-center gap-1.5 font-display text-[1.02rem] font-semibold">
-                    {t.title}
-                    <IconArrow size={14} className="text-[var(--color-brand-strong)] transition-transform group-hover:translate-x-1" />
-                  </span>
+                  <h3 className="font-display text-[1.02rem] font-semibold">{t.title}</h3>
                   <span className="mt-1 block text-[0.9rem] leading-relaxed text-[var(--color-muted)]">{t.body}</span>
                 </span>
-              </Link>
+              </div>
             </Reveal>
           ))}
         </ul>

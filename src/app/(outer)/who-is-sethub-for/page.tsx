@@ -51,52 +51,6 @@ const AUDIENCES: Array<{ title: string; lead: string; points: string[]; photo?: 
   },
 ];
 
-/** The home page's "What kind of set are you?" links to each of these by id. */
-const SET_TYPES: Array<{ id: string; title: string; lead: string; points: string[] }> = [
-  {
-    id: "secondary",
-    title: "Secondary schools",
-    lead: "One set for each year your class left school.",
-    points: [
-      "Houses and hostels on every profile, so classmates find each other the way they remember",
-      "Prefect history: who held which post",
-      "Committees for the reunion, welfare and gifts to the school",
-      "School projects shared with other sets from the same school",
-    ],
-  },
-  {
-    id: "university",
-    title: "Universities",
-    lead: "One class, with a private space for every department.",
-    points: [
-      "Each department gets its own channels, announcements, events and dues",
-      "Department admins can invite their own members",
-      "Hostels on profiles, and set-wide channels open to the whole class",
-      "Members can belong to more than one department",
-    ],
-  },
-  {
-    id: "polytechnic",
-    title: "Polytechnics and colleges",
-    lead: "For polytechnics, colleges of education and technical schools.",
-    points: [
-      "Departments with their own spaces, just like a university set",
-      "Hostels on profiles",
-      "Dues for the whole set or for one department",
-    ],
-  },
-  {
-    id: "association",
-    title: "Old students associations",
-    lead: "Several sets from the same school, working together.",
-    points: [
-      "Each graduating year keeps its own set, members and money",
-      "School-wide projects that several sets contribute to",
-      "One account for members who belong to more than one set",
-    ],
-  },
-];
-
 const GROUPS = [
   ["Graduating classes", "A set for each graduating year of a secondary school, university, polytechnic, technical school or college of education."],
   ["Old students associations", "Several sets from the same school can work together on school projects."],
@@ -129,33 +83,6 @@ export default function WhoIsSetHubForPage() {
               </article>
             </Reveal>
           ))}
-        </div>
-      </section>
-
-      <section className="border-t border-[var(--color-line)]">
-        <div className="mx-auto max-w-[76rem] px-5 py-20 sm:px-8">
-          <Reveal className="max-w-2xl">
-            <p className="t-eyebrow">By type of school</p>
-            <h2 className="t-h1 mt-3 text-balance">What kind of set are you?</h2>
-          </Reveal>
-          <div className="mt-10 grid gap-4 md:grid-cols-2">
-            {SET_TYPES.map((t, i) => (
-              <Reveal key={t.id} delay={i * 60}>
-                <article id={t.id} className="card h-full scroll-mt-28 p-6">
-                  <h3 className="t-h3">{t.title}</h3>
-                  <p className="mt-1.5 text-[0.95rem] text-[var(--color-muted)]">{t.lead}</p>
-                  <ul className="mt-4 space-y-2.5">
-                    {t.points.map((p) => (
-                      <li key={p} className="flex gap-3 text-[0.95rem] leading-relaxed">
-                        <span className="mt-1 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[var(--color-brand-soft)] text-[var(--color-brand-dark)]"><IconCheck size={12} /></span>
-                        {p}
-                      </li>
-                    ))}
-                  </ul>
-                </article>
-              </Reveal>
-            ))}
-          </div>
         </div>
       </section>
 

@@ -8,8 +8,7 @@
 <style>
   html,body{height:100%;margin:0;background:#F6F4EC}
   body{display:grid;place-items:center;color:#1B1B2F;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
-  main{display:flex;flex-direction:column;align-items:center;gap:22px}
-  .logo{width:72px;height:72px;border-radius:20px;box-shadow:0 6px 20px rgba(27,27,47,.10)}
+  main{display:flex;flex-direction:column;align-items:center}
   .spin{width:34px;height:34px;color:#0898A0;animation:spin .9s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
   @media (prefers-reduced-motion:reduce){.spin{animation-duration:2.4s}}
@@ -18,7 +17,6 @@
 </head>
 <body>
   <main role="status" aria-live="polite">
-    <img class="logo" src="/icons/icon-192.png" alt="" />
     <svg class="spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path d="M20 12a8 8 0 1 1-2.34-5.66" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
       <path d="M20 4v4.5h-4.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>

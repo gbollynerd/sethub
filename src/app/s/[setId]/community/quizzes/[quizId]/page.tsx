@@ -206,6 +206,18 @@ export default async function QuizPage({
             />
           </div>
         </section>
+      ) : quiz.status !== "draft" && quiz.status !== "cancelled" ? (
+        // Members can't create or run quizzes, but they can pass one on.
+        <section aria-label="Share this quiz" className="card mt-4 p-4">
+          <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[var(--color-subtle)]">Share with classmates</p>
+          <div className="mt-3 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+            <ShareLink
+              path={base} label={t.label} title={quiz.title} cta={isOpen ? "Play here" : "See the results"}
+              className="contents"
+              copyClassName="btn-ghost"
+            />
+          </div>
+        </section>
       ) : null}
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-8">

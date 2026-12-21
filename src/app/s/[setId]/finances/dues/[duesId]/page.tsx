@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound , redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { can, canAny, FINANCE_ADMIN_PERMS, getWorkspace } from "@/lib/workspace";
 import { Card, PageHeader, EmptyState, StatTile, Progress } from "@/components/ui";
@@ -24,7 +25,7 @@ export default async function DuesDetailPage({
   const { data: due } = await supabase
     .from("dues")
     .select(
-      "id, title, description, frequency, amount, currency, period_label, due_date, applies_to, department_id, is_mandatory, allow_partial, assigned_count, paid_count, expected_total, collected_total, account_id, set_departments ( name ), finance_accounts ( id, name, kind, bank_name, account_name, account_number, is_primary, is_active )",
+      "id, title, description, frequency, amount, currency, period_label, due_date, applies_to, applies_group_id, status, department_id, is_mandatory, allow_partial, assigned_count, paid_count, expected_total, collected_total, account_id, set_departments ( name ), finance_accounts ( id, name, kind, bank_name, account_name, account_number, is_primary, is_active )",
     )
     .eq("id", duesId)
     .eq("set_id", setId)
@@ -64,6 +65,37 @@ export default async function DuesDetailPage({
       reminderCount: (a.reminder_count as number) ?? 0,
     };
   });
+
+  // Members who should be on this due but aren't: people who joined after it
+  // was set up, before new members were added automatically. Custom and
+  // EXCO-only dues are hand-picked, so they're left alone.
+  let missingCount = 0;
+  if (manage && due.status === "open" && !["custom", "exco"].includes(due.applies_to as string)) {
+    let eligible = supabase
+      .from("set_memberships")
+      .select("id", { count: "exact", head: true })
+      .eq("set_id", setId)
+      .eq("status", "active");
+    if (due.department_id) eligible = eligible.eq("department_id", due.department_id as string);
+    if (due.applies_to === "group" && due.applies_group_id) {
+      const { count } = await supabase
+        .from("group_members")
+        .select("id", { count: "exact", head: true })
+        .eq("group_id", due.applies_group_id as string)
+        .eq("status", "active");
+      missingCount = Math.max(0, (count ?? 0) - rows.length);
+    } else {
+      const { count } = await eligible;
+      missingCount = Math.max(0, (count ?? 0) - rows.length);
+    }
+  }
+
+  async function addMissing() {
+    "use server";
+    const supabase = await createClient();
+    await supabase.rpc("assign_dues", { p_dues_id: duesId });
+    revalidatePath(`/s/${setId}/finances/dues/${duesId}`);
+  }
 
   const department = first(due.set_departments) as { name: string } | null;
   const expected = Number(due.expected_total);
@@ -112,6 +144,17 @@ export default async function DuesDetailPage({
           </div>
         );
       })()}
+
+      {missingCount > 0 ? (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-surface)] px-4 py-3">
+          <p className="min-w-0 text-sm">
+            {missingCount === 1 ? "1 member isn't" : `${missingCount} members aren't`} on this due yet. They joined after it was set up.
+          </p>
+          <form action={addMissing}>
+            <button className="btn btn-soft btn-sm whitespace-nowrap">Add {missingCount === 1 ? "them" : `all ${missingCount}`}</button>
+          </form>
+        </div>
+      ) : null}
 
       <div className="stat-grid mb-6 grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3">
         <StatTile label="Expected" value={money(expected, due.currency)} icon="chart" tone="brand" />

@@ -4,15 +4,15 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
-import { Avatar, Badge, EmptyState, PageHeader, StatTile, Table, Td, Tr } from "@/components/ui";
-import { IconCheck, IconClose, IconUserPlus } from "@/components/icons";
+import { Avatar, Badge, EmptyState, PageHeader, StatTile, Table, Td, Tr, type TableHeader } from "@/components/ui";
+import { IconCheck, IconChevronDown, IconChevronUp, IconClose, IconUserPlus } from "@/components/icons";
 import { LiveSearch } from "@/components/filters";
 import { first } from "@/lib/rows";
 import { formatDate, formatDateTime, relativeTime, titleCase } from "@/lib/format";
 import { ConfirmSubmit } from "@/components/forms";
 import { fillTemplate, readSettings } from "@/lib/set-settings";
 import { Pagination } from "@/components/pagination";
-import { clampPage, readPaging } from "@/lib/paging";
+import { clampPage, readPaging, withParams } from "@/lib/paging";
 import { MemberColumnPicker } from "@/components/admin/member-columns";
 import { ActiveMemberFilters, MemberFilterButton } from "@/components/admin/member-filters";
 import { decodeFilters, passes, type FilterColumn, type FilterKind } from "@/lib/member-filters";
@@ -29,7 +29,7 @@ export default async function AdminMembersPage({
   searchParams,
 }: {
   params: Promise<{ setId: string }>;
-  searchParams: Promise<{ status?: string; q?: string; page?: string; per?: string; f?: string }>;
+  searchParams: Promise<{ status?: string; q?: string; page?: string; per?: string; f?: string; sort?: string; dir?: string }>;
 }) {
   const { setId } = await params;
   const sp = await searchParams;
@@ -255,6 +255,47 @@ export default async function AdminMembersPage({
       return passes(valueOf(r, f.col), kind, f, now);
     });
   });
+
+  // Sorting: any visible column (and the member's name) sorts ascending or
+  // descending. Empty values always go to the bottom. With no choice made,
+  // newest members come first, as before.
+  const DATE_KEYS = new Set(["joined", "last_login", "last_active"]);
+  const sortable = new Set(["name", ...cols.map((c) => c.key)]);
+  const sortKey = sp.sort && sortable.has(sp.sort) ? sp.sort : "joined";
+  const sortDir: "asc" | "desc" =
+    sp.dir === "asc" || sp.dir === "desc" ? sp.dir : sp.sort && sortable.has(sp.sort) && !DATE_KEYS.has(sp.sort) ? "asc" : "desc";
+  const collator = new Intl.Collator(undefined, { sensitivity: "base", numeric: true });
+  allRows.sort((a, b) => {
+    const va = valueOf(a, sortKey);
+    const vb = valueOf(b, sortKey);
+    const ea = va === null || va === "";
+    const eb = vb === null || vb === "";
+    if (ea || eb) return ea === eb ? collator.compare(a.name, b.name) : ea ? 1 : -1;
+    const diff = DATE_KEYS.has(sortKey) ? Date.parse(va) - Date.parse(vb) : collator.compare(va, vb);
+    if (diff === 0) return collator.compare(a.name, b.name);
+    return sortDir === "asc" ? diff : -diff;
+  });
+  const sortHeader = (key: string, label: string): TableHeader => {
+    const active = sortKey === key;
+    const nextDir = active ? (sortDir === "asc" ? "desc" : "asc") : DATE_KEYS.has(key) ? "desc" : "asc";
+    const Icon = active && sortDir === "asc" ? IconChevronUp : IconChevronDown;
+    return {
+      key,
+      sort: active ? (sortDir === "asc" ? "ascending" : "descending") : "none",
+      content: (
+        <Link
+          href={withParams(`/s/${setId}/admin/members`, sp as Record<string, string | undefined>, { sort: key, dir: nextDir, page: null })}
+          className={`-mx-1 inline-flex min-h-8 items-center gap-1 rounded px-1 transition hover:text-[var(--color-ink)] ${active ? "text-[var(--color-ink)]" : ""}`}
+          aria-label={`Sort by ${label}, ${nextDir === "asc" ? "ascending" : "descending"}`}
+          scroll={false}
+        >
+          {label}
+          <Icon size={13} className={active ? "" : "opacity-35"} />
+        </Link>
+      ),
+    };
+  };
+
   const paging = readPaging(sp, { allowed: [25, 50, 100], defaultPer: 50 });
   const { page, from } = clampPage(paging.page, paging.per, allRows.length);
   const rows = allRows.slice(from, from + paging.per);
@@ -291,7 +332,7 @@ export default async function AdminMembersPage({
           {tabs.map(([value, label]) => (
             <Link
               key={value}
-              href={`/s/${setId}/admin/members?status=${value}${sp.f ? `&f=${encodeURIComponent(sp.f)}` : ""}`}
+              href={withParams(`/s/${setId}/admin/members`, { f: sp.f, sort: sp.sort, dir: sp.dir }, { status: value })}
               className={`chip transition ${status === value ? "chip-brand" : "hover:border-[var(--color-ink)]"}`}
             >
               {label}
@@ -319,7 +360,7 @@ export default async function AdminMembersPage({
           }
         />
       ) : (
-        <Table headers={["Member", ...cols.map((c) => c.label), "Actions"]}>
+        <Table headers={[sortHeader("name", "Member"), ...cols.map((c) => sortHeader(c.key, c.label)), "Actions"]}>
           {rows.map((r) => (
             <Tr key={r.id}>
               <Td>

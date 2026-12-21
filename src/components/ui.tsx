@@ -309,12 +309,19 @@ export function Badge({
   );
 }
 
+export type TableHeader = {
+  key: string;
+  content: ReactNode;
+  sort?: "ascending" | "descending" | "none";
+};
+
 export function Table({
   headers,
   children,
   dense = false,
 }: {
-  headers: string[];
+  /** Plain labels, or { key, content, sort } for a header with its own control (e.g. a sort link). */
+  headers: Array<string | TableHeader>;
   children: ReactNode;
   dense?: boolean;
 }) {
@@ -324,16 +331,20 @@ export function Table({
         <table className="w-full min-w-[38rem] border-collapse text-sm">
           <thead>
             <tr className="border-b border-[var(--color-line)] bg-[var(--color-surface-2)]">
-              {headers.map((h) => (
-                <th
-                  key={h}
-                  className={`whitespace-nowrap px-4 text-left text-[0.72rem] font-semibold uppercase tracking-[0.1em] text-[var(--color-subtle)] ${
-                    dense ? "py-2.5" : "py-3.5"
-                  }`}
-                >
-                  {h}
-                </th>
-              ))}
+              {headers.map((h) => {
+                const head = typeof h === "string" ? { key: h, content: h } : h;
+                return (
+                  <th
+                    key={head.key}
+                    aria-sort={head.sort}
+                    className={`whitespace-nowrap px-4 text-left text-[0.72rem] font-semibold uppercase tracking-[0.1em] text-[var(--color-subtle)] ${
+                      dense ? "py-2.5" : "py-3.5"
+                    }`}
+                  >
+                    {head.content}
+                  </th>
+                );
+              })}
             </tr>
           </thead>
           <tbody>{children}</tbody>

@@ -14,6 +14,7 @@ export const SITE = {
   },
   social: {
     instagram: { handle: "@joinsethub", url: "https://www.instagram.com/joinsethub/" },
+    linkedin: { handle: "SetHub", url: "https://www.linkedin.com/company/joinsethub" },
   },
   /** Country whose courts and law govern the Terms. */
   governingLaw: "the Federal Republic of Nigeria",

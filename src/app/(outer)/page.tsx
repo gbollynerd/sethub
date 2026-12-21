@@ -170,9 +170,6 @@ export default function LandingPage() {
               </div>
               <p className="mt-1.5 text-xs text-[var(--color-muted)]">78% of the class has paid</p>
             </FloatCard>
-            <p className="absolute -bottom-14 left-0 right-0 text-center text-xs text-[var(--color-subtle)]">
-              Example set. Names and figures are for illustration.
-            </p>
           </div>
         </div>
       </section>
@@ -585,7 +582,7 @@ function FinancePreview() {
     <div className="card p-4 shadow-[var(--shadow-lift)] sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="t-eyebrow">Example set · balance</p>
+          <p className="t-eyebrow">Set balance</p>
           <p className="tabular mt-1.5 whitespace-nowrap font-display text-[1.6rem] font-semibold leading-none sm:text-[2.1rem]">₦2,418,500</p>
         </div>
         <span className="chip chip-positive">+18% this quarter</span>

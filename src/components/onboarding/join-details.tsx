@@ -88,9 +88,9 @@ export function JoinDetails({
       out: options.department_required ? undefined : "Mine isn't listed",
     },
     // Classes are stored by name, so what members typed before the list existed still counts.
-    { key: "class_arm", label: "Class", list: options.uses_course ? [] : classes.map((c) => ({ value: c.name, label: c.name })), out: "I don't remember", hint: "The class you finished in." },
-    { key: "house_id", label: "House", list: named(options.houses), out: "I don't remember, or didn't have one" },
-    { key: "hostel_id", label: "Hostel", list: named(options.hostels), out: "I was a day student, or don't remember" },
+    { key: "class_arm", label: "Class", list: options.uses_course ? [] : classes.map((c) => ({ value: c.name, label: c.name })), out: "I can't remember", hint: "The class you finished in." },
+    { key: "house_id", label: "House", list: named(options.houses), out: "I can't remember" },
+    { key: "hostel_id", label: "Hostel", list: named(options.hostels), out: "I can't remember" },
   ];
 
   return (

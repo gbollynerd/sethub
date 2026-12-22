@@ -208,7 +208,7 @@ export default async function SetProfilePage({
               <Select
                 label="Your class" name="class_arm" placeholder="Choose your class"
                 defaultValue={myClass || (na.includes("class") ? NOT_APPLICABLE : "")}
-                options={[...classNames.map((c) => ({ value: c, label: c })), { value: NOT_APPLICABLE, label: "I don't remember" }]}
+                options={[...classNames.map((c) => ({ value: c, label: c })), { value: NOT_APPLICABLE, label: "I can't remember" }]}
                 hint="The class you finished in."
               />
             ) : (
@@ -221,7 +221,7 @@ export default async function SetProfilePage({
           </div>
           {!myStudentId ? (
             <Toggle
-              label="I don't remember my student number"
+              label="I can't remember my student number"
               name="student_id_unknown"
               defaultChecked={na.includes("student_id")}
               hint="We'll stop reminding you. You can still add it later."
@@ -243,13 +243,13 @@ export default async function SetProfilePage({
               <Select
                 label="House" name="house_id" placeholder="Choose your house"
                 defaultValue={membership?.house_id ?? (na.includes("house") ? NOT_APPLICABLE : "")}
-                options={[...houses.map((h) => ({ value: h.id, label: h.name })), { value: NOT_APPLICABLE, label: "I don't remember, or didn't have one" }]}
+                options={[...houses.map((h) => ({ value: h.id, label: h.name })), { value: NOT_APPLICABLE, label: "I can't remember" }]}
               />
               {hostels?.length ? (
                 <Select
                   label="Hostel" name="hostel_id" placeholder="Choose your hostel"
                   defaultValue={membership?.hostel_id ?? (na.includes("hostel") ? NOT_APPLICABLE : "")}
-                  options={[...hostels.map((h) => ({ value: h.id, label: h.name })), { value: NOT_APPLICABLE, label: "I was a day student, or don't remember" }]}
+                  options={[...hostels.map((h) => ({ value: h.id, label: h.name })), { value: NOT_APPLICABLE, label: "I can't remember" }]}
                 />
               ) : null}
             </div>
@@ -257,7 +257,7 @@ export default async function SetProfilePage({
             <Select
               label="Hostel / hall" name="hostel_id" placeholder="Choose your hall"
               defaultValue={membership?.hostel_id ?? (na.includes("hostel") ? NOT_APPLICABLE : "")}
-              options={[...hostels.map((h) => ({ value: h.id, label: h.name })), { value: NOT_APPLICABLE, label: "I was a day student, or don't remember" }]}
+              options={[...hostels.map((h) => ({ value: h.id, label: h.name })), { value: NOT_APPLICABLE, label: "I can't remember" }]}
             />
           ) : null}
 

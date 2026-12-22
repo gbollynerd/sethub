@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
 import { Badge, EmptyState, PageHeader, StatTile } from "@/components/ui";
 import { ConfirmSubmit } from "@/components/forms";
-import { MEMBER_REASONS, REPORT_REASONS } from "@/components/moderation/report-dialog";
+import { MEMBER_REASONS, REPORT_REASONS } from "@/lib/report-reasons";
 import { relativeTime, titleCase } from "@/lib/format";
 
 export const metadata = { title: "Moderation" };
@@ -174,7 +174,11 @@ export default async function ModerationPage({
     revalidatePath(`/s/${setId}/admin/moderation`);
   }
 
-  const reasonLabel = (r: string) => MEMBER_REASONS.concat(REPORT_REASONS).find((x) => x.value === r)?.label ?? titleCase(r);
+  // The same reason is worded differently for a person and for a post.
+  const reasonLabel = (r: Report) => {
+    const [mine, other] = r.target_type === "member" ? [MEMBER_REASONS, REPORT_REASONS] : [REPORT_REASONS, MEMBER_REASONS];
+    return [...mine, ...other].find((x) => x.value === r.reason)?.label ?? titleCase(r.reason);
+  };
 
   return (
     <div className="mx-auto max-w-[76rem]">
@@ -209,7 +213,7 @@ export default async function ModerationPage({
             return (
               <li key={r.id} className="card p-4 sm:p-5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Badge tone="critical">{reasonLabel(r.reason)}</Badge>
+                  <Badge tone="critical">{reasonLabel(r)}</Badge>
                   <Badge>{titleCase(r.target_type.replace("_", " "))}</Badge>
                   {t?.where ? <span className="text-xs text-[var(--color-subtle)]">{t.where}</span> : null}
                   <span className="ml-auto text-xs text-[var(--color-subtle)]">{relativeTime(r.created_at)}</span>

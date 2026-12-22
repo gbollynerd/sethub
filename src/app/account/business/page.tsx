@@ -1,3 +1,4 @@
+import { LIMITS } from "@/lib/text-limits";
 import { safeHttpUrl } from "@/lib/validate";
 import { PhoneInput } from "@/components/phone-input";
 import { isoFromCountryName, phoneFromForm } from "@/lib/phone";
@@ -81,12 +82,12 @@ export default async function BusinessPage() {
             <Field label="Category" name="category" defaultValue={business?.category ?? ""} placeholder="Interior design" />
           </div>
           <TextArea
-            label="What you do" name="description" rows={3}
+            label="What you do" name="description" rows={3} maxLength={LIMITS.description}
             defaultValue={business?.description ?? ""}
             placeholder="Two or three sentences a classmate could forward to someone else"
           />
           <Field
-            label="Products & services" name="offerings"
+            label="Products & services" name="offerings" maxLength={LIMITS.list}
             defaultValue={(business?.offerings ?? []).join(", ")}
             placeholder="Space planning, furniture sourcing, project management"
             hint="Separate them with commas."

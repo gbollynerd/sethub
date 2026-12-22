@@ -1,3 +1,4 @@
+import { ExpandableText } from "@/components/expandable-text";
 import { safeHref } from "@/lib/validate";
 import { CoverLayer } from "@/components/cover/cover-layer";
 import Link from "next/link";
@@ -261,7 +262,7 @@ export default async function MemberProfilePage({
                 <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-dark)]">
                   One thing about them
                 </p>
-                <p className="mt-1.5 text-sm leading-relaxed text-[var(--color-brand-deep)]">{m.fun_fact}</p>
+                <ExpandableText text={m.fun_fact} className="mt-1.5 text-sm text-[var(--color-brand-deep)]" />
               </div>
             ) : null}
           </Card>
@@ -465,7 +466,7 @@ export default async function MemberProfilePage({
           ) : null}
 
           {p?.bio ? (
-            <p className="mt-5 max-w-2xl leading-relaxed text-[var(--color-ink-2)]">{p.bio}</p>
+            <ExpandableText text={p.bio} className="mt-5 max-w-2xl text-[var(--color-ink-2)]" />
           ) : null}
         </div>
       </div>

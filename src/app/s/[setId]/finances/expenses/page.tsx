@@ -1,3 +1,4 @@
+import { LIMITS } from "@/lib/text-limits";
 import { redirect } from "next/navigation";
 import { ensureSaved } from "@/lib/form-errors";
 import { Pagination } from "@/components/pagination";
@@ -139,7 +140,7 @@ export default async function ExpensesPage({ params, searchParams }: { params: P
             <form action={recordExpense} className="space-y-3.5">
               <div>
                 <label className="field-label" htmlFor="title">What was it for?</label>
-                <input id="title" name="title" required className="field" placeholder="Venue deposit for AGM" />
+                <input id="title" name="title" required maxLength={LIMITS.line} className="field" placeholder="Venue deposit for AGM" />
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
@@ -163,7 +164,7 @@ export default async function ExpensesPage({ params, searchParams }: { params: P
               </div>
               <div>
                 <label className="field-label" htmlFor="vendor">Paid to</label>
-                <input id="vendor" name="vendor" className="field" placeholder="Sheraton Hotel" />
+                <input id="vendor" name="vendor" maxLength={LIMITS.line} className="field" placeholder="Sheraton Hotel" />
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
@@ -178,12 +179,12 @@ export default async function ExpensesPage({ params, searchParams }: { params: P
                 </div>
                 <div>
                   <label className="field-label" htmlFor="reference">Reference</label>
-                  <input id="reference" name="reference" className="field" placeholder="Transfer ref" />
+                  <input id="reference" name="reference" maxLength={LIMITS.line} className="field" placeholder="Transfer ref" />
                 </div>
               </div>
               <div>
                 <label className="field-label" htmlFor="description">Notes</label>
-                <textarea id="description" name="description" rows={2} className="field" placeholder="Anything the auditor should know" />
+                <textarea id="description" name="description" rows={2} maxLength={LIMITS.short} className="field" placeholder="Anything the auditor should know" />
               </div>
               <button className="btn btn-primary w-full">Record expense</button>
               <p className="text-center text-xs text-[var(--color-subtle)]">

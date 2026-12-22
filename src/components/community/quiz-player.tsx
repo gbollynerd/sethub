@@ -1,5 +1,7 @@
 "use client";
 
+import { CharCount } from "@/components/char-count";
+import { LIMITS } from "@/lib/text-limits";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -555,11 +557,14 @@ export function QuizPlayer({
           ) : null}
 
           {isText ? (
+            <>
             <textarea
-              className="field mt-4 text-base" rows={3} value={texts[q.id] ?? ""} disabled={Boolean(lock)}
+              className="field mt-4 text-base" rows={3} value={texts[q.id] ?? ""} maxLength={LIMITS.answer} disabled={Boolean(lock)}
               onChange={(e) => setTexts({ ...texts, [q.id]: e.target.value })}
               placeholder="Type your answer"
             />
+            <CharCount length={(texts[q.id] ?? "").length} max={LIMITS.answer} />
+            </>
           ) : (
             <ul className={`mt-4 grid gap-2.5 ${shortAnswers ? "sm:grid-cols-2" : ""}`}>
               {q.answers.map((a, n) => {

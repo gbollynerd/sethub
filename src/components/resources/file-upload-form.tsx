@@ -1,5 +1,6 @@
 "use client";
 
+import { CharCount } from "@/components/char-count";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -133,6 +134,7 @@ export function FileUploadForm({
       <div>
         <label className="field-label" htmlFor="desc">{kind === "document" ? "Description" : "Summary"} (optional)</label>
         <textarea id="desc" rows={3} className="field" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={1000} />
+        <CharCount length={description.length} max={1000} />
       </div>
       {kind === "statement" ? (
         <label className="flex cursor-pointer items-center gap-2.5 text-sm">

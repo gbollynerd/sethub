@@ -1,3 +1,4 @@
+import { LIMITS } from "@/lib/text-limits";
 import { safeHttpUrl } from "@/lib/validate";
 import { eventCoverFromForm } from "@/lib/event-cover";
 import { EventCoverPicker } from "@/components/events/event-cover-picker";
@@ -126,7 +127,7 @@ export default async function EditEventPage({
           />
           <Field label="Event title" name="title" required defaultValue={event.title} placeholder="AGM 2026" />
           <TextArea
-            label="Description" name="description" rows={4}
+            label="Description" name="description" rows={4} maxLength={LIMITS.long}
             defaultValue={event.description ?? ""}
             placeholder="Agenda, dress code, what to bring…"
           />

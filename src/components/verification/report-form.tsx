@@ -1,5 +1,6 @@
 "use client";
 
+import { CharCount } from "@/components/char-count";
 import { useState, useTransition } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Alert, Spinner } from "@/components/forms";
@@ -62,7 +63,7 @@ export function ReportSetForm({ setId, defaultKind = "claim_ownership" }: { setI
             ? "Who you are, your role in the class, and who can confirm it, such as your alumni association, school office or EXCO members."
             : "Tell us what's wrong and how you know."}
         />
-        <p className="mt-1 text-right text-xs text-[var(--color-subtle)]">{details.length}/2000</p>
+        <CharCount length={details.length} max={2000} />
       </div>
       <div>
         <label className="field-label" htmlFor="report-contact">How can we reach you? <span className="font-normal text-[var(--color-subtle)]">(optional)</span></label>

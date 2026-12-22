@@ -1,5 +1,7 @@
 "use client";
 
+import { CharCount } from "@/components/char-count";
+import { LIMITS } from "@/lib/text-limits";
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -73,6 +75,8 @@ export function PaymentNotes({ paymentId, notes }: { paymentId: string; notes: P
         <textarea
           className="field flex-1"
           rows={2}
+          maxLength={LIMITS.report}
+          aria-label="Your message"
           value={body}
           onChange={(e) => setBody(e.target.value)}
           placeholder="Ask a question about this payment…"
@@ -86,6 +90,7 @@ export function PaymentNotes({ paymentId, notes }: { paymentId: string; notes: P
           {pending ? <><Spinner /> Sending…</> : "Send"}
         </button>
       </div>
+      <CharCount quiet length={body.length} max={LIMITS.report} />
     </div>
   );
 }

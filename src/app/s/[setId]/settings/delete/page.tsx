@@ -95,6 +95,7 @@ export default async function DeleteSetPage({
                 name="reason"
                 required
                 rows={4}
+                maxLength={2000}
                 placeholder="For example: this is a duplicate of our main set, or it was created by mistake."
                 hint="SetHub reads this before deciding. If you're handing the set over instead, transfer ownership."
               />

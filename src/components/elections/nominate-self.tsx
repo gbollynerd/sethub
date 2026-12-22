@@ -1,5 +1,6 @@
 "use client";
 
+import { CharCount } from "@/components/char-count";
 import { confirmDialog } from "@/lib/confirm-dialog";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -111,6 +112,7 @@ export function NominateSelf({
               onChange={(e) => setManifesto(e.target.value)}
               placeholder="What you'll do for the set if elected…"
             />
+            <CharCount length={manifesto.length} max={2000} />
           </div>
           <div className="flex gap-2">
             <button type="button" onClick={() => setOpen(false)} className="btn btn-ghost btn-sm">Cancel</button>

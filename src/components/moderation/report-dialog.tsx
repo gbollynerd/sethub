@@ -1,5 +1,7 @@
 "use client";
 
+import { CharCount } from "@/components/char-count";
+import { LIMITS } from "@/lib/text-limits";
 import { useDialog } from "@/lib/use-dialog";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
@@ -96,7 +98,8 @@ export function ReportDialog({
             </fieldset>
             <div className="mt-3">
               <label className="field-label" htmlFor="report-details">Anything else moderators should know? (optional)</label>
-              <textarea id="report-details" className="field" rows={3} value={details} onChange={(e) => setDetails(e.target.value)} />
+              <textarea id="report-details" className="field" rows={3} value={details} maxLength={LIMITS.report} onChange={(e) => setDetails(e.target.value)} />
+              <CharCount length={details.length} max={LIMITS.report} />
             </div>
             <div className="mt-4 flex gap-2">
               <button onClick={onClose} className="btn btn-ghost btn-sm">Cancel</button>

@@ -1,5 +1,6 @@
 "use client";
 
+import { LIMITS } from "@/lib/text-limits";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -97,6 +98,7 @@ export function RedeemInvite({
             id="invite-nickname"
             className="field"
             value={nickname}
+            maxLength={LIMITS.line}
             onChange={(e) => setNickname(e.target.value)}
             placeholder="What were you called?"
           />
@@ -108,6 +110,7 @@ export function RedeemInvite({
             id="invite-course"
             className="field"
             value={course}
+            maxLength={LIMITS.line}
             onChange={(e) => setCourse(e.target.value)}
             placeholder="e.g. B.Sc. Computer Science"
           />

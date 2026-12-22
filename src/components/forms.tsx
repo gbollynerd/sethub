@@ -4,6 +4,8 @@ import { confirmDialog } from "@/lib/confirm-dialog";
 import { useFormStatus } from "react-dom";
 import { useState, type ReactNode } from "react";
 import { IconCheck, IconClose, IconEye, IconEyeOff } from "@/components/icons";
+import { CharCount } from "@/components/char-count";
+import { LIMITS } from "@/lib/text-limits";
 
 export function SubmitButton({
   children,
@@ -65,7 +67,7 @@ export function Field({
   min,
   max,
   step,
-  maxLength,
+  maxLength = type === "text" ? LIMITS.line : undefined,
   minLength,
   pattern,
   inputMode,
@@ -89,6 +91,8 @@ export function Field({
   // Password fields get a show/hide toggle so people can check what they typed.
   const isPassword = type === "password";
   const [reveal, setReveal] = useState(false);
+  const [length, setLength] = useState(String(defaultValue ?? "").length);
+  const counted = type === "text" && maxLength ? maxLength : null;
   const input = (
       <input
         id={name}
@@ -106,6 +110,7 @@ export function Field({
         minLength={minLength}
         pattern={pattern}
         inputMode={inputMode}
+        onChange={counted ? (e) => setLength(e.target.value.length) : undefined}
         aria-describedby={hint ? `${name}-hint` : undefined}
         {...(isPassword ? { autoCapitalize: "none", autoCorrect: "off", spellCheck: false } : {})}
       />
@@ -134,6 +139,7 @@ export function Field({
       ) : (
         input
       )}
+      {counted ? <CharCount quiet length={length} max={counted} /> : null}
       {hint ? <p id={`${name}-hint`} className="mt-1.5 text-xs text-[var(--color-subtle)]">{hint}</p> : null}
     </div>
   );
@@ -147,6 +153,7 @@ export function TextArea({
   defaultValue,
   hint,
   rows = 4,
+  maxLength = LIMITS.description,
 }: {
   label: string;
   name: string;
@@ -155,7 +162,9 @@ export function TextArea({
   defaultValue?: string;
   hint?: string;
   rows?: number;
+  maxLength?: number;
 }) {
+  const [length, setLength] = useState((defaultValue ?? "").replace(/\r\n?/g, "\n").length);
   return (
     <div className="min-w-0">
       <label className="field-label" htmlFor={name}>
@@ -170,8 +179,12 @@ export function TextArea({
         placeholder={placeholder}
         required={required}
         defaultValue={defaultValue}
+        maxLength={maxLength}
+        onChange={(e) => setLength(e.target.value.length)}
+        aria-describedby={`${name}-count${hint ? ` ${name}-hint` : ""}`}
       />
-      {hint ? <p className="mt-1.5 text-xs text-[var(--color-subtle)]">{hint}</p> : null}
+      <CharCount id={`${name}-count`} length={length} max={maxLength} />
+      {hint ? <p id={`${name}-hint`} className="mt-1.5 text-xs text-[var(--color-subtle)]">{hint}</p> : null}
     </div>
   );
 }

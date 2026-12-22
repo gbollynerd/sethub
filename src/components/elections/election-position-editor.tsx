@@ -1,5 +1,6 @@
 "use client";
 
+import { LIMITS } from "@/lib/text-limits";
 import { confirmDialog } from "@/lib/confirm-dialog";
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -134,6 +135,7 @@ function PositionRow({
           <input
             className="field"
             value={title}
+            maxLength={LIMITS.line}
             onChange={(e) => setTitle(e.target.value)}
             onBlur={() => title.trim() && title !== position.title && onSave(position.id, { title: title.trim() })}
           />
@@ -159,6 +161,7 @@ function PositionRow({
         <input
           className="field"
           value={description}
+          maxLength={LIMITS.short}
           onChange={(e) => setDescription(e.target.value)}
           onBlur={() => {
             const next = description.trim() || null;

@@ -1,4 +1,7 @@
 import { notFound } from "next/navigation";
+import { ExpandableText } from "@/components/expandable-text";
+import { Field, TextArea } from "@/components/forms";
+import { LIMITS } from "@/lib/text-limits";
 import { StatTile } from "@/components/ui";
 import { WelcomeBanner } from "@/components/dashboard/welcome-banner";
 import { PollRow } from "@/components/community/poll-row";
@@ -78,6 +81,14 @@ export default function LayoutLab() {
             <PollRow href="#" question={LONG_QUESTION} voteCount={0} isOpen={false} notYet opensAt={iso(5)} closesAt={iso(30)} department={null} voted={false} excoOnly={false} />
             <PollRow href="#" question="Should dues increase next year?" voteCount={42} isOpen={false} notYet={false} opensAt={iso(-40)} closesAt={iso(-3)} department="Mechanical and Biomedical Engineering" voted excoOnly />
           </ul>
+        </section>
+
+        <section data-testid="long-text" className="card space-y-4 p-5">
+          <ExpandableText text={`A name on its own line\r\n\r\n${LONG_MESSAGE} ${LONG_MESSAGE}\r\n\r\n${LONG_MESSAGE} ${LONG_MESSAGE} ${LONG_MESSAGE}`} className="max-w-2xl" />
+          <ExpandableText text="A short bio stays as it is." className="max-w-2xl" />
+          <TextArea label="Bio" name="lab_bio" rows={4} maxLength={LIMITS.bio} defaultValue={"x".repeat(882)} />
+          <TextArea label="One thing about you" name="lab_fact" rows={2} maxLength={LIMITS.funFact} />
+          <Field label="Title" name="lab_title" />
         </section>
 
         <section data-testid="quiz-leaders" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

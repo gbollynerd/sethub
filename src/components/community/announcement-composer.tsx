@@ -1,5 +1,7 @@
 "use client";
 
+import { CharCount } from "@/components/char-count";
+import { LIMITS } from "@/lib/text-limits";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -92,7 +94,7 @@ export function AnnouncementComposer({
         <div>
           <label className="field-label" htmlFor="ann-title">Title</label>
           <input
-            id="ann-title" className="field" value={title} autoFocus
+            id="ann-title" className="field" maxLength={LIMITS.line} value={title} autoFocus
             onChange={(e) => setTitle(e.target.value)}
             placeholder="AGM 2026 — Saturday 12 September"
           />
@@ -100,10 +102,11 @@ export function AnnouncementComposer({
         <div>
           <label className="field-label" htmlFor="ann-body">Message</label>
           <textarea
-            id="ann-body" className="field" rows={5} value={body}
+            id="ann-body" className="field" rows={5} value={body} maxLength={LIMITS.announcement}
             onChange={(e) => setBody(e.target.value)}
             placeholder="Write the notice as you want members to read it…"
           />
+          <CharCount length={body.length} max={LIMITS.announcement} />
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <div>

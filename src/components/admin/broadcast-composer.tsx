@@ -1,5 +1,7 @@
 "use client";
 
+import { CharCount } from "@/components/char-count";
+import { LIMITS } from "@/lib/text-limits";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -85,7 +87,7 @@ export function BroadcastComposer({
       <div>
         <label className="field-label" htmlFor="bc-title">Subject (optional)</label>
         <input
-          id="bc-title" className="field" value={title}
+          id="bc-title" className="field" maxLength={LIMITS.line} value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="Reminder: AGM is on Saturday"
         />
@@ -94,10 +96,11 @@ export function BroadcastComposer({
       <div>
         <label className="field-label" htmlFor="bc-body">Message</label>
         <textarea
-          id="bc-body" className="field" rows={4} value={body}
+          id="bc-body" className="field" rows={4} value={body} maxLength={LIMITS.announcement}
           onChange={(e) => setBody(e.target.value)}
           placeholder="Write it the way you would type it into the group…"
         />
+        <CharCount length={body.length} max={LIMITS.announcement} />
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">

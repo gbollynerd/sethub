@@ -1,5 +1,6 @@
 "use client";
 
+import { LIMITS } from "@/lib/text-limits";
 import { plural } from "@/lib/format";
 import { useEffect, useId, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -437,7 +438,7 @@ function Text({
   return (
     <div>
       <label className="field-label" htmlFor={id}>{label}</label>
-      <input id={id} className="field" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} />
+      <input id={id} className="field" maxLength={LIMITS.line} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} />
       {hint ? <p className="mt-1.5 text-xs text-[var(--color-subtle)]">{hint}</p> : null}
     </div>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { LIMITS } from "@/lib/text-limits";
 import { confirmDialog } from "@/lib/confirm-dialog";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -232,11 +233,11 @@ export function PollCard({
         <div className="mt-4 space-y-3 rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-surface-2)] p-4">
           <div>
             <label className="field-label">Question</label>
-            <input className="field" value={question} onChange={(e) => setQuestion(e.target.value)} />
+            <input className="field" maxLength={LIMITS.short} value={question} onChange={(e) => setQuestion(e.target.value)} />
           </div>
           <div>
             <label className="field-label">Description</label>
-            <input className="field" value={description} onChange={(e) => setDescription(e.target.value)} />
+            <input className="field" maxLength={LIMITS.short} value={description} onChange={(e) => setDescription(e.target.value)} />
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
@@ -272,7 +273,7 @@ export function PollCard({
               {editOptions.map((o) => (
                 <div key={o.id} className="flex items-center gap-2">
                   <input
-                    className="field" value={o.label}
+                    className="field" maxLength={LIMITS.line} value={o.label}
                     onChange={(e) => updateOptionLabel(o.id, e.target.value)}
                     placeholder="Option label"
                   />

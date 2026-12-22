@@ -1,5 +1,6 @@
 "use client";
 
+import { CharCount } from "@/components/char-count";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -46,7 +47,7 @@ export function RequestVerificationForm({ setId, state }: { setId: string; state
           id="v-evidence" className="field" rows={5} maxLength={2000} value={evidence} onChange={(e) => setEvidence(e.target.value)}
           placeholder="Who can confirm your role outside SetHub, such as your alumni association, the school's alumni office or your EXCO, and how to reach them."
         />
-        <p className="mt-1 text-right text-xs text-[var(--color-subtle)]">{evidence.length}/2000</p>
+        <CharCount length={evidence.length} max={2000} />
       </div>
       <div>
         <label className="field-label" htmlFor="v-phone">Phone we can call you on <span className="font-normal text-[var(--color-subtle)]">(optional, only SetHub sees it)</span></label>

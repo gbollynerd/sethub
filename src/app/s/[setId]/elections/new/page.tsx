@@ -1,3 +1,4 @@
+import { LIMITS } from "@/lib/text-limits";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Card } from "@/components/ui";
@@ -109,14 +110,14 @@ export default async function NewElectionPage({ params }: { params: Promise<{ se
             <div><h2 className="font-display text-lg font-semibold">Election details</h2><p className="mt-1 text-sm text-[var(--color-muted)]">Give members enough context to know what they are voting for.</p></div>
             <Field label="Election title" name="title" required placeholder="2026 Executive Committee Election" />
             <TextArea label="Description" name="description" rows={3} placeholder="A short overview of this election and the term it covers." />
-            <TextArea label="Election rules" name="rules" rows={4} placeholder="Nomination requirements, campaign rules, tie-breaking process…" hint="These rules will be visible to every eligible voter." />
+            <TextArea label="Election rules" name="rules" rows={4} maxLength={LIMITS.long} placeholder="Nomination requirements, campaign rules, tie-breaking process…" hint="These rules will be visible to every eligible voter." />
           </section>
 
           <section className="space-y-4 border-t border-[var(--color-line)] pt-6">
             <div><h2 className="font-display text-lg font-semibold">Who can vote</h2><p className="mt-1 text-sm text-[var(--color-muted)]">The election stays a draft until you decide to open it.</p></div>
             <Select label="Voter eligibility" name="eligibility" options={ELIGIBILITY_OPTIONS} defaultValue="active_members" />
             {ws.departments.length ? <Select label="Department scope" name="department_id" options={ws.departments.map((department) => ({ value: department.id, label: department.name }))} placeholder="Whole set" hint="Required when eligibility is limited to a department." /> : null}
-            <Field label="Eligibility note" name="eligibility_note" placeholder="e.g. Graduating class of 2016 only" hint="Add context members should see alongside the eligibility rule." />
+            <Field label="Eligibility note" name="eligibility_note" maxLength={LIMITS.short} placeholder="e.g. Graduating class of 2016 only" hint="Add context members should see alongside the eligibility rule." />
             <Toggle label="Use a secret ballot" name="is_anonymous" defaultChecked hint="Members receive a receipt proving they voted, never how they voted." />
           </section>
 

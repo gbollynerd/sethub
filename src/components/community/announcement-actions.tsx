@@ -1,5 +1,7 @@
 "use client";
 
+import { CharCount } from "@/components/char-count";
+import { LIMITS } from "@/lib/text-limits";
 import { confirmDialog } from "@/lib/confirm-dialog";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -115,11 +117,12 @@ export function AnnouncementActions({ item, setId }: { item: EditableAnnouncemen
       {error ? <Alert tone="error">{error}</Alert> : null}
       <div>
         <label className="field-label" htmlFor={`ann-t-${item.id}`}>Title</label>
-        <input id={`ann-t-${item.id}`} className="field" value={title} onChange={(e) => setTitle(e.target.value)} />
+        <input id={`ann-t-${item.id}`} className="field" maxLength={LIMITS.line} value={title} onChange={(e) => setTitle(e.target.value)} />
       </div>
       <div>
         <label className="field-label" htmlFor={`ann-b-${item.id}`}>Message</label>
-        <textarea id={`ann-b-${item.id}`} className="field" rows={5} value={body} onChange={(e) => setBody(e.target.value)} />
+        <textarea id={`ann-b-${item.id}`} className="field" rows={5} value={body} maxLength={LIMITS.announcement} onChange={(e) => setBody(e.target.value)} />
+        <CharCount length={body.length} max={LIMITS.announcement} />
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <div>

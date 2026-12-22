@@ -1,3 +1,4 @@
+import { LIMITS } from "@/lib/text-limits";
 import { plural } from "@/lib/format";
 import { failBack, friendlyDbError } from "@/lib/form-errors";
 import Link from "next/link";
@@ -329,7 +330,7 @@ export default async function GroupsPage({
           <form action={createGroup} className="card grid gap-4 p-5 sm:grid-cols-2">
             <div>
               <label className="field-label" htmlFor="name">Group name</label>
-              <input id="name" name="name" required className="field" placeholder="Electoral Committee" />
+              <input id="name" name="name" required maxLength={LIMITS.line} className="field" placeholder="Electoral Committee" />
             </div>
             <div>
               <label className="field-label" htmlFor="kind">Type</label>
@@ -339,7 +340,7 @@ export default async function GroupsPage({
             </div>
             <div className="sm:col-span-2">
               <label className="field-label" htmlFor="description">Purpose</label>
-              <input id="description" name="description" className="field" placeholder="Runs the 2026 EXCO election end to end" />
+              <input id="description" name="description" maxLength={LIMITS.short} className="field" placeholder="Runs the 2026 EXCO election end to end" />
             </div>
             <fieldset className="sm:col-span-2">
               <legend className="field-label">Who can see it</legend>

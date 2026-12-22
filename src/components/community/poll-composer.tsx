@@ -1,5 +1,6 @@
 "use client";
 
+import { LIMITS } from "@/lib/text-limits";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -103,7 +104,7 @@ export function PollComposer({ setId, departmentId = null }: { setId: string; de
         <div>
           <label className="field-label" htmlFor="poll-q">Question</label>
           <input
-            id="poll-q" className="field" autoFocus value={question}
+            id="poll-q" className="field" maxLength={LIMITS.short} autoFocus value={question}
             onChange={(e) => setQuestion(e.target.value)}
             placeholder="Where should we hold the 2026 reunion?"
           />
@@ -111,7 +112,7 @@ export function PollComposer({ setId, departmentId = null }: { setId: string; de
         <div>
           <label className="field-label" htmlFor="poll-d">Context (optional)</label>
           <input
-            id="poll-d" className="field" value={description}
+            id="poll-d" className="field" maxLength={LIMITS.short} value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Budget is ₦4m, we need a venue for 180 people"
           />
@@ -125,6 +126,7 @@ export function PollComposer({ setId, departmentId = null }: { setId: string; de
                 <input
                   className="field"
                   value={o}
+                  maxLength={LIMITS.line}
                   onChange={(e) => setOptions(options.map((x, j) => (j === i ? e.target.value : x)))}
                   placeholder={`Option ${i + 1}`}
                 />

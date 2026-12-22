@@ -1,3 +1,4 @@
+import { LIMITS, formText } from "@/lib/text-limits";
 import { FocusField } from "@/components/focus-field";
 import { safeHttpUrl } from "@/lib/validate";
 import { ensureSaved, failBack } from "@/lib/form-errors";
@@ -90,6 +91,13 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
     if (whatsapp === null && mode === "other") failBack("/account", "Check your WhatsApp number: choose its country, then type the number.");
     if (mode === "same" && !phone) failBack("/account", "Add your phone number, or choose a different WhatsApp number.");
 
+    // A bio written before there was a limit can stay as it is, but not be changed to another long one.
+    const bio = formText(formData.get("bio"));
+    if (bio.length > LIMITS.bio) {
+      const { data: saved } = await supabase.from("profiles").select("bio").eq("id", me.id).maybeSingle();
+      if (formText(saved?.bio) !== bio) failBack("/account", `Your bio is ${bio.length} characters. Please keep it to ${LIMITS.bio}.`);
+    }
+
     ensureSaved(await supabase
       .from("profiles")
       .update({
@@ -98,7 +106,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         phone: phone || null,
         whatsapp: whatsapp || null,
         date_of_birth: String(formData.get("date_of_birth") ?? "") || null,
-        bio: String(formData.get("bio") ?? "").trim() || null,
+        bio: bio || null,
         city: String(formData.get("city") ?? "").trim() || null,
         state: String(formData.get("state") ?? "").trim() || null,
         country: String(formData.get("country") ?? "").trim() || null,
@@ -188,8 +196,8 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         <SectionHeader title="About you" hint="Shared with the sets you belong to, subject to your privacy settings" />
         <form action={saveProfile} className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="First name" name="first_name" required defaultValue={profile?.first_name ?? ""} />
-            <Field label="Last name" name="last_name" required defaultValue={profile?.last_name ?? ""} />
+            <Field label="First name" name="first_name" required maxLength={60} defaultValue={profile?.first_name ?? ""} />
+            <Field label="Last name" name="last_name" required maxLength={60} defaultValue={profile?.last_name ?? ""} />
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <PhoneWhatsappFields
@@ -200,7 +208,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             />
             <Field label="Date of birth" name="date_of_birth" type="date" defaultValue={profile?.date_of_birth ?? ""} hint="Classmates only see the day and month." />
           </div>
-          <TextArea label="Bio" name="bio" rows={3} defaultValue={profile?.bio ?? ""} placeholder="A couple of lines about you today" />
+          <TextArea label="Bio" name="bio" rows={4} maxLength={LIMITS.bio} defaultValue={profile?.bio ?? ""} placeholder="A couple of lines about you today" hint="Your name is already at the top of your profile, so start with what you do." />
           <div className="grid gap-4 sm:grid-cols-3">
             <Field label="City" name="city" defaultValue={profile?.city ?? ""} />
             <Field label="State" name="state" defaultValue={profile?.state ?? ""} />

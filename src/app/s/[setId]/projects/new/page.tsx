@@ -1,3 +1,4 @@
+import { LIMITS } from "@/lib/text-limits";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Card } from "@/components/ui";
@@ -87,8 +88,8 @@ export default async function NewProjectPage({ params }: { params: Promise<{ set
         <form action={createProject} className="space-y-6">
           <section className="space-y-4">
             <Field label="Project title" name="title" required placeholder="New science laboratory" />
-            <TextArea label="Summary" name="summary" rows={2} placeholder="One or two lines shown on the project list." />
-            <TextArea label="Description" name="description" rows={5} placeholder="Scope, background and why the project matters." />
+            <TextArea label="Summary" name="summary" rows={2} maxLength={LIMITS.short} placeholder="One or two lines shown on the project list." />
+            <TextArea label="Description" name="description" rows={5} maxLength={LIMITS.long} placeholder="Scope, background and why the project matters." />
             <div className="grid gap-4 sm:grid-cols-2">
               <Select label="Category" name="category" options={CATEGORIES} defaultValue="infrastructure" />
               <Field label="Currency" name="currency" defaultValue={ws.set.currency} />

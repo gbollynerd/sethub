@@ -1,5 +1,6 @@
 "use client";
 
+import { LIMITS } from "@/lib/text-limits";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -186,7 +187,7 @@ export function RecordPayment({
       <div>
         <label className="field-label" htmlFor="pay-ref">Transfer reference</label>
         <input
-          id="pay-ref" className="field" value={reference}
+          id="pay-ref" className="field" maxLength={LIMITS.line} value={reference}
           onChange={(e) => setReference(e.target.value)}
           placeholder="The narration on your bank app"
         />
@@ -195,7 +196,7 @@ export function RecordPayment({
       <div>
         <label className="field-label" htmlFor="pay-note">Note (optional)</label>
         <input
-          id="pay-note" className="field" value={note}
+          id="pay-note" className="field" maxLength={LIMITS.short} value={note}
           onChange={(e) => setNote(e.target.value)}
           placeholder="Paid two months together"
         />

@@ -1,5 +1,6 @@
 "use client";
 
+import { LIMITS } from "@/lib/text-limits";
 import { confirmDialog } from "@/lib/confirm-dialog";
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -160,6 +161,7 @@ function QuestionRow({
         <input aria-label="Prompt"
           className="field"
           value={prompt}
+          maxLength={LIMITS.short}
           onChange={(e) => setPrompt(e.target.value)}
           onBlur={() => prompt.trim() && prompt !== question.prompt && onSaveQuestion(question.id, { prompt: prompt.trim() })}
         />
@@ -243,6 +245,7 @@ function AnswerRow({
       <input
         className="field"
         value={label}
+        maxLength={LIMITS.line}
         onChange={(e) => setLabel(e.target.value)}
         onBlur={() => label !== answer.label && onSave(answer.id, { label })}
       />

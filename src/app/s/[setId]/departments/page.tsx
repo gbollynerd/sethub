@@ -1,3 +1,4 @@
+import { LIMITS } from "@/lib/text-limits";
 import { plural } from "@/lib/format";
 import { ensureSaved } from "@/lib/form-errors";
 import Link from "next/link";
@@ -231,11 +232,11 @@ export default async function DepartmentsPage({
               <form action={createDepartment} className="card flex flex-col gap-3 p-5 sm:flex-row sm:items-end">
                 <div className="min-w-0 flex-1">
                   <label className="field-label" htmlFor="name">Department name</label>
-                  <input id="name" name="name" required className="field" placeholder="Computer Science" />
+                  <input id="name" name="name" required maxLength={LIMITS.line} className="field" placeholder="Computer Science" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <label className="field-label" htmlFor="description">Short description</label>
-                  <input id="description" name="description" className="field" placeholder="Optional" />
+                  <input id="description" name="description" maxLength={LIMITS.short} className="field" placeholder="Optional" />
                 </div>
                 <button className="btn btn-primary shrink-0">
                   <IconPlus size={16} /> Create

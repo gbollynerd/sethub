@@ -1,5 +1,6 @@
 "use client";
 
+import { LIMITS } from "@/lib/text-limits";
 import { useState } from "react";
 import { IconClose, IconPlus } from "@/components/icons";
 
@@ -147,6 +148,7 @@ export function QuizQuestionBuilder() {
               <input aria-label="Prompt"
                 className="field"
                 value={q.prompt}
+                maxLength={LIMITS.short}
                 onChange={(e) => updateQuestion(q.id, { prompt: e.target.value })}
                 placeholder="What year did the school open?"
               />
@@ -194,6 +196,7 @@ export function QuizQuestionBuilder() {
                         aria-label="Answer"
                         className="field"
                         value={a.label}
+                        maxLength={LIMITS.line}
                         disabled={q.kind === "true_false"}
                         onChange={(e) => updateAnswer(q.id, a.id, { label: e.target.value })}
                         placeholder="Answer option"

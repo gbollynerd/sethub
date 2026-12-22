@@ -1,3 +1,4 @@
+import { LIMITS, formText } from "@/lib/text-limits";
 import { FocusField } from "@/components/focus-field";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -123,7 +124,7 @@ export default async function SetProfilePage({
           .split(",")
           .map((c) => c.trim())
           .filter(Boolean),
-        fun_fact: String(formData.get("fun_fact") ?? "").trim() || null,
+        fun_fact: formText(formData.get("fun_fact")).slice(0, LIMITS.funFact) || null,
       })
       .eq("id", workspace.membershipId);
 
@@ -276,14 +277,14 @@ export default async function SetProfilePage({
           ) : null}
 
           <Field
-            label="Clubs & societies" name="clubs"
+            label="Clubs & societies" name="clubs" maxLength={LIMITS.list}
             defaultValue={(membership?.clubs ?? []).join(", ")}
             placeholder="Press Club, JETS, Choir"
             hint="Separate them with commas."
           />
 
           <TextArea
-            label="One thing about you back then" name="fun_fact" rows={2}
+            label="One thing about you back then" name="fun_fact" rows={2} maxLength={LIMITS.funFact}
             defaultValue={membership?.fun_fact ?? ""}
             placeholder="Captained the football team, never once won a match"
           />

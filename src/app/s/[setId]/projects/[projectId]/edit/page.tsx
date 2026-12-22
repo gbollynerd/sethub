@@ -1,3 +1,4 @@
+import { LIMITS } from "@/lib/text-limits";
 import Link from "next/link";
 import { FormErrorBanner } from "@/components/form-error-banner";
 import { Suspense } from "react";
@@ -97,8 +98,8 @@ export default async function EditProjectPage({
         <form action={updateProject} className="space-y-6">
           <section className="space-y-4">
             <Field label="Project title" name="title" required defaultValue={project.title} />
-            <TextArea label="Summary" name="summary" rows={2} defaultValue={project.summary ?? ""} />
-            <TextArea label="Description" name="description" rows={5} defaultValue={project.description ?? ""} />
+            <TextArea label="Summary" name="summary" rows={2} maxLength={LIMITS.short} defaultValue={project.summary ?? ""} />
+            <TextArea label="Description" name="description" rows={5} maxLength={LIMITS.long} defaultValue={project.description ?? ""} />
             <div className="grid gap-4 sm:grid-cols-2">
               <Select label="Category" name="category" options={CATEGORIES} defaultValue={project.category} />
               <Field label="Currency" name="currency" defaultValue={project.currency} />

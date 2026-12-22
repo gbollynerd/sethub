@@ -1,5 +1,7 @@
 "use client";
 
+import { CharCount } from "@/components/char-count";
+import { LIMITS } from "@/lib/text-limits";
 import { useEffect, useState } from "react";
 import { registerDialogHost, type DialogRequest } from "@/lib/confirm-dialog";
 import { useDialog } from "@/lib/use-dialog";
@@ -57,12 +59,13 @@ export function ConfirmHost() {
             <div className="mt-4">
               {req.options.label ? <label className="field-label" htmlFor="confirm-input">{req.options.label}</label> : null}
               {req.options.multiline ? (
-                <textarea id="confirm-input" className="field" rows={3} value={text} placeholder={req.options.placeholder}
+                <textarea id="confirm-input" className="field" rows={3} maxLength={LIMITS.report} value={text} placeholder={req.options.placeholder}
                   aria-label={req.options.label ? undefined : o.title} onChange={(e) => setText(e.target.value)} />
               ) : (
-                <input id="confirm-input" className="field" value={text} placeholder={req.options.placeholder}
+                <input id="confirm-input" className="field" maxLength={LIMITS.short} value={text} placeholder={req.options.placeholder}
                   aria-label={req.options.label ? undefined : o.title} onChange={(e) => setText(e.target.value)} />
               )}
+              {req.options.multiline ? <CharCount length={text.length} max={LIMITS.report} /> : null}
               {min > 0 ? <p className="mt-1 text-xs text-[var(--color-subtle)]">At least {min} characters.</p> : null}
             </div>
           ) : null}

@@ -1,5 +1,6 @@
 "use client";
 
+import { LIMITS } from "@/lib/text-limits";
 import { confirmDialog } from "@/lib/confirm-dialog";
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -120,6 +121,7 @@ function MilestoneRow({
           <input
             className="field"
             value={title}
+            maxLength={LIMITS.line}
             onChange={(e) => setTitle(e.target.value)}
             onBlur={() => title.trim() && title !== milestone.title && onSave(milestone.id, { title: title.trim() })}
           />

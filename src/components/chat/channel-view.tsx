@@ -1,5 +1,7 @@
 "use client";
 
+import { CharCount } from "@/components/char-count";
+import { LIMITS } from "@/lib/text-limits";
 import { confirmDialog } from "@/lib/confirm-dialog";
 import { useDialog } from "@/lib/use-dialog";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -929,6 +931,7 @@ export function ChannelView({
                     send();
                   }
                 }}
+                maxLength={LIMITS.chat}
                 rows={1}
                 placeholder={channel.name.length > 16 ? "Write a message…" : `Message #${channel.name}`}
                 className="max-h-40 min-h-[2.4rem] flex-1 resize-none bg-transparent px-2 py-1.5 text-[0.94rem] outline-none placeholder:text-[var(--color-subtle)]"
@@ -954,6 +957,7 @@ export function ChannelView({
               <EmojiPicker onPick={insertEmoji} onClose={() => setShowComposerEmoji(false)} />
             </div>
           ) : null}
+          <CharCount quiet length={draft.length} max={LIMITS.chat} />
           <p className="chat-hint mt-1.5 text-center text-[0.68rem] text-[var(--color-subtle)]">
             <span className="hidden sm:inline">Enter to send · Shift + Enter for a new line · </span>Photos and files up to {MAX_FILE_MB} MB
           </p>

@@ -1,3 +1,4 @@
+import { LIMITS } from "@/lib/text-limits";
 import { safeHttpUrl } from "@/lib/validate";
 import { FormErrorBanner } from "@/components/form-error-banner";
 import { Suspense } from "react";
@@ -97,7 +98,7 @@ export default async function NewEventPage({
         <form action={createEvent} className="space-y-4">
           <EventCoverPicker setId={setId} initialStyle={null} initialUrl={null} />
           <Field label="Event title" name="title" required placeholder="AGM 2026" />
-          <TextArea label="Description" name="description" rows={4} placeholder="Agenda, dress code, what to bring…" />
+          <TextArea label="Description" name="description" rows={4} maxLength={LIMITS.long} placeholder="Agenda, dress code, what to bring…" />
 
           <div className="grid gap-4 sm:grid-cols-2">
             <Select label="Category" name="category" options={CATEGORIES} defaultValue="general" />

@@ -1,3 +1,4 @@
+import { LIMITS } from "@/lib/text-limits";
 import Link from "next/link";
 import { FormErrorBanner } from "@/components/form-error-banner";
 import { Suspense } from "react";
@@ -125,7 +126,7 @@ export default async function EditElectionPage({
             <div><h2 className="font-display text-lg font-semibold">Election details</h2></div>
             <Field label="Election title" name="title" required defaultValue={election.title} />
             <TextArea label="Description" name="description" rows={3} defaultValue={election.description ?? ""} />
-            <TextArea label="Election rules" name="rules" rows={4} defaultValue={election.rules ?? ""} />
+            <TextArea label="Election rules" name="rules" rows={4} maxLength={LIMITS.long} defaultValue={election.rules ?? ""} />
           </section>
 
           <section className="space-y-4 border-t border-[var(--color-line)] pt-6">
@@ -139,7 +140,7 @@ export default async function EditElectionPage({
                 placeholder="Whole set"
               />
             ) : null}
-            <Field label="Eligibility note" name="eligibility_note" defaultValue={election.eligibility_note ?? ""} />
+            <Field label="Eligibility note" name="eligibility_note" maxLength={LIMITS.short} defaultValue={election.eligibility_note ?? ""} />
             <Toggle label="Use a secret ballot" name="is_anonymous" defaultChecked={election.is_anonymous} hint="Members receive a receipt proving they voted, never how they voted." />
           </section>
 

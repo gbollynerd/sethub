@@ -1,5 +1,6 @@
 "use client";
 
+import { CharCount } from "@/components/char-count";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -56,6 +57,7 @@ export function RejectPaymentButton({ paymentId }: { paymentId: string }) {
         onChange={(e) => setReason(e.target.value)}
         placeholder="No transfer found with this reference on the statement."
       />
+      <CharCount length={reason.length} max={300} />
       {error ? <p role="alert" className="text-xs text-[var(--color-critical-ink)]">{error}</p> : null}
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={reject} disabled={pending} className="btn btn-danger btn-sm">

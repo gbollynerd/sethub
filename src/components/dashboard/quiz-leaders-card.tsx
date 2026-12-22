@@ -69,9 +69,7 @@ export function QuizLeadersCard({ setId, meId, board }: { setId: string; meId: s
         <span>{standingLine(rows, meId, period)}</span>
       </p>
       {toPlay ? (
-        <Link href={`${quizzes}/${toPlay.id}`} className="btn btn-primary btn-sm mt-4 w-full" aria-label={`Play now: ${toPlay.title}`}>
-          Play now
-        </Link>
+        <Link href={quizzes} className="btn btn-primary btn-sm mt-4 w-full">Play now</Link>
       ) : (
         <Link href={quizzes} className="btn btn-soft btn-sm mt-4 w-full">See full standings</Link>
       )}

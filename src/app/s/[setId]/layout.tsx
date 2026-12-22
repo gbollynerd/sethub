@@ -1,7 +1,8 @@
 import { createClient } from "@/lib/supabase/server";
 import { AppBadgeSync } from "@/components/pwa/app-badge-sync";
 import { resolveSetLogo } from "@/lib/set-logo";
-import { can, getUser, getWorkspace, isAdmin } from "@/lib/workspace";
+import { can, getWorkspace, isAdmin } from "@/lib/workspace";
+import { invitePromptDue } from "@/lib/invite-prompt";
 import { InvitePrompt, type ShareInviteData } from "@/components/invite/share-invite";
 import { Sidebar } from "@/components/shell/sidebar";
 import { TopBar } from "@/components/shell/topbar";
@@ -26,10 +27,10 @@ export default async function SetLayout({
   const supabase = await createClient();
 
   const community = ws.communities.find((c) => c.set_id === setId)!;
-  const [{ data: shareRaw }, user, { data: seenRow }, { count: pending }, attention] = await Promise.all([
+  const [{ data: shareRaw }, { data: shownAt }, { data: mine }, { count: pending }, attention] = await Promise.all([
     supabase.rpc("member_share_invite", { p_set: setId }),
-    getUser(),
     supabase.rpc("my_invite_prompt_seen", { p_set: setId }),
+    supabase.from("set_memberships").select("joined_at").eq("id", ws.membershipId).maybeSingle(),
     supabase.from("set_memberships").select("id", { count: "exact", head: true }).eq("set_id", setId).eq("status", "pending"),
     getAttention(setId),
   ]);
@@ -112,8 +113,11 @@ export default async function SetLayout({
       <AppBadgeSync />
       <PullToRefresh />
       <PresencePing />
-      {shareInvite ? (
-        <InvitePrompt setId={setId} invite={shareInvite} setLabel={setLabel} signInKey={user?.last_sign_in_at ?? ""} seenKey={(seenRow as string | null) ?? null} />
+      {shareInvite?.prompt_on_login ? (
+        <InvitePrompt
+          setId={setId} invite={shareInvite} setLabel={setLabel}
+          due={invitePromptDue((shownAt as string | null) ?? null, (mine?.joined_at as string | null) ?? null)}
+        />
       ) : null}
     </div>
   );

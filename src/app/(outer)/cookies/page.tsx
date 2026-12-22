@@ -14,7 +14,6 @@ const ROWS: Array<{ name: string; kind: "Strictly necessary" | "Preferences"; pu
   { name: "sethub_consent", kind: "Strictly necessary", purpose: "Remembers your cookie choices and when you made them.", lasts: "6 months, then we ask again", where: "Cookie" },
   { name: "sethub-sidebar-collapsed", kind: "Preferences", purpose: "Remembers whether you collapsed the sidebar.", lasts: "Until you clear it or withdraw consent", where: "Local storage" },
   { name: "sethub-install-dismissed-at, sethub-notify-asked-at", kind: "Preferences", purpose: "Stops the “install the app” and “turn on notifications” prompts reappearing for a week after you dismiss them.", lasts: "Until you clear it or withdraw consent", where: "Local storage" },
-  { name: "sethub-invite-prompt:…", kind: "Preferences", purpose: "Shows the “invite your classmates” prompt only once per sign-in.", lasts: "Until you clear it or withdraw consent", where: "Local storage" },
   { name: "sethub-settings-return", kind: "Preferences", purpose: "Sends “← Settings” back to the set you came from.", lasts: "Until you close the tab", where: "Session storage" },
 ];
 
@@ -23,7 +22,7 @@ export default function CookiePolicyPage() {
     <div className="mx-auto max-w-[52rem] px-5 py-14 sm:px-8">
       <p className="t-eyebrow">Privacy</p>
       <h1 className="t-h1 mt-2">Cookie policy</h1>
-      <p className="t-lead mt-3">Last updated 15 December 2026</p>
+      <p className="t-lead mt-3">Last updated 22 December 2026</p>
 
       <div className="mt-8 space-y-4 text-[0.95rem] leading-relaxed text-[var(--color-ink-2)]">
         <p>

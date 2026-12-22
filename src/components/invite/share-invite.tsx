@@ -1,7 +1,7 @@
 "use client";
 
 import { useDialog } from "@/lib/use-dialog";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { IconCheck, IconClose, IconCopy, IconUserPlus, IconWhatsapp } from "@/components/icons";
 import { Portal, useModal } from "@/components/portal";
@@ -129,38 +129,33 @@ export function ShareInviteButton({
   );
 }
 
-/**
- * Shown once after each sign-in when the set's admins switch it on. "Each
- * sign-in" is keyed on the session's last_sign_in_at, so signing out and back
- * in brings it back; refreshing doesn't.
- */
+/** Shown at most once every 30 days when the set's admins switch it on. See lib/invite-prompt. */
 export function InvitePrompt({
   setId,
   invite,
   setLabel,
-  signInKey,
-  seenKey,
+  due,
 }: {
   setId: string;
   invite: ShareInviteData;
   setLabel: string;
-  signInKey: string;
-  /** The sign-in this prompt was last shown for, stored on the membership. */
-  seenKey: string | null;
+  /** Decided on the server, from when this member last saw it in this set. */
+  due: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const shown = useRef(false);
 
   useEffect(() => {
-    if (!invite.prompt_on_login || !signInKey || seenKey === signInKey) return;
+    if (!due || shown.current) return;
     const t = setTimeout(() => {
+      shown.current = true;
       setOpen(true);
-      // Shown once per sign-in: record it as soon as it appears, on the server,
-      // so moving to another page (or declining cookies) doesn't bring it back.
-      // Supabase requests only send once awaited or then-ed.
-      createClient().rpc("mark_invite_prompt_seen", { p_set: setId, p_key: signInKey }).then(() => undefined, () => undefined);
+      // Record it as soon as it appears, on the server, so another page or device
+      // doesn't bring it back. Supabase requests only send once awaited or then-ed.
+      createClient().rpc("mark_invite_prompt_seen", { p_set: setId, p_key: new Date().toISOString() }).then(() => undefined, () => undefined);
     }, 1500);
     return () => clearTimeout(t);
-  }, [invite.prompt_on_login, signInKey, seenKey, setId]);
+  }, [due, setId]);
 
   const close = () => setOpen(false);
 

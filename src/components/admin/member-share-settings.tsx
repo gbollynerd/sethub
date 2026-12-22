@@ -29,7 +29,7 @@ function Switch({ on, onChange, title, hint }: { on: boolean; onChange: (v: bool
 
 /**
  * Admin chooses which invite link ordinary members may share, and whether
- * members see an "invite your classmates" card after signing in.
+ * members are reminded now and then to invite their classmates.
  */
 export function MemberShareSettings({
   setId,
@@ -117,8 +117,8 @@ export function MemberShareSettings({
           <Switch
             on={cfg.promptOnLogin}
             onChange={(v) => save({ ...cfg, promptOnLogin: v })}
-            title="Ask members to invite classmates after they sign in"
-            hint="Shows a friendly “Invite your classmates” card once each time someone signs in. They can dismiss it."
+            title="Remind members to invite classmates"
+            hint="Shows an “Invite your classmates” card at most once every 30 days. New members don't see it on their first day."
           />
         </div>
       ) : null}

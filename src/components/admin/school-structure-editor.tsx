@@ -16,6 +16,12 @@ export interface HouseRow {
   sort_order: number;
   members: number;
 }
+export interface ClassRow {
+  id: string;
+  name: string;
+  sort_order: number;
+  members: number;
+}
 export interface HostelRow {
   id: string;
   name: string;
@@ -37,7 +43,7 @@ function uniqueName(base: string, taken: string[]) {
   for (let i = 2; ; i++) if (!lower.has(`${base} ${i}`.toLowerCase())) return `${base} ${i}`;
 }
 
-async function reorder(kind: "house" | "hostel", ids: string[]) {
+async function reorder(kind: "class" | "house" | "hostel", ids: string[]) {
   const { error } = await createClient().rpc("reorder_items", { p_kind: kind, p_ids: ids });
   return error ? error.message : null;
 }
@@ -68,6 +74,8 @@ export function SchoolStructureEditor({
   hasHostels,
   houses: initialHouses,
   hostels: initialHostels,
+  classes: initialClasses = null,
+  typedClasses = [],
   otherSets,
 }: {
   setId: string;
@@ -77,12 +85,17 @@ export function SchoolStructureEditor({
   hasHostels: boolean;
   houses: HouseRow[];
   hostels: HostelRow[];
+  /** Null for schools that use courses instead of classes. */
+  classes?: ClassRow[] | null;
+  /** Classes members typed in themselves that aren't on the list yet. */
+  typedClasses?: string[];
   otherSets: number;
 }) {
   const router = useRouter();
   const supabase = createClient();
   const [houses, setHouses] = useState(initialHouses);
   const [hostels, setHostels] = useState(initialHostels);
+  const [classes, setClasses] = useState(initialClasses ?? []);
   const [error, setError] = useState<string | null>(null);
   const [savedAt, setSavedAt] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -111,6 +124,32 @@ export function SchoolStructureEditor({
         p_hostels: which === "hostels" ? on : null,
       }),
     );
+
+  const saveClass = (c: ClassRow) =>
+    run(async () => {
+      if (!c.name.trim()) return { error: { message: "A class needs a name." } };
+      return supabase.from("institution_classes").update({ name: c.name.trim() }).eq("id", c.id);
+    });
+  const addClass = (name?: string) =>
+    run(async () => {
+      const { data, error } = await supabase
+        .from("institution_classes")
+        .insert({ institution_id: institutionId, name: name ?? uniqueName("New class", classes.map((x) => x.name)), sort_order: classes.length + 1 })
+        .select("id, name, sort_order")
+        .single();
+      if (data) setClasses((prev) => [...prev, { ...data, members: 0 } as ClassRow]);
+      return { error };
+    });
+  const deleteClass = async (c: ClassRow) => {
+    if (!(await confirmDialog(`Delete ${c.name} from the list?${c.members ? ` ${c.members} member${c.members === 1 ? " has" : "s have"} it on their profile and will keep it.` : ""}`))) return;
+    run(async () => {
+      const res = await supabase.from("institution_classes").delete().eq("id", c.id);
+      if (!res.error) setClasses((prev) => prev.filter((x) => x.id !== c.id));
+      return res;
+    });
+  };
+  const listed = new Set(classes.map((c) => c.name.trim().toLowerCase()));
+  const suggestions = typedClasses.filter((t) => !listed.has(t.toLowerCase()));
 
   const saveHouse = (h: HouseRow) =>
     run(async () => {
@@ -167,12 +206,68 @@ export function SchoolStructureEditor({
     <div className="space-y-8">
       {otherSets > 0 ? (
         <Alert tone="info">
-          These lists belong to {institutionName}, so the {otherSets} other set{otherSets === 1 ? "" : "s"} from your school see the same houses and hostels.
+          These lists belong to {institutionName}, so the {otherSets} other set{otherSets === 1 ? "" : "s"} from your school see the same {initialClasses ? "classes, houses" : "houses"} and hostels.
         </Alert>
       ) : null}
       {error ? <Alert tone="error">{error}</Alert> : null}
       {savedAt && !error ? (
         <p className="flex items-center gap-1.5 text-xs text-[var(--color-positive-ink)]"><IconCheck size={13} /> Saved {savedAt}</p>
+      ) : null}
+
+      {initialClasses ? (
+        <section className="space-y-3">
+          <div>
+            <h2 className="t-h3">Classes</h2>
+            <p className="mt-1 text-sm text-[var(--color-muted)]">
+              The classes your set finished in, such as SS3 Science A. Once there&apos;s a list, members pick from it instead of typing their own.
+            </p>
+          </div>
+          {classes.length ? (
+            <ReorderList
+              items={classes}
+              getId={(c) => c.id}
+              label="class"
+              onReorder={async (ids, next) => {
+                setClasses(next);
+                return reorder("class", ids);
+              }}
+              renderItem={(c, controls) => {
+                const i = classes.findIndex((x) => x.id === c.id);
+                return (
+                  <div className="card grid grid-cols-[auto_1fr_auto] items-center gap-2 p-3">
+                    {controls}
+                    <input
+                      className="field" aria-label="Class name" value={c.name} maxLength={60} required
+                      onChange={(e) => setClasses((prev) => prev.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))}
+                      onBlur={() => saveClass(classes[i])}
+                    />
+                    <div className="flex items-center gap-2">
+                      <span className="hidden text-xs text-[var(--color-subtle)] sm:inline">{c.members} member{c.members === 1 ? "" : "s"}</span>
+                      <button type="button" onClick={() => deleteClass(c)} className="btn btn-quiet btn-icon text-[var(--color-critical-ink)]" aria-label={`Delete ${c.name}`}>
+                        <IconTrash size={15} />
+                      </button>
+                    </div>
+                  </div>
+                );
+              }}
+            />
+          ) : null}
+          {suggestions.length ? (
+            <div>
+              <p className="text-xs text-[var(--color-muted)]">Members have typed these. Tap one to add it to the list.</p>
+              <ul className="mt-2 flex flex-wrap gap-1.5">
+                {suggestions.map((t) => (
+                  <li key={t}>
+                    <button type="button" disabled={pending} onClick={() => addClass(t)} className="chip min-h-8 hover:border-[var(--color-brand)]">+ {t}</button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+          <button type="button" onClick={() => addClass()} disabled={pending} className="btn btn-soft btn-sm">
+            {pending ? <Spinner /> : <IconPlus size={14} />} Add a class
+          </button>
+        </section>
       ) : null}
 
       <section className="space-y-3">

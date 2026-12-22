@@ -1,6 +1,11 @@
+import { pageMeta } from "@/lib/seo";
 import { CookieSettingsLink } from "@/components/consent/cookie-banner";
 
-export const metadata = { title: "Cookie policy" };
+export const metadata = pageMeta({
+  path: "/cookies",
+  title: "Cookie policy",
+  description: "The cookies and browser storage SetHub uses, what each one does and how to change your choice.",
+});
 
 const ROWS: Array<{ name: string; kind: "Strictly necessary" | "Preferences"; purpose: string; lasts: string; where: string }> = [
   { name: "sb-…-auth-token", kind: "Strictly necessary", purpose: "Keeps you signed in. Set by our authentication provider, Supabase.", lasts: "Until you sign out. If you untick “Keep me signed in”, until you close the browser.", where: "Cookie" },

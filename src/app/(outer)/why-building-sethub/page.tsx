@@ -1,12 +1,14 @@
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { Reveal } from "@/components/reveal";
 import { PageHero } from "@/components/site/page-hero";
 import { Photo } from "@/components/site/photo";
 
-export const metadata = {
+export const metadata = pageMeta({
+  path: "/why-building-sethub",
   title: "Why we're building SetHub",
   description: "The problems SetHub is designed to solve for alumni associations.",
-};
+});
 
 const PROBLEMS = [
   ["Records get lost", "Photos, minutes, constitutions and financial records are often kept on personal phones and lost when people change devices or leave."],

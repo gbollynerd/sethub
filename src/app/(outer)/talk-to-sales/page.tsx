@@ -1,12 +1,14 @@
+import { pageMeta } from "@/lib/seo";
 import { PageHero } from "@/components/site/page-hero";
 import { Reveal } from "@/components/reveal";
 import { IconCheck } from "@/components/icons";
 import { SITE } from "@/lib/site";
 
-export const metadata = {
+export const metadata = pageMeta({
+  path: "/talk-to-sales",
   title: "Talk to us",
   description: "Get help bringing SetHub to your association, school or old students body.",
-};
+});
 
 const HELP = [
   "Setting up several sets from the same school",

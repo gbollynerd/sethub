@@ -168,7 +168,7 @@ export function navigation(
           badge: "pending",
           children: [
             { label: "Members", href: `${base}/admin/members`, badge: "pending" },
-            { label: "Houses & hostels", href: `${base}/admin/school` },
+            { label: "Classes, houses & hostels", href: `${base}/admin/school` },
             { label: "EXCO", href: `${base}/excos` },
             { label: "Roles & permissions", href: `${base}/admin/roles` },
             { label: "Invites", href: `${base}/admin/invites` },

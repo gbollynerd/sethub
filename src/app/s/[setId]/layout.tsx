@@ -90,6 +90,7 @@ export default async function SetLayout({
         />
         <main id="main" tabIndex={-1} className="app-main min-w-0 flex-1 outline-none px-4 pt-5 sm:px-7 sm:pt-8 lg:pb-8">
           <SectionTabs setId={setId} counts={counts} canAdminister={isAdmin(ws)} departmentsEnabled={ws.set.departments_enabled} permissions={navPermissions} />
+          <PwaManager />
           {ws.isOwner || can(ws, "settings.manage") ? (
             <VerificationNotice setId={setId} manager status={ws.set.status} />
           ) : null}
@@ -108,7 +109,6 @@ export default async function SetLayout({
         shareInvite={shareInvite}
         canInvite={canInvite}
       />
-      <PwaManager />
       <AppBadgeSync />
       <PullToRefresh />
       <PresencePing />

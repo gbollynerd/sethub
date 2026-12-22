@@ -11,6 +11,7 @@ import { IconBriefcase, IconGlobe, IconLink, IconPin, IconTrophy, IconWhatsapp }
 import { first } from "@/lib/rows";
 import { formatDate, relativeTime, titleCase } from "@/lib/format";
 import { CardStudio } from "@/components/celebrations/card-studio";
+import { ReportMemberButton } from "@/components/moderation/report-member-button";
 import { CardWall } from "@/components/celebrations/card-wall";
 import type { BirthdayRow } from "@/components/dashboard/celebrations-card";
 import { orderedSections, type Featured, type ProfileLayout, type SectionKey } from "@/lib/profile-page";
@@ -367,6 +368,13 @@ export default async function MemberProfilePage({
     ) : null,
   };
 
+  const hasStatus =
+    m.was_prefect || m.is_founder || m.verification === "verified" ||
+    (roles ?? []).some((r) => {
+      const role = first(r.set_roles) as { name: string } | null;
+      return role && role.name !== "Member" && role.name !== "Department Member";
+    });
+
   return (
     <div className="mx-auto max-w-[76rem]">
       <Link href={`/s/${setId}/people`} className="btn btn-quiet btn-sm mb-4">← Back to people</Link>
@@ -436,6 +444,7 @@ export default async function MemberProfilePage({
             </div>
           ) : null}
 
+          {hasStatus ? (
           <div className="mt-6">
             <p className="t-eyebrow mb-2">Status</p>
             <div className="flex flex-wrap gap-1.5">
@@ -453,6 +462,7 @@ export default async function MemberProfilePage({
               })}
             </div>
           </div>
+          ) : null}
 
           {p?.bio ? (
             <p className="mt-5 max-w-2xl leading-relaxed text-[var(--color-ink-2)]">{p.bio}</p>
@@ -504,6 +514,11 @@ export default async function MemberProfilePage({
             title="This membership is not active"
             description="An administrator has to approve or restore it before this person appears in the directory."
           />
+        </div>
+      ) : null}
+      {!isSelf ? (
+        <div className="mt-6 flex justify-center">
+          <ReportMemberButton setId={setId} membershipId={membershipId} name={p?.display_name ?? "this member"} runsSet={m.user_id === ws.set.owner_id} />
         </div>
       ) : null}
     </div>

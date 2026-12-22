@@ -111,7 +111,7 @@ for (const width of WIDTHS) {
       labels: selects.map((s) => document.querySelector(`label[for="${s.id}"]`)?.innerText.trim()),
     };
   });
-  check(width, "join form asks department, house and hostel", join.count === 3 && join.labels.join() === "Department *,House,Hostel", join.labels.join(", "));
+  check(width, "join form requires department, house and hostel", join.count === 3 && join.labels.join() === "Department *,House *,Hostel *", join.labels.join(", "));
   check(width, "join pickers fit the card", join.outside === 0, `${join.outside} too wide`);
   await page.locator('[data-testid="join"] button').click();
   const asked = await page

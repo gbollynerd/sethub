@@ -1,0 +1,47 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      LAYOUT_LAB: "1"
+      # Placeholders: the layout lab uses sample data and never contacts Supabase.
+      NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: placeholder
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Type check
+        run: npm run typecheck
+      - name: Build
+        run: npm run build
+      - name: Responsive checks
+        run: |
+          npx playwright install --with-deps chromium
+          npm start &
+          npx --yes wait-on@8 -t 60000 http://localhost:3000/lab/layouts
+          npm run test:responsive
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: responsive-screenshots
+          path: responsive-shots
+          if-no-files-found: ignore

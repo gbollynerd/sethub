@@ -197,8 +197,11 @@ export function fileBase(setName: string, scope: ReportScope, from?: string | nu
 
 const csvCell = (v: unknown) => {
   if (v === null || v === undefined) return "";
-  const s = String(v);
-  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  let s = String(v);
+  // Text that starts like a formula runs when a spreadsheet opens it. A leading
+  // apostrophe makes it plain text; real numbers (including negatives) are left alone.
+  if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = `'${s}`;
+  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 const csvLine = (vals: unknown[]) => vals.map(csvCell).join(",");
 

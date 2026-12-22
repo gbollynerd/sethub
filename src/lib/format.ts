@@ -103,11 +103,14 @@ export function initials(name: string | null | undefined, fallback = "?") {
   return parts.map((p) => p[0]?.toUpperCase() ?? "").join("") || fallback;
 }
 
-/** Stable pastel from any string — used for avatar and department chips. */
+/**
+ * Stable colour from any string, for avatar initials and department chips. Each one
+ * passes 4.5:1 as text on its own 12% tint, and under white text.
+ */
 export function tintFor(seed: string) {
   const palette = [
-    "#0898A0", "#6E6B8F", "#0F9D74", "#D9791C",
-    "#1E88E5", "#B5539C", "#C4622D", "#3C7A6B",
+    "#05646A", "#5A5875", "#0A684D", "#874B11",
+    "#145C9C", "#8A3F77", "#8D4720", "#316458",
   ];
   let h = 0;
   for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;

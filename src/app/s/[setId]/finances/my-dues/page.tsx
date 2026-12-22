@@ -51,6 +51,8 @@ export default async function MyDuesPage({ params }: { params: Promise<{ setId: 
   const paidTotal = rows.reduce((s, r) => s + r.amountPaid, 0);
   const expected = rows.reduce((s, r) => s + r.amountDue, 0);
   const unpaid = rows.filter((r) => r.balance > 0);
+  // Paid above what was due: a voluntary contribution, not credit towards other dues.
+  const extraOnDues = rows.reduce((s, r) => s + Math.max(-r.balance, 0), 0);
 
   return (
     <div className="mx-auto max-w-[76rem]">
@@ -79,14 +81,14 @@ export default async function MyDuesPage({ params }: { params: Promise<{ setId: 
 
       {/* The balance to pay is already the headline of the card above. */}
       <div className="stat-grid grid grid-cols-2 gap-3 sm:gap-4">
-        <StatTile label="Paid to date" value={money(paidTotal, currency)} icon="check" tone="positive" />
+        <StatTile label="Paid to date" value={money(paidTotal, currency)} icon="check" tone="positive" sub={extraOnDues > 0 ? `Includes ${money(extraOnDues, currency)} extra contribution` : undefined} />
         <StatTile label="Assigned in total" value={money(expected, currency)} icon="wallet" tone="brand" />
       </div>
 
       {expected > 0 ? (
         <div className="mt-5">
           <Progress
-            value={(paidTotal / expected) * 100}
+            value={((paidTotal - extraOnDues) / expected) * 100}
             tone={outstanding > 0 ? "caution" : "positive"}
             label="Your payment record"
           />
@@ -113,7 +115,10 @@ export default async function MyDuesPage({ params }: { params: Promise<{ setId: 
                       {r.dueDate ? formatDate(r.dueDate) : "—"}
                     </Td>
                     <Td className="tabular">{money(r.amountDue, currency)}</Td>
-                    <Td className="tabular text-[var(--color-positive-ink)]">{money(r.amountPaid, currency)}</Td>
+                    <Td className="tabular text-[var(--color-positive-ink)]">
+                      {money(r.amountPaid, currency)}
+                      {r.balance < 0 ? <span className="block text-xs">{money(-r.balance, currency)} extra, thank you</span> : null}
+                    </Td>
                     <Td className={`tabular font-semibold ${r.balance > 0 ? "text-[var(--color-critical-ink)]" : ""}`}>
                       {money(Math.max(r.balance, 0), currency)}
                     </Td>
@@ -160,15 +165,16 @@ export default async function MyDuesPage({ params }: { params: Promise<{ setId: 
 
         {/* On phones the record form comes first: it's what this page is for. */}
         <div className="order-first min-w-0 space-y-6 lg:order-none">
-          {unpaid.length ? (
+          {unpaid.length || myDues.accounts.length ? (
             <div id="record" className="scroll-mt-24">
             <ScrollToHash id="record" />
             <Card>
-              <SectionHeader title="Record a payment" hint="After you transfer, record it here and an officer will confirm it" />
+              <SectionHeader title="Record a payment" hint="After you transfer, record it here and an officer will confirm it. You can give more than your dues." />
               <RecordPayment
                 setId={setId}
                 membershipId={ws.membershipId}
                 currency={currency}
+                extraAccountId={myDues.accounts[0]?.id ?? null}
                 assignments={unpaid.map((u) => {
                   const accountId = myDues.unpaid.find((x) => x.id === u.id)?.accountId ?? null;
                   const account = myDues.accounts.find((a) => a.id === accountId);

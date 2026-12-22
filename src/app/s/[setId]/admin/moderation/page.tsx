@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
 import { Badge, EmptyState, PageHeader, StatTile } from "@/components/ui";
 import { ConfirmSubmit } from "@/components/forms";
-import { REPORT_REASONS } from "@/components/moderation/report-dialog";
+import { MEMBER_REASONS, REPORT_REASONS } from "@/components/moderation/report-dialog";
 import { relativeTime, titleCase } from "@/lib/format";
 
 export const metadata = { title: "Moderation" };
@@ -23,6 +23,7 @@ type Report = {
   resolution: string | null;
   created_at: string;
   handled_at: string | null;
+  snapshot: { membership_id: string | null; name: string | null; text: string | null; where: string | null } | null;
 };
 
 export default async function ModerationPage({
@@ -44,7 +45,7 @@ export default async function ModerationPage({
   const [{ data: reports, count: reportsTotal }, { count: openCount }, { count: closedCount }] = await Promise.all([
     supabase
       .from("reports")
-      .select("id, target_type, target_id, reason, details, status, resolution, created_at, handled_at", { count: "exact" })
+      .select("id, target_type, target_id, reason, details, status, resolution, created_at, handled_at, snapshot", { count: "exact" })
       .eq("set_id", setId)
       .in("status", view === "open" ? ["open", "reviewing"] : ["actioned", "dismissed"])
       .order("created_at", { ascending: false })
@@ -94,6 +95,24 @@ export default async function ModerationPage({
     targets.set(c.id as string, { text: (c.message as string) ?? "", author: p?.display_name ?? null, membershipId: sm?.id ?? null, where: "Greeting card", href: null });
   }
 
+  // People, and anything a moderator can't open (private channels, or deleted since):
+  // use what was saved when it was reported.
+  const members = rows.filter((r) => r.target_type === "member").map((r) => r.target_id);
+  const { data: people } = members.length
+    ? await supabase.from("set_memberships").select("id, status, joined_at, class_arm, course, profiles!set_memberships_user_id_fkey ( display_name )").in("id", members)
+    : { data: [] as Array<Record<string, unknown>> };
+  for (const m of (people ?? []) as Array<Record<string, unknown>>) {
+    const prof = one(m.profiles as { display_name: string | null }) as { display_name: string | null } | null;
+    const facts = [m.class_arm ?? m.course ?? "No class given", `joined ${relativeTime(m.joined_at as string)}`, m.status !== "active" ? titleCase(m.status as string) : null];
+    targets.set(m.id as string, { text: facts.filter(Boolean).join(" · "), author: prof?.display_name ?? null, membershipId: m.id as string, where: null, href: `/s/${setId}/people/${m.id as string}` });
+  }
+  const saved = new Set<string>();
+  for (const r of rows) {
+    if (targets.has(r.target_id) || !r.snapshot?.text) continue;
+    saved.add(r.target_id);
+    targets.set(r.target_id, { text: r.snapshot.text, author: r.snapshot.name, membershipId: r.snapshot.membership_id, where: r.snapshot.where, href: null });
+  }
+
   async function resolve(formData: FormData) {
     "use server";
     const supabase = await createClient();
@@ -105,7 +124,7 @@ export default async function ModerationPage({
     const targetType = String(formData.get("target_type") ?? "");
     const targetId = String(formData.get("target_id") ?? "");
     const authorMembership = String(formData.get("author_membership") ?? "");
-    if (!reportId || !["dismiss", "remove", "suspend"].includes(action)) return;
+    if (!reportId || !["dismiss", "remove", "suspend", "remove_member"].includes(action)) return;
 
     let resolution = "Dismissed — no action needed";
     let targetUser: string | null = null;
@@ -119,14 +138,15 @@ export default async function ModerationPage({
       resolution = "Content removed";
     }
 
-    if (action === "suspend") {
-      if (!can(workspace, "members.suspend") || !authorMembership) return;
+    if (action === "suspend" || action === "remove_member") {
+      const removing = action === "remove_member";
+      if (!can(workspace, removing ? "members.remove" : "members.suspend") || !authorMembership) return;
       const { data: m } = await supabase.from("set_memberships").select("user_id").eq("id", authorMembership).eq("set_id", setId).maybeSingle();
       if (!m || m.user_id === workspace.userId || m.user_id === workspace.set.owner_id) return;
-      const { error } = await supabase.from("set_memberships").update({ status: "suspended" }).eq("id", authorMembership).eq("set_id", setId);
+      const { error } = await supabase.from("set_memberships").update({ status: removing ? "removed" : "suspended" }).eq("id", authorMembership).eq("set_id", setId);
       if (error) return;
       targetUser = m.user_id as string;
-      resolution = "Author suspended";
+      resolution = removing ? "Removed from the set" : "Member suspended";
     }
 
     await supabase
@@ -145,7 +165,7 @@ export default async function ModerationPage({
         set_id: setId,
         report_id: reportId,
         target_user: targetUser,
-        action: action === "remove" ? "remove_content" : "suspend",
+        action: action === "remove" ? "remove_content" : action,
         reason: resolution,
         actor_id: workspace.userId,
       });
@@ -154,14 +174,14 @@ export default async function ModerationPage({
     revalidatePath(`/s/${setId}/admin/moderation`);
   }
 
-  const reasonLabel = (r: string) => REPORT_REASONS.find((x) => x.value === r)?.label ?? titleCase(r);
+  const reasonLabel = (r: string) => MEMBER_REASONS.concat(REPORT_REASONS).find((x) => x.value === r)?.label ?? titleCase(r);
 
   return (
     <div className="mx-auto max-w-[76rem]">
       <PageHeader
         eyebrow={ws.set.name}
         title="Moderation"
-        description="Reports from members about messages and cards. Reporters stay anonymous to the people they report."
+        description="Reports from members about people, messages and cards. Reporters stay anonymous to the people they report."
       />
 
       <div className="stat-grid mb-6 grid grid-cols-2 gap-3 sm:gap-4">
@@ -178,12 +198,13 @@ export default async function ModerationPage({
         <EmptyState
           icon="shield"
           title={view === "open" ? "Nothing to review" : "No handled reports yet"}
-          description="When a member reports a message or card, it lands here."
+          description="When someone reports a member, message or card, it lands here."
         />
       ) : (
         <ul className="space-y-3">
           {rows.map((r) => {
             const t = targets.get(r.target_id);
+            const person = r.target_type === "member";
             const gone = !t && ["message", "greeting_card"].includes(r.target_type);
             return (
               <li key={r.id} className="card p-4 sm:p-5">
@@ -209,6 +230,10 @@ export default async function ModerationPage({
                   )}
                 </blockquote>
 
+                {saved.has(r.target_id) ? (
+                  <p className="mt-1.5 text-xs text-[var(--color-muted)]">Saved when it was reported. It&apos;s since been deleted, or it&apos;s in a private channel you&apos;re not in.</p>
+                ) : null}
+
                 {r.details ? (
                   <p className="mt-2 text-sm text-[var(--color-muted)]">
                     <span className="font-medium text-[var(--color-ink-2)]">Reporter&apos;s note:</span> {r.details}
@@ -217,14 +242,14 @@ export default async function ModerationPage({
 
                 {view === "open" ? (
                   <div className="mt-3 flex flex-wrap gap-1.5">
-                    {t?.href ? <Link href={t.href} className="btn btn-ghost btn-sm">View in context</Link> : null}
+                    {t?.href ? <Link href={t.href} className="btn btn-ghost btn-sm">{person ? "View profile" : "View in context"}</Link> : null}
                     <ConfirmSubmit
                       action={resolve}
                       fields={{ report_id: r.id, action: "dismiss", target_type: r.target_type, target_id: r.target_id, author_membership: "" }}
                       label="Dismiss"
                       confirm="Dismiss this report? Nothing will be removed."
                     />
-                    {!gone && can(ws, "messages.moderate") && ["message", "greeting_card"].includes(r.target_type) ? (
+                    {!gone && !saved.has(r.target_id) && can(ws, "messages.moderate") && ["message", "greeting_card"].includes(r.target_type) ? (
                       <ConfirmSubmit
                         action={resolve}
                         fields={{ report_id: r.id, action: "remove", target_type: r.target_type, target_id: r.target_id, author_membership: "" }}
@@ -237,9 +262,18 @@ export default async function ModerationPage({
                       <ConfirmSubmit
                         action={resolve}
                         fields={{ report_id: r.id, action: "suspend", target_type: r.target_type, target_id: r.target_id, author_membership: t.membershipId }}
-                        label="Suspend author"
+                        label={person ? "Suspend" : "Suspend author"}
                         tone="critical"
                         confirm={`Suspend ${t.author ?? "this member"}? They lose access until an admin restores them.`}
+                      />
+                    ) : null}
+                    {person && t?.membershipId && can(ws, "members.remove") ? (
+                      <ConfirmSubmit
+                        action={resolve}
+                        fields={{ report_id: r.id, action: "remove_member", target_type: r.target_type, target_id: r.target_id, author_membership: t.membershipId }}
+                        label="Remove from set"
+                        tone="critical"
+                        confirm={`Remove ${t.author ?? "this member"} from the set? They lose access and would need approval to come back.`}
                       />
                     ) : null}
                   </div>

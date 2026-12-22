@@ -1,13 +1,15 @@
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { Reveal } from "@/components/reveal";
 import { PageHero } from "@/components/site/page-hero";
 import { Photo } from "@/components/site/photo";
 import { SITE } from "@/lib/site";
 
-export const metadata = {
+export const metadata = pageMeta({
+  path: "/about",
   title: "About",
   description: "What SetHub is, who builds it and how to contact us.",
-};
+});
 
 const VALUES = [
   ["Private by default", "A set is visible only to its approved members. We don't sell data or show ads."],

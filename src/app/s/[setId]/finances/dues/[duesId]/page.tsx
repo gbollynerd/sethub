@@ -100,7 +100,10 @@ export default async function DuesDetailPage({
   const department = first(due.set_departments) as { name: string } | null;
   const expected = Number(due.expected_total);
   const collected = Number(due.collected_total);
-  const rate = expected > 0 ? (collected / expected) * 100 : 0;
+  // Extra given on top of the due counts as collected, but not towards the rate:
+  // one generous member shouldn't hide someone else's unpaid due.
+  const extra = rows.reduce((s, r) => s + Math.max(-r.balance, 0), 0);
+  const rate = expected > 0 ? ((collected - extra) / expected) * 100 : 0;
   const owingCount = rows.filter((r) => r.balance > 0 && r.status !== "waived").length;
 
   return (
@@ -158,7 +161,7 @@ export default async function DuesDetailPage({
 
       <div className="stat-grid mb-6 grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3">
         <StatTile label="Expected" value={money(expected, due.currency)} icon="chart" tone="brand" />
-        <StatTile label="Collected" value={money(collected, due.currency)} icon="check" tone="positive" />
+        <StatTile label="Collected" value={money(collected, due.currency)} icon="check" tone="positive" sub={extra > 0 ? `Includes ${money(extra, due.currency)} in extra contributions` : undefined} />
         <StatTile label="Collection rate" value={pct(rate)} icon="finance" tone={rate >= 80 ? "positive" : "caution"} />
       </div>
 

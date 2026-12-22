@@ -1,13 +1,15 @@
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { Reveal } from "@/components/reveal";
 import { PageHero } from "@/components/site/page-hero";
 import { Photo } from "@/components/site/photo";
 import { IconArrow, IconCheck, IconClose } from "@/components/icons";
 
-export const metadata = {
+export const metadata = pageMeta({
+  path: "/why-sethub",
   title: "Why SetHub",
   description: "Why graduating classes use SetHub alongside their WhatsApp group.",
-};
+});
 
 const REASONS = [
   { title: "Your classmates in one directory", body: "Group chats don't show who is in the class, where they live or what they do. SetHub gives every set a searchable directory that members keep up to date." },

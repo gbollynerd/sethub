@@ -1,3 +1,4 @@
+import { SITE_GRAPH, jsonLd, pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { LogoMark } from "@/components/brand";
 import { Reveal } from "@/components/reveal";
@@ -8,11 +9,13 @@ import {
   IconPeople, IconProject, IconResources, IconShield, IconVote, IconWhatsapp, IconQuiz, IconSchool, IconWallet,
 } from "@/components/icons";
 
-export const metadata = {
-  title: { absolute: "SetHub — the private home for your school set" },
+export const metadata = pageMeta({
+  path: "/",
+  absolute: true,
+  title: "SetHub — the private home for your school set",
   description:
     "Find classmates, celebrate birthdays, plan reunions, run fair elections and keep dues transparent. One account for every school you attended.",
-};
+});
 
 
 const MORE = [
@@ -95,6 +98,7 @@ export default function LandingPage() {
   const title = ["Your", "whole", "class,"];
   return (
     <div>
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(SITE_GRAPH)} />
       {/* ── Hero ────────────────────────────────────────────────────────── */}
       <section className="relative overflow-hidden">
         <div className="dot-grid pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_at_top_left,black,transparent_65%)]" />
@@ -528,10 +532,10 @@ export default function LandingPage() {
 
 function DepartmentPreview() {
   const departments = [
-    { n: "Computer Science", m: 34, c: "#0898A0" },
-    { n: "Mechanical Engineering", m: 28, c: "#6E6B8F" },
-    { n: "Accounting", m: 41, c: "#0F9D74" },
-    { n: "Mass Communication", m: 22, c: "#D9791C" },
+    { n: "Computer Science", m: 34, c: "#05646A" },
+    { n: "Mechanical Engineering", m: 28, c: "#5A5875" },
+    { n: "Accounting", m: 41, c: "#0A684D" },
+    { n: "Mass Communication", m: 22, c: "#874B11" },
   ];
   return (
     <div className="card p-5 shadow-[var(--shadow-lift)]">

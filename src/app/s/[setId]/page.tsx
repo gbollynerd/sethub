@@ -15,6 +15,7 @@ import { ActivityItem } from "@/components/activity/activity-list";
 import { ProfileProgress, type ProfileStep } from "@/components/dashboard/profile-progress";
 import { CelebrationsCard, type BirthdayRow } from "@/components/dashboard/celebrations-card";
 import { QuizLeadersCard } from "@/components/dashboard/quiz-leaders-card";
+import type { JoinOptions } from "@/components/onboarding/join-details";
 import { daysUntil, readSettings } from "@/lib/set-settings";
 import { VerificationNotice } from "@/components/verification/verification-notice";
 
@@ -32,7 +33,7 @@ export default async function DashboardPage({
   const ws = await getWorkspace(setId);
   const supabase = await createClient();
 
-  const [{ data: dashboardRaw }, { data: myDepartments }, { data: me }, { data: myMembership }, { data: setRow }, { data: privateRow }, myDues, { data: bdays }, quizBoard] = await Promise.all([
+  const [{ data: dashboardRaw }, { data: myDepartments }, { data: me }, { data: myMembership }, { data: setRow }, { data: privateRow }, myDues, { data: bdays }, quizBoard, { data: joinLists }, { data: studentIds }] = await Promise.all([
     supabase.rpc("set_dashboard", { p_set_id: setId, p_department_id: ws.primaryDepartmentId }),
     supabase
       .from("department_memberships")
@@ -46,7 +47,7 @@ export default async function DashboardPage({
       .maybeSingle(),
     supabase
       .from("set_memberships")
-      .select("nickname, house_id, hostel_id, class_arm, course")
+      .select("nickname, house_id, hostel_id, class_arm, course, profile_na")
       .eq("id", ws.membershipId)
       .maybeSingle(),
     supabase.from("sets").select("settings").eq("id", setId).maybeSingle(),
@@ -54,6 +55,8 @@ export default async function DashboardPage({
     getMyDues(supabase, setId, ws.membershipId),
     supabase.rpc("set_birthdays", { p_set: setId, p_days: 7 }),
     getQuizBoard(supabase, setId),
+    supabase.rpc("join_options", { p_set: setId }),
+    supabase.rpc("member_student_ids", { p_set: setId }).eq("membership_id", ws.membershipId),
   ]);
 
   // The WhatsApp group link lives in a members-only table (0081), not in sets.settings.
@@ -80,17 +83,23 @@ export default async function DashboardPage({
   // Each chip opens the exact field (?focus=<field id>, see <FocusField>).
   const acc = (field: string) => `${accountHref}?focus=${field}`;
   const setField = (field: string) => `${setProfileHref}?focus=${field}`;
+  // Only ask for what the set or school has set up, and accept "doesn't apply to me".
+  const lists = (joinLists ?? {}) as Partial<JoinOptions>;
+  const na = (myMembership?.profile_na ?? []) as string[];
   const steps: ProfileStep[] = [
-    { key: "photo", label: "Add a photo", done: Boolean(me?.avatar_url), href: acc("profile-photo") },
+    { key: "photo", label: "Your photo", done: Boolean(me?.avatar_url), href: acc("profile-photo"), needed: true },
+    ...(ws.set.departments_enabled && lists.departments?.length ? [{ key: "department", label: "Your department", done: Boolean(ws.primaryDepartmentId), href: setField("department_id"), needed: true }] : []),
+    inst.has_departments
+      ? { key: "class", label: "Your course", done: Boolean(myMembership?.course), href: setField("course"), needed: true }
+      : { key: "class", label: "Your class", done: Boolean(myMembership?.class_arm) || na.includes("class"), href: setField("class_arm"), needed: true },
+    ...(lists.houses?.length ? [{ key: "house", label: "Your house", done: Boolean(myMembership?.house_id) || na.includes("house"), href: setField("house_id"), needed: true }] : []),
+    ...(lists.hostels?.length ? [{ key: "hostel", label: "Your hostel", done: Boolean(myMembership?.hostel_id) || na.includes("hostel"), href: setField("hostel_id"), needed: true }] : []),
+    { key: "student-id", label: "Your student number", done: Boolean((studentIds as unknown[] | null)?.length) || na.includes("student_id"), href: setField("student_id"), needed: true },
     { key: "birthday", label: "Add your birthday", done: Boolean(me?.date_of_birth), href: acc("date_of_birth") },
     { key: "phone", label: "Phone or WhatsApp", done: Boolean(me?.phone), href: acc("acc-phone") },
     { key: "work", label: "What you do now", done: Boolean(me?.profession || me?.employer), href: acc("profession") },
     { key: "city", label: "Where you live", done: Boolean(me?.city), href: acc("city") },
     { key: "nickname", label: "School nickname", done: Boolean(myMembership?.nickname), href: setField("nickname") },
-    { key: "class", label: inst.type === "university" ? "Your course" : "Your class", done: Boolean(myMembership?.class_arm || myMembership?.course), href: setField(inst.has_departments ? "course" : "class_arm") },
-    ...(ws.set.departments_enabled ? [{ key: "department", label: "Your department", done: Boolean(ws.primaryDepartmentId), href: setField("department_id") }] : []),
-    ...(inst.has_houses ? [{ key: "house", label: "Your house", done: Boolean(myMembership?.house_id), href: setField("house_id") }] : []),
-    ...(inst.has_hostels ? [{ key: "hostel", label: "Your hostel", done: Boolean(myMembership?.hostel_id), href: setField("hostel_id") }] : []),
   ];
 
   const d = (dashboardRaw ?? {}) as Partial<DashboardData>;
@@ -108,6 +117,10 @@ export default async function DashboardPage({
     .filter((x): x is DeptRef & { role: string } => Boolean(x?.id));
 
   const owes = myDues.outstanding > 0;
+  // Elections still taking nominations aren't waiting for a vote.
+  const toVote =
+    (d.active_elections ?? []).some((e) => e.stage === "voting" && !e.has_voted) ||
+    (d.open_polls ?? []).some((p) => !p.has_voted);
 
   return (
     <div className="mx-auto max-w-[76rem]">
@@ -253,7 +266,7 @@ export default async function DashboardPage({
                         <p className="truncate font-display text-[0.95rem] font-semibold">{c.title}</p>
                         <p className="truncate text-sm text-[var(--color-muted)]">
                           {c.subtitle ? `${c.subtitle} · ` : ""}
-                          {formatDate(c.starts_at)} · {formatTime(c.starts_at)}
+                          {formatDate(c.starts_at)}{c.all_day ? "" : ` · ${formatTime(c.starts_at)}`}
                         </p>
                       </div>
                       <span className="chip shrink-0">{relativeTime(c.starts_at)}</span>
@@ -313,6 +326,20 @@ export default async function DashboardPage({
               <EmptyState icon="megaphone" title="No announcements yet" description="Official notices from your executives will show up here." />
             )}
           </section>
+
+          {/* Activity: the latest few here; See all has the full history. */}
+          <Card className="max-sm:!hidden">
+            <SectionHeader title="Recent activity" href={`/s/${setId}/activity`} />
+            {d.activity?.length ? (
+              <ul className="space-y-3.5">
+                {d.activity.slice(0, 6).map((a, i) => <ActivityItem key={i} a={a} setId={setId} compact />)}
+              </ul>
+            ) : (
+              <p className="py-6 text-center text-sm text-[var(--color-subtle)]">
+                Activity from your set will appear here.
+              </p>
+            )}
+          </Card>
 
           {/* Projects */}
           {d.projects?.length ? (
@@ -384,7 +411,7 @@ export default async function DashboardPage({
           {/* Governance */}
           {(d.active_elections?.length ?? 0) + (d.open_polls?.length ?? 0) > 0 ? (
             <Card>
-              <SectionHeader title="Your vote is needed" />
+              <SectionHeader title={toVote ? "Your vote is needed" : "Polls & elections"} hint={toVote ? undefined : "You've voted in everything that's open"} />
               <ul className="space-y-2.5">
                 {d.active_elections?.map((e) => (
                   <li key={e.id} className="rounded-[var(--radius-md)] border border-[var(--color-line)] p-3.5">
@@ -402,7 +429,7 @@ export default async function DashboardPage({
                       </p>
                     ) : null}
                     <Link href={`/s/${setId}/elections/${e.id}`} className="btn btn-soft btn-sm mt-2.5 w-full">
-                      {e.has_voted ? "View election" : "Cast your vote"}
+                      {e.has_voted || e.stage !== "voting" ? "View election" : "Cast your vote"}
                     </Link>
                   </li>
                 ))}
@@ -455,19 +482,6 @@ export default async function DashboardPage({
             </Card>
           ) : null}
 
-          {/* Activity: the latest few here; See all has the full history. */}
-          <Card className="max-sm:!hidden">
-            <SectionHeader title="Recent activity" href={`/s/${setId}/activity`} />
-            {d.activity?.length ? (
-              <ul className="space-y-3.5">
-                {d.activity.slice(0, 6).map((a, i) => <ActivityItem key={i} a={a} setId={setId} compact />)}
-              </ul>
-            ) : (
-              <p className="py-6 text-center text-sm text-[var(--color-subtle)]">
-                Activity from your set will appear here.
-              </p>
-            )}
-          </Card>
           {/* Phones: a short link instead of the full card, to keep Home short. */}
           <Link href={`/s/${setId}/activity`} className="card card-hover flex items-center gap-3.5 p-5 sm:hidden">
             <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[var(--color-positive-soft)] text-[var(--color-positive-ink)]">

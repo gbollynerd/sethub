@@ -142,7 +142,10 @@ export function QuizPlayer({
   const submitting = useRef(false);
   const topRef = useRef<HTMLDivElement>(null);
 
-  const feedback = showAnswers; // instant right/wrong after each question
+  // Instant right/wrong after each question, but only on the last attempt: with
+  // one still to play, showing the answers would give it away.
+  const attemptsLeftAfterThis = preview ? 0 : attemptsAllowed - (result ? used : used + 1);
+  const feedback = showAnswers && attemptsLeftAfterThis <= 0;
 
   const start = async () => {
     setLoading(true);
@@ -402,6 +405,9 @@ export function QuizPlayer({
               )
             ) : null}
           </div>
+          {!preview && left > 0 && showAnswers ? (
+            <p className="mt-3 text-xs text-[var(--color-subtle)]">You&apos;ll see the answers after your last attempt, so every try is fair.</p>
+          ) : null}
           {!preview && left <= 0 ? (
             <p className="mt-3 text-xs text-[var(--color-subtle)]">That was your last attempt. Your best score counts in the standings.</p>
           ) : null}
@@ -471,7 +477,7 @@ export function QuizPlayer({
               : timeLimitS
                 ? "The clock starts when you tap Play and keeps running if you leave. When time's up, your answers are handed in."
                 : "Take your time. Your score and how long you took both count in the standings."}
-            {feedback ? " You'll see if you're right after each question." : ""}
+            {feedback ? " You'll see if you're right after each question." : showAnswers ? " The answers are shown on your last attempt." : ""}
           </p>
           {error ? <div className="mx-auto mt-4 max-w-md text-left"><Alert tone="error">{error}</Alert></div> : null}
           {outOfAttempts ? (

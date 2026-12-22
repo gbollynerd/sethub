@@ -6,11 +6,13 @@ export interface ProfileStep {
   label: string;
   done: boolean;
   href: string;
+  /** Something the set's organisers rely on: who this is, their class, house, hostel, department. */
+  needed?: boolean;
 }
 
 /**
  * "Finish your profile" card with a progress ring. Hidden once everything is
- * done. Shows the next three missing items so it never feels like a form.
+ * done. Shows what the set needs first, then a few more, so it never feels like a form.
  */
 export function ProfileProgress({ steps }: { steps: ProfileStep[] }) {
   const done = steps.filter((s) => s.done).length;
@@ -18,7 +20,9 @@ export function ProfileProgress({ steps }: { steps: ProfileStep[] }) {
   const pct = Math.round((done / steps.length) * 100);
   const r = 26;
   const c = 2 * Math.PI * r;
-  const todo = steps.filter((s) => !s.done).slice(0, 3);
+  const missing = steps.filter((s) => !s.done);
+  const needed = missing.filter((s) => s.needed);
+  const todo = needed.length ? needed : missing.slice(0, 3);
 
   return (
     <div className="card mb-6 flex items-center gap-4 p-4 sm:p-5">
@@ -34,7 +38,7 @@ export function ProfileProgress({ steps }: { steps: ProfileStep[] }) {
       </div>
       <div className="min-w-0 flex-1">
         <p className="font-display text-[0.98rem] font-semibold">Finish your profile</p>
-        <p className="text-xs text-[var(--color-muted)]">Complete your profile so classmates can find you. {steps.length - done} step{steps.length - done === 1 ? "" : "s"} left.</p>
+        <p className="text-xs text-[var(--color-muted)]">{needed.length ? "Your set's organisers need these to know who you are." : "Complete your profile so classmates can find you."} {steps.length - done} step{steps.length - done === 1 ? "" : "s"} left.</p>
         <ul className="mt-2 flex flex-wrap gap-1.5">
           {todo.map((s) => (
             <li key={s.key}>

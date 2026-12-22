@@ -11,3 +11,9 @@ next-env.d.ts
 *.tsbuildinfo
 sethub-app.tar.gz
 responsive-shots/
+
+# Local only
+_to_delete/
+Claude outputs/
+Alumni_Platform_Product_Brief*
+__pycache__/

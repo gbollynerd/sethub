@@ -97,6 +97,7 @@ export interface DashboardData {
     title: string;
     subtitle: string | null;
     starts_at: string;
+    all_day?: boolean;
     color: string | null;
     icon: string | null;
     href: string | null;

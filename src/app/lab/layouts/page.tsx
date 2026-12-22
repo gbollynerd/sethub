@@ -2,8 +2,10 @@ import { notFound } from "next/navigation";
 import { StatTile } from "@/components/ui";
 import { WelcomeBanner } from "@/components/dashboard/welcome-banner";
 import { PollRow } from "@/components/community/poll-row";
-import { QuizLiveCard, QuizPastRow, type StandingRow } from "@/components/community/quiz-rows";
+import { QuizLiveCard, QuizPastRow, QuizStandings, type StandingRow } from "@/components/community/quiz-rows";
 import { QuizLeadersCard } from "@/components/dashboard/quiz-leaders-card";
+import { ProfileProgress } from "@/components/dashboard/profile-progress";
+import { JoinDetailsSample } from "@/app/lab/layouts/join-details-sample";
 import { AnnouncementList } from "@/components/lists";
 import { CardWall, type WallCard } from "@/components/celebrations/card-wall";
 import { CardStudio } from "@/components/celebrations/card-studio";
@@ -46,6 +48,10 @@ const standings: StandingRow[] = NAMES.map((name, i) => ({
   points: [24, 21, 21, 17, 12, 12, 1][i], max_points: 25, quizzes_played: 2, avg_secs: 60 + i, rank: i + 1,
 }));
 
+const manyStandings: StandingRow[] = Array.from({ length: 18 }, (_, i) => ({
+  ...standings[i % standings.length], membership_id: `m${i}`, points: 40 - i * 2, rank: i + 1,
+}));
+
 export default function LayoutLab() {
   if (process.env.LAYOUT_LAB !== "1") notFound();
 
@@ -81,6 +87,29 @@ export default function LayoutLab() {
           <QuizLeadersCard setId="lab" meId="m0" board={{ rows: standings, period: "last", toPlay: null }} />
           <QuizLeadersCard setId="lab" meId="none" board={{ rows: [], period: "last", toPlay: { id: "q", title: "House trivia" } }} />
           <QuizLeadersCard setId="lab" meId="none" board={{ rows: [], period: "last", toPlay: null }} />
+        </section>
+
+        <section data-testid="quiz-standings" className="card p-5 sm:p-6">
+          <QuizStandings rows={manyStandings} setId="lab" meId="m16" />
+        </section>
+        <section data-testid="quiz-standings-few" className="card p-5 sm:p-6">
+          <QuizStandings rows={standings.slice(0, 2)} setId="lab" meId="m1" mode="quiz" />
+        </section>
+
+        <section data-testid="profile-progress">
+          <ProfileProgress
+            steps={[
+              { key: "photo", label: "Your photo", done: false, href: "#", needed: true },
+              { key: "class", label: "Your class", done: false, href: "#", needed: true },
+              { key: "house", label: "Your house", done: false, href: "#", needed: true },
+              { key: "hostel", label: "Your hostel", done: false, href: "#", needed: true },
+              { key: "city", label: "Where you live", done: true, href: "#" },
+            ]}
+          />
+        </section>
+
+        <section data-testid="join-details" className="card grid gap-4 p-5 sm:grid-cols-2">
+          <JoinDetailsSample />
         </section>
 
         <section data-testid="quizzes" className="space-y-3">

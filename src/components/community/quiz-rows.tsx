@@ -62,7 +62,7 @@ export function FeaturedQuizCard({
           <Pill className="bg-white text-[var(--color-ink)]">
             <span className="h-2 w-2 animate-pulse rounded-full bg-[var(--color-positive)]" /> Live
           </Pill>
-          <Pill className="bg-white/20">{t.label}</Pill>
+          <Pill className="bg-black/25">{t.label}</Pill>
           {quiz.closes_at ? (
             <Pill className="bg-black/20"><IconClock size={12} /> <ClosesIn at={quiz.closes_at} /></Pill>
           ) : null}
@@ -74,10 +74,10 @@ export function FeaturedQuizCard({
         {quiz.description ? <p className="mt-1.5 line-clamp-2 max-w-[34rem] text-sm opacity-90">{quiz.description}</p> : null}
 
         <div className="mt-4 flex flex-wrap gap-2 text-[0.78rem] font-semibold">
-          <Pill className="bg-white/18"><IconPeople size={13} /> {stats.players} played</Pill>
-          {quiz.time_limit_s ? <Pill className="bg-white/18"><IconClock size={13} /> {duration(quiz.time_limit_s)} to finish</Pill> : null}
-          {quiz.prize ? <Pill className="bg-white/18"><IconTrophy size={13} /> {quiz.prize}</Pill> : null}
-          <Pill className="bg-white/18">{bestLabel(stats.best, stats.max)}</Pill>
+          <Pill className="bg-black/25"><IconPeople size={13} /> {stats.players} played</Pill>
+          {quiz.time_limit_s ? <Pill className="bg-black/25"><IconClock size={13} /> {duration(quiz.time_limit_s)} to finish</Pill> : null}
+          {quiz.prize ? <Pill className="bg-black/25"><IconTrophy size={13} /> {quiz.prize}</Pill> : null}
+          <Pill className="bg-black/25">{bestLabel(stats.best, stats.max)}</Pill>
         </div>
 
         <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -105,7 +105,7 @@ export function UpcomingQuizCard({ href, quiz }: { href: string; quiz: QuizSumma
     <li className="w-[15.5rem] shrink-0 snap-start sm:w-[17rem]">
       <Link href={href} className="card card-hover block h-full overflow-hidden p-0">
         <QuizArt kind={quiz.kind} coverUrl={quiz.cover_url} iconSize={30} className="h-[4.5rem] px-4 pt-3">
-          <Pill className="bg-white/20">{t.label}</Pill>
+          <Pill className="bg-black/25">{t.label}</Pill>
         </QuizArt>
         <div className="p-4">
           <p className="line-clamp-2 font-display text-[0.98rem] font-semibold leading-snug">{quiz.title}</p>
@@ -139,7 +139,7 @@ export function QuizCard({
   return (
     <li className="card card-hover relative flex flex-col overflow-hidden p-0">
       <QuizArt kind={quiz.kind} coverUrl={quiz.cover_url} iconSize={34} className={`h-24 px-4 pt-3 ${draft ? "opacity-70 grayscale-[35%]" : ""}`}>
-        <Pill className="bg-white/20">{draft ? "Draft" : t.label}</Pill>
+        <Pill className="bg-black/25">{draft ? "Draft" : t.label}</Pill>
       </QuizArt>
       <div className="flex flex-1 flex-col p-4">
         {/* The whole card opens the quiz; Edit sits above this link. */}
@@ -182,7 +182,14 @@ const PODIUM = [
   { place: 3, h: "h-12", ring: "ring-[#D9A27A]", medal: "bg-[#D9A27A] text-[var(--color-ink)]" },
 ];
 
-/** Top three on a podium, then everyone else in a list. Ranked by points, ties by average time. */
+/** How many people are listed under the podium before "Show everyone". */
+const SHOWN = 6;
+
+/**
+ * Top three on a podium, with the next few beside it on wider screens and the
+ * rest folded away, so a long list never pushes the page down. Your own place is
+ * always visible. Ranked by points, ties by average time.
+ */
 export function QuizStandings({
   rows,
   setId,
@@ -212,9 +219,25 @@ export function QuizStandings({
       ? [`${r.quizzes_played} quiz${r.quizzes_played === 1 ? "" : "zes"}`, r.avg_secs != null ? `avg ${clock(r.avg_secs)}` : null].filter(Boolean).join(" · ")
       : r.avg_secs != null ? `Time ${clock(r.avg_secs)}` : "";
   const score = (r: StandingRow) => (mode === "overall" ? `${Number(r.points)} pts` : `${Number(r.points)}/${Number(r.max_points)}`);
+  const mine = rest.findIndex((r) => r.membership_id === meId);
+  const near = rest.slice(0, SHOWN);
+  const more = rest.slice(SHOWN);
+  const row = (r: StandingRow) => (
+    <li key={r.membership_id} className={`flex items-center gap-3 border-b border-[var(--color-line)] py-2.5 ${r.membership_id === meId ? "-mx-2 rounded-[var(--radius-sm)] bg-[var(--color-brand-tint)] px-2" : ""}`}>
+      <span className="tabular w-6 shrink-0 text-center text-xs font-semibold text-[var(--color-muted)]">{r.rank}</span>
+      <Avatar name={r.name} src={r.avatar_url} size={32} />
+      <span className="min-w-0 flex-1">
+        <Link href={`/s/${setId}/people/${r.membership_id}`} className="block truncate text-sm font-semibold hover:underline">
+          {r.membership_id === meId ? "You" : r.name}
+        </Link>
+        <span className="block truncate text-xs text-[var(--color-muted)]">{sub(r)}</span>
+      </span>
+      <span className="tabular shrink-0 text-sm font-semibold text-[var(--color-brand-deep)]">{score(r)}</span>
+    </li>
+  );
   return (
-    <div>
-      <ol className="grid grid-cols-3 items-end gap-2 px-1 pt-2" aria-label="Top three">
+    <div className={rest.length ? "grid gap-x-10 gap-y-4 lg:grid-cols-[19rem_minmax(0,1fr)] lg:items-start" : "mx-auto max-w-sm"}>
+      <ol className="mx-auto grid w-full max-w-sm grid-cols-3 items-end gap-2 px-1 pt-2" aria-label="Top three">
         {PODIUM.map((p) => {
           const r = top[p.place - 1];
           if (!r) return <li key={p.place} aria-hidden="true" />;
@@ -231,27 +254,27 @@ export function QuizStandings({
               </span>
               <span className="tabular text-sm font-semibold">{score(r)}</span>
               {mode === "quiz" && r.avg_secs != null ? <span className="tabular text-[0.68rem] text-[var(--color-subtle)]">{clock(r.avg_secs)}</span> : null}
-              <div className={`mt-1.5 w-full rounded-t-[0.8rem] bg-gradient-to-b from-[var(--color-brand-soft)] to-[var(--color-canvas-2)] ${p.h}`} />
+              <div className={`mt-1.5 w-full rounded-t-[0.8rem] bg-[var(--color-brand-soft)] ${p.h}`} />
             </li>
           );
         })}
       </ol>
       {rest.length ? (
-        <ol className="mt-3 divide-y divide-[var(--color-line)] border-t border-[var(--color-line)]">
-          {rest.map((r) => (
-            <li key={r.membership_id} className={`flex items-center gap-3 py-2.5 ${r.membership_id === meId ? "-mx-2 rounded-[var(--radius-sm)] bg-[var(--color-brand-tint)] px-2" : ""}`}>
-              <span className="tabular w-6 shrink-0 text-center text-xs font-semibold text-[var(--color-subtle)]">{r.rank}</span>
-              <Avatar name={r.name} src={r.avatar_url} size={32} href={`/s/${setId}/people/${r.membership_id}`} />
-              <span className="min-w-0 flex-1">
-                <Link href={`/s/${setId}/people/${r.membership_id}`} className="block truncate text-sm font-semibold hover:underline">
-                  {r.membership_id === meId ? "You" : r.name}
-                </Link>
-                <span className="block truncate text-xs text-[var(--color-subtle)]">{sub(r)}</span>
-              </span>
-              <span className="tabular shrink-0 text-sm font-semibold text-[var(--color-brand-deep)]">{score(r)}</span>
-            </li>
-          ))}
-        </ol>
+        <div className="min-w-0">
+          <ol className="grid gap-x-8 sm:grid-cols-2" aria-label="Everyone else">{near.map(row)}</ol>
+          {mine >= SHOWN ? (
+            <ol className="mt-2" aria-label="Your place">{row(rest[mine])}</ol>
+          ) : null}
+          {more.length ? (
+            <details className="group mt-3">
+              <summary className="btn btn-ghost btn-sm w-full cursor-pointer list-none sm:w-auto [&::-webkit-details-marker]:hidden">
+                <span className="group-open:hidden">Show all {rows.length} players</span>
+                <span className="hidden group-open:inline">Show fewer</span>
+              </summary>
+              <ol className="mt-2 grid gap-x-8 sm:grid-cols-2" aria-label="More players">{more.map(row)}</ol>
+            </details>
+          ) : null}
+        </div>
       ) : null}
     </div>
   );

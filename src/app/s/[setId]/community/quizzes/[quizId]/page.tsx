@@ -56,22 +56,28 @@ export default async function QuizPage({
       .order("sort_order"),
     supabase
       .from("quiz_attempts")
-      .select("id, score, max_score, duration_s, submitted_at, membership_id, set_memberships ( id, profiles!set_memberships_user_id_fkey ( display_name, avatar_url ) )")
+      .select("id, score, max_score, duration_s, submitted_at, voided_at, membership_id, set_memberships ( id, profiles!set_memberships_user_id_fkey ( display_name, avatar_url ) )")
       .eq("quiz_id", quizId)
       .not("submitted_at", "is", null)
       .order("score", { ascending: false })
-      .order("duration_s", { ascending: true, nullsFirst: false })
-      .limit(500),
+      .order("submitted_at", { ascending: true })
+      .limit(1000),
     canManage ? supabase.rpc("quiz_question_stats", { p_quiz: quizId }) : Promise.resolve({ data: null }),
   ]);
 
-  // Best attempt per member, ranked by score then speed (ties share a place).
-  const seen = new Set<string>();
-  const board: StandingRow[] = [];
+  // Each member's best score, timed from the first attempt that reached it (so a
+  // replay can't improve a time), ranked by score then speed. Ties share a place.
+  // Attempts an organiser set aside count as used but not here.
+  const best = new Map<string, NonNullable<typeof attempts>[number]>();
   for (const a of attempts ?? []) {
+    if (!a.voided_at && !best.has(a.membership_id as string)) best.set(a.membership_id as string, a);
+  }
+  const ranked = [...best.values()].sort(
+    (a, b) => Number(b.score) - Number(a.score) || Number(a.duration_s ?? Infinity) - Number(b.duration_s ?? Infinity),
+  );
+  const board: StandingRow[] = [];
+  for (const a of ranked) {
     const key = a.membership_id as string;
-    if (seen.has(key)) continue;
-    seen.add(key);
     const sm = first(a.set_memberships as unknown as { id: string; profiles: unknown }) as { id: string; profiles: unknown } | null;
     const pr = first(sm?.profiles as { display_name: string | null; avatar_url: string | null }) as { display_name: string | null; avatar_url: string | null } | null;
     const prev = board[board.length - 1];
@@ -101,7 +107,7 @@ export default async function QuizPage({
   const statusPill =
     isOpen ? { text: "Live", cls: "bg-white text-[var(--color-ink)]", dot: true }
     : quiz.status === "draft" ? { text: "Draft", cls: "bg-black/25", dot: false }
-    : upcoming ? { text: quiz.opens_at ? `Opens ${whenShort(quiz.opens_at)}` : "Opening soon", cls: "bg-white/20", dot: false }
+    : upcoming ? { text: quiz.opens_at ? `Opens ${whenShort(quiz.opens_at)}` : "Opening soon", cls: "bg-black/25", dot: false }
     : { text: quiz.closes_at ? `Ended ${formatDate(quiz.closes_at, { year: undefined })}` : "Ended", cls: "bg-black/25", dot: false };
   const t = themeOf(quiz.kind);
   const questionCount = questions?.length ?? 0;
@@ -167,19 +173,19 @@ export default async function QuizPage({
             {statusPill.dot ? <span className="h-2 w-2 animate-pulse rounded-full bg-[var(--color-positive)]" /> : null}
             {statusPill.text}
           </Pill>
-          <Pill className="bg-white/20">{t.label}</Pill>
+          <Pill className="bg-black/25">{t.label}</Pill>
           {isOpen && quiz.closes_at ? <Pill className="bg-black/20"><IconClock size={12} /> <ClosesIn at={quiz.closes_at} /></Pill> : null}
         </div>
         <h1 className="mt-4 max-w-[40rem] font-display text-[1.6rem] font-semibold leading-tight sm:text-[2rem]">{quiz.title}</h1>
         {quiz.description ? <p className="mt-2 max-w-[40rem] text-sm opacity-90 sm:text-base">{quiz.description}</p> : null}
         <div className="mt-4 flex flex-wrap gap-2">
-          <Pill className="bg-white/18">{questionCount} question{questionCount === 1 ? "" : "s"}</Pill>
-          {quiz.time_limit_s ? <Pill className="bg-white/18"><IconClock size={12} /> {duration(quiz.time_limit_s)} to finish</Pill> : null}
-          {quiz.question_time_s ? <Pill className="bg-white/18"><IconClock size={12} /> {quiz.question_time_s}s per question</Pill> : null}
-          <Pill className="bg-white/18">{myAttempts} of {quiz.attempts_allowed} attempt{quiz.attempts_allowed === 1 ? "" : "s"} used</Pill>
-          <Pill className="bg-white/18"><IconPeople size={12} /> {board.length} played</Pill>
-          {quiz.pass_mark != null ? <Pill className="bg-white/18">Pass mark {quiz.pass_mark}</Pill> : null}
-          {quiz.prize ? <Pill className="bg-white/18"><IconTrophy size={12} /> {quiz.prize}</Pill> : null}
+          <Pill className="bg-black/25">{questionCount} question{questionCount === 1 ? "" : "s"}</Pill>
+          {quiz.time_limit_s ? <Pill className="bg-black/25"><IconClock size={12} /> {duration(quiz.time_limit_s)} to finish</Pill> : null}
+          {quiz.question_time_s ? <Pill className="bg-black/25"><IconClock size={12} /> {quiz.question_time_s}s per question</Pill> : null}
+          <Pill className="bg-black/25">{myAttempts} of {quiz.attempts_allowed} attempt{quiz.attempts_allowed === 1 ? "" : "s"} used</Pill>
+          <Pill className="bg-black/25"><IconPeople size={12} /> {board.length} played</Pill>
+          {quiz.pass_mark != null ? <Pill className="bg-black/25">Pass mark {quiz.pass_mark}</Pill> : null}
+          {quiz.prize ? <Pill className="bg-black/25"><IconTrophy size={12} /> {quiz.prize}</Pill> : null}
         </div>
       </QuizArt>
 
@@ -220,7 +226,7 @@ export default async function QuizPage({
         </section>
       ) : null}
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-8">
+      <div className="mt-6 space-y-6">
         <div className="min-w-0">
           {testing ? (
             <QuizPlayer
@@ -271,17 +277,17 @@ export default async function QuizPage({
           )}
         </div>
 
-        <aside aria-labelledby="leaderboard" className="lg:sticky lg:top-24 lg:self-start">
-          <div className="card p-5">
+        <section aria-labelledby="leaderboard">
+          <div className="card p-5 sm:p-6">
             <h2 id="leaderboard" className="flex items-center gap-2 font-display text-[1.1rem] font-semibold">
               <IconTrophy size={18} className="text-[var(--color-gold)]" /> Leaderboard
             </h2>
-            <p className="mt-1 text-xs text-[var(--color-subtle)]">Each player&apos;s best score. Ties go to the faster time.</p>
+            <p className="mt-1 text-xs text-[var(--color-subtle)]">Each player&apos;s best score. Ties go to the faster time, and replaying doesn&apos;t improve a time.</p>
             <div className="mt-4">
               <QuizStandings rows={board} setId={setId} meId={ws.membershipId} mode="quiz" empty="No one has played yet. Be the first." />
             </div>
           </div>
-        </aside>
+        </section>
       </div>
 
       {canManage && hardest.length ? (

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { Logo } from "@/components/brand";
 import { IconArrow } from "@/components/icons";
 
@@ -12,7 +13,10 @@ import { IconArrow } from "@/components/icons";
  */
 export default function NotFound() {
   const pathname = usePathname() ?? "";
-  const setMatch = pathname.match(/^\/s\/([0-9a-f-]{36})/i);
+  // This page is built ahead of time without an address, so show it once loaded.
+  const [shown, setShown] = useState("");
+  useEffect(() => setShown(pathname), [pathname]);
+  const setMatch = shown.match(/^\/s\/([0-9a-f-]{36})/i);
   const setHome = setMatch ? `/s/${setMatch[1]}` : null;
 
   return (
@@ -35,7 +39,7 @@ export default function NotFound() {
               : "The link may be out of date, or the address may have a typo. Check it, or head back to somewhere familiar."}
           </p>
           <code className="mt-4 inline-block max-w-full truncate rounded-[var(--radius-sm)] bg-[var(--color-surface)] px-2.5 py-1 text-xs text-[var(--color-muted)]">
-            {pathname}
+            {shown || "\u00a0"}
           </code>
 
           <div className="mt-8 flex flex-wrap justify-center gap-3">

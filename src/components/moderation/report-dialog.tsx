@@ -17,6 +17,17 @@ export const REPORT_REASONS = [
   { value: "other", label: "Something else" },
 ];
 
+/** Reasons for reporting a person, rather than something they posted. */
+export const MEMBER_REASONS = [
+  { value: "not_member", label: "I don't think they were in this set" },
+  { value: "impersonation", label: "Pretending to be someone else" },
+  { value: "harassment", label: "Harassment or bullying" },
+  { value: "inappropriate", label: "Inappropriate behaviour" },
+  { value: "spam", label: "Spam, scam or asking for money" },
+  { value: "privacy", label: "Sharing someone's private information" },
+  { value: "other", label: "Something else" },
+];
+
 /**
  * Lets any member flag a message, card, profile or post for the set's
  * moderators. Reports are private to the reporter and to people holding
@@ -28,17 +39,21 @@ export function ReportDialog({
   targetType,
   targetId,
   targetLabel,
+  note = null,
   onClose,
 }: {
   setId: string;
   departmentId?: string | null;
-  targetType: "message" | "greeting_card" | "profile" | "announcement" | "business";
+  targetType: "member" | "message" | "greeting_card" | "announcement" | "business";
   targetId: string;
   targetLabel: string;
+  /** Extra guidance above the reasons. */
+  note?: React.ReactNode;
   onClose: () => void;
 }) {
   const dialogRef = useDialog(true, onClose);
-  const [reason, setReason] = useState("harassment");
+  const reasons = targetType === "member" ? MEMBER_REASONS : REPORT_REASONS;
+  const [reason, setReason] = useState(reasons[0].value);
   const [details, setDetails] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
@@ -60,7 +75,7 @@ export function ReportDialog({
     });
     setSending(false);
     if (err) {
-      setError(err.message);
+      setError(err.code === "23505" ? "You've already reported this. The moderators are looking at it." : err.message);
       return;
     }
     setDone(true);
@@ -87,10 +102,11 @@ export function ReportDialog({
           <>
             <p className="t-eyebrow">Report</p>
             <h3 className="t-h3 mt-1 pr-8">{targetLabel}</h3>
+            {note ? <p className="mt-2 text-sm text-[var(--color-muted)]">{note}</p> : null}
             {error ? <div className="mt-3"><Alert tone="error">{error}</Alert></div> : null}
             <fieldset className="mt-4 space-y-1.5">
               <legend className="field-label">What&apos;s wrong?</legend>
-              {REPORT_REASONS.map((r) => (
+              {reasons.map((r) => (
                 <label key={r.value} className="flex cursor-pointer items-center gap-2.5 rounded-[var(--radius-sm)] px-2 py-1.5 text-sm hover:bg-[var(--color-surface-2)]">
                   <input type="radio" name="reason" value={r.value} checked={reason === r.value}
                     onChange={() => setReason(r.value)} className="h-4 w-4 accent-[var(--color-brand)]" />

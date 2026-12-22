@@ -1,13 +1,15 @@
+import { jsonLd, pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { Reveal } from "@/components/reveal";
 import { PageHero } from "@/components/site/page-hero";
 import { IconChevronDown } from "@/components/icons";
 import { SITE } from "@/lib/site";
 
-export const metadata = {
+export const metadata = pageMeta({
+  path: "/faqs",
   title: "FAQs",
   description: "Answers to common questions about SetHub.",
-};
+});
 
 const SECTIONS: Array<{ title: string; items: Array<[string, React.ReactNode]> }> = [
   {
@@ -55,8 +57,17 @@ const SECTIONS: Array<{ title: string; items: Array<[string, React.ReactNode]> }
 ];
 
 export default function FaqsPage() {
+  // Only answers written as plain text; the ones with links are left out.
+  const plain = SECTIONS.flatMap((x) => x.items).filter((i): i is [string, string] => typeof i[1] === "string");
   return (
     <div>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={jsonLd({
+          "@type": "FAQPage",
+          mainEntity: plain.map(([name, text]) => ({ "@type": "Question", name, acceptedAnswer: { "@type": "Answer", text } })),
+        })}
+      />
       <PageHero eyebrow="FAQs" title="Frequently asked questions" lead="Can't find an answer? Email us and we'll help." />
       <div className="mx-auto grid max-w-[76rem] gap-12 px-5 py-16 sm:px-8 lg:grid-cols-[14rem_1fr]">
         <nav aria-label="FAQ sections" className="hidden lg:block">

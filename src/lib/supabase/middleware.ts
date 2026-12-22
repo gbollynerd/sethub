@@ -72,14 +72,22 @@ export async function updateSession(request: NextRequest) {
   const { data: claimsData } = await supabase.auth.getClaims();
   const user = claimsData?.claims?.sub ? claimsData.claims : null;
 
-  if (!user && isProtected && !isPublic) return toLogin(request, path);
+  // Redirects are new responses, so they must carry any cookie changes made above:
+  // without them a dead session is retried on every visit, and a refreshed one is
+  // lost, leaving the browser with an already used token (which signs people out).
+  const withSession = (redirect: NextResponse) => {
+    response.cookies.getAll().forEach((c) => redirect.cookies.set(c));
+    return redirect;
+  };
+
+  if (!user && isProtected && !isPublic) return withSession(toLogin(request, path));
 
   if (user && (path === "/login" || path === "/signup")) {
     // Already signed in: go where the link meant to go (e.g. a school picked on
     // the home page), else the app.
     const next = safeNext(request.nextUrl.searchParams.get("next"), "/app");
     const redirect = new URL(next, request.url);
-    return NextResponse.redirect(redirect);
+    return withSession(NextResponse.redirect(redirect));
   }
 
   return response;

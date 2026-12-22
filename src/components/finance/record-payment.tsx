@@ -26,11 +26,14 @@ export function RecordPayment({
   membershipId,
   currency,
   assignments,
+  extraAccountId = null,
 }: {
   setId: string;
   membershipId: string;
   currency: string;
   assignments: Assignment[];
+  /** Where contributions that aren't for a due are paid. */
+  extraAccountId?: string | null;
 }) {
   const router = useRouter();
   const [assignmentId, setAssignmentId] = useState(assignments[0]?.id ?? "");
@@ -44,6 +47,8 @@ export function RecordPayment({
   const [pending, start] = useTransition();
 
   const selected = assignments.find((a) => a.id === assignmentId);
+  // Anything above the due, or not for a due at all, is a voluntary contribution.
+  const extra = selected ? Math.max(0, Math.round((Number(amount) - selected.balance) * 100) / 100) : 0;
 
   const submit = () =>
     start(async () => {
@@ -76,13 +81,13 @@ export function RecordPayment({
         membership_id: membershipId,
         assignment_id: assignmentId || null,
         dues_id: selected?.duesId || null,
-        account_id: selected?.accountId || null,
+        account_id: selected?.accountId || extraAccountId,
         amount: Number(amount),
         currency,
         method,
         status: "submitted",
         reference: reference.trim() || null,
-        note: note.trim() || null,
+        note: note.trim() || (selected ? null : "Extra contribution"),
         proof_path: proofPath,
         paid_at: new Date().toISOString(),
       });
@@ -132,7 +137,7 @@ export function RecordPayment({
           onChange={(e) => {
             setAssignmentId(e.target.value);
             const a = assignments.find((x) => x.id === e.target.value);
-            if (a) setAmount(String(a.balance));
+            setAmount(a ? String(a.balance) : "");
           }}
         >
           {assignments.map((a) => (
@@ -140,6 +145,7 @@ export function RecordPayment({
               {a.label} — {money(a.balance, currency)} outstanding
             </option>
           ))}
+          <option value="">An extra contribution (not for a due)</option>
         </select>
         {selected?.accountLabel ? (
           <p className="mt-1.5 text-xs text-[var(--color-muted)]">
@@ -170,6 +176,12 @@ export function RecordPayment({
           </select>
         </div>
       </div>
+
+      {extra > 0 ? (
+        <p role="status" className="rounded-[var(--radius-sm)] bg-[var(--color-positive-soft)] px-3.5 py-2.5 text-sm text-[var(--color-ink-2)]">
+          That&apos;s {money(extra, currency)} more than you owe. The extra is recorded as a voluntary contribution to the set. Thank you.
+        </p>
+      ) : null}
 
       <div>
         <label className="field-label" htmlFor="pay-ref">Transfer reference</label>

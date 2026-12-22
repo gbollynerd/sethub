@@ -8,6 +8,7 @@ import { Alert, Field, Select, SubmitButton, TextArea, Toggle } from "@/componen
 import { IconLock } from "@/components/icons";
 import { ProfilePageSettings } from "@/components/profile/profile-page-settings";
 import { occasionFor } from "@/lib/card-designs";
+import { NOT_APPLICABLE } from "@/lib/profile-na";
 import { first } from "@/lib/rows";
 import { formatDate } from "@/lib/format";
 import type { Featured, ProfileLayout } from "@/lib/profile-page";
@@ -27,10 +28,10 @@ export default async function SetProfilePage({
   const ws = await getWorkspace(setId);
   const supabase = await createClient();
 
-  const [{ data: membership }, { data: houses }, { data: hostels }, { data: ids }] = await Promise.all([
+  const [{ data: membership }, { data: houses }, { data: hostels }, { data: ids }, { data: classes }] = await Promise.all([
     supabase
       .from("set_memberships")
-      .select("id, nickname, school_name_used, student_id_visible, admission_year, graduation_year, class_arm, course, house_id, hostel_id, hostel_room, was_prefect, prefect_position, prefect_year, clubs, fun_fact, department_id, card_wall, pinned_card_id, profile_layout, featured")
+      .select("id, nickname, school_name_used, student_id_visible, admission_year, graduation_year, class_arm, course, house_id, hostel_id, hostel_room, was_prefect, prefect_position, prefect_year, clubs, fun_fact, department_id, card_wall, pinned_card_id, profile_layout, featured, profile_na")
       .eq("id", ws.membershipId)
       .maybeSingle(),
     ws.set.institution.has_houses
@@ -40,6 +41,9 @@ export default async function SetProfilePage({
       ? supabase.from("institution_hostels").select("id, name").eq("institution_id", ws.set.institution.id).order("sort_order")
       : Promise.resolve({ data: [] as Array<{ id: string; name: string }> }),
     supabase.rpc("member_student_ids", { p_set: setId }),
+    ws.set.institution.has_departments
+      ? Promise.resolve({ data: [] as Array<{ name: string }> })
+      : supabase.from("institution_classes").select("name").eq("institution_id", ws.set.institution.id).order("sort_order").order("name"),
   ]);
   // For "Your profile page": cover, received cards, things to feature.
   const [{ data: me }, { data: received }, { data: myBusinesses }, { data: setProjects }] = await Promise.all([
@@ -80,8 +84,17 @@ export default async function SetProfilePage({
         }))
     : [];
 
+  const na = (membership?.profile_na ?? []) as string[];
+  const myClass = (membership?.class_arm as string | null) ?? "";
+  const classNames = (classes ?? []).map((c) => c.name as string);
+  // Keep what they typed before the list existed, until they pick from it.
+  if (myClass && classNames.length && !classNames.includes(myClass)) classNames.unshift(myClass);
+
   async function save(formData: FormData) {
     "use server";
+    // "Doesn't apply to me" is saved as answered, with no value.
+    const pick = (name: string) => String(formData.get(name) ?? "").trim();
+    const value = (name: string) => (pick(name) === NOT_APPLICABLE ? null : pick(name) || null);
     const supabase = await createClient();
     const workspace = await getWorkspace(setId);
 
@@ -90,14 +103,18 @@ export default async function SetProfilePage({
       .update({
         nickname: String(formData.get("nickname") ?? "").trim() || null,
         school_name_used: String(formData.get("school_name_used") ?? "").trim() || null,
-        student_id: String(formData.get("student_id") ?? "").trim().slice(0, 40) || null,
+        student_id: pick("student_id").slice(0, 40) || null,
         student_id_visible: Boolean(formData.get("student_id_visible")),
         admission_year: Number(formData.get("admission_year")) || null,
         graduation_year: Number(formData.get("graduation_year")) || null,
-        class_arm: String(formData.get("class_arm") ?? "").trim() || null,
+        class_arm: value("class_arm"),
+        profile_na: [
+          ...[["class_arm", "class"], ["house_id", "house"], ["hostel_id", "hostel"]].filter(([f]) => pick(f) === NOT_APPLICABLE).map(([, k]) => k),
+          ...(!pick("student_id") && formData.get("student_id_unknown") ? ["student_id"] : []),
+        ],
         course: String(formData.get("course") ?? "").trim() || null,
-        house_id: String(formData.get("house_id") ?? "") || null,
-        hostel_id: String(formData.get("hostel_id") ?? "") || null,
+        house_id: value("house_id"),
+        hostel_id: value("hostel_id"),
         hostel_room: String(formData.get("hostel_room") ?? "").trim() || null,
         was_prefect: Boolean(formData.get("was_prefect")),
         prefect_position: String(formData.get("prefect_position") ?? "").trim() || null,
@@ -187,14 +204,29 @@ export default async function SetProfilePage({
           <div className="grid gap-4 sm:grid-cols-2">
             {ws.set.institution.has_departments ? (
               <Field label="Course / programme" name="course" defaultValue={membership?.course ?? ""} placeholder="e.g. B.Sc. Computer Science" />
+            ) : classNames.length ? (
+              <Select
+                label="Your class" name="class_arm" placeholder="Choose your class"
+                defaultValue={myClass || (na.includes("class") ? NOT_APPLICABLE : "")}
+                options={[...classNames.map((c) => ({ value: c, label: c })), { value: NOT_APPLICABLE, label: "I don't remember" }]}
+                hint="The class you finished in."
+              />
             ) : (
               <Field label="Your class" name="class_arm" defaultValue={membership?.class_arm ?? ""} placeholder="e.g. SS3 Science A" hint="The class you finished in." />
             )}
             <Field
-              label="Student ID" name="student_id" defaultValue={myStudentId} maxLength={40}
-              hint="Administrators can always see this."
+              label="Student number" name="student_id" defaultValue={myStudentId} maxLength={40}
+              hint="Your student ID or admission number. Administrators can always see this."
             />
           </div>
+          {!myStudentId ? (
+            <Toggle
+              label="I don't remember my student number"
+              name="student_id_unknown"
+              defaultChecked={na.includes("student_id")}
+              hint="We'll stop reminding you. You can still add it later."
+            />
+          ) : null}
           <div className="rounded-[var(--radius-md)] border border-[var(--color-line)] p-4">
             <Toggle
               label="Show my student ID to members of this set"
@@ -210,22 +242,22 @@ export default async function SetProfilePage({
             <div className="grid gap-4 sm:grid-cols-2">
               <Select
                 label="House" name="house_id" placeholder="Choose your house"
-                defaultValue={membership?.house_id ?? ""}
-                options={houses.map((h) => ({ value: h.id, label: h.name }))}
+                defaultValue={membership?.house_id ?? (na.includes("house") ? NOT_APPLICABLE : "")}
+                options={[...houses.map((h) => ({ value: h.id, label: h.name })), { value: NOT_APPLICABLE, label: "I don't remember, or didn't have one" }]}
               />
               {hostels?.length ? (
                 <Select
                   label="Hostel" name="hostel_id" placeholder="Choose your hostel"
-                  defaultValue={membership?.hostel_id ?? ""}
-                  options={hostels.map((h) => ({ value: h.id, label: h.name }))}
+                  defaultValue={membership?.hostel_id ?? (na.includes("hostel") ? NOT_APPLICABLE : "")}
+                  options={[...hostels.map((h) => ({ value: h.id, label: h.name })), { value: NOT_APPLICABLE, label: "I was a day student, or don't remember" }]}
                 />
               ) : null}
             </div>
           ) : hostels?.length ? (
             <Select
               label="Hostel / hall" name="hostel_id" placeholder="Choose your hall"
-              defaultValue={membership?.hostel_id ?? ""}
-              options={hostels.map((h) => ({ value: h.id, label: h.name }))}
+              defaultValue={membership?.hostel_id ?? (na.includes("hostel") ? NOT_APPLICABLE : "")}
+              options={[...hostels.map((h) => ({ value: h.id, label: h.name })), { value: NOT_APPLICABLE, label: "I was a day student, or don't remember" }]}
             />
           ) : null}
 

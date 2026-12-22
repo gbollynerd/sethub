@@ -6,6 +6,7 @@ import { cookies, headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { REMEMBER_COOKIE, REMEMBER_MAX_AGE } from "@/lib/remember";
 import { safeInviteToken, safeNext } from "@/lib/safe-redirect";
+import { leakedPasswordProblem } from "@/lib/leaked-password";
 import { isEmail, isPersonName, passwordProblem } from "@/lib/validate";
 import { phoneFromForm } from "@/lib/phone";
 
@@ -101,7 +102,7 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
   if (!isEmail(email)) return { error: "Enter a valid email address.", values };
   const phone = phoneFromForm(formData, "phone");
   if (phone === null) return { error: "Check your phone number: choose your country, then type the number.", values };
-  const pwProblem = passwordProblem(password);
+  const pwProblem = passwordProblem(password) ?? (await leakedPasswordProblem(password));
   if (pwProblem) return { error: pwProblem, values };
   if (!ageConfirmed) return { error: "Please tick the box to confirm you're 18 or older.", values };
 
@@ -171,7 +172,7 @@ export async function requestPasswordReset(_prev: AuthState, formData: FormData)
 export async function updatePassword(_prev: AuthState, formData: FormData): Promise<AuthState> {
   const password = String(formData.get("password") ?? "");
   const confirm = formData.get("confirm");
-  const pwProblem = passwordProblem(password);
+  const pwProblem = passwordProblem(password) ?? (await leakedPasswordProblem(password));
   if (pwProblem) return { error: pwProblem };
   if (confirm !== null && String(confirm) !== password) return { error: "The two passwords don't match." };
 

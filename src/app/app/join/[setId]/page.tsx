@@ -101,7 +101,7 @@ export default async function JoinSetPage({
               ) : null}
               {canJoinHere ? (
                 <p className="mt-4 text-xs text-[var(--color-subtle)]">
-                  You can add your nickname, class and other details later in your set profile.
+                  You can add your nickname and other details later in your set profile.
                 </p>
               ) : null}
             </>

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { LogoMark } from "@/components/brand";
 import { IconBell, IconCheck, IconClose, IconCopy, IconDownload } from "@/components/icons";
+import { Portal } from "@/components/portal";
 import { notificationsSupported } from "@/lib/pwa";
 import { prefLocal, prefSession } from "@/lib/consent";
 import { clearIconBadge, ensurePushSubscription } from "@/lib/push";
@@ -124,7 +125,9 @@ export function PwaManager() {
 
   const installable = env ? canInstallHere(env, Boolean(bip)) : false;
 
-  // Decide whether to show something by itself, a few seconds after load.
+  // Decide whether to show something by itself, once the browser has had time to
+  // say it can install. The card sits in the page, above the content, so it never
+  // covers a button.
   useEffect(() => {
     if (!env) return;
     const t = setTimeout(() => {
@@ -155,7 +158,7 @@ export function PwaManager() {
       ) {
         setNotify(true);
       }
-    }, 4000);
+    }, 1500);
     return () => clearTimeout(t);
   }, [env, bip, installable, mode]);
 
@@ -202,6 +205,7 @@ export function PwaManager() {
 
   if (mode === "sheet") {
     return (
+      <Portal>
       <InstallSheet
         env={env}
         canNative={Boolean(bip)}
@@ -213,14 +217,15 @@ export function PwaManager() {
         onCopy={copyLink}
         onEnableNotifications={enableNotifications}
       />
+      </Portal>
     );
   }
 
   if (mode === "card") {
     const inApp = env.inApp;
     return (
-      <div className="pwa-toast fixed inset-x-3 z-[45] lg:inset-x-auto lg:right-6 lg:w-[23rem]" role="dialog" aria-label="Get the SetHub app">
-        <div className="card animate-pop flex items-start gap-3 p-4 shadow-xl">
+      <div className="mx-auto mb-5 max-w-[76rem]" role="region" aria-label="Get the SetHub app">
+        <div className="card animate-pop flex items-start gap-3 p-4">
           <LogoMark size={40} variant="tile" />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold">{inApp ? "Open SetHub in your browser" : "Get the SetHub app"}</p>
@@ -258,8 +263,8 @@ export function PwaManager() {
 
   if (notify) {
     return (
-      <div className="pwa-toast fixed inset-x-3 z-[45] lg:inset-x-auto lg:right-6 lg:w-[23rem]" role="dialog" aria-label="Turn on notifications">
-        <div className="card animate-pop flex items-start gap-3 p-4 shadow-xl">
+      <div className="mx-auto mb-5 max-w-[76rem]" role="region" aria-label="Turn on notifications">
+        <div className="card animate-pop flex items-start gap-3 p-4">
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[var(--color-brand-soft)] text-[var(--color-brand-dark)]">
             <IconBell size={19} />
           </span>

@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { Reveal } from "@/components/reveal";
 import { PageHero } from "@/components/site/page-hero";
@@ -9,10 +10,11 @@ import {
   IconPoll, IconProject, IconQuiz, IconSchool, IconShield, IconTrophy, IconVote, IconWallet, IconWhatsapp,
 } from "@/components/icons";
 
-export const metadata = {
+export const metadata = pageMeta({
+  path: "/features",
   title: "Features",
   description: "Everything SetHub does for your class: directory, birthdays, events, elections, dues, projects and more.",
-};
+});
 
 type Feature = { icon: (p: { size?: number }) => React.ReactElement; title: string; body: string };
 type Group = { id: string; eyebrow: string; title: string; lead: string; photo?: PhotoKey; features: Feature[] };

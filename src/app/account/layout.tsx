@@ -22,8 +22,10 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
           <Link href="/account/business" className="chip shrink-0">My business</Link>
         </nav>
       </header>
-      <main className="mx-auto max-w-[52rem] px-4 py-8 sm:px-8 sm:py-10">{children}</main>
-      <PwaManager />
+      <main className="mx-auto max-w-[52rem] px-4 py-8 sm:px-8 sm:py-10">
+        <PwaManager />
+        {children}
+      </main>
       <PullToRefresh />
     </div>
   );

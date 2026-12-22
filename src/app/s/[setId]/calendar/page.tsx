@@ -62,7 +62,7 @@ export default async function CalendarPage({
       .order("starts_at"),
     supabase
       .from("calendar_entries")
-      .select("id, source_type, title, starts_at, icon, href")
+      .select("id, source_type, title, starts_at, all_day, icon, href")
       .eq("set_id", setId)
       .gte("starts_at", new Date().toISOString())
       .order("starts_at")
@@ -257,7 +257,7 @@ export default async function CalendarPage({
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-semibold">{e.title}</p>
                         <p className="truncate text-xs text-[var(--color-subtle)]">
-                          {formatDate(e.starts_at as string)} · {formatTime(e.starts_at as string)}
+                          {formatDate(e.starts_at as string)}{e.all_day ? "" : ` · ${formatTime(e.starts_at as string)}`}
                         </p>
                       </div>
                       <Badge>{relativeTime(e.starts_at as string)}</Badge>

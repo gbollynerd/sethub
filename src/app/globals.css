@@ -656,8 +656,6 @@ h1, h2, h3, h4, .font-display {
 }
 
 /* Install / notification prompt sits just above the tab bar on phones. */
-.pwa-toast { bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 0.75rem); }
-@media (min-width: 1024px) { .pwa-toast { bottom: 1.5rem; } }
 
 /* Birthday banner on Home */
 .celebrate-banner {

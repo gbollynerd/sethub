@@ -124,6 +124,7 @@ export function DuesAssignmentRow({
             <PersonLink href={`/s/${setId}/people/${assignment.membershipId}`} className="block truncate text-sm font-medium">{assignment.name}</PersonLink>
             <p className="text-xs text-[var(--color-subtle)]">
               {money(assignment.amountPaid, currency)} of {money(assignment.amountDue, currency)}
+              {assignment.balance < 0 ? ` · ${money(-assignment.balance, currency)} extra contribution` : ""}
               {assignment.dueDate ? ` · due ${formatDate(assignment.dueDate)}` : ""}
             </p>
           </div>

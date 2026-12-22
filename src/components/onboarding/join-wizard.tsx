@@ -1,11 +1,12 @@
 "use client";
 
 import { plural } from "@/lib/format";
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useId, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Alert, Spinner } from "@/components/forms";
 import { Avatar, Badge } from "@/components/ui";
+import { EMPTY_CHOICES, JoinDetails, choicesProblem, choicesProfile, chosenDepartment, type JoinOptions } from "@/components/onboarding/join-details";
 import {
   IconArrow, IconCheck, IconPlus, IconSchool, IconSearch, IconDepartment, IconChevron,
 } from "@/components/icons";
@@ -34,8 +35,6 @@ interface SetRow {
   programme_level: string;
   status: string;
 }
-
-interface Ref { id: string; name: string }
 
 const TYPES = [
   { value: "", label: "All institution types" },
@@ -67,13 +66,12 @@ export function JoinWizard({ mode, initialQuery = "" }: { mode: "join" | "create
   const [chosenSet, setChosenSet] = useState<SetRow | null>(null);
   const [newYear, setNewYear] = useState<number>(new Date().getFullYear());
 
-  const [departments, setDepartments] = useState<Ref[]>([]);
-  const [houses, setHouses] = useState<Ref[]>([]);
-  const [hostels, setHostels] = useState<Ref[]>([]);
+  // What this set and school have set up: departments, classes, houses, hostels.
+  const [options, setOptions] = useState<JoinOptions | null>(null);
+  const [choices, setChoices] = useState(EMPTY_CHOICES);
 
   const [form, setForm] = useState({
-    nickname: "", student_id: "", course: "", class_arm: "",
-    department_id: "", house_id: "", hostel_id: "",
+    nickname: "", student_id: "", course: "",
     was_prefect: false, prefect_position: "",
   });
 
@@ -105,44 +103,44 @@ export function JoinWizard({ mode, initialQuery = "" }: { mode: "join" | "create
     return () => { cancelled = true; clearTimeout(t); };
   }, [query, typeFilter, supabase]);
 
-  /* Reference data once an institution is chosen */
+  /* Its sets, once a school is chosen */
   useEffect(() => {
     if (!institution) return;
     (async () => {
-      const [setsRes, housesRes, hostelsRes] = await Promise.all([
-        supabase
-          .from("sets")
-          .select("id, name, graduation_year, member_count, join_policy, departments_enabled, programme_level, status")
-          .eq("institution_id", institution.id)
-          .is("archived_at", null)
-          .order("graduation_year", { ascending: false }),
-        institution.has_houses
-          ? supabase.from("institution_houses").select("id, name").eq("institution_id", institution.id).order("sort_order")
-          : Promise.resolve({ data: [] }),
-        institution.has_hostels
-          ? supabase.from("institution_hostels").select("id, name").eq("institution_id", institution.id).order("sort_order")
-          : Promise.resolve({ data: [] }),
-      ]);
-      setSets((setsRes.data ?? []) as SetRow[]);
-      setHouses((housesRes.data ?? []) as Ref[]);
-      setHostels((hostelsRes.data ?? []) as Ref[]);
+      const { data } = await supabase
+        .from("sets")
+        .select("id, name, graduation_year, member_count, join_policy, departments_enabled, programme_level, status")
+        .eq("institution_id", institution.id)
+        .is("archived_at", null)
+        .order("graduation_year", { ascending: false });
+      setSets((data ?? []) as SetRow[]);
     })();
   }, [institution, supabase]);
 
-  /* Department list for the chosen set */
+  /* The lists to pick from, for the chosen set */
+  const chosenId = chosenSet?.id;
   useEffect(() => {
-    if (!chosenSet?.departments_enabled) { setDepartments([]); return; }
-    (async () => {
-      // Newcomers can't read a set's departments directly, so ask the
-      // join_options function, which lists them for listed sets.
-      const { data } = await supabase.rpc("join_options", { p_set: chosenSet.id });
-      const opts = (data ?? null) as { departments?: Ref[] } | null;
-      setDepartments((opts?.departments ?? []) as Ref[]);
-    })();
-  }, [chosenSet, supabase]);
+    setOptions(null);
+    setChoices(EMPTY_CHOICES);
+    if (!chosenId) return;
+    let on = true;
+    // Newcomers can't read a set's departments directly, so ask join_options.
+    void supabase.rpc("join_options", { p_set: chosenId }).then(({ data }) => {
+      if (on) setOptions((data ?? null) as JoinOptions | null);
+    });
+    return () => {
+      on = false;
+    };
+  }, [chosenId, supabase]);
 
   const submit = () => {
     setError(null);
+    const problem = chosenSet ? choicesProblem(options, choices) : null;
+    if (problem) {
+      setError(problem);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
     startTransition(async () => {
       try {
         let setId = chosenSet?.id;
@@ -166,14 +164,12 @@ export function JoinWizard({ mode, initialQuery = "" }: { mode: "join" | "create
 
         const { error: joinErr } = await supabase.rpc("join_set", {
           p_set_id: setId,
-          p_department_id: form.department_id || null,
+          p_department_id: chosenDepartment(choices),
           p_profile: {
             nickname: form.nickname,
             student_id: form.student_id,
             course: form.course,
-            class_arm: form.class_arm,
-            house_id: form.house_id,
-            hostel_id: form.hostel_id,
+            ...choicesProfile(choices),
             was_prefect: form.was_prefect,
             prefect_position: form.prefect_position,
           },
@@ -397,35 +393,11 @@ export function JoinWizard({ mode, initialQuery = "" }: { mode: "join" | "create
               placeholder="Optional" hint="Only administrators can see this."
             />
 
-            {chosenSet.departments_enabled && departments.length ? (
-              <div className="sm:col-span-2">
-                <label className="field-label" htmlFor="department">Department</label>
-                <select
-                  id="department" className="field" value={form.department_id}
-                  onChange={(e) => setForm({ ...form, department_id: e.target.value })}
-                >
-                  <option value="">Choose your department…</option>
-                  {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-                </select>
-                <p className="mt-1.5 flex items-center gap-1.5 text-xs text-[var(--color-brand-dark)]">
-                  <IconDepartment size={13} />
-                  Your department is a closed community inside the set, with its own channels.
-                </p>
-              </div>
-            ) : null}
-
             {institution.has_departments ? (
               <Text label="Course / programme" value={form.course} onChange={(v) => setForm({ ...form, course: v })} placeholder="e.g. B.Sc. Computer Science" />
-            ) : (
-              <Text label="Your class" value={form.class_arm} onChange={(v) => setForm({ ...form, class_arm: v })} placeholder="e.g. SS3 Science A (the class you finished in)" />
-            )}
+            ) : null}
 
-            {houses.length ? (
-              <Picker label="House" value={form.house_id} onChange={(v) => setForm({ ...form, house_id: v })} options={houses} placeholder="Which house were you in?" />
-            ) : null}
-            {hostels.length ? (
-              <Picker label="Hostel" value={form.hostel_id} onChange={(v) => setForm({ ...form, hostel_id: v })} options={hostels} placeholder="Where did you stay?" />
-            ) : null}
+            <JoinDetails options={options} value={choices} onChange={setChoices} idPrefix="wizard" />
 
             {institution.has_prefects ? (
               <div className="sm:col-span-2">
@@ -448,7 +420,7 @@ export function JoinWizard({ mode, initialQuery = "" }: { mode: "join" | "create
 
           <div className="mt-8 flex gap-3">
             <button onClick={() => setStep(2)} className="btn btn-ghost">Back</button>
-            <button onClick={submit} disabled={pending} className="btn btn-primary flex-1">
+            <button onClick={submit} disabled={pending || !options} className="btn btn-primary flex-1">
               {pending ? <><Spinner /> Joining…</> : <>Join {chosenSet.name} <IconArrow size={17} /></>}
             </button>
           </div>
@@ -461,25 +433,12 @@ export function JoinWizard({ mode, initialQuery = "" }: { mode: "join" | "create
 function Text({
   label, value, onChange, placeholder, hint,
 }: { label: string; value: string; onChange: (v: string) => void; placeholder?: string; hint?: string }) {
+  const id = useId();
   return (
     <div>
-      <label className="field-label">{label}</label>
-      <input className="field" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} />
+      <label className="field-label" htmlFor={id}>{label}</label>
+      <input id={id} className="field" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} />
       {hint ? <p className="mt-1.5 text-xs text-[var(--color-subtle)]">{hint}</p> : null}
-    </div>
-  );
-}
-
-function Picker({
-  label, value, onChange, options, placeholder,
-}: { label: string; value: string; onChange: (v: string) => void; options: Ref[]; placeholder: string }) {
-  return (
-    <div>
-      <label className="field-label">{label}</label>
-      <select className="field" value={value} onChange={(e) => onChange(e.target.value)}>
-        <option value="">{placeholder}</option>
-        {options.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
-      </select>
     </div>
   );
 }

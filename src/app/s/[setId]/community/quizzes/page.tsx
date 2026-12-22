@@ -88,12 +88,12 @@ export default async function QuizzesPage({
         }
       />
 
-      <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-8">
+      <div>
         <div className="min-w-0 space-y-8">
           <section aria-labelledby="live-now">
             <SectionTitle id="live-now" title="Live now" />
             {live.length ? (
-              <ul className="space-y-4">
+              <ul className={`grid gap-4 ${live.length > 1 ? "lg:grid-cols-2" : ""}`}>
                 {live.map((q) => (
                   <FeaturedQuizCard key={q.id} href={href(q.id)} editHref={editHref(q.id)} quiz={q} stats={stats.get(q.id)} />
                 ))}
@@ -114,6 +114,38 @@ export default async function QuizzesPage({
                 ) : null}
               </div>
             )}
+          </section>
+
+          <section aria-labelledby="standings">
+            <div className="card p-5 sm:p-6">
+              <div className="flex items-center justify-between gap-3">
+                <h2 id="standings" className="flex items-center gap-2 font-display text-[1.1rem] font-semibold">
+                  <IconTrophy size={18} className="text-[var(--color-gold)]" /> Standings
+                </h2>
+                <nav aria-label="Standings period" className="flex rounded-full bg-[var(--color-surface-2)] p-1 text-xs font-semibold">
+                  {(["month", "all"] as const).map((b) => (
+                    <Link
+                      key={b}
+                      href={boardHref(b)}
+                      scroll={false}
+                      aria-current={board === b ? "page" : undefined}
+                      className={`rounded-full px-3 py-1.5 transition ${board === b ? "bg-[var(--color-surface)] text-[var(--color-ink)] shadow-sm" : "text-[var(--color-muted)]"}`}
+                    >
+                      {b === "month" ? "This month" : "All time"}
+                    </Link>
+                  ))}
+                </nav>
+              </div>
+              <p className="mt-1 text-xs text-[var(--color-subtle)]">Your best score on each quiz, added up. Ties go to the faster average time, and replaying doesn&apos;t improve a time.</p>
+              <div className="mt-4">
+                <QuizStandings
+                  rows={(standings ?? []) as StandingRow[]}
+                  setId={setId}
+                  meId={ws.membershipId}
+                  empty={board === "month" ? "No one has played this month yet. Be the first." : "No one has played yet. Be the first."}
+                />
+              </div>
+            </div>
           </section>
 
           {upcoming.length ? (
@@ -144,37 +176,6 @@ export default async function QuizzesPage({
           ) : null}
         </div>
 
-        <aside aria-labelledby="standings" className="lg:sticky lg:top-24 lg:self-start">
-          <div className="card p-5">
-            <div className="flex items-center justify-between gap-3">
-              <h2 id="standings" className="flex items-center gap-2 font-display text-[1.1rem] font-semibold">
-                <IconTrophy size={18} className="text-[var(--color-gold)]" /> Standings
-              </h2>
-              <nav aria-label="Standings period" className="flex rounded-full bg-[var(--color-surface-2)] p-1 text-xs font-semibold">
-                {(["month", "all"] as const).map((b) => (
-                  <Link
-                    key={b}
-                    href={boardHref(b)}
-                    scroll={false}
-                    aria-current={board === b ? "page" : undefined}
-                    className={`rounded-full px-3 py-1.5 transition ${board === b ? "bg-[var(--color-surface)] text-[var(--color-ink)] shadow-sm" : "text-[var(--color-muted)]"}`}
-                  >
-                    {b === "month" ? "This month" : "All time"}
-                  </Link>
-                ))}
-              </nav>
-            </div>
-            <p className="mt-1 text-xs text-[var(--color-subtle)]">Your best score on each quiz, added up. Ties go to the faster average time.</p>
-            <div className="mt-4">
-              <QuizStandings
-                rows={(standings ?? []) as StandingRow[]}
-                setId={setId}
-                meId={ws.membershipId}
-                empty={board === "month" ? "No one has played this month yet. Be the first." : "No one has played yet. Be the first."}
-              />
-            </div>
-          </div>
-        </aside>
       </div>
     </div>
   );

@@ -1,11 +1,13 @@
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { LegalPage } from "@/components/site/legal-page";
 import { SITE } from "@/lib/site";
 
-export const metadata = {
+export const metadata = pageMeta({
+  path: "/privacy",
   title: "Privacy policy",
   description: "How SetHub collects, uses and protects personal data.",
-};
+});
 
 const S = [
   { id: "who", title: "Who we are" },

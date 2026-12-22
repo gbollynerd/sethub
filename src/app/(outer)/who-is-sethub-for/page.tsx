@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { Reveal } from "@/components/reveal";
 import { PageHero } from "@/components/site/page-hero";
@@ -5,10 +6,11 @@ import { Photo } from "@/components/site/photo";
 import type { PhotoKey } from "@/lib/photos";
 import { IconArrow, IconCheck } from "@/components/icons";
 
-export const metadata = {
+export const metadata = pageMeta({
+  path: "/who-is-sethub-for",
   title: "Who it's for",
   description: "SetHub is for graduating classes, old students associations, departments, EXCO members, treasurers and alumni.",
-};
+});
 
 const AUDIENCES: Array<{ title: string; lead: string; points: string[]; photo?: PhotoKey; link: { href: string; label: string } }> = [
   {

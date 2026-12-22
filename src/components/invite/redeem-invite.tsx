@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Alert, Spinner } from "@/components/forms";
 import { IconArrow } from "@/components/icons";
-import { EMPTY_CHOICES, JoinDetails, choicesProblem, type JoinOptions } from "@/components/onboarding/join-details";
+import { EMPTY_CHOICES, JoinDetails, choicesProblem, choicesProfile, chosenDepartment, type JoinOptions } from "@/components/onboarding/join-details";
 
 export function RedeemInvite({
   token,
@@ -44,10 +44,9 @@ export function RedeemInvite({
           ? {}
           : {
               nickname,
-              ...(usesCourse ? { course } : { class_arm: course }),
-              department_id: choices.department_id || null,
-              house_id: choices.house_id || null,
-              hostel_id: choices.hostel_id || null,
+              ...choicesProfile(choices),
+              ...(usesCourse ? { course } : {}),
+              department_id: chosenDepartment(choices),
             },
       });
       if (err) {
@@ -102,17 +101,18 @@ export function RedeemInvite({
             placeholder="What were you called?"
           />
         </div>
+        {usesCourse ? (
         <div className="min-w-0">
-          <label className="field-label" htmlFor="invite-course">{usesCourse ? "Course / programme" : "Your class"}</label>
+          <label className="field-label" htmlFor="invite-course">Course / programme</label>
           <input
             id="invite-course"
             className="field"
             value={course}
             onChange={(e) => setCourse(e.target.value)}
-            placeholder={usesCourse ? "e.g. B.Sc. Computer Science" : "e.g. SS3 Science A"}
+            placeholder="e.g. B.Sc. Computer Science"
           />
-          {!usesCourse ? <p className="mt-1.5 text-xs text-[var(--color-subtle)]">The class you finished in. Optional.</p> : null}
         </div>
+        ) : null}
         <JoinDetails options={options} value={choices} onChange={setChoices} idPrefix="invite" />
       </div>
 

@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Spinner } from "@/components/forms";
-import { EMPTY_CHOICES, JoinDetails, choicesProblem, type JoinOptions } from "@/components/onboarding/join-details";
+import { EMPTY_CHOICES, JoinDetails, choicesProblem, choicesProfile, chosenDepartment, type JoinOptions } from "@/components/onboarding/join-details";
 
 /** Joins (or asks to join) a set, then opens the link the person came from. */
 export function JoinSetButton({
@@ -35,8 +35,8 @@ export function JoinSetButton({
       const supabase = createClient();
       const { error: joinErr } = await supabase.rpc("join_set", {
         p_set_id: setId,
-        p_department_id: choices.department_id || null,
-        p_profile: { house_id: choices.house_id || null, hostel_id: choices.hostel_id || null },
+        p_department_id: chosenDepartment(choices),
+        p_profile: choicesProfile(choices),
       });
       if (joinErr) {
         setError(joinErr.message || "We couldn't add you to this set. Try again.");

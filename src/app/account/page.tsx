@@ -208,7 +208,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             />
             <Field label="Date of birth" name="date_of_birth" type="date" defaultValue={profile?.date_of_birth ?? ""} hint="Classmates only see the day and month." />
           </div>
-          <TextArea label="Bio" name="bio" rows={4} maxLength={LIMITS.bio} defaultValue={profile?.bio ?? ""} placeholder="A couple of lines about you today" hint="Your name is already at the top of your profile, so start with what you do." />
+          <TextArea label="Bio" name="bio" rows={4} maxLength={LIMITS.bio} defaultValue={profile?.bio ?? ""} placeholder="A couple of lines about you today" />
           <div className="grid gap-4 sm:grid-cols-3">
             <Field label="City" name="city" defaultValue={profile?.city ?? ""} />
             <Field label="State" name="state" defaultValue={profile?.state ?? ""} />

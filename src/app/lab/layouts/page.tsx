@@ -2,7 +2,8 @@ import { notFound } from "next/navigation";
 import { StatTile } from "@/components/ui";
 import { WelcomeBanner } from "@/components/dashboard/welcome-banner";
 import { PollRow } from "@/components/community/poll-row";
-import { QuizLiveCard, QuizPastRow } from "@/components/community/quiz-rows";
+import { QuizLiveCard, QuizPastRow, type StandingRow } from "@/components/community/quiz-rows";
+import { QuizLeadersCard } from "@/components/dashboard/quiz-leaders-card";
 import { AnnouncementList } from "@/components/lists";
 import { CardWall, type WallCard } from "@/components/celebrations/card-wall";
 import { CardStudio } from "@/components/celebrations/card-studio";
@@ -40,6 +41,11 @@ const cards: WallCard[] = Array.from({ length: 14 }, (_, i) => ({
   mine: i === 0,
 }));
 
+const standings: StandingRow[] = NAMES.map((name, i) => ({
+  membership_id: `m${i}`, name: i === 1 ? "Oluwaponmileoluwa Adegboyega-Onafowokan" : name, avatar_url: null,
+  points: [24, 21, 21, 17, 12, 12, 1][i], max_points: 25, quizzes_played: 2, avg_secs: 60 + i, rank: i + 1,
+}));
+
 export default function LayoutLab() {
   if (process.env.LAYOUT_LAB !== "1") notFound();
 
@@ -66,6 +72,15 @@ export default function LayoutLab() {
             <PollRow href="#" question={LONG_QUESTION} voteCount={0} isOpen={false} notYet opensAt={iso(5)} closesAt={iso(30)} department={null} voted={false} excoOnly={false} />
             <PollRow href="#" question="Should dues increase next year?" voteCount={42} isOpen={false} notYet={false} opensAt={iso(-40)} closesAt={iso(-3)} department="Mechanical and Biomedical Engineering" voted excoOnly />
           </ul>
+        </section>
+
+        <section data-testid="quiz-leaders" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <QuizLeadersCard setId="lab" meId="m4" board={{ rows: standings, period: "this", toPlay: { id: "q", title: "House trivia" } }} />
+          <QuizLeadersCard setId="lab" meId="m2" board={{ rows: standings, period: "this", toPlay: null }} />
+          <QuizLeadersCard setId="lab" meId="none" board={{ rows: standings, period: "this", toPlay: { id: "q", title: "House trivia" } }} />
+          <QuizLeadersCard setId="lab" meId="m0" board={{ rows: standings, period: "last", toPlay: null }} />
+          <QuizLeadersCard setId="lab" meId="none" board={{ rows: [], period: "last", toPlay: { id: "q", title: "House trivia" } }} />
+          <QuizLeadersCard setId="lab" meId="none" board={{ rows: [], period: "last", toPlay: null }} />
         </section>
 
         <section data-testid="quizzes" className="space-y-3">

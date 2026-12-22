@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { after } from "next/server";
 import { getMyDues } from "@/lib/my-dues";
+import { getQuizBoard } from "@/lib/quiz-board";
 import { PayDuesCard } from "@/components/finance/pay-dues-card";
 import { WelcomeBanner } from "@/components/dashboard/welcome-banner";
 import { createClient } from "@/lib/supabase/server";
@@ -13,6 +14,7 @@ import { Greeting } from "@/components/dashboard/greeting";
 import { ActivityItem } from "@/components/activity/activity-list";
 import { ProfileProgress, type ProfileStep } from "@/components/dashboard/profile-progress";
 import { CelebrationsCard, type BirthdayRow } from "@/components/dashboard/celebrations-card";
+import { QuizLeadersCard } from "@/components/dashboard/quiz-leaders-card";
 import { daysUntil, readSettings } from "@/lib/set-settings";
 import { VerificationNotice } from "@/components/verification/verification-notice";
 
@@ -30,7 +32,7 @@ export default async function DashboardPage({
   const ws = await getWorkspace(setId);
   const supabase = await createClient();
 
-  const [{ data: dashboardRaw }, { data: myDepartments }, { data: me }, { data: myMembership }, { data: setRow }, { data: privateRow }, myDues, { data: bdays }] = await Promise.all([
+  const [{ data: dashboardRaw }, { data: myDepartments }, { data: me }, { data: myMembership }, { data: setRow }, { data: privateRow }, myDues, { data: bdays }, quizBoard] = await Promise.all([
     supabase.rpc("set_dashboard", { p_set_id: setId, p_department_id: ws.primaryDepartmentId }),
     supabase
       .from("department_memberships")
@@ -51,6 +53,7 @@ export default async function DashboardPage({
     supabase.from("set_private_settings").select("whatsapp_group_url").eq("set_id", setId).maybeSingle(),
     getMyDues(supabase, setId, ws.membershipId),
     supabase.rpc("set_birthdays", { p_set: setId, p_days: 7 }),
+    getQuizBoard(supabase, setId),
   ]);
 
   // The WhatsApp group link lives in a members-only table (0081), not in sets.settings.
@@ -216,6 +219,13 @@ export default async function DashboardPage({
             </Link>
           </div>
         </Card>
+      ) : null}
+
+      {/* One column on phones and tablets: a quiz waiting to be played moves up here. */}
+      {quizBoard.toPlay ? (
+        <div className="mt-6 lg:hidden">
+          <QuizLeadersCard setId={setId} meId={ws.membershipId} board={quizBoard} />
+        </div>
       ) : null}
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[1.35fr_1fr]">
@@ -414,6 +424,10 @@ export default async function DashboardPage({
               </ul>
             </Card>
           ) : null}
+
+          <div className={quizBoard.toPlay ? "max-lg:hidden" : "empty:hidden"}>
+            <QuizLeadersCard setId={setId} meId={ws.membershipId} board={quizBoard} />
+          </div>
 
           <CelebrationsCard setId={setId} birthdays={birthdays} dates={setDates} myMembershipId={ws.membershipId} />
 

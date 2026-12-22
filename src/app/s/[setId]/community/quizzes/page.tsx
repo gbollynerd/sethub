@@ -8,6 +8,7 @@ import {
   type QuizSummary,
   type StandingRow,
 } from "@/components/community/quiz-rows";
+import { startOfMonthLagos } from "@/lib/quiz-board";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
 import { PageHeader } from "@/components/ui";
@@ -15,14 +16,6 @@ import { IconQuiz, IconTrophy } from "@/components/icons";
 
 export const metadata = { title: "Quizzes & trivia" };
 export const dynamic = "force-dynamic";
-
-/** Midnight on the 1st of this month, Lagos time. */
-function startOfMonthLagos() {
-  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos", year: "numeric", month: "2-digit" }).formatToParts(new Date());
-  const y = parts.find((p) => p.type === "year")!.value;
-  const m = parts.find((p) => p.type === "month")!.value;
-  return `${y}-${m}-01T00:00:00+01:00`;
-}
 
 function SectionTitle({ title, hint, id }: { title: string; hint?: string; id?: string }) {
   return (

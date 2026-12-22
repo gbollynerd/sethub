@@ -43,6 +43,16 @@ export default async function ChannelPage({
       );
   }
 
+  // Admins can read a private channel's settings, but only its members can open it.
+  if (channel.visibility === "private") {
+    const { count } = await supabase
+      .from("channel_members")
+      .select("id", { count: "exact", head: true })
+      .eq("channel_id", channelId)
+      .eq("membership_id", ws.membershipId);
+    if (!count) return <NoAccess setId={setId} />;
+  }
+
   const [{ data: rawMessages }, { data: channelMembers }, { data: files }] = await Promise.all([
     supabase
       .from("messages")

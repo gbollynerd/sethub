@@ -10,6 +10,7 @@ import type { ChannelRow, SetDepartment } from "@/lib/types";
 export function ChannelRail({
   setId,
   channels,
+  openCount = 0,
   departments,
   myDepartmentIds,
   membership,
@@ -17,7 +18,10 @@ export function ChannelRail({
   canCreate,
 }: {
   setId: string;
+  /** Channels you can open; only General and the ones you've joined are listed. */
   channels: ChannelRow[];
+  /** Open channels you haven't joined, found through "Browse open channels". */
+  openCount?: number;
   departments: SetDepartment[];
   myDepartmentIds: string[];
   membership: Array<{ channelId: string; lastReadAt: string | null }>;
@@ -62,8 +66,11 @@ export function ChannelRail({
   // The channel you're reading counts as read.
   const unreadFor = (id: string, active: boolean) => (active ? 0 : unread[id] ?? 0);
 
-  const visible = channels.filter((c) =>
-    filter ? c.name.toLowerCase().includes(filter.toLowerCase()) : true,
+  const visible = channels.filter(
+    (c) =>
+      // Opening a plain open channel from a link joins it, so it's listed straight away.
+      (c.is_default || joined.has(c.id) || (c.id === activeId && !c.group_id)) &&
+      (!filter || c.name.toLowerCase().includes(filter.toLowerCase())),
   );
 
   const setChannels = visible.filter((c) => !c.department_id);
@@ -78,7 +85,7 @@ export function ChannelRail({
   return (
     <aside
       className={`w-full shrink-0 flex-col border-r border-[var(--color-line)] bg-[var(--color-canvas-2)] sm:w-[16.5rem] ${
-        activeId || pathname.endsWith("/chat/new") ? "hidden sm:flex" : "flex"
+        activeId || /\/chat\/(new|browse)$/.test(pathname) ? "hidden sm:flex" : "flex"
       }`}
     >
       <div className="border-b border-[var(--color-line)] px-4 py-3.5">
@@ -114,7 +121,6 @@ export function ChannelRail({
               setId={setId}
               channel={c}
               active={activeId === c.id || pathname.endsWith(c.id)}
-              joined={joined.has(c.id)}
               unread={unreadFor(c.id, activeId === c.id || pathname.endsWith(c.id))}
             />
           ))}
@@ -122,6 +128,17 @@ export function ChannelRail({
             <p className="px-2 py-2 text-xs text-[var(--color-subtle)]">No channels match.</p>
           ) : null}
         </Group>
+
+        {openCount > 0 ? (
+          <Link
+            href={`/s/${setId}/chat/browse`}
+            data-active={pathname.endsWith("/chat/browse")}
+            className="nav-item -mt-2 mb-4 w-full text-[var(--color-muted)]"
+          >
+            <IconSearch size={16} />
+            <span className="min-w-0 flex-1 truncate">Browse open channels</span>
+          </Link>
+        ) : null}
 
         {byDepartment.map(({ department, items }) => (
           <Group key={department.id} title={department.name} accent={department.color}>
@@ -132,7 +149,6 @@ export function ChannelRail({
                 channel={c}
                 label={shortName(c.name, department)}
                 active={activeId === c.id}
-                joined={joined.has(c.id)}
                 unread={unreadFor(c.id, activeId === c.id)}
               />
             ))}
@@ -207,16 +223,12 @@ function ChannelLink({
   channel,
   label,
   active,
-  joined,
-  locked,
   unread = 0,
 }: {
   setId: string;
   channel: ChannelRow;
   label?: string;
   active: boolean;
-  joined: boolean;
-  locked?: boolean;
   unread?: number;
 }) {
   const Icon = channel.is_announcement ? IconMegaphone : channel.visibility === "private" ? IconLock : IconHash;
@@ -225,7 +237,7 @@ function ChannelLink({
       <Link
         href={`/s/${setId}/chat/${channel.id}`}
         data-active={active}
-        className={`nav-item w-full ${locked ? "opacity-55" : ""}`}
+        className="nav-item w-full"
       >
         <Icon size={16} />
         <span className={`min-w-0 flex-1 truncate ${unread > 0 ? "font-bold text-[var(--color-ink)]" : ""}`}>{label ?? channel.name}</span>
@@ -237,7 +249,6 @@ function ChannelLink({
             {unread >= 99 ? "99+" : unread}
           </span>
         ) : null}
-        {!joined && !locked ? <span className="chip px-1.5 py-0.5 text-[0.6rem]">Join</span> : null}
       </Link>
     </li>
   );

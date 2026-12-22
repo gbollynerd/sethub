@@ -37,12 +37,18 @@ export default async function ChatLayout({
   // Committee channels show the committee's name, not the address-style slug.
   const groupName = new Map((groupNames ?? []).map((g) => [g.channel_id as string, g.name as string]));
   const named = (channels ?? []).map((c) => (c.group_id && groupName.get(c.id) ? { ...c, name: groupName.get(c.id)! } : c));
+  // The list is General plus the channels you're in. Admins can also read the names of
+  // private channels they aren't in, so those are dropped here rather than in the browser.
+  const joined = new Set((myChannels ?? []).map((c) => c.channel_id as string));
+  const listed = named.filter((c) => c.is_default || joined.has(c.id) || c.visibility === "public");
+  const openCount = named.filter((c) => !c.department_id && !c.is_default && c.visibility === "public" && !joined.has(c.id)).length;
 
   return (
     <div className="chat-frame -mx-4 -mt-5 flex sm:-mx-7 sm:-mt-8">
       <ChannelRail
         setId={setId}
-        channels={named}
+        channels={listed}
+        openCount={openCount}
         departments={ws.departments}
         myDepartmentIds={ws.myDepartments.map((d) => d.id)}
         membership={(myChannels ?? []).map((c) => ({

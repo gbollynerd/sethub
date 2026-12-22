@@ -27,10 +27,12 @@ export default async function ChatIndexPage({
     .is("archived_at", null)
     .maybeSingle();
 
+  // No General: open one they're in.
   const { data: anyChannel } = await supabase
     .from("channels")
-    .select("id")
+    .select("id, name, is_default, channel_members!inner ( membership_id )")
     .eq("set_id", setId)
+    .eq("channel_members.membership_id", ws.membershipId)
     .is("archived_at", null)
     .order("is_default", { ascending: false })
     .order("name")

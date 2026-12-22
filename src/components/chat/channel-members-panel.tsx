@@ -116,7 +116,8 @@ export function ChannelMembersPanel({
     if (err) { setError(err.message); return; }
     if (!data?.length) { setError("That couldn't be changed. Ask an admin who can edit channels."); return; }
     if (self) router.push(`/s/${setId}/chat`);
-    else router.refresh();
+    // Refresh either way: the channel list stays on screen and must drop a channel you left.
+    router.refresh();
   }
 
   const q = query.trim().toLowerCase();

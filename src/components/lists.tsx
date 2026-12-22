@@ -117,6 +117,7 @@ export interface EventItem {
   description?: string | null;
   starts_at: string;
   ends_at?: string | null;
+  all_day?: boolean;
   location_name: string | null;
   is_virtual: boolean;
   category: string;
@@ -168,7 +169,7 @@ export function EventList({ setId, items }: { setId: string; items: EventItem[] 
                 {e.department ? <Badge tone="plum">{e.department.name}</Badge> : null}
               </div>
               <p className="mt-1 truncate text-sm text-[var(--color-muted)]">
-                {formatTime(e.starts_at)}
+                {e.all_day ? "All day" : formatTime(e.starts_at)}
                 {e.location_name ? ` · ${e.location_name}` : ""}
                 {e.is_virtual ? " · Online" : ""}
               </p>

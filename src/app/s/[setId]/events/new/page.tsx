@@ -64,6 +64,7 @@ export default async function NewEventPage({
         category: String(formData.get("category") ?? "general"),
         starts_at: wallTimeToIso(startsAt) ?? new Date(startsAt).toISOString(),
         ends_at: wallTimeToIso(formData.get("ends_at")),
+        all_day: Boolean(formData.get("all_day")),
         location_name: String(formData.get("location_name") ?? "").trim() || null,
         address: String(formData.get("address") ?? "").trim() || null,
         city: String(formData.get("city") ?? "").trim() || null,
@@ -115,6 +116,8 @@ export default async function NewEventPage({
             <Field label="Starts (WAT)" name="starts_at" type="datetime-local" required />
             <Field label="Ends (WAT)" name="ends_at" type="datetime-local" />
           </div>
+
+          <Toggle label="All day" name="all_day" hint="Only the date is shown, not the times above." />
 
           <Toggle label="This is an online event" name="is_virtual" hint="Adds a join link instead of an address." />
 

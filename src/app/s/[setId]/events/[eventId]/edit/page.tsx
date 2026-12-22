@@ -50,7 +50,7 @@ export default async function EditEventPage({
   const { data: event } = await supabase
     .from("events")
     .select(
-      "id, title, description, category, cover_style, cover_url, cover_position, starts_at, ends_at, location_name, address, city, is_virtual, meeting_url, capacity, ticket_amount, requires_rsvp, department_id",
+      "id, title, description, category, cover_style, cover_url, cover_position, starts_at, ends_at, all_day, location_name, address, city, is_virtual, meeting_url, capacity, ticket_amount, requires_rsvp, department_id",
     )
     .eq("id", eventId)
     .eq("set_id", setId)
@@ -91,6 +91,7 @@ export default async function EditEventPage({
         category: String(formData.get("category") ?? "general"),
         starts_at: wallTimeToIso(startsAt) ?? new Date(startsAt).toISOString(),
         ends_at: wallTimeToIso(formData.get("ends_at")),
+        all_day: Boolean(formData.get("all_day")),
         location_name: String(formData.get("location_name") ?? "").trim() || null,
         address: String(formData.get("address") ?? "").trim() || null,
         city: String(formData.get("city") ?? "").trim() || null,
@@ -147,6 +148,8 @@ export default async function EditEventPage({
             <Field label="Starts (WAT)" name="starts_at" type="datetime-local" required defaultValue={toLocalInput(event.starts_at)} />
             <Field label="Ends (WAT)" name="ends_at" type="datetime-local" defaultValue={toLocalInput(event.ends_at)} />
           </div>
+
+          <Toggle label="All day" name="all_day" defaultChecked={event.all_day} hint="Only the date is shown, not the times above." />
 
           <Toggle label="This is an online event" name="is_virtual" defaultChecked={event.is_virtual} hint="Adds a join link instead of an address." />
 

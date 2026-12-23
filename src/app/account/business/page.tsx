@@ -4,12 +4,11 @@ import { instagramHandle, isBusinessCategory, linkedinUrl, parseOfferings } from
 import { LIMITS, formText } from "@/lib/text-limits";
 import { BusinessFields } from "@/components/business/business-fields";
 import { IconBriefcase } from "@/components/icons";
-import { first } from "@/lib/rows";
 import { isoFromCountryName, phoneFromForm } from "@/lib/phone";
 import { ensureSaved, failBack } from "@/lib/form-errors";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { getUser } from "@/lib/workspace";
+import { getCommunities, getUser } from "@/lib/workspace";
 import { Card, PageHeader, SectionHeader } from "@/components/ui";
 import { SubmitButton } from "@/components/forms";
 import { slugify } from "@/lib/slug";
@@ -24,22 +23,20 @@ export default async function BusinessPage({ searchParams }: { searchParams: Pro
   if (!user) redirect("/login");
 
   const supabase = await createClient();
-  const [sp, { data: business }, { data: me }, { data: memberships }] = await Promise.all([
+  const [sp, { data: business }, { data: me }, communities] = await Promise.all([
     searchParams,
     supabase.from("businesses").select("*").eq("owner_id", user.id).maybeSingle(),
     supabase.from("profiles").select("country").eq("id", user.id).maybeSingle(),
-    supabase.from("set_memberships").select("set_id, sets ( name, institutions ( name ) )").eq("user_id", user.id).eq("status", "active"),
+    getCommunities(),
   ]);
   // Numbers without a country code start from the owner's country.
   const country = isoFromCountryName(me?.country as string | null) ?? "NG";
 
   // Links back to the set's business list: the set they came from, or each set they are in.
   const cameFrom = sp.set ?? sp.from?.match(/^\/s\/([0-9a-f-]{36})/i)?.[1];
-  const mine = (memberships ?? []).map((m) => {
-    const set = first(m.sets) as { name: string; institutions: unknown } | null;
-    const school = first(set?.institutions as { name: string } | { name: string }[] | null)?.name;
-    return { id: m.set_id as string, label: [school, set?.name].filter(Boolean).join(", ") };
-  });
+  const mine = communities
+    .filter((c) => c.status === "active")
+    .map((c) => ({ id: c.set_id, label: [c.institution_name, c.set_name].filter(Boolean).join(", ") }));
   const origin = mine.find((m) => m.id === cameFrom);
   const lists = origin ? [origin] : mine;
 

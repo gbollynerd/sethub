@@ -19,6 +19,7 @@ export default async function TransferOwnershipPage({
   const { setId } = await params;
   const sp = await searchParams;
   const ws = await getWorkspace(setId);
+  if (!ws.isOwner) redirect(`/s/${setId}/settings`);
   const supabase = await createClient();
 
   const { data: set } = await supabase.from("sets").select("owner_id").eq("id", setId).maybeSingle();

@@ -249,8 +249,8 @@ export default async function FinancesPage({ params }: { params: Promise<{ setId
               Financial transparency
             </p>
             <p className="mt-1.5 text-sm leading-relaxed text-[var(--color-brand-dark)]">
-              Every member of this set can see the ledger and the balance. Details such as who paid,
-              receipts and statements are visible only to people with finance permissions.
+              Every member of this set can see the ledger and the balance. Who paid, and their receipts,
+              stay private to the set&apos;s finance officers.
             </p>
           </Card>
         </div>

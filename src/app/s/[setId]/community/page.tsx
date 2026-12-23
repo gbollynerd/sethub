@@ -34,12 +34,12 @@ export default async function CommunityPage({ params }: { params: Promise<{ setI
     },
     {
       href: `/s/${setId}/community/groups`, icon: IconCommunity, title: "Groups & committees",
-      body: "Committees and groups, each with an optional private channel.",
+      body: "Join a group, or see the committees you belong to.",
       count: groups.count ?? 0, unit: "active", tone: "bg-[var(--color-plum-soft)] text-[var(--color-plum)]",
     },
     {
       href: `/s/${setId}/community/polls`, icon: IconPoll, title: "Polls",
-      body: "Quick decisions without a full election. Anonymous or open, single or multiple choice.",
+      body: "Have your say on questions from your set, and see the results.",
       count: polls.count ?? 0, unit: "open now", waiting: attention.polls, waitingLabel: "to vote on", tone: "bg-[var(--color-caution-soft)] text-[var(--color-caution-ink)]",
     },
     {

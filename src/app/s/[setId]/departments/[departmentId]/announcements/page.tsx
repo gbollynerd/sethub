@@ -59,7 +59,7 @@ export default async function DepartmentAnnouncementsPage({
         <AnnouncementList
           setId={setId}
           items={(data ?? []).map((a) => ({ ...a, department: null }))}
-          emptyHint="Department admins can post notices that only this department sees."
+          emptyHint={canPost ? "Post notices that only this department sees." : "Notices for this department will appear here."}
           canManage={
             ws.isOwner ||
             ws.departmentAdminIds.includes(departmentId) ||

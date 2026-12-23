@@ -159,7 +159,7 @@ export default async function PaymentDetailPage({
       </Card>
 
       <Card>
-        <SectionHeader title="Discussion" hint="Visible to the payer and finance admins only." />
+        <SectionHeader title="Discussion" hint="Only the person who paid and the set's finance officers can see this." />
         <PaymentNotes paymentId={payment.id} notes={noteRows} />
       </Card>
     </div>

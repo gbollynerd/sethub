@@ -53,7 +53,7 @@ export default async function VerificationPage({ params }: { params: Promise<{ s
               <li>• Chat, events, profiles and polls work as normal.</li>
               <li>• <strong className="text-[var(--color-ink)]">Dues and fundraising stay locked</strong> until SetHub verifies the set.</li>
               <li>• Members see an “Unverified” label, and anyone can report or claim the set.</li>
-              <li>• A SetHub admin verifies the set, usually after the owner requests it below.</li>
+              <li>• SetHub verifies the set, usually after {ws.isOwner ? "you request it below" : "its owner asks for it"}.</li>
             </ul>
             <p className="mt-4 text-sm text-[var(--color-muted)]">
               {vouches === 0

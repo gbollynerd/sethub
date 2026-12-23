@@ -50,7 +50,7 @@ export default async function PollsPage({
 
   return (
     <div className="mx-auto max-w-[76rem]">
-      <PageHeader eyebrow={ws.set.name} title="Polls" description="Ask the set a question and see the results." />
+      <PageHeader eyebrow={ws.set.name} title="Polls" description={can(ws, "polls.create") ? "Ask the set a question and see the results." : "Have your say, and see what the set thinks."} />
 
       {can(ws, "polls.create") ? (
         <div className="mb-6">
@@ -75,7 +75,7 @@ export default async function PollsPage({
         <EmptyState
           icon="poll"
           title={tab === "open" ? "No open polls" : tab === "closed" ? "No closed polls" : "No polls yet"}
-          description={tab === "open" ? "When an executive opens a poll it appears here." : "Polls appear here once they are created."}
+          description={tab === "open" ? "New polls appear here when they open." : "Polls for your set will appear here."}
         />
       ) : (
         <ul className="card divide-y divide-[var(--color-line)] overflow-hidden p-0">

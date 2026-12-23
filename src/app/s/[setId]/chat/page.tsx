@@ -56,7 +56,7 @@ export default async function ChatIndexPage({
       <EmptyState
         icon="chat"
         title="No channels yet"
-        description="A set admin needs to create the first channel before chat can start."
+        description="Chat will open here once your set has its first channel."
       />
     </div>
   );

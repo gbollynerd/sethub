@@ -78,7 +78,7 @@ export default async function DepartmentMembersPage({
       <section>
         <SectionHeader title={`${active.length} members`} hint="Everyone inside this department community" />
         {active.length === 0 ? (
-          <EmptyState icon="people" title="No members yet" description="Share a department invite link to bring your coursemates in." />
+          <EmptyState icon="people" title="No members yet" description={isDeptAdmin ? "Share a department invite link to bring your coursemates in." : "People in this department will appear here."} />
         ) : (
           <div className="stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {active.map((m) => (

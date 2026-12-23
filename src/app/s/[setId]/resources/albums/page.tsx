@@ -56,7 +56,7 @@ export default async function AlbumsPage({ params, searchParams }: { params: Pro
         <EmptyState
           icon="photo"
           title="No albums yet"
-          description="Create an album to start sharing photos with the set."
+          description={can(ws, "albums.manage") ? "Create an album to start sharing photos with the set." : "Photos from your set will appear here."}
           action={
             can(ws, "albums.manage") ? (
               <Link href={`/s/${setId}/resources/albums/new`} className="btn btn-primary btn-sm">Create the first album</Link>

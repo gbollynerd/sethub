@@ -51,7 +51,9 @@ export default async function ElectionsPage({ params }: { params: Promise<{ setI
       <PageHeader
         eyebrow={ws.set.name}
         title="Elections"
-        description="Run elections with eligibility rules, secret ballots and a receipt for every voter."
+        description={can(ws, "elections.create")
+          ? "Run elections with eligibility rules, secret ballots and a receipt for every voter."
+          : "Vote for your set's officers, and see past results."}
         action={
           can(ws, "elections.create") ? (
             <Link href={`/s/${setId}/elections/new`} className="btn btn-primary btn-sm">
@@ -85,7 +87,7 @@ export default async function ElectionsPage({ params }: { params: Promise<{ setI
           <EmptyState
             icon="vote"
             title="No election in progress"
-            description="When an electoral officer opens nominations or voting, it appears here."
+            description="When nominations or voting open, you'll see it here."
           />
         ) : (
           <div className="stagger space-y-3">

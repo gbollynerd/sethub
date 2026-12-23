@@ -86,7 +86,7 @@ export default async function DepartmentLayout({
 
       {isMember ? (
         <>
-          <DepartmentTabs setId={setId} departmentId={departmentId} />
+          <DepartmentTabs setId={setId} departmentId={departmentId} canEdit={ws.isOwner || isDeptAdmin || ws.permissions.includes("departments.edit")} />
           <div className="mt-6">{children}</div>
         </>
       ) : (

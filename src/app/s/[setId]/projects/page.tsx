@@ -52,6 +52,7 @@ export default async function ProjectsPage({
 
   const all = projects ?? [];
   const historical = all.filter((p) => p.is_historical || p.status === "completed");
+  const canPropose = can(ws, "projects.propose");
   const live = all.filter((p) => !historical.includes(p) && p.status !== "cancelled");
   const showing = sp.view === "history" ? historical : live;
 
@@ -65,7 +66,7 @@ export default async function ProjectsPage({
         title="School projects"
         description="Projects for the school. A project can be shared by several sets, and everyone involved sees the same budget."
         action={
-          can(ws, "projects.propose") ? (
+          canPropose ? (
             <Link href={`/s/${setId}/projects/new`} className="btn btn-primary btn-sm">
               <IconPlus size={15} /> Propose a project
             </Link>
@@ -101,11 +102,13 @@ export default async function ProjectsPage({
           title={sp.view === "history" ? "No completed projects recorded" : "No projects yet"}
           description={
             sp.view === "history"
-              ? "You can also record projects your set funded in the past."
-              : "Propose the first one. Other sets from your school can join in and fund it with you."
+              ? canPropose ? "You can also record projects your set funded in the past." : "Finished projects will appear here."
+              : canPropose
+                ? "Propose the first one. Other sets from your school can join in and fund it with you."
+                : "Projects your set or school takes on will appear here."
           }
           action={
-            can(ws, "projects.propose") ? (
+            canPropose ? (
               <Link href={`/s/${setId}/projects/new`} className="btn btn-primary btn-sm">Propose a project</Link>
             ) : undefined
           }

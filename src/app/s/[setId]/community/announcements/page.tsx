@@ -90,7 +90,9 @@ export default async function AnnouncementsPage({ params, searchParams }: { para
       <PageHeader
         eyebrow={ws.set.name}
         title="Announcements"
-        description="Official notices for your set. After posting, you can share an announcement to WhatsApp."
+        description={can(ws, "announcements.create")
+          ? "Official notices for your set. After posting, you can share an announcement to WhatsApp."
+          : "Official notices for your set."}
         action={
           annChannel ? (
             <Link href={`/s/${setId}/chat/${annChannel.id}`} className="btn btn-soft btn-sm">

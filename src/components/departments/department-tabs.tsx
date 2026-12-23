@@ -14,13 +14,13 @@ const TABS = [
   { label: "Settings", suffix: "/settings", icon: "settings" as const },
 ];
 
-export function DepartmentTabs({ setId, departmentId }: { setId: string; departmentId: string }) {
+export function DepartmentTabs({ setId, departmentId, canEdit }: { setId: string; departmentId: string; canEdit: boolean }) {
   const pathname = usePathname();
   const base = `/s/${setId}/departments/${departmentId}`;
 
   return (
     <nav aria-label="Department sections" className="no-scrollbar mt-5 flex gap-1.5 overflow-x-auto border-b border-[var(--color-line)] pb-px">
-      {TABS.map((t) => {
+      {TABS.filter((t) => canEdit || t.suffix !== "/settings").map((t) => {
         const href = `${base}${t.suffix}`;
         const active = pathname === href;
         const Icon = ICONS[t.icon];

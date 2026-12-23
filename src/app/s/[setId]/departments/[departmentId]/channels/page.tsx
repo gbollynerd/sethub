@@ -40,7 +40,7 @@ export default async function DepartmentChannelsPage({
       </div>
 
       {!channels?.length ? (
-        <EmptyState icon="chat" title="No department channels yet" description="Department admins can create channels that only this department can see." />
+        <EmptyState icon="chat" title="No department channels yet" description={isDeptAdmin ? "Create a channel that only this department can see." : "The department's channels will appear here."} />
       ) : (
         <ul className="stagger space-y-2">
           {channels.map((c) => (

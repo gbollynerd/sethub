@@ -948,8 +948,8 @@ export function ChannelView({
           ) : (
             <p className="rounded-[var(--radius-sm)] bg-[var(--color-surface-2)] px-4 py-3 text-center text-sm text-[var(--color-muted)]">
               {channel.is_announcement
-                ? "Only administrators can post in this announcement channel."
-                : "You do not have permission to post here."}
+                ? "This channel is for official announcements."
+                : "You can read this channel, but not post in it."}
             </p>
           )}
           {showComposerEmoji ? (

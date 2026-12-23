@@ -25,6 +25,7 @@ export default async function DeleteSetPage({
   const { setId } = await params;
   const sp = await searchParams;
   const ws = await getWorkspace(setId);
+  if (!ws.isOwner) redirect(`/s/${setId}/settings`);
   const supabase = await createClient();
 
   const { data: rows } = await supabase

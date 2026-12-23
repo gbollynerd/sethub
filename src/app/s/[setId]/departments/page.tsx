@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
 import { Badge, Card, EmptyState, PageHeader } from "@/components/ui";
 import { Alert } from "@/components/forms";
-import { IconDepartment, IconLock, IconPlus } from "@/components/icons";
+import { IconDepartment, IconPlus } from "@/components/icons";
 import { LiveSearch, LiveSelect } from "@/components/filters";
 import { JoinDepartmentButton } from "@/components/departments/join-department-button";
 import { slugify } from "@/lib/slug";
@@ -86,8 +86,8 @@ export default async function DepartmentsPage({
       {!ws.set.departments_enabled ? (
         <EmptyState
           icon="department"
-          title="Departments are switched off for this set"
-          description="An administrator can turn on departments in set settings."
+          title={can(ws, "settings.manage") ? "Departments are switched off for this set" : "Your set doesn't use departments"}
+          description={can(ws, "settings.manage") ? "You can turn on departments in set settings." : "Everything is shared with the whole set."}
           action={
             can(ws, "settings.manage") ? (
               <Link href={`/s/${setId}/settings`} className="btn btn-primary btn-sm">Open set settings</Link>
@@ -96,7 +96,7 @@ export default async function DepartmentsPage({
         />
       ) : (
         <>
-          <div className="mb-5 grid gap-3 sm:grid-cols-3">
+          <div className={`mb-5 grid gap-3 ${ws.departmentAdminIds.length ? "sm:grid-cols-3" : "grid-cols-2"}`}>
             <Card className="!p-4">
               <p className="text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-[var(--color-subtle)]">
                 Departments
@@ -109,12 +109,14 @@ export default async function DepartmentsPage({
               </p>
               <p className="tabular mt-1.5 font-display text-2xl font-semibold">{ws.myDepartments.length}</p>
             </Card>
-            <Card className="!p-4">
-              <p className="text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-[var(--color-subtle)]">
-                You administer
-              </p>
-              <p className="tabular mt-1.5 font-display text-2xl font-semibold">{ws.departmentAdminIds.length}</p>
-            </Card>
+            {ws.departmentAdminIds.length ? (
+              <Card className="!p-4">
+                <p className="text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-[var(--color-subtle)]">
+                  You administer
+                </p>
+                <p className="tabular mt-1.5 font-display text-2xl font-semibold">{ws.departmentAdminIds.length}</p>
+              </Card>
+            ) : null}
           </div>
 
           {canCreate || ws.isOwner ? (
@@ -243,11 +245,7 @@ export default async function DepartmentsPage({
                 </button>
               </form>
             </section>
-          ) : (
-            <p className="mt-8 flex items-center gap-2 text-sm text-[var(--color-subtle)]">
-              <IconLock size={15} /> Only set administrators can create departments.
-            </p>
-          )}
+          ) : null}
         </>
       )}
     </div>

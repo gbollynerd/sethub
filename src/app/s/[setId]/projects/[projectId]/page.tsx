@@ -51,6 +51,7 @@ export default async function ProjectPage({
       supabase.from("project_stakeholders").select("id, external_name, organisation, role").eq("project_id", projectId),
     ]);
 
+  const canManage = can(ws, "projects.manage");
   const cost = Number(project.estimated_cost);
   const raised = Number(project.raised_amount);
   const spent = Number(project.spent_amount);
@@ -79,7 +80,7 @@ export default async function ProjectPage({
               title={project.title}
               cta="See the project"
             />
-            {can(ws, "projects.manage") ? (
+            {canManage ? (
               <Link href={`/s/${setId}/projects/${projectId}/edit`} className="btn btn-ghost btn-sm">
                 Edit project
               </Link>
@@ -143,7 +144,7 @@ export default async function ProjectPage({
                 })}
               </Table>
             ) : (
-              <EmptyState icon="chart" title="No budget lines yet" description="Break the project estimate into budget lines." />
+              <EmptyState icon="chart" title="No budget lines yet" description={canManage ? "Break the project estimate into budget lines." : "The budget will appear here once it's been worked out."} />
             )}
           </Card>
 
@@ -174,7 +175,7 @@ export default async function ProjectPage({
                 })}
               </ol>
             ) : (
-              <EmptyState icon="megaphone" title="No updates posted" description="Post updates to keep members informed about the project." />
+              <EmptyState icon="megaphone" title="No updates posted" description={canManage ? "Post updates to keep members informed about the project." : "News about the project will appear here."} />
             )}
           </Card>
         </div>
@@ -272,7 +273,7 @@ export default async function ProjectPage({
                 </div>
               </div>
             ) : (
-              <p className="text-sm text-[var(--color-muted)]">No school liaison recorded yet.</p>
+              <p className="text-sm text-[var(--color-muted)]">No school contact added yet.</p>
             )}
 
             {project.location ? (

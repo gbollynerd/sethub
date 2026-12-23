@@ -501,7 +501,7 @@ export default async function MemberProfilePage({
           <EmptyState
             icon="lock"
             title="This membership is not active"
-            description="An administrator has to approve or restore it before this person appears in the directory."
+            description={can(ws, "members.approve") ? "An administrator has to approve or restore it before this person appears in the directory." : "This person isn't an active member of the set right now."}
           />
         </div>
       ) : null}

@@ -117,7 +117,9 @@ export default async function ExcoPage({ params }: { params: Promise<{ setId: st
       <PageHeader
         eyebrow={ws.set.name}
         title="Executive committee"
-        description="Current officers, past administrations and vacant positions. Permissions are managed separately under Roles."
+        description={canAssign
+          ? "Current officers, past administrations and vacant positions. What each officer can do is set under Roles & permissions."
+          : "Your set's officers, and the positions they hold."}
         action={
           canAssign ? (
             <Link href={`/s/${setId}/admin/roles`} className="btn btn-ghost btn-sm">Manage permissions</Link>
@@ -132,7 +134,9 @@ export default async function ExcoPage({ params }: { params: Promise<{ setId: st
             <EmptyState
               icon="trophy"
               title="No EXCO appointed yet"
-              description="Run an election, or appoint the executive directly if your set works that way."
+              description={canManage || can(ws, "elections.create")
+                ? "Run an election, or appoint the executive directly if your set works that way."
+                : "Your set's officers will appear here once they're elected or appointed."}
               action={
                 can(ws, "elections.create") ? (
                   <Link href={`/s/${setId}/elections`} className="btn btn-primary btn-sm">Go to elections</Link>

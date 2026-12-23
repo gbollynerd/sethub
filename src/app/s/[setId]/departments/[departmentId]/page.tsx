@@ -142,7 +142,7 @@ export default async function DepartmentOverviewPage({
                 ))}
               </ul>
             ) : (
-              <EmptyState icon="chat" title="No channels yet" description="A department admin can create the first one." />
+              <EmptyState icon="chat" title="No channels yet" description={ws.departmentAdminIds.includes(departmentId) ? "Create the first one from the Channels tab." : "The department's channels will appear here."} />
             )}
           </section>
 

@@ -17,14 +17,14 @@ const DIGEST_OPTIONS = [
 ];
 
 const TOPICS: Array<{ name: string; label: string; hint?: string }> = [
-  { name: "announcements", label: "Announcements", hint: "Posts from your set's administrators" },
+  { name: "announcements", label: "Announcements", hint: "Official notices from your set" },
   { name: "events", label: "Events", hint: "New events added to the calendar" },
   { name: "elections", label: "Elections", hint: "Nominations opening, voting reminders" },
   { name: "polls_quizzes", label: "Polls & quizzes", hint: "New polls and quizzes to take part in" },
   { name: "projects", label: "Projects", hint: "New projects proposed by your sets" },
   { name: "dues", label: "Dues", hint: "Dues assignments and reminders" },
   { name: "payments", label: "Payments", hint: "Payment confirmations and receipts" },
-  { name: "admin_actions", label: "Administrative actions", hint: "Membership approvals, EXCO appointments, and similar decisions about you" },
+  { name: "admin_actions", label: "Your membership", hint: "When you're approved, join the EXCO or are given a role" },
   { name: "messages", label: "Messages", hint: "New messages in channels you're part of" },
   { name: "mentions", label: "Mentions", hint: "Whenever someone @mentions you" },
 ];

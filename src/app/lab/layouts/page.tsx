@@ -14,6 +14,8 @@ import { CardWall, type WallCard } from "@/components/celebrations/card-wall";
 import { CardStudio } from "@/components/celebrations/card-studio";
 import { OCCASIONS, CARD_DESIGNS } from "@/lib/card-designs";
 import { JoinSetButton } from "@/components/onboarding/join-set-button";
+import { BusinessCard, type BusinessCardData } from "@/components/business/business-card";
+import { BusinessFields } from "@/components/business/business-fields";
 import { ProfilePageSettings } from "@/components/profile/profile-page-settings";
 
 /**
@@ -54,6 +56,17 @@ const standings: StandingRow[] = NAMES.map((name, i) => ({
 const manyStandings: StandingRow[] = Array.from({ length: 18 }, (_, i) => ({
   ...standings[i % standings.length], membership_id: `m${i}`, points: 40 - i * 2, rank: i + 1,
 }));
+
+const businesses: BusinessCardData[] = [
+  {
+    id: "b1", name: "Example Interiors, Architecture and Visual Arts Studio Limited", category: "Virtual Assistance & Admin",
+    description: LONG_MESSAGE, logo_url: null, city: "Ijebu Ode", state: "Ogun", country: "Nigeria",
+    offerings: ["Structural engineering plans", "Commercial space planning", "Residential refurbishments", "Quantity surveying reports", "Contractors & procurement"],
+    whatsapp: "+2348000000000", instagram: "@example.studio", linkedin: "https://www.linkedin.com/company/example", website: "https://example.com", email: "hello@example.com",
+  },
+  { id: "b2", name: "Example Foods", category: "Catering", description: null, logo_url: null, city: null, state: "Lagos", country: "Nigeria", offerings: [], instagram: "examplefoods" },
+  { id: "b3", name: "Example Logistics", category: null, description: "Same-day delivery.", logo_url: null, city: "Houston", state: "Texas", country: "United States", offerings: ["Delivery"] },
+];
 
 export default function LayoutLab() {
   if (process.env.LAYOUT_LAB !== "1") notFound();
@@ -187,6 +200,14 @@ export default function LayoutLab() {
               hostels: [{ id: "x1", name: "Samuel Akande Hall of Residence (Male Senior Hostel)" }],
             }}
           />
+        </section>
+
+        <section data-testid="businesses" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {businesses.map((b) => <BusinessCard key={b.id} business={b} owner={{ name: "Oluwaponmileoluwa Adegboyega-Onafowokan", avatar: null, href: "#" }} />)}
+        </section>
+
+        <section data-testid="business-form" className="card space-y-4 p-5">
+          <BusinessFields business={{ ...businesses[0], phone: null, category: "Bespoke tailoring (older)" }} country="NG" />
         </section>
 
         <section className="card p-5" data-testid="profile-settings">

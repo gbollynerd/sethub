@@ -1,3 +1,4 @@
+import { ContactLinks } from "@/components/business/contact-links";
 import { ExpandableText } from "@/components/expandable-text";
 import { safeHref } from "@/lib/validate";
 import { CoverLayer } from "@/components/cover/cover-layer";
@@ -8,7 +9,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
 import { Avatar, Badge, Card, EmptyState, SectionHeader, AffiliationChip } from "@/components/ui";
-import { IconBriefcase, IconGlobe, IconLink, IconPin, IconTrophy, IconWhatsapp } from "@/components/icons";
+import { IconBriefcase, IconLink, IconPin, IconTrophy, IconWhatsapp } from "@/components/icons";
 import { first } from "@/lib/rows";
 import { formatDate, relativeTime, titleCase } from "@/lib/format";
 import { CardStudio } from "@/components/celebrations/card-studio";
@@ -68,7 +69,7 @@ export default async function MemberProfilePage({
   const [{ data: businesses }, { data: roles }, { data: groups }, { data: bdays }, { data: cards }, { data: wa }, { data: visData }] = await Promise.all([
     supabase
       .from("businesses")
-      .select("id, name, category, description, logo_url, website, phone, whatsapp, city, state")
+      .select("id, name, category, description, logo_url, website, whatsapp, instagram, linkedin, email, offerings")
       .eq("owner_id", m.user_id)
       .eq("is_published", true),
     supabase
@@ -159,11 +160,7 @@ export default async function MemberProfilePage({
               <p className="font-display text-[1.05rem] font-semibold">{b.name}</p>
               {b.category ? <p className="text-sm text-[var(--color-muted)]">{b.category}</p> : null}
               {b.description ? <p className="mt-1.5 line-clamp-3 text-sm leading-relaxed text-[var(--color-ink-2)]">{b.description}</p> : null}
-              {b.website ? (
-                <a href={safeHref(b.website)} target="_blank" rel="noopener noreferrer" className="btn btn-soft btn-sm mt-3">
-                  <IconGlobe size={14} /> Website
-                </a>
-              ) : null}
+              <ContactLinks business={b} className="mt-3" />
             </div>
           </div>
         </Card>
@@ -317,21 +314,12 @@ export default async function MemberProfilePage({
                             {b.description}
                           </p>
                         ) : null}
-                        <div className="mt-3 flex flex-wrap gap-2">
-                          {b.website ? (
-                            <a href={safeHref(b.website)} target="_blank" rel="noopener noreferrer" className="btn btn-soft btn-sm">
-                              <IconGlobe size={14} /> Website
-                            </a>
-                          ) : null}
-                          {b.whatsapp ? (
-                            <a
-                              href={`https://wa.me/${b.whatsapp.replace(/\D/g, "")}`}
-                              target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-sm"
-                            >
-                              <IconLink size={14} /> WhatsApp
-                            </a>
-                          ) : null}
-                        </div>
+                        {b.offerings?.length ? (
+                          <div className="mt-3 flex flex-wrap gap-1.5" aria-label="Products and services">
+                            {(b.offerings as string[]).map((o) => <Badge key={o}>{o}</Badge>)}
+                          </div>
+                        ) : null}
+                        <ContactLinks business={b} className="mt-3" />
                       </div>
                     </div>
                   </li>

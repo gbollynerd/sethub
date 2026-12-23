@@ -376,6 +376,32 @@ export const IconWhatsapp = (p: IconProps) => (
   </Svg>
 );
 
+export const IconInstagram = (p: IconProps) => (
+  <Svg accent="#E1306C" {...p}>
+    <rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5.2" {...soft} />
+    <rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5.2" {...line} />
+    <circle cx="12" cy="12" r="4" {...line} />
+    <circle cx="17" cy="7" r="1.1" fill="currentColor" />
+  </Svg>
+);
+
+export const IconLinkedin = (p: IconProps) => (
+  <Svg accent="#0A66C2" {...p}>
+    <rect x="3.2" y="3.2" width="17.6" height="17.6" rx="4" {...soft} />
+    <rect x="3.2" y="3.2" width="17.6" height="17.6" rx="4" {...line} />
+    <path d="M8 10.6v5.8M11.6 16.4v-5.8M11.6 13.2c0-1.6 1.1-2.7 2.5-2.7s2.4 1 2.4 2.7v3.2" {...line} />
+    <circle cx="8" cy="7.7" r="1.1" fill="currentColor" />
+  </Svg>
+);
+
+export const IconMail = (p: IconProps) => (
+  <Svg accent="#F59E0B" {...p}>
+    <rect x="2.8" y="5" width="18.4" height="14" rx="3" {...soft} />
+    <rect x="2.8" y="5" width="18.4" height="14" rx="3" {...line} />
+    <path d="m3.8 7.4 8.2 6 8.2-6" {...line} />
+  </Svg>
+);
+
 export const IconSparkle = (p: IconProps) => (
   <Svg accent="#F59E0B" {...p}>
     <path d="M12 3.2 13.8 9 19.6 10.8 13.8 12.6 12 18.4 10.2 12.6 4.4 10.8 10.2 9z" {...soft} />

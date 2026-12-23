@@ -1,10 +1,10 @@
-import { safeHref } from "@/lib/validate";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getWorkspace } from "@/lib/workspace";
-import { Avatar, Badge, EmptyState, PageHeader } from "@/components/ui";
-import { IconGlobe, IconWhatsapp } from "@/components/icons";
+import { EmptyState, PageHeader } from "@/components/ui";
 import { LiveSearch, LiveSelect } from "@/components/filters";
+import { BusinessCard, type BusinessCardData } from "@/components/business/business-card";
+import { groupCategories, inLocation, locationOptions } from "@/lib/business";
 import { first } from "@/lib/rows";
 
 export const metadata = { title: "Alumni businesses" };
@@ -14,7 +14,7 @@ export default async function BusinessesPage({
   searchParams,
 }: {
   params: Promise<{ setId: string }>;
-  searchParams: Promise<{ q?: string; category?: string }>;
+  searchParams: Promise<{ q?: string; category?: string; location?: string }>;
 }) {
   const { setId } = await params;
   const sp = await searchParams;
@@ -32,24 +32,35 @@ export default async function BusinessesPage({
   const ownerLookup = new Map(
     (members ?? []).map((m) => {
       const p = first(m.profiles) as { display_name: string | null; avatar_url: string | null } | null;
-      return [m.user_id, { membershipId: m.id, name: p?.display_name ?? "Member", avatar: p?.avatar_url ?? null }];
+      return [m.user_id, { href: `/s/${setId}/people/${m.id}`, name: p?.display_name ?? "Member", avatar: p?.avatar_url ?? null }];
     }),
   );
 
-  let query = supabase
+  const { data } = await supabase
     .from("businesses")
-    .select("id, owner_id, name, category, description, logo_url, website, phone, whatsapp, city, state, offerings")
+    .select("id, owner_id, name, category, description, logo_url, website, whatsapp, instagram, linkedin, email, city, state, country, offerings")
     .in("owner_id", userIds.length ? userIds : ["00000000-0000-0000-0000-000000000000"])
     .eq("is_published", true)
     .order("name");
+  const all = (data ?? []) as Array<BusinessCardData & { owner_id: string }>;
 
-  if (sp.q) query = query.ilike("name", `%${sp.q}%`);
-  if (sp.category) query = query.eq("category", sp.category);
+  // Filtered here rather than in the query, so the dropdowns always offer every choice.
+  const q = (sp.q ?? "").trim().toLowerCase();
+  const shown = all.filter(
+    (b) =>
+      (!sp.category || b.category === sp.category) &&
+      (!sp.location || inLocation(b, sp.location)) &&
+      (!q || [b.name, b.category, b.description, ...(b.offerings ?? [])].some((t) => t?.toLowerCase().includes(q))),
+  );
+  const categories = groupCategories(all.map((b) => b.category).filter(Boolean) as string[]);
+  const locations = locationOptions(all);
+  const filtered = Boolean(q || sp.category || sp.location);
 
-  const { data: businesses } = await query;
-  const categories = Array.from(
-    new Set((businesses ?? []).map((b) => b.category).filter(Boolean) as string[]),
-  ).sort();
+  const mine = (
+    <Link href={`/account/business?set=${setId}`} className="btn btn-primary btn-sm">
+      {all.some((b) => b.owner_id === ws.userId) ? "Edit my business" : "List my business"}
+    </Link>
+  );
 
   return (
     <div className="mx-auto max-w-[76rem]">
@@ -57,91 +68,35 @@ export default async function BusinessesPage({
         eyebrow={ws.set.name}
         title="Alumni businesses"
         description="Businesses run by members of your set."
-        action={
-          <Link href="/account/business" className="btn btn-primary btn-sm">List my business</Link>
-        }
+        action={mine}
       />
 
-      <div className="card mb-5 flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
-        <LiveSearch placeholder="Search businesses…" className="flex-1" />
-        {categories.length ? (
-          <LiveSelect name="category" label="Category" allLabel="All categories" className="sm:w-56" options={categories.map((c) => ({ value: c, label: c }))} />
-        ) : null}
-      </div>
+      {all.length || filtered ? (
+        <div className="card mb-5 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_15rem_15rem]">
+          <LiveSearch placeholder="Name, product or service" label="Search businesses by name, product or service" className="sm:col-span-2 lg:col-span-1" />
+          <LiveSelect name="category" label="Category" allLabel="All categories" groups={categories} />
+          <LiveSelect name="location" label="Location" allLabel="All locations" groups={locations} />
+        </div>
+      ) : null}
 
-      {!businesses?.length ? (
+      {shown.length ? (
+        <div className="stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {shown.map((b) => <BusinessCard key={b.id} business={b} owner={ownerLookup.get(b.owner_id) ?? null} />)}
+        </div>
+      ) : filtered ? (
+        <EmptyState
+          icon="briefcase"
+          title="No businesses match"
+          description="Try another category or location, or clear the filters."
+          action={<a href={`/s/${setId}/people/businesses`} className="btn btn-ghost btn-sm">Clear filters</a>}
+        />
+      ) : (
         <EmptyState
           icon="briefcase"
           title="No businesses listed yet"
           description="Add your business so members of your set can find it."
-          action={<Link href="/account/business" className="btn btn-primary btn-sm">List my business</Link>}
+          action={mine}
         />
-      ) : (
-        <div className="stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {businesses.map((b) => {
-            const owner = ownerLookup.get(b.owner_id);
-            return (
-              <article key={b.id} className="card card-hover flex flex-col p-5">
-                <div className="flex items-start gap-3.5">
-                  <Avatar name={b.name} src={b.logo_url} size={48} />
-                  <div className="min-w-0 flex-1">
-                    <h2 className="truncate font-display text-[1rem] font-semibold leading-snug">{b.name}</h2>
-                    {b.category ? <p className="text-sm text-[var(--color-muted)]">{b.category}</p> : null}
-                  </div>
-                </div>
-
-                {b.description ? (
-                  <p className="mt-3 line-clamp-3 flex-1 text-sm leading-relaxed text-[var(--color-ink-2)]">
-                    {b.description}
-                  </p>
-                ) : <div className="flex-1" />}
-
-                {b.offerings?.length ? (
-                  <div className="mt-3 flex flex-wrap gap-1.5">
-                    {b.offerings.slice(0, 3).map((o: string) => <Badge key={o}>{o}</Badge>)}
-                  </div>
-                ) : null}
-
-                {b.city || b.state ? (
-                  <p className="mt-3 text-xs text-[var(--color-subtle)]">
-                    {[b.city, b.state].filter(Boolean).join(", ")}
-                  </p>
-                ) : null}
-
-                <div className="mt-4 flex items-center justify-between gap-3 border-t border-[var(--color-line)] pt-4">
-                  {owner ? (
-                    <Link
-                      href={`/s/${setId}/people/${owner.membershipId}`}
-                      className="flex min-w-0 items-center gap-2 text-sm"
-                    >
-                      <Avatar name={owner.name} src={owner.avatar} size={26} />
-                      <span className="truncate font-medium">{owner.name}</span>
-                    </Link>
-                  ) : <span />}
-                  <div className="flex shrink-0 gap-1.5">
-                    {b.whatsapp ? (
-                      <a
-                        href={`https://wa.me/${b.whatsapp.replace(/\D/g, "")}`}
-                        target="_blank" rel="noopener noreferrer"
-                        className="btn btn-soft btn-icon" aria-label="WhatsApp"
-                      >
-                        <IconWhatsapp size={16} />
-                      </a>
-                    ) : null}
-                    {b.website ? (
-                      <a
-                        href={safeHref(b.website)} target="_blank" rel="noopener noreferrer"
-                        className="btn btn-ghost btn-icon" aria-label="Website"
-                      >
-                        <IconGlobe size={16} />
-                      </a>
-                    ) : null}
-                  </div>
-                </div>
-              </article>
-            );
-          })}
-        </div>
       )}
     </div>
   );

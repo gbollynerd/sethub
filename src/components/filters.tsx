@@ -86,13 +86,16 @@ export function LiveSearch({
 export function LiveSelect({
   name,
   label,
-  options,
+  options = [],
+  groups = [],
   allLabel,
   className = "",
 }: {
   name: string;
   label: string;
-  options: Array<{ value: string; label: string }>;
+  options?: Array<{ value: string; label: string }>;
+  /** Options under headings, shown after any plain ones. */
+  groups?: Array<{ label: string; options: Array<{ value: string; label: string }> }>;
   allLabel: string;
   className?: string;
 }) {
@@ -109,6 +112,15 @@ export function LiveSelect({
         <option key={o.value} value={o.value}>
           {o.label}
         </option>
+      ))}
+      {groups.map((g) => (
+        <optgroup key={g.label} label={g.label}>
+          {g.options.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </optgroup>
       ))}
     </select>
   );

@@ -71,6 +71,7 @@ export function Field({
   minLength,
   pattern,
   inputMode,
+  suggestions,
 }: {
   label: string;
   name: string;
@@ -87,6 +88,8 @@ export function Field({
   minLength?: number;
   pattern?: string;
   inputMode?: "text" | "email" | "tel" | "numeric" | "decimal" | "url" | "search";
+  /** Offered while typing; anything else can still be typed. */
+  suggestions?: readonly string[];
 }) {
   // Password fields get a show/hide toggle so people can check what they typed.
   const isPassword = type === "password";
@@ -109,9 +112,11 @@ export function Field({
         maxLength={maxLength}
         minLength={minLength}
         pattern={pattern}
+        title={pattern ? hint : undefined}
         inputMode={inputMode}
         onChange={counted ? (e) => setLength(e.target.value.length) : undefined}
         aria-describedby={hint ? `${name}-hint` : undefined}
+        list={suggestions ? `${name}-suggestions` : undefined}
         {...(isPassword ? { autoCapitalize: "none", autoCorrect: "off", spellCheck: false } : {})}
       />
   );
@@ -139,6 +144,11 @@ export function Field({
       ) : (
         input
       )}
+      {suggestions ? (
+        <datalist id={`${name}-suggestions`}>
+          {suggestions.map((x) => <option key={x} value={x} />)}
+        </datalist>
+      ) : null}
       {counted ? <CharCount quiet length={length} max={counted} /> : null}
       {hint ? <p id={`${name}-hint`} className="mt-1.5 text-xs text-[var(--color-subtle)]">{hint}</p> : null}
     </div>
@@ -193,7 +203,8 @@ export function Select({
   label,
   name,
   id = name,
-  options,
+  options = [],
+  groups = [],
   required,
   defaultValue,
   hint,
@@ -203,7 +214,9 @@ export function Select({
   name: string;
   /** Defaults to name; set it when the same name appears twice on a page. */
   id?: string;
-  options: Array<{ value: string; label: string }>;
+  options?: Array<{ value: string; label: string }>;
+  /** Options under headings, shown after any plain ones. */
+  groups?: Array<{ label: string; options: Array<{ value: string; label: string }> }>;
   required?: boolean;
   defaultValue?: string;
   hint?: string;
@@ -219,6 +232,13 @@ export function Select({
         {placeholder ? <option value="">{placeholder}</option> : null}
         {options.map((o) => (
           <option key={o.value} value={o.value}>{o.label}</option>
+        ))}
+        {groups.map((g) => (
+          <optgroup key={g.label} label={g.label}>
+            {g.options.map((o) => (
+              <option key={o.value} value={o.value}>{o.label}</option>
+            ))}
+          </optgroup>
         ))}
       </select>
       {hint ? <p className="mt-1.5 text-xs text-[var(--color-subtle)]">{hint}</p> : null}

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Avatar, Badge } from "@/components/ui";
+import { openPhoto, PhotoError, type OpenedPhoto } from "@/lib/open-photo";
 
 type Props = {
   userId: string;
@@ -14,7 +15,6 @@ type Props = {
   communityLabel: string;
 };
 
-const MAX_FILE_SIZE = 5 * 1024 * 1024;
 const OUTPUT_SIZE = 512;
 const PREVIEW_SIZE = 256;
 
@@ -22,8 +22,10 @@ export function ProfilePhotoUploader({ userId, name, currentUrl, displayName, em
   const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const imageRef = useRef<HTMLImageElement | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  /** Counts picks, so a slow photo can't replace one chosen after it. */
+  const pickRef = useRef(0);
+  const [photo, setPhoto] = useState<OpenedPhoto | null>(null);
+  const [opening, setOpening] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(currentUrl ?? null);
   const [zoom, setZoom] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
@@ -33,35 +35,30 @@ export function ProfilePhotoUploader({ userId, name, currentUrl, displayName, em
 
   useEffect(() => setAvatarUrl(currentUrl ?? null), [currentUrl]);
 
-  useEffect(() => {
-    if (!previewUrl) return;
-    const image = new Image();
-    image.onload = () => {
-      imageRef.current = image;
+  useEffect(() => () => photo?.close(), [photo]);
+  useEffect(() => () => void pickRef.current++, []);
+
+  async function selectFile(file?: File) {
+    if (!file) return;
+    const pick = ++pickRef.current;
+    setPhoto(null);
+    setOpening(true);
+    setStatus("Opening photo…");
+    try {
+      const opened = await openPhoto(file, () => {
+        if (pick === pickRef.current) setStatus("Converting photo… this can take a few seconds.");
+      });
+      if (pick !== pickRef.current) return opened.close();
       setOffset({ x: 0, y: 0 });
       setZoom(1);
-    };
-    image.onerror = () => setStatus("Could not preview that image. Please choose another photo.");
-    image.src = previewUrl;
-  }, [previewUrl]);
-
-  useEffect(() => () => {
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
-  }, [previewUrl]);
-
-  function selectFile(file?: File) {
-    if (!file) return;
-    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
-      setStatus("Choose a JPG, PNG, or WebP image.");
-      return;
+      setPhoto(opened);
+      setStatus(null);
+    } catch (error) {
+      if (pick !== pickRef.current) return;
+      setStatus(error instanceof PhotoError ? error.message : "That photo can't be opened. Try another one.");
+    } finally {
+      if (pick === pickRef.current) setOpening(false);
     }
-    if (file.size > MAX_FILE_SIZE) {
-      setStatus("Choose an image smaller than 5 MB.");
-      return;
-    }
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
-    setStatus(null);
-    setPreviewUrl(URL.createObjectURL(file));
   }
 
   async function canvasToBlob(canvas: HTMLCanvasElement) {
@@ -71,8 +68,8 @@ export function ProfilePhotoUploader({ userId, name, currentUrl, displayName, em
   }
 
   async function uploadPhoto() {
-    const image = imageRef.current;
-    if (!image) return;
+    if (!photo) return;
+    const { image } = photo;
     setBusy(true);
     setStatus("Uploading photo…");
 
@@ -96,9 +93,11 @@ export function ProfilePhotoUploader({ userId, name, currentUrl, displayName, em
       ctx.drawImage(image, x, y, width, height);
 
       const blob = await canvasToBlob(canvas);
-      const path = `${userId}/avatar-${Date.now()}.webp`;
+      // Browsers that can't write WebP hand back a PNG, so the real type is used.
+      const type = blob.type === "image/png" ? "png" : "webp";
+      const path = `${userId}/avatar-${Date.now()}.${type}`;
       const { error: uploadError } = await supabase.storage.from("avatars").upload(path, blob, {
-        contentType: "image/webp",
+        contentType: `image/${type}`,
         upsert: true,
       });
       if (uploadError) throw uploadError;
@@ -110,8 +109,7 @@ export function ProfilePhotoUploader({ userId, name, currentUrl, displayName, em
 
       setAvatarUrl(publicUrl);
       setStatus("Profile photo updated.");
-      setPreviewUrl(null);
-      imageRef.current = null;
+      setPhoto(null);
       router.refresh();
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Could not update profile photo.");
@@ -121,7 +119,7 @@ export function ProfilePhotoUploader({ userId, name, currentUrl, displayName, em
   }
 
   const transform = `translate(${offset.x}px, ${offset.y}px) scale(${zoom})`;
-  const visibleAvatarUrl = previewUrl ?? avatarUrl;
+  const visibleAvatarUrl = photo?.url ?? avatarUrl;
 
   return (
     <div className="space-y-5">
@@ -134,20 +132,32 @@ export function ProfilePhotoUploader({ userId, name, currentUrl, displayName, em
             <Badge>{communityLabel}</Badge>
           </div>
         </div>
-        <button type="button" className="btn btn-ghost btn-sm self-start sm:self-center" onClick={() => fileInputRef.current?.click()}>
-          Change photo
+        <button type="button" className="btn btn-ghost btn-sm self-start sm:self-center" disabled={busy || opening} onClick={() => fileInputRef.current?.click()}>
+          {opening ? "Opening…" : "Change photo"}
         </button>
       </div>
 
       <div className="border-t border-[var(--color-line)] pt-5">
         <p className="font-display text-base font-semibold text-[var(--color-ink)]">Profile photo</p>
         <p className="mt-1 text-sm text-[var(--color-muted)]">Update your photo so other members can recognize you.</p>
-        <input ref={fileInputRef} className="sr-only" type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => selectFile(e.target.files?.[0])} />
-        <p className="mt-3 text-xs font-semibold text-[var(--color-subtle)]">JPG, PNG or WebP · Max 5 MB</p>
+        <input
+          ref={fileInputRef}
+          className="sr-only"
+          type="file"
+          accept="image/*,.heic,.heif"
+          tabIndex={-1}
+          aria-label="Profile photo"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = ""; // so picking the same photo again still counts
+            void selectFile(file);
+          }}
+        />
+        <p className="mt-3 text-xs font-semibold text-[var(--color-subtle)]">JPG, PNG, WebP or HEIC · Max 20 MB</p>
         <p className="text-xs text-[var(--color-subtle)]">Your photo will be cropped to a square.</p>
       </div>
 
-      {previewUrl ? (
+      {photo ? (
         <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-surface-2)] p-4">
           <div
             className="relative mx-auto grid h-64 w-64 cursor-grab touch-none place-items-center overflow-hidden rounded-full bg-black/5 active:cursor-grabbing"
@@ -163,7 +173,7 @@ export function ProfilePhotoUploader({ userId, name, currentUrl, displayName, em
             onPointerLeave={() => setDragStart(null)}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={previewUrl} alt="Profile photo crop preview" className="h-full w-full select-none object-cover" style={{ transform }} draggable={false} />
+            <img src={photo.url} alt="Profile photo crop preview" className="h-full w-full select-none object-cover" style={{ transform }} draggable={false} />
           </div>
           <label className="mt-4 block text-sm font-semibold text-[var(--color-ink)]">
             Zoom
@@ -171,11 +181,11 @@ export function ProfilePhotoUploader({ userId, name, currentUrl, displayName, em
           </label>
           <div className="mt-4 flex flex-wrap gap-2">
             <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={uploadPhoto}>{busy ? "Saving…" : "Save photo"}</button>
-            <button type="button" className="btn btn-quiet btn-sm" disabled={busy} onClick={() => setPreviewUrl(null)}>Cancel</button>
+            <button type="button" className="btn btn-quiet btn-sm" disabled={busy} onClick={() => setPhoto(null)}>Cancel</button>
           </div>
         </div>
       ) : null}
-      {status ? <p className="text-sm text-[var(--color-muted)]">{status}</p> : null}
+      <p className="text-sm text-[var(--color-muted)] empty:hidden" aria-live="polite">{status}</p>
     </div>
   );
 }

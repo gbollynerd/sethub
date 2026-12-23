@@ -5,17 +5,14 @@ import { createClient } from "@/lib/supabase/client";
 import { Spinner } from "@/components/forms";
 import { Avatar } from "@/components/ui";
 import { IconCheck, IconPhoto } from "@/components/icons";
+import { openPhoto, PhotoError } from "@/lib/open-photo";
 
-const MAX_BYTES = 10 * 1024 * 1024;
 const SIZE = 512;
 
 /** Centre-crops a picture to a square and shrinks it, so uploads stay small. */
 async function squareBlob(file: File): Promise<Blob> {
-  const url = URL.createObjectURL(file);
+  const { image: img, close } = await openPhoto(file);
   try {
-    const img = new Image();
-    img.src = url;
-    await img.decode();
     const side = Math.min(img.naturalWidth, img.naturalHeight);
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = SIZE;
@@ -27,7 +24,7 @@ async function squareBlob(file: File): Promise<Blob> {
     // Browsers that can't write WebP hand back a PNG, so the real type is used below.
     return await new Promise<Blob>((ok, no) => canvas.toBlob((b) => (b ? ok(b) : no(new Error("no blob"))), "image/webp", 0.9));
   } finally {
-    URL.revokeObjectURL(url);
+    close();
   }
 }
 
@@ -57,7 +54,6 @@ export function PhotoStep() {
 
   const pick = async (file?: File) => {
     if (!file) return;
-    if (file.size > MAX_BYTES) return setError("Choose a photo smaller than 10 MB.");
     setBusy(true);
     setError(null);
     try {
@@ -71,8 +67,8 @@ export function PhotoStep() {
       const { error: save } = await supabase.from("profiles").update({ avatar_url: next }).eq("id", me.id);
       if (save) throw save;
       setUrl(next);
-    } catch {
-      setError("That photo didn't upload. Try another one, or add it later from your profile.");
+    } catch (e) {
+      setError(e instanceof PhotoError ? e.message : "That photo didn't upload. Try another one, or add it later from your profile.");
     } finally {
       setBusy(false);
     }
@@ -87,7 +83,11 @@ export function PhotoStep() {
           {error ? <span className="text-[var(--color-critical-ink)]">{error}</span> : url ? "Your classmates will see this photo." : "It helps classmates recognise you."}
         </p>
       </div>
-      <input ref={input} type="file" accept="image/*" className="sr-only" tabIndex={-1} aria-label="Your photo" onChange={(e) => void pick(e.target.files?.[0])} />
+      <input ref={input} type="file" accept="image/*,.heic,.heif" className="sr-only" tabIndex={-1} aria-label="Your photo" onChange={(e) => {
+        const file = e.target.files?.[0];
+        e.target.value = ""; // so picking the same photo again still counts
+        void pick(file);
+      }} />
       <button type="button" className="btn btn-ghost btn-sm shrink-0" disabled={busy} onClick={() => input.current?.click()}>
         {busy ? <Spinner /> : url ? <IconCheck size={14} /> : <IconPhoto size={14} />} {url ? "Change" : "Choose"}
       </button>

@@ -203,8 +203,7 @@ export function Select({
   label,
   name,
   id = name,
-  options = [],
-  groups = [],
+  options,
   required,
   defaultValue,
   hint,
@@ -214,9 +213,7 @@ export function Select({
   name: string;
   /** Defaults to name; set it when the same name appears twice on a page. */
   id?: string;
-  options?: Array<{ value: string; label: string }>;
-  /** Options under headings, shown after any plain ones. */
-  groups?: Array<{ label: string; options: Array<{ value: string; label: string }> }>;
+  options: Array<{ value: string; label: string }>;
   required?: boolean;
   defaultValue?: string;
   hint?: string;
@@ -232,13 +229,6 @@ export function Select({
         {placeholder ? <option value="">{placeholder}</option> : null}
         {options.map((o) => (
           <option key={o.value} value={o.value}>{o.label}</option>
-        ))}
-        {groups.map((g) => (
-          <optgroup key={g.label} label={g.label}>
-            {g.options.map((o) => (
-              <option key={o.value} value={o.value}>{o.label}</option>
-            ))}
-          </optgroup>
         ))}
       </select>
       {hint ? <p className="mt-1.5 text-xs text-[var(--color-subtle)]">{hint}</p> : null}

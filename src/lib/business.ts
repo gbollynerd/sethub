@@ -1,37 +1,36 @@
 import { isEmail, safeHttpUrl } from "@/lib/validate";
 
-/** What a business can be listed under, grouped by industry. */
-export const BUSINESS_CATEGORIES: Array<{ group: string; items: string[] }> = [
-  { group: "Technology", items: ["Software Development", "Web & App Design", "IT Support & Networking", "Cybersecurity", "Data & Artificial Intelligence", "Phones, Computers & Gadgets", "Telecommunications"] },
-  { group: "Creative & media", items: ["Graphic Design & Branding", "Photography & Videography", "Film, Music & Entertainment", "Marketing & Advertising", "Social Media & Content", "Writing, Editing & Publishing", "Printing & Signage", "Art & Crafts"] },
-  { group: "Food & hospitality", items: ["Catering", "Restaurants & Bars", "Baking, Cakes & Pastries", "Food Products & Groceries", "Drinks & Beverages", "Hotels & Short Lets"] },
-  { group: "Events & travel", items: ["Event Planning", "Event Decor & Rentals", "MC, DJ & Live Music", "Travel & Tours", "Visa & Travel Support"] },
-  { group: "Fashion & beauty", items: ["Fashion Design & Tailoring", "Clothing & Fabrics", "Shoes, Bags & Accessories", "Jewellery & Watches", "Hair & Barbing", "Makeup & Beauty", "Skincare & Cosmetics"] },
-  { group: "Health & wellness", items: ["Hospitals & Clinics", "Pharmacy", "Dental & Eye Care", "Medical Equipment & Labs", "Fitness & Sports", "Mental Health & Counselling", "Elderly & Home Care"] },
-  { group: "Education & training", items: ["Schools & Crèches", "Tutoring & Lessons", "Professional Training", "Study Abroad", "Books & School Supplies", "Child Care"] },
-  { group: "Business & professional services", items: ["Accounting, Audit & Tax", "Legal Services", "Business Consulting", "Recruitment & HR", "Virtual Assistance & Admin", "Security Services", "Translation & Language Services"] },
-  { group: "Finance", items: ["Banking & Microfinance", "Insurance", "Investment & Wealth", "Fintech & Payments", "Loans & Cooperative"] },
-  { group: "Property & construction", items: ["Real Estate & Property", "Architecture", "Building & Construction", "Engineering Services", "Surveying & Land", "Building Materials", "Facility Management"] },
-  { group: "Home & repairs", items: ["Interior Design", "Furniture & Woodwork", "Home Appliances", "Plumbing", "Electrical Services", "Solar & Power", "Cleaning & Laundry", "Gardening & Landscaping", "Pest Control"] },
-  { group: "Vehicles, transport & logistics", items: ["Car Sales & Rentals", "Car Repairs & Parts", "Transport & Haulage", "Delivery & Dispatch", "Shipping & Freight", "Import & Export"] },
-  { group: "Agriculture & industry", items: ["Farming & Agribusiness", "Livestock, Poultry & Fish", "Food Processing", "Manufacturing", "Oil & Gas", "Mining & Minerals", "Waste & Recycling"] },
-  { group: "Retail & trade", items: ["General Merchandise", "Supermarkets & Stores", "Online Store", "Wholesale & Distribution", "Baby & Kids' Products", "Gifts & Souvenirs"] },
-  { group: "Community & faith", items: ["Charity & NGO", "Religious Organisation", "Pets & Veterinary", "Funeral Services"] },
-  { group: "Other", items: ["Other"] },
+/**
+ * The industries a business can be listed under. Kept broad on purpose: one
+ * business often does several things, and its products and services say which.
+ */
+export const BUSINESS_CATEGORIES = [
+  "Technology",
+  "Creative & media",
+  "Food & hospitality",
+  "Events & travel",
+  "Fashion & beauty",
+  "Health & wellness",
+  "Education & training",
+  "Business & professional services",
+  "Finance",
+  "Property & construction",
+  "Home & repairs",
+  "Vehicles, transport & logistics",
+  "Agriculture & industry",
+  "Retail & trade",
+  "Community & faith",
+  "Other",
 ];
 
-const GROUP_OF = new Map(BUSINESS_CATEGORIES.flatMap((g) => g.items.map((i) => [i, g.group] as const)));
-export const isBusinessCategory = (v: string) => GROUP_OF.has(v);
+export const isBusinessCategory = (v: string) => BUSINESS_CATEGORIES.includes(v);
 
-/** Categories in list order under their industry, keeping any older free-typed ones. */
-export function groupCategories(values: string[]) {
-  const wanted = new Set(values);
-  const groups = BUSINESS_CATEGORIES.map((g) => ({ label: g.group, options: g.items.filter((i) => wanted.has(i)).map(option) }));
-  const older = [...wanted].filter((v) => !GROUP_OF.has(v)).sort();
-  if (older.length) groups.push({ label: "More", options: older.map(option) });
-  return groups.filter((g) => g.options.length);
+/** The categories in use, in list order, then any older free-typed ones. */
+export function usedCategories(values: string[]) {
+  const used = new Set(values);
+  return [...BUSINESS_CATEGORIES.filter((c) => used.has(c)), ...[...used].filter((c) => !isBusinessCategory(c)).sort()]
+    .map((c) => ({ value: c, label: c }));
 }
-const option = (v: string) => ({ value: v, label: v });
 
 export const NIGERIAN_STATES = [
   "Abia", "Adamawa", "Akwa Ibom", "Anambra", "Bauchi", "Bayelsa", "Benue", "Borno", "Cross River", "Delta", "Ebonyi", "Edo",

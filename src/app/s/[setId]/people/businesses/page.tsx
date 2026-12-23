@@ -4,7 +4,7 @@ import { getWorkspace } from "@/lib/workspace";
 import { EmptyState, PageHeader } from "@/components/ui";
 import { LiveSearch, LiveSelect } from "@/components/filters";
 import { BusinessCard, type BusinessCardData } from "@/components/business/business-card";
-import { groupCategories, inLocation, locationOptions } from "@/lib/business";
+import { usedCategories, inLocation, locationOptions } from "@/lib/business";
 import { first } from "@/lib/rows";
 
 export const metadata = { title: "Alumni businesses" };
@@ -52,7 +52,7 @@ export default async function BusinessesPage({
       (!sp.location || inLocation(b, sp.location)) &&
       (!q || [b.name, b.category, b.description, ...(b.offerings ?? [])].some((t) => t?.toLowerCase().includes(q))),
   );
-  const categories = groupCategories(all.map((b) => b.category).filter(Boolean) as string[]);
+  const categories = usedCategories(all.map((b) => b.category).filter(Boolean) as string[]);
   const locations = locationOptions(all);
   const filtered = Boolean(q || sp.category || sp.location);
 
@@ -74,7 +74,7 @@ export default async function BusinessesPage({
       {all.length || filtered ? (
         <div className="card mb-5 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_15rem_15rem]">
           <LiveSearch placeholder="Name, product or service" label="Search businesses by name, product or service" className="sm:col-span-2 lg:col-span-1" />
-          <LiveSelect name="category" label="Category" allLabel="All categories" groups={categories} />
+          <LiveSelect name="category" label="Category" allLabel="All categories" options={categories} />
           <LiveSelect name="location" label="Location" allLabel="All locations" groups={locations} />
         </div>
       ) : null}

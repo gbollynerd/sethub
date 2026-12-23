@@ -10,7 +10,7 @@ type Values = Partial<Record<
   string | null
 >> & { offerings?: string[] | null; is_published?: boolean | null };
 
-const GROUPS = BUSINESS_CATEGORIES.map((g) => ({ label: g.group, options: g.items.map((i) => ({ value: i, label: i })) }));
+const CATEGORIES = BUSINESS_CATEGORIES.map((c) => ({ value: c, label: c }));
 
 export function BusinessFields({ business, country }: { business: Values | null; country: string }) {
   // A category typed before there was a list stays available until it is changed.
@@ -19,7 +19,7 @@ export function BusinessFields({ business, country }: { business: Values | null;
     <>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Business name" name="name" required defaultValue={business?.name ?? ""} />
-        <Select label="Category" name="category" required placeholder="Choose a category…" options={older} groups={GROUPS} defaultValue={business?.category ?? ""} />
+        <Select label="Category" name="category" required placeholder="Choose a category…" options={[...older, ...CATEGORIES]} defaultValue={business?.category ?? ""} />
       </div>
       <TextArea
         label="What you do" name="description" rows={3} maxLength={LIMITS.description}

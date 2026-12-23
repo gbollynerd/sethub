@@ -59,12 +59,12 @@ const manyStandings: StandingRow[] = Array.from({ length: 18 }, (_, i) => ({
 
 const businesses: BusinessCardData[] = [
   {
-    id: "b1", name: "Example Interiors, Architecture and Visual Arts Studio Limited", category: "Virtual Assistance & Admin",
+    id: "b1", name: "Example Interiors, Architecture and Visual Arts Studio Limited", category: "Vehicles, transport & logistics",
     description: LONG_MESSAGE, logo_url: null, city: "Ijebu Ode", state: "Ogun", country: "Nigeria",
     offerings: ["Structural engineering plans", "Commercial space planning", "Residential refurbishments", "Quantity surveying reports", "Contractors & procurement"],
     whatsapp: "+2348000000000", instagram: "@example.studio", linkedin: "https://www.linkedin.com/company/example", website: "https://example.com", email: "hello@example.com",
   },
-  { id: "b2", name: "Example Foods", category: "Catering", description: null, logo_url: null, city: null, state: "Lagos", country: "Nigeria", offerings: [], instagram: "examplefoods" },
+  { id: "b2", name: "Example Foods", category: "Food & hospitality", description: null, logo_url: null, city: null, state: "Lagos", country: "Nigeria", offerings: [], instagram: "examplefoods" },
   { id: "b3", name: "Example Logistics", category: null, description: "Same-day delivery.", logo_url: null, city: "Houston", state: "Texas", country: "United States", offerings: ["Delivery"] },
 ];
 

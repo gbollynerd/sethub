@@ -71,7 +71,7 @@ export function OfferingsInput({ name, defaultValue = [] }: { name: string; defa
         <button type="button" className="btn btn-ghost btn-sm shrink-0" disabled={full || !text.trim()} onClick={() => { add(text); input.current?.focus(); }}>Add</button>
       </div>
       <p id={`${name}-hint`} className="mt-1.5 text-xs text-[var(--color-subtle)]">
-        {tags.length} of {MAX_OFFERINGS} added. Press Enter or Add after each one, up to {MAX_OFFERING_LENGTH} characters.
+        {tags.length} of {MAX_OFFERINGS} added. Press Enter or Add after each one. Members can search for these.
       </p>
       <span className="sr-only" aria-live="polite">{said}</span>
     </div>

@@ -7,7 +7,7 @@ import { ensurePushSubscription } from "@/lib/push";
 import { openInstallSheet } from "@/components/pwa/pwa-manager";
 
 /** Per-device notification switch for the settings page. */
-export function DeviceNotifications() {
+export function DeviceNotifications({ note, offNote }: { note?: string; offNote?: string } = {}) {
   const [state, setState] = useState<"unsupported" | "default" | "granted" | "denied" | "loading">("loading");
   const [standalone, setStandalone] = useState(false);
   const [ios, setIos] = useState(false);
@@ -43,14 +43,14 @@ export function DeviceNotifications() {
           <p className="text-sm font-semibold">Notifications on this device</p>
           <p className="mt-0.5 text-xs leading-relaxed text-[var(--color-muted)]">
             {state === "granted"
-              ? "On. This device gets SetHub notifications even when the app is closed: chat messages, replies, reactions to your messages, dues, events and more. Quiet hours below are respected."
+              ? note ?? "On. This device gets SetHub notifications even when the app is closed: chat messages, replies, reactions to your messages, dues, events and more. Quiet hours below are respected."
               : state === "denied"
                 ? "Blocked in your browser settings. Allow notifications for this site there, then come back."
                 : state === "unsupported"
                   ? ios && !standalone
                     ? "On iPhone (iOS 16.4 or later), add SetHub to your Home Screen first: Share → Add to Home Screen. Then open SetHub from the Home Screen and turn notifications on here."
                     : "This browser doesn't support notifications."
-                  : "Off. Turn them on to hear about messages, birthdays, dues and announcements."}
+                  : offNote ?? "Off. Turn them on to hear about messages, birthdays, dues and announcements."}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             {state === "default" ? (

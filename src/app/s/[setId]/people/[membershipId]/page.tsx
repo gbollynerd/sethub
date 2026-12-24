@@ -102,9 +102,9 @@ export default async function MemberProfilePage({
   const thisMonth = new Date(new Date().toLocaleString("en-US", { timeZone: "Africa/Lagos" })).getMonth() + 1;
   const birthdayStatus = bday
     ? bday.is_today
-      ? "Birthday today 🎉"
+      ? "Birthday today"
       : bday.birth_month === thisMonth && bday.days_until <= 31
-        ? `Birthday in ${bday.days_until} day${bday.days_until === 1 ? "" : "s"} 🎂`
+        ? `Birthday in ${bday.days_until} day${bday.days_until === 1 ? "" : "s"}`
         : null
     : null;
 
@@ -139,9 +139,10 @@ export default async function MemberProfilePage({
     return [...by.values()];
   };
   const thisYear = new Date().getFullYear();
-  const birthdaySigners = wall.filter((c) => c.occasion === "birthday" && new Date(c.created_at).getFullYear() === thisYear).length;
+  const birthdaySigners = new Set(wall.filter((c) => c.occasion === "birthday" && new Date(c.created_at).getFullYear() === thisYear).map((c) => c.fromId ?? c.id)).size;
 
   const isSelf = m.user_id === ws.userId;
+  const setLabel = `${ws.set.institution.short_name ?? ws.set.institution.name} ${ws.set.name}`;
   const cardsPrivate = m.card_wall === "me";
   const sections = orderedSections((m.profile_layout ?? {}) as ProfileLayout);
   const hiddenSections = sections.filter((x) => x.hidden);
@@ -196,10 +197,10 @@ export default async function MemberProfilePage({
     // No cards yet: leave the section out instead of showing an empty box.
     cards: wall.length === 0 || (cardsPrivate && !isSelf) ? null : (
       <CardWall
-        title={bday?.is_today ? `${(p?.display_name ?? "Their").split(" ")[0]}'s birthday wall` : "Cards & wishes"}
+        title={bday?.is_today ? `${(p?.display_name ?? "Their").split(" ")[0]}'s birthday cards` : "Cards & wishes"}
         hint={
           bday?.is_today
-            ? `${birthdaySigners} classmate${birthdaySigners === 1 ? " has" : "s have"} signed so far`
+            ? birthdaySigners ? `${birthdaySigners} classmate${birthdaySigners === 1 ? " has" : "s have"} sent one so far` : undefined
             : wall.length
               ? `${wall.length} card${wall.length === 1 ? "" : "s"} from classmates`
               : undefined
@@ -219,9 +220,14 @@ export default async function MemberProfilePage({
             mine: c.mine,
             pinned: c.id === m.pinned_card_id,
             reactions: reactionsFor(c.id),
+            // Sealed until opened, unless they've already reacted to it.
+            fresh: isSelf && Date.now() - Date.parse(c.created_at) < 14 * 86_400_000 && !reactionsFor(c.id).some((r) => r.mine),
           }))}
+        to={(p?.display_name ?? "Classmate").split(" ")[0]}
+        year={ws.set.graduation_year}
+        setLabel={setLabel}
         reactable={{ setId, membershipId: ws.visiting ? null : ws.membershipId }}
-        empty={isSelf ? "Cards your classmates send you will appear here." : "No cards yet."}
+        empty={isSelf ? "Cards your classmates send you will appear here." : ws.visiting ? "No cards yet." : "No cards yet. Yours could be the first."}
         storageKey={`sh-cardwall-${membershipId}`}
         startOpen
         className=""
@@ -418,9 +424,10 @@ export default async function MemberProfilePage({
                   myMembershipId={ws.membershipId}
                   recipientName={p?.display_name ?? "your classmate"}
                   myName={ws.profile.display_name ?? "A classmate"}
-                  setLabel={`${ws.set.institution.short_name ?? ws.set.institution.name} ${ws.set.name}`}
+                  setLabel={setLabel}
+                  year={ws.set.graduation_year}
                   defaultOccasion={bday && bday.days_until <= 7 ? "birthday" : "congratulations"}
-                  buttonLabel={bday?.is_today ? "Sign the birthday card" : "Send a card"}
+                  buttonLabel={bday?.is_today ? "Send a birthday card" : "Send a card"}
                 /> : null}
               </div>
             )}

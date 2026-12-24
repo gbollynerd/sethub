@@ -31,7 +31,7 @@ const browser = await chromium.launch(
 for (const width of WIDTHS) {
   const page = await browser.newPage({ viewport: { width, height: 900 } });
   await page.goto(`${BASE}/lab/layouts`, { waitUntil: "networkidle" });
-  await page.evaluate(() => localStorage.removeItem("sh-cardwall-lab"));
+  await page.evaluate(() => { localStorage.removeItem("sh-cardwall-lab"); localStorage.removeItem("sh-cards-opened"); });
   await page.reload({ waitUntil: "networkidle" });
   // Dismiss the cookie notice so it doesn't cover the screenshots.
   const necessary = page.getByRole("button", { name: "Necessary only" });
@@ -80,7 +80,7 @@ for (const width of WIDTHS) {
 
   // 5. Card wall: latest few first, then Show all, then fold away.
   const visibleCards = () => page.locator('[data-testid="wall-card"]:visible').count();
-  const expected = width < 640 ? 3 : 6;
+  const expected = width < 640 ? 4 : 8;
   check(width, `card wall shows ${expected} cards at first`, (await visibleCards()) === expected, `${await visibleCards()} shown`);
   await page.getByTestId("wall-show-all").click();
   check(width, "Show all reveals all 14 cards", (await visibleCards()) === 14, `${await visibleCards()} shown`);
@@ -95,9 +95,19 @@ for (const width of WIDTHS) {
   });
   check(width, "sender's name shown once per card", sigCount === 1, `${sigCount} times`);
 
-  // 7. Long card messages are cut with Read more.
-  const readMore = await page.getByRole("button", { name: "Read more" }).count();
-  check(width, "long messages get Read more", readMore > 0, `${readMore} buttons`);
+  // 7. A new card arrives sealed, opens to its front, then to the message.
+  const viewer = page.locator('[role="dialog"][aria-label*="card from"]');
+  await page.locator('[data-testid="wall-card-open"]').nth(1).click();
+  await page.getByRole("button", { name: "Open the envelope" }).click();
+  await viewer.getByRole("button", { name: "Open the card", exact: true }).click();
+  await viewer.getByRole("button", { name: "Save picture" }).waitFor();
+  const inside = await viewer.evaluate((d) => ({ over: d.scrollWidth - d.clientWidth, text: d.innerText }));
+  check(width, "card opens to its message", inside.text.includes("Many more years"));
+  check(width, "open card fits the screen", inside.over <= 1, `${inside.over}px too wide`);
+  await page.waitForTimeout(1000);
+  await page.screenshot({ path: `${OUT}/card-${width}.png` });
+  await viewer.getByRole("button", { name: "Close card" }).click();
+  check(width, "opened envelope stays open", (await page.getByText("Sealed ·").count()) === 0);
 
   await page.screenshot({ path: `${OUT}/lab-${width}.png`, fullPage: true });
 
@@ -134,7 +144,7 @@ for (const width of WIDTHS) {
 
   // 10. Card studio: every occasion visible without sideways scrolling.
   await page.getByRole("button", { name: "Send a card" }).click();
-  const dialog = page.getByRole("dialog", { name: "Card studio" });
+  const dialog = page.getByRole("dialog", { name: "Send a card" });
   await dialog.waitFor();
   const hiddenOccasions = await dialog.evaluate((d) => {
     const box = d.querySelector(".sheet-up").getBoundingClientRect();

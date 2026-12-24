@@ -21,6 +21,7 @@ export function CardReactions({
   setId,
   membershipId,
   initial,
+  onChange,
 }: {
   cardId: string;
   setId: string;
@@ -28,8 +29,13 @@ export function CardReactions({
    *  card's sender, who sees the reactions but can't add any. */
   membershipId: string | null;
   initial: CardReaction[];
+  /** Told of every change, so the wall behind stays in step. */
+  onChange?: (r: CardReaction[]) => void;
 }) {
   const [items, setItems] = useState<CardReaction[]>(initial);
+  const changed = useRef(onChange);
+  changed.current = onChange;
+  useEffect(() => { changed.current?.(items); }, [items]);
   const [picking, setPicking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -75,12 +81,13 @@ export function CardReactions({
   useEffect(() => {
     if (!picking) return;
     const away = (e: PointerEvent) => { if (!wrapRef.current?.contains(e.target as Node)) setPicking(false); };
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setPicking(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopPropagation(); setPicking(false); } };
     document.addEventListener("pointerdown", away);
-    document.addEventListener("keydown", esc);
+    // First in line, so Escape closes the picker and not the card around it.
+    document.addEventListener("keydown", esc, true);
     return () => {
       document.removeEventListener("pointerdown", away);
-      document.removeEventListener("keydown", esc);
+      document.removeEventListener("keydown", esc, true);
     };
   }, [picking]);
 
@@ -88,8 +95,8 @@ export function CardReactions({
   if (!membershipId && items.length === 0) return null;
 
   return (
-    <div ref={wrapRef} className="relative mt-2 px-1">
-      <div className="flex flex-wrap items-center gap-1.5">
+    <div ref={wrapRef} className="relative">
+      <div className="flex flex-wrap items-center justify-center gap-1.5">
         {items.map((r) => (
           <button
             key={r.emoji}
@@ -100,11 +107,11 @@ export function CardReactions({
             disabled={!membershipId}
             aria-pressed={r.mine}
             aria-expanded={r.mine ? picking : undefined}
-            aria-label={`${r.emoji} ${r.count}${r.mine ? ", your reaction. Tap to change or remove it" : myEmoji ? `. Tap to switch to ${r.emoji}` : ". Tap to react"}`}
-            className={`inline-flex h-8 items-center gap-1 rounded-full border px-2.5 text-sm transition active:scale-95 disabled:cursor-default ${
+            aria-label={`${r.emoji} ${r.count}${r.mine ? ", your reaction. Change or remove it" : myEmoji ? `. Switch to ${r.emoji}` : ". React with this too"}`}
+            className={`inline-flex h-10 items-center gap-1 rounded-full border px-3 text-sm transition active:scale-95 disabled:cursor-default ${
               r.mine
                 ? "border-[var(--color-brand)] bg-[var(--color-brand-soft)] text-[var(--color-brand-deep)]"
-                : "border-[var(--color-line)] bg-[var(--color-surface)] enabled:hover:border-[var(--color-line-strong)]"
+                : "border-[var(--color-line)] bg-[var(--color-surface)] text-[var(--color-ink)] enabled:hover:border-[var(--color-line-strong)]"
             }`}
           >
             <span aria-hidden="true">{r.emoji}</span>
@@ -116,9 +123,7 @@ export function CardReactions({
             type="button"
             onClick={() => setPicking((p) => !p)}
             aria-expanded={picking}
-            aria-label="Add a reaction"
-            title="Add a reaction"
-            className="grid h-8 w-8 place-items-center rounded-full border border-[var(--color-line)] bg-[var(--color-surface)] text-[var(--color-muted)] transition hover:border-[var(--color-line-strong)] hover:text-[var(--color-ink)] active:scale-95"
+            className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[var(--color-line)] bg-[var(--color-surface)] px-4 text-sm font-semibold text-[var(--color-ink)] transition hover:border-[var(--color-line-strong)] active:scale-95"
           >
             {/* smiley with a plus */}
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
@@ -128,14 +133,16 @@ export function CardReactions({
               <circle cx="15" cy="10" r="0.6" fill="currentColor" />
               <path d="M19 2.5v5M16.5 5h5" />
             </svg>
+            React
           </button>
         ) : null}
       </div>
       {picking ? (
+        <div className="absolute bottom-full left-1/2 z-20 mb-2 -translate-x-1/2">
         <div
           role="group"
-          aria-label={myEmoji ? "Change or remove your reaction" : "Pick a reaction"}
-          className="sheet-up absolute bottom-full left-0 z-20 mb-2 flex gap-0.5 rounded-full border border-[var(--color-line)] bg-[var(--color-surface)] p-1 shadow-lg"
+          aria-label={myEmoji ? "Change or remove your reaction" : "Choose a reaction"}
+          className="sheet-up flex gap-0.5 rounded-full border border-[var(--color-line)] bg-[var(--color-surface)] p-1 shadow-lg"
         >
           {QUICK.map((e) => {
             const current = myEmoji === e;
@@ -157,8 +164,9 @@ export function CardReactions({
             );
           })}
         </div>
+        </div>
       ) : null}
-      {error ? <p role="status" className="mt-1 text-xs text-[var(--color-critical-ink)]">{error}</p> : null}
+      {error ? <p role="status" className="mt-2 rounded-full bg-[var(--color-surface)] px-3 py-1 text-center text-xs text-[var(--color-critical-ink)]">{error}</p> : null}
     </div>
   );
 }

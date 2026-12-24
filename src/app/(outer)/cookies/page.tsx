@@ -14,6 +14,7 @@ const ROWS: Array<{ name: string; kind: "Strictly necessary" | "Preferences"; pu
   { name: "sethub_consent", kind: "Strictly necessary", purpose: "Remembers your cookie choices and when you made them.", lasts: "6 months, then we ask again", where: "Cookie" },
   { name: "sethub-sidebar-collapsed", kind: "Preferences", purpose: "Remembers whether you collapsed the sidebar.", lasts: "Until you clear it or withdraw consent", where: "Local storage" },
   { name: "sethub-install-dismissed-at, sethub-notify-asked-at", kind: "Preferences", purpose: "Stops the “install the app” and “turn on notifications” prompts reappearing for a week after you dismiss them.", lasts: "Until you clear it or withdraw consent", where: "Local storage" },
+  { name: "sh-cards-opened, sh-cardwall-…", kind: "Preferences", purpose: "Remembers which card envelopes you've opened, and which card walls you've hidden.", lasts: "Until you clear it or withdraw consent", where: "Local storage" },
   { name: "sethub-settings-return", kind: "Preferences", purpose: "Sends “← Settings” back to the set you came from.", lasts: "Until you close the tab", where: "Session storage" },
 ];
 

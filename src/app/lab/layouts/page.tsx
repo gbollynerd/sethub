@@ -12,7 +12,7 @@ import { JoinDetailsSample } from "@/app/lab/layouts/join-details-sample";
 import { AnnouncementList } from "@/components/lists";
 import { CardWall, type WallCard } from "@/components/celebrations/card-wall";
 import { CardStudio } from "@/components/celebrations/card-studio";
-import { OCCASIONS, CARD_DESIGNS } from "@/lib/card-designs";
+import { FRONTS_FOR, OCCASIONS } from "@/lib/card-designs";
 import { JoinSetButton } from "@/components/onboarding/join-set-button";
 import { BusinessCard, type BusinessCardData } from "@/components/business/business-card";
 import { BusinessFields } from "@/components/business/business-fields";
@@ -39,13 +39,17 @@ const NAMES = ["Damilare Idowu", "Damilola Asinwo", "Opeoluwa Bankole", "Oluwapo
 const cards: WallCard[] = Array.from({ length: 14 }, (_, i) => ({
   id: `card-${i}`,
   occasion: OCCASIONS[i % OCCASIONS.length].key,
-  design: CARD_DESIGNS[i % CARD_DESIGNS.length].key,
-  message: i % 3 === 0 ? LONG_MESSAGE : i % 3 === 1 ? "Happy birthday! 🎂" : "Cheers to another year. Proud to be your classmate.",
+  // A design from before the redesign, then each front and pen on offer.
+  design: i === 3 ? "confetti" : `${FRONTS_FOR[OCCASIONS[i % OCCASIONS.length].key][i < 7 ? 0 : 1] ?? "hibiscus"}${i % 4 === 2 ? ".red" : ""}`,
+  message: i % 3 === 0 ? LONG_MESSAGE : i % 3 === 1 ? "Ẹ kú ọjọ́ ìbí! Many more years." : "Cheers to another year. Proud to be your classmate.",
   from: NAMES[i % NAMES.length],
   fromHref: null,
   when: `${i + 1} days ago`,
   canRemove: i === 0,
   mine: i === 0,
+  fresh: i === 1,
+  pinned: i === 2,
+  reactions: i === 2 ? [{ emoji: "❤️", count: 3, mine: false }] : [],
 }));
 
 const standings: StandingRow[] = NAMES.map((name, i) => ({
@@ -181,6 +185,10 @@ export default function LayoutLab() {
           title="Cards & wishes"
           hint={`${cards.length} cards from classmates`}
           cards={cards}
+          to="Oluwaponmileoluwa"
+          year={2008}
+          setLabel="Mayflower Class of 2008"
+          reactable={{ setId: "lab", membershipId: "lab" }}
           empty="No cards yet."
           storageKey="sh-cardwall-lab"
         />
@@ -231,6 +239,7 @@ export default function LayoutLab() {
             recipientName="Oluwaponmile Adegboyega"
             myName="Omogbolade Ajayi"
             setLabel="Mayflower Class of 2008"
+            year={2008}
           />
         </section>
       </div>

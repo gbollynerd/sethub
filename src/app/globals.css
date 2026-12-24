@@ -35,6 +35,23 @@
   src: url("/fonts/plus-jakarta-sans/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2-variations");
   unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
 }
+/* Handwriting inside greeting cards. Kalam (SIL Open Font License) with the
+   Yoruba letters and tone marks it lacks, and ₦, added; renamed as the licence
+   asks. Loads only where a card is on screen. */
+@font-face {
+  font-family: "SetHub Hand";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("/fonts/sethub-hand/sethub-hand-regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "SetHub Hand";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url("/fonts/sethub-hand/sethub-hand-bold.woff2") format("woff2");
+}
 @font-face {
   font-family: "Outfit";
   font-style: normal;
@@ -68,6 +85,8 @@
   /* Outfit for headings and display; Plus Jakarta Sans for everything you read. */
   --font-display: "Outfit", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  /* Only for what a member writes inside a greeting card. */
+  --font-hand: "SetHub Hand", "Plus Jakarta Sans", cursive;
 
   /* Motion */
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
@@ -1045,3 +1064,14 @@ h1, h2, h3, h4, .font-display {
 @media (prefers-reduced-motion: reduce) {
   .answer-right, .answer-wrong, .ring-urgent, .confetti-bit { animation: none; }
 }
+
+/* Greeting cards: the cover swings open on its spine. */
+.card-cover {
+  transform-origin: left center;
+  transition: transform 0.9s cubic-bezier(0.45, 0.05, 0.25, 1), opacity 0.3s ease 0.55s;
+}
+.card-cover[data-open="true"] { transform: rotateY(-112deg); opacity: 0; pointer-events: none; }
+.card-shadow { box-shadow: 0 1px 2px rgba(27, 27, 47, 0.18), 0 16px 30px -18px rgba(27, 27, 47, 0.5); }
+@keyframes envelope-in { from { opacity: 0; transform: translateY(24px) rotate(2deg); } to { opacity: 1; transform: rotate(-3deg); } }
+.envelope-in { transform: rotate(-3deg); animation: envelope-in 0.6s var(--ease-out-quint) both; }
+@media (prefers-reduced-motion: reduce) { .card-cover { transition: none; } .envelope-in { animation: none; } }

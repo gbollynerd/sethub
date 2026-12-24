@@ -4,9 +4,8 @@ import { confirmDialog } from "@/lib/confirm-dialog";
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { IconClose } from "@/components/icons";
 
-export function RemoveCardButton({ cardId, mine }: { cardId: string; mine: boolean }) {
+export function RemoveCardButton({ cardId, mine, onRemoved, onError }: { cardId: string; mine: boolean; onRemoved: () => void; onError: (message: string) => void }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   return (
@@ -14,16 +13,27 @@ export function RemoveCardButton({ cardId, mine }: { cardId: string; mine: boole
       type="button"
       disabled={pending}
       onClick={async () => {
-        if (!(await confirmDialog(mine ? "Take this card back?" : "Remove this card from the wall?"))) return;
+        const ok = await confirmDialog({
+          title: mine ? "Take this card back?" : "Remove this card?",
+          message: mine ? "It will be deleted, along with any reactions to it." : "It will be deleted for everyone. You can't undo this.",
+          confirmLabel: mine ? "Take it back" : "Remove card",
+          cancelLabel: "Keep it",
+          tone: "danger",
+        });
+        if (!ok) return;
         start(async () => {
-          await createClient().from("greeting_cards").delete().eq("id", cardId);
+          const { error } = await createClient().from("greeting_cards").delete().eq("id", cardId);
+          if (error) {
+            onError(mine ? "We couldn't take the card back. Try again." : "We couldn't remove the card. Try again.");
+            return;
+          }
+          onRemoved();
           router.refresh();
         });
       }}
-      className="absolute right-2 top-2 z-10 grid h-7 w-7 place-items-center rounded-full bg-black/25 text-white opacity-80 transition hover:opacity-100"
-      aria-label="Remove card"
+      className="btn btn-sm border-white/40 text-white hover:bg-white/10"
     >
-      <IconClose size={13} />
+      {pending ? "Removing…" : mine ? "Take it back" : "Remove"}
     </button>
   );
 }

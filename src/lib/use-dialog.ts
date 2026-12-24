@@ -5,6 +5,9 @@ import { useEffect, useRef } from "react";
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+/** Open dialogs, oldest first. Only the last one answers the keyboard. */
+const stack: symbol[] = [];
+
 /**
  * Keyboard behaviour for a modal dialog or sheet: moves focus inside when it
  * opens, keeps Tab cycling within it, closes on Escape, and hands focus back
@@ -17,11 +20,13 @@ export function useDialog<T extends HTMLElement = HTMLDivElement>(open: boolean,
 
   useEffect(() => {
     if (!open) return;
+    const me = Symbol();
+    stack.push(me);
     const opener = document.activeElement as HTMLElement | null;
     // Read the node lazily: dialogs rendered through a portal mount a frame later.
     const items = () =>
       Array.from(ref.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? []).filter(
-        (el) => el.offsetParent !== null || el === document.activeElement,
+        (el) => (el.offsetParent !== null || el === document.activeElement) && !el.closest("[inert]"),
       );
     let tries = 0;
     const focusFirst = () => {
@@ -39,6 +44,7 @@ export function useDialog<T extends HTMLElement = HTMLDivElement>(open: boolean,
     let raf = requestAnimationFrame(focusFirst);
 
     function onKey(e: KeyboardEvent) {
+      if (stack[stack.length - 1] !== me) return;
       if (e.key === "Escape") {
         e.stopPropagation();
         closeRef.current();
@@ -50,7 +56,11 @@ export function useDialog<T extends HTMLElement = HTMLDivElement>(open: boolean,
       if (!list.length) return;
       const firstEl = list[0];
       const lastEl = list[list.length - 1];
-      if (e.shiftKey && (document.activeElement === firstEl || !node.contains(document.activeElement))) {
+      if (!node.contains(document.activeElement)) {
+        // Focus can drop to the page when the focused control is disabled or removed.
+        e.preventDefault();
+        (e.shiftKey ? lastEl : firstEl).focus();
+      } else if (e.shiftKey && document.activeElement === firstEl) {
         e.preventDefault();
         lastEl.focus();
       } else if (!e.shiftKey && document.activeElement === lastEl) {
@@ -61,6 +71,7 @@ export function useDialog<T extends HTMLElement = HTMLDivElement>(open: boolean,
     document.addEventListener("keydown", onKey);
     return () => {
       cancelAnimationFrame(raf);
+      stack.splice(stack.indexOf(me), 1);
       document.removeEventListener("keydown", onKey);
       if (opener && document.contains(opener)) opener.focus({ preventScroll: true });
     };

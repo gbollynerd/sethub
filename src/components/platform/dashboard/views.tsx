@@ -125,7 +125,7 @@ export function Users(p: ViewProps) {
         <TrendChart title="Total accounts" points={k.pts} unit={d.unit} series={[{ name: "accounts", values: k.pick("accounts") }]} />
       </Grid>
       <Grid cols={3}>
-        <BarList title="Getting started" note="How far people get after signing up" format="percent" rows={[step("Signed up", signed), step("Finished setting up", setup), step("Joined a set", joined), step("Joined and added a photo", photo), step("Took part at least once", did)]} />
+        <BarList title="Getting started" note="How far people get after signing up" format="percent" rows={[step("Signed up", signed), step("Saved their account details", setup), step("Joined a set", joined), step("Joined and added a photo", photo), step("Took part at least once", did)]} />
         <BarList title="Last here" note="Signed in or had SetHub open" rows={[
           { label: "In the last 24 hours", value: la.today }, { label: "2 to 7 days ago", value: la.week }, { label: "8 to 30 days ago", value: la.month }, { label: "More than 30 days ago", value: la.older }, { label: "Never signed in", value: la.never }]} />
         <BarList title="Profile details filled in" note="Share of all accounts" format="percent" rows={([["Photo", pr.photo], ["Phone number", pr.phone], ["WhatsApp", pr.whatsapp], ["Birthday", pr.birthday], ["Work", pr.work], ["City", pr.city], ["Bio", pr.bio], ["Social or website link", pr.social]] as Array<[string, number]>)

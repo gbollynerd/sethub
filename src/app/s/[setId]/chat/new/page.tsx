@@ -50,7 +50,7 @@ export default async function NewChannelPage({ params }: { params: Promise<{ set
   const departmentOptions = ws.departments.map((d) => ({ value: d.id, label: d.name }));
 
   return (
-    <div className="mx-auto w-full max-w-xl px-5 py-10">
+    <div className="mx-auto w-full max-w-xl px-5 pt-10 pb-10 max-sm:pb-[calc(var(--tabbar-h)+env(safe-area-inset-bottom)+1rem)]">
       <Link href={`/s/${setId}/chat`} className="btn btn-quiet btn-sm mb-4">← Back to chat</Link>
       <h1 className="t-h2">Create a channel</h1>
       <p className="t-lead mb-7 mt-2">

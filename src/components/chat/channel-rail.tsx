@@ -113,7 +113,7 @@ export function ChannelRail({
         </div>
       </div>
 
-      <div className="scroll-slim flex-1 overflow-y-auto px-2.5 py-3">
+      <div data-nav-scroll className="scroll-slim flex-1 overflow-y-auto px-2.5 py-3">
         <Group title="Set-wide">
           {setChannels.map((c) => (
             <ChannelLink

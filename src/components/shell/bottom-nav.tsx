@@ -1,9 +1,10 @@
 "use client";
 
 import { useDialog } from "@/lib/use-dialog";
+import { useNavCollapse } from "@/lib/use-nav-collapse";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { ICONS, IconClose, IconMore, IconSchool, IconChevron, IconUserPlus, IconDownload } from "@/components/icons";
 import { openInstallSheet } from "@/components/pwa/pwa-manager";
 import { isStandaloneNow } from "@/lib/install-env";
@@ -24,9 +25,12 @@ function Badge({ n }: { n: number }) {
 }
 
 /**
- * Phone-only app shell: a fixed bottom tab bar with the four places people go
- * most, plus a "More" sheet holding everything else. Hidden from lg upwards,
- * where the sidebar takes over.
+ * Phone-only app shell: a floating menu with the four places people go most,
+ * plus a "More" sheet holding everything else. Scrolling down shrinks it to a
+ * round button showing the section you're in; scrolling up, or tapping the
+ * button, opens it again. Hidden from lg upwards, where the sidebar takes over,
+ * and inside a chat conversation on phones, where the message box sits at the
+ * bottom and the back arrow leads out.
  */
 export function BottomNav({
   setId,
@@ -52,6 +56,16 @@ export function BottomNav({
   const [moreOpen, setMoreOpen] = useState(false);
   const sheetRef = useDialog(moreOpen, () => setMoreOpen(false));
   const base = `/s/${setId}`;
+  const { collapsed, expand } = useNavCollapse(pathname);
+  const listRef = useRef<HTMLUListElement>(null);
+  const focusOnOpen = useRef(false);
+
+  // Opened from the keyboard: the button goes away, so move focus into the menu.
+  useEffect(() => {
+    if (collapsed || !focusOnOpen.current) return;
+    focusOnOpen.current = false;
+    listRef.current?.querySelector<HTMLElement>('[aria-current="page"], a')?.focus();
+  }, [collapsed]);
 
   // Close the sheet whenever the route changes.
   useEffect(() => setMoreOpen(false), [pathname]);
@@ -72,7 +86,27 @@ export function BottomNav({
     { label: "Chat", href: `${base}/chat`, icon: "chat", match: (p) => p.startsWith(`${base}/chat`), badge: counts.unread ?? 0 },
     { label: "Community", href: `${base}/community`, icon: "community", match: (p) => p.startsWith(`${base}/community`), badge: counts.community ?? 0 },
   ];
-  const onTab = tabs.some((t) => t.match(pathname));
+  const MORE = tabs.length;
+  const pageTab = tabs.findIndex((t) => t.match(pathname));
+
+  // The bubble behind the current tab. It moves on the tap itself, not when the
+  // page arrives, so the menu answers at once on a slow connection.
+  const [tapped, setTapped] = useState<number | null>(null);
+  const activeTab = moreOpen ? MORE : tapped ?? (pageTab === -1 ? MORE : pageTab);
+  const [bubble, setBubble] = useState<{ at: number; dir: "left" | "right"; moving: boolean }>({ at: activeTab, dir: "right", moving: false });
+  if (bubble.at !== activeTab) setBubble({ at: activeTab, dir: activeTab > bubble.at ? "right" : "left", moving: true });
+
+  useEffect(() => setTapped(null), [pathname]);
+  useEffect(() => {
+    if (tapped === null) return;
+    const t = setTimeout(() => setTapped(null), 10_000); // the page never came
+    return () => clearTimeout(t);
+  }, [tapped]);
+  useEffect(() => {
+    if (!bubble.moving) return;
+    const t = setTimeout(() => setBubble((b) => ({ ...b, moving: false })), 520);
+    return () => clearTimeout(t);
+  }, [bubble]);
 
   // Everything not already on the tab bar, flattened into tiles.
   const navSections = navigation(setId, { departments: departmentsEnabled, permissions }).filter(
@@ -83,49 +117,86 @@ export function BottomNav({
   // "More" carries the total of everything waiting inside it.
   const moreBadge = tiles.reduce((n, i) => n + badgeOf(counts, i.badge), 0);
 
+  // The shrunk button wears the icon of the section you're in, and carries every badge.
+  const here =
+    tabs.find((t) => t.match(pathname)) ??
+    tiles.find((i) => i.href === current || (i.children ?? []).some((c) => c.href === current));
+  const HereIcon = here ? ICONS[here.icon] : IconMore;
+  const allBadges = moreBadge + tabs.reduce((n, t) => n + (t.badge ?? 0), 0);
+  const inConversation = /\/chat\/(?!new$|browse$)[^/]+$/.test(pathname);
+
   return (
     <>
       <nav
         aria-label="Main"
-        className="bottom-nav fixed inset-x-0 bottom-0 z-40 border-t border-[var(--color-line)] bg-[var(--color-surface)] lg:hidden"
-        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+        data-collapsed={collapsed && !moreOpen}
+        className={`bottom-nav ${inConversation ? "hidden sm:block" : ""} lg:hidden`}
       >
-        <ul className="mx-auto grid h-[var(--tabbar-h)] max-w-lg grid-cols-5">
-          {tabs.map((t) => {
-            const active = t.match(pathname);
-            const I = ICONS[t.icon];
-            return (
-              <li key={t.label}>
-                <Link
-                  href={t.href}
-                  aria-current={active ? "page" : undefined}
-                  className={`tabbar-item ${active ? "tabbar-item-active" : ""}`}
-                >
-                  <span className="relative">
-                    <I size={23} />
-                    <Badge n={t.badge ?? 0} />
-                  </span>
-                  <span>{t.label}</span>
-                </Link>
-              </li>
-            );
-          })}
-          <li>
-            <button
-              type="button"
-              onClick={() => setMoreOpen(true)}
-              className={`tabbar-item w-full ${!onTab || moreOpen ? "tabbar-item-active" : ""}`}
-              aria-haspopup="dialog"
-              aria-expanded={moreOpen}
+        <div className="nav-pill">
+          <button
+            type="button"
+            className="nav-pill-button"
+            aria-label={`Open menu${here ? `. You're in ${here.label}` : ""}${allBadges ? `. ${allBadges} waiting` : ""}`}
+            aria-expanded={false}
+            onClick={(e) => {
+              focusOnOpen.current = e.detail === 0;
+              expand();
+            }}
+          >
+            <span className="relative">
+              <HereIcon size={24} />
+              <Badge n={allBadges} />
+            </span>
+          </button>
+          <ul ref={listRef} className="nav-pill-list" data-moving={bubble.moving}>
+            <li
+              role="presentation"
+              aria-hidden="true"
+              className="nav-bubble"
+              data-dir={bubble.dir}
+              style={{ "--at": activeTab, "--of": MORE + 1 } as CSSProperties}
             >
-              <span className="relative">
-                <IconMore size={23} />
-                <Badge n={moreBadge} />
-              </span>
-              <span>More</span>
-            </button>
-          </li>
-        </ul>
+              <span key={activeTab} />
+            </li>
+            {tabs.map((t, n) => {
+              const active = n === activeTab;
+              const I = ICONS[t.icon];
+              return (
+                <li key={t.label}>
+                  <Link
+                    href={t.href}
+                    aria-current={n === pageTab ? "page" : undefined}
+                    onClick={(e) => {
+                      if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) setTapped(n);
+                    }}
+                    className={`tabbar-item ${active ? "tabbar-item-active" : ""}`}
+                  >
+                    <span className="relative">
+                      <I size={23} />
+                      <Badge n={t.badge ?? 0} />
+                    </span>
+                    <span>{t.label}</span>
+                  </Link>
+                </li>
+              );
+            })}
+            <li>
+              <button
+                type="button"
+                onClick={() => setMoreOpen(true)}
+                className={`tabbar-item w-full ${activeTab === MORE ? "tabbar-item-active" : ""}`}
+                aria-haspopup="dialog"
+                aria-expanded={moreOpen}
+              >
+                <span className="relative">
+                  <IconMore size={23} />
+                  <Badge n={moreBadge} />
+                </span>
+                <span>More</span>
+              </button>
+            </li>
+          </ul>
+        </div>
       </nav>
 
       {moreOpen ? (

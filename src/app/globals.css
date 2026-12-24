@@ -570,20 +570,24 @@ h1, h2, h3, h4, .font-display {
 }
 
 /* --------------------------------------------------------------------------
-   Mobile app shell — bottom tab bar, More sheet, lighter page chrome
+   Mobile app shell — floating menu, More sheet, lighter page chrome
    -------------------------------------------------------------------------- */
-:root { --tabbar-h: 4.1rem; }
+:root {
+  --navpill-h: 3.75rem;
+  /* Room to leave at the bottom of the page: the pill plus the space under it. */
+  --tabbar-h: 4.6rem;
+}
 
 .tabbar-item {
   display: flex; height: 100%; flex-direction: column; align-items: center; justify-content: center;
-  gap: 0.2rem; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.01em;
+  gap: 0.15rem; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.01em;
   color: var(--color-subtle);
   -webkit-tap-highlight-color: transparent;
   transition: color 0.15s ease, transform 0.15s ease;
 }
 .tabbar-item:active { transform: scale(0.94); }
-.tabbar-item-active { color: var(--color-brand-dark); }
-.tabbar-item-active svg { filter: drop-shadow(0 2px 6px rgba(8, 152, 160, 0.25)); }
+/* The current tab's icon fills in. */
+.tabbar-item-active { color: var(--color-brand-deep); --icon-accent: var(--color-brand); --icon-accent-opacity: 0.55; }
 
 @keyframes sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
 .sheet-up { animation: sheet-up 0.28s var(--ease-out-quint, cubic-bezier(0.22, 1, 0.36, 1)); }
@@ -592,7 +596,7 @@ h1, h2, h3, h4, .font-display {
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
 @media (max-width: 1023.98px) {
-  /* Room for the fixed tab bar. */
+  /* Room for the floating menu. */
   .app-main { padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 1rem); }
 }
 
@@ -607,28 +611,85 @@ h1, h2, h3, h4, .font-display {
   html { -webkit-tap-highlight-color: transparent; }
 }
 
-/* Chat fills the space between the top bar and the tab bar. */
-.chat-frame { height: calc(100dvh - 3.6rem - var(--tabbar-h) - env(safe-area-inset-bottom)); margin-bottom: calc(-1 * (var(--tabbar-h) + env(safe-area-inset-bottom) + 1rem)); }
-@media (min-width: 640px) { .chat-frame { height: calc(100dvh - 4.1rem - var(--tabbar-h) - env(safe-area-inset-bottom)); } }
-/* Keyboard open on a phone: no tab bar, chat fills what's left above the keyboard. */
+/* Chat fills the space between the top bar and the menu. */
+.chat-frame { height: calc(100dvh - 4.1rem - var(--tabbar-h) - env(safe-area-inset-bottom)); margin-bottom: calc(-1 * (var(--tabbar-h) + env(safe-area-inset-bottom) + 1rem)); }
+@media (max-width: 639.98px) {
+  /* Phones: chat runs to the bottom of the screen. The menu floats over the
+     channel list, and is hidden inside a conversation. */
+  .chat-frame { height: calc(100dvh - 3.6rem); }
+  .chat-frame [data-nav-scroll] { padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 0.5rem); }
+  .chat-composer { padding-bottom: max(0.875rem, env(safe-area-inset-bottom)); }
+  .kb-open .chat-composer { padding-bottom: 0.875rem; }
+}
+/* Keyboard open on a phone: no menu, chat fills what's left above the keyboard. */
 .kb-open .bottom-nav, .typing .bottom-nav { display: none; }
-/* Undo iOS's stuck visible-area shift (see KeyboardAware): move the bar
-   down by it. Uses bottom, not transform, so the bar stays untransformed. */
-.bottom-nav { bottom: calc(-1 * var(--vv-stuck, 0px)); }
-/* iPhone Safari moves its toolbar while you scroll and repositions fixed
-   bars a moment late, which left a strip of page showing under the tab bar.
-   Extend the bar's background below the screen edge so that strip is always
-   covered, whatever the toolbar is doing. On iOS 26 Safari the address bar
-   floats over the page and fixed bars stay above it; a solid, untransformed
-   bar lets Safari tint the strip under the address bar to match. */
-.bottom-nav::after {
-  content: "";
-  position: absolute;
-  left: 0; right: 0; top: 100%;
-  height: 160px;
-  background: var(--color-surface);
+/* Floating menu. It sits clear of the screen edge with the page visible all
+   round it, so there is no edge for a gap to open under when iOS moves its
+   toolbar. --vv-stuck undoes iOS's stuck visible-area shift (see KeyboardAware). */
+.bottom-nav {
+  --pill-w: min(100vw - 1.5rem, 30rem);
+  --pad: 0.3rem;
+  position: fixed; left: 0; right: 0; z-index: 40;
+  bottom: calc(max(0.75rem, env(safe-area-inset-bottom) - 0.6rem) - var(--vv-stuck, 0px));
   pointer-events: none;
 }
+.nav-pill {
+  position: relative; overflow: hidden;
+  height: var(--navpill-h); width: var(--pill-w);
+  margin-left: calc((100% - var(--pill-w)) / 2);
+  border-radius: 999px;
+  border: 1px solid var(--color-line);
+  background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  box-shadow: 0 2px 6px rgba(27, 27, 47, 0.08), 0 12px 28px -10px rgba(27, 27, 47, 0.3);
+  pointer-events: auto;
+  transition: width 0.34s cubic-bezier(0.22, 1, 0.36, 1), margin-left 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* Fixed width, so the icons hold still while the pill closes over them. */
+.nav-pill-list {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  position: relative;
+  height: 100%; width: calc(var(--pill-w) - 2px); padding: 0 var(--pad);
+  transition: opacity 0.2s ease, visibility 0s;
+}
+@media (max-width: 359.98px) { .nav-pill-list .tabbar-item { font-size: 0.6rem; letter-spacing: 0; } }
+.nav-pill-list > li:not(.nav-bubble) { position: relative; z-index: 1; }
+/* The bubble behind the current tab. Its leading edge travels faster than its
+   trailing edge, so it stretches towards the tab you tapped and then gathers
+   itself; on the way it lifts to clear white, and lands as a soft teal. */
+.nav-bubble {
+  --step: (100% - 2 * var(--pad)) / var(--of);
+  --lead: 0.24s cubic-bezier(0.3, 0.9, 0.4, 1);
+  --trail: 0.46s cubic-bezier(0.3, 1.25, 0.5, 1);
+  position: absolute; top: 0.25rem; bottom: 0.25rem;
+  left: calc(var(--pad) + var(--step) * var(--at));
+  right: calc(var(--pad) + var(--step) * (var(--of) - 1 - var(--at)));
+  pointer-events: none;
+}
+.nav-bubble[data-dir="right"] { transition: right var(--lead), left var(--trail); }
+.nav-bubble[data-dir="left"] { transition: left var(--lead), right var(--trail); }
+.nav-bubble > span { display: block; height: 100%; border-radius: 999px; background: var(--color-brand-soft); }
+@keyframes nav-bubble-lift {
+  0% { background: var(--color-brand-soft); transform: scaleY(1); box-shadow: 0 0 0 rgba(27, 27, 47, 0); }
+  35% { background: var(--color-surface); transform: scaleY(1.09); box-shadow: 0 0 0 1px var(--color-line), 0 4px 12px rgba(27, 27, 47, 0.2); }
+  100% { background: var(--color-brand-soft); transform: scaleY(1); box-shadow: 0 0 0 rgba(27, 27, 47, 0); }
+}
+@keyframes nav-icon-pop { 0% { transform: scale(1); } 40% { transform: scale(1.2); } 100% { transform: scale(1); } }
+.nav-pill-list[data-moving="true"] .nav-bubble > span { animation: nav-bubble-lift 0.5s ease-out; }
+.nav-pill-list[data-moving="true"] .tabbar-item-active > span:first-child { animation: nav-icon-pop 0.46s cubic-bezier(0.3, 0.9, 0.4, 1); }
+.nav-pill-button {
+  position: absolute; left: 0; top: 0; z-index: 1;
+  display: grid; place-items: center;
+  height: 100%; width: calc(var(--navpill-h) - 2px);
+  border-radius: 999px;
+  color: var(--color-brand-dark);
+  opacity: 0; visibility: hidden;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 0.16s ease, visibility 0s 0.16s;
+}
+.bottom-nav[data-collapsed="true"] .nav-pill { width: var(--navpill-h); margin-left: max(0.75rem, env(safe-area-inset-left)); }
+.bottom-nav[data-collapsed="true"] .nav-pill-list { opacity: 0; visibility: hidden; transition: opacity 0.16s ease, visibility 0s 0.16s; }
+.bottom-nav[data-collapsed="true"] .nav-pill-button { opacity: 1; visibility: visible; transition: opacity 0.2s ease 0.08s, visibility 0s; }
 @media (max-width: 1023px) {
   /* Keyboard up: pin the chat to exactly the visible area above the keyboard.
      Sizing it within the page left a gap, because iOS also slides the page

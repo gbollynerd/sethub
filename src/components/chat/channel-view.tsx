@@ -864,7 +864,7 @@ export function ChannelView({
         </div>
 
         {/* Composer */}
-        <div className="relative border-t border-[var(--color-line)] px-4 py-3.5 sm:px-6">
+        <div className="chat-composer relative border-t border-[var(--color-line)] px-4 pb-3.5 pt-3.5 sm:px-6">
           {error ? (
             <p className="mb-2 text-xs text-[var(--color-critical-ink)]">{error}</p>
           ) : null}

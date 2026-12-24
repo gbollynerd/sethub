@@ -15,7 +15,7 @@ export default async function PlatformNewSetPage({ searchParams }: { searchParam
   const schools = (data ?? []).map((i) => ({ id: i.id as string, name: i.name as string, place: [i.city, i.state].filter(Boolean).join(", ") }));
   return (
     <PlatformShell access={access} active="sets" title="New set" intro="Set one up for a class. You won't be added as a member."
-      action={<Link href="/platform?show=sets" className="btn btn-quiet btn-sm">← All sets</Link>}>
+      action={<Link href="/platform/sets?show=sets" className="btn btn-quiet btn-sm">← All sets</Link>}>
       <NewSetForm schools={schools} initial={schools.find((s) => s.id === school) ?? null} canVerify={holds(access, "sets.verify")} canOpen={holds(access, "sets.manage")} canAddSchool={holds(access, "schools.manage")} />
     </PlatformShell>
   );

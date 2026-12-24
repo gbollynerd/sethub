@@ -145,7 +145,7 @@ export function PlatformView({ sp, data, access }: { sp: PlatformParams; data: P
     const next = new URLSearchParams();
     const merged: PlatformParams = { show: tab, q: sp.q, f: sp.f, sort: sp.sort, page: sp.page, ...patch };
     for (const [k, v] of Object.entries(merged)) if (v) next.set(k, String(v));
-    return `/platform?${next.toString()}`;
+    return `/platform/sets?${next.toString()}`;
   };
 
   const Pager = ({ page, pages, total }: { page: number; pages: number; total: number }) =>
@@ -199,7 +199,7 @@ export function PlatformView({ sp, data, access }: { sp: PlatformParams; data: P
         ) : null}
         {may("sets.verify") ? <VerifyControls setId={s.id as string} setName={str(s.name)} verified={isVerified} hasRequest={Boolean(req)} /> : null}
         {deletionBySet.has(s.id as string) ? (
-          <Link href="/platform?show=deletions" className="inline-block text-sm font-semibold text-[var(--color-critical-ink)]">
+          <Link href="/platform/sets?show=deletions" className="inline-block text-sm font-semibold text-[var(--color-critical-ink)]">
             The owner has asked for this set to be deleted →
           </Link>
         ) : null}
@@ -488,11 +488,11 @@ export function PlatformView({ sp, data, access }: { sp: PlatformParams; data: P
   // -------------------------------------------------------------- page ---
   return (
     <PlatformShell
-      access={access} active="sets" title="SetHub admin"
+      access={access} active="sets" title="Sets & requests"
       intro={waitingTotal ? `${waitingTotal} item${waitingTotal === 1 ? "" : "s"} waiting across ${queues.filter((x) => x.count).length} queue${queues.filter((x) => x.count).length === 1 ? "" : "s"}.` : "Nothing waiting. All clear."}
       action={
         <div className="flex flex-wrap gap-2">
-          <Link href="/platform?show=sets" aria-current={tab === "sets" ? "page" : undefined} className="btn btn-sm btn-ghost">All sets ({allSets.length})</Link>
+          <Link href="/platform/sets?show=sets" aria-current={tab === "sets" ? "page" : undefined} className="btn btn-sm btn-ghost">All sets ({allSets.length})</Link>
           {may("sets.create") ? <Link href="/platform/new-set" className="btn btn-sm btn-primary">New set</Link> : null}
         </div>
       }
@@ -505,7 +505,7 @@ export function PlatformView({ sp, data, access }: { sp: PlatformParams; data: P
           return (
             <Link
               key={qu.key}
-              href={`/platform?show=${qu.key}`}
+              href={`/platform/sets?show=${qu.key}`}
               aria-current={active ? "page" : undefined}
               className={`card card-hover flex flex-col gap-1 p-3.5 transition sm:p-4 ${active ? "!border-[var(--color-brand)] ring-2 ring-[var(--color-brand-soft)]" : ""}`}
             >

@@ -1,67 +1,69 @@
-import { requirePlatform } from "@/lib/platform";
+import Link from "next/link";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { PullToRefresh } from "@/components/shell/pull-to-refresh";
-import { DeviceCheck } from "@/components/platform/device-check";
-import { PlatformView, type PlatformData, type PlatformParams } from "@/components/platform/platform-view";
+import { requirePlatform } from "@/lib/platform";
+import { holds } from "@/lib/platform-perms";
+import { RANGES, VIEWS, type Analytics, type SchoolRow, type SetRow } from "@/lib/platform-analytics";
+import { PlatformShell } from "@/components/platform/platform-shell";
+import { RangePicker, ViewTabs } from "@/components/platform/dashboard/controls";
+import { SCHOOL_SORTS, SET_SORTS, SchoolsTable, SetsTable } from "@/components/platform/dashboard/tables";
+import { AppSystem, Money, Overview, Schools, Sets, Usage, Users } from "@/components/platform/dashboard/views";
 
-export const metadata = { title: "SetHub admin" };
+export const metadata = { title: "Dashboard · SetHub admin" };
 export const dynamic = "force-dynamic";
 
-/**
- * For accounts in platform_admins only (everyone else gets a 404, and the
- * database refuses their writes regardless). Built to stay workable when every
- * queue is long: tiles show what's waiting and for how long, each queue has
- * search, filters and oldest-first sorting, rows expand one at a time, and
- * lists page in twenties.
- */
-export default async function PlatformPage({ searchParams }: { searchParams: Promise<PlatformParams> }) {
+const PER = 10;
+type Params = { view?: string; range?: string; q?: string; sort?: string; dir?: string; page?: string; show?: string };
+
+/** The first page a SetHub admin sees. Counts and totals only. */
+export default async function PlatformDashboard({ searchParams }: { searchParams: Promise<Params> }) {
   const sp = await searchParams;
-  const supabase = await createClient();
   const access = await requirePlatform();
+  // Notifications sent before the dashboard existed link here with ?show=.
+  if (sp.show) redirect(`/platform/sets?${new URLSearchParams(Object.entries(sp).filter((e): e is [string, string] => typeof e[1] === "string"))}`);
+  if (!holds(access, "numbers.view")) redirect("/platform/sets");
 
-  const [{ data: sets }, { data: requests }, { data: reports }, { data: vouchRows }, { data: suggestions }, { data: institutions }, { data: deletions }] = await Promise.all([
-    supabase
-      .from("sets")
-      .select("id, name, status, member_count, created_at, verified_at, owner_id, graduation_year, join_policy, discoverable, institution:institutions ( name ), owner:profiles!sets_owner_id_fkey ( display_name, email )")
-      .is("archived_at", null)
-      .order("created_at", { ascending: false })
-      .limit(2000),
-    supabase.from("set_verification_requests").select("id, set_id, role_in_set, evidence, contact_phone, created_at").eq("status", "pending"),
-    supabase
-      .from("set_reports")
-      .select("id, set_id, kind, details, contact, created_at, reporter:profiles!set_reports_reporter_id_fkey ( display_name, email ), sets ( name, institution:institutions ( name ) )")
-      .eq("status", "open")
-      .order("created_at")
-      .limit(500),
-    supabase.from("set_vouches").select("set_id"),
-    supabase
-      .from("school_recommendations")
-      .select("id, name, type, city, state, country, website, founded_year, notes, status, created_at, reviewed_at, review_note, submitter:profiles!school_recommendations_submitted_by_fkey ( display_name, email ), institution:institutions ( name )")
-      .order("created_at", { ascending: false })
-      .limit(500),
-    supabase.from("institutions").select("id, name, city, state, type").limit(5000),
-    supabase
-      .from("set_deletion_requests")
-      .select("id, set_id, set_name, institution_name, member_count, reason, status, review_note, created_at, reviewed_at, requested_by")
-      .order("created_at", { ascending: false })
-      .limit(500),
+  const view = VIEWS.find((v) => v.key === sp.view)?.key ?? "overview";
+  const range = RANGES.find((r) => r.key === sp.range)?.key ?? "30d";
+  const page = Math.max(1, Math.floor(Number(sp.page)) || 1);
+  const sort = (view === "schools" ? SCHOOL_SORTS : SET_SORTS).includes(sp.sort ?? "") ? sp.sort! : "members";
+  const desc = sp.dir ? sp.dir !== "asc" : sort !== "name";
+  const supabase = await createClient();
+  const list = { p_q: sp.q ?? "", p_sort: sort, p_desc: desc, p_limit: PER, p_offset: (page - 1) * PER };
+  const [{ data, error }, sets, schools] = await Promise.all([
+    supabase.rpc("platform_analytics", { p_range: range }),
+    view === "sets" ? supabase.rpc("platform_analytics_sets", list) : view === "overview" ? supabase.rpc("platform_analytics_sets", { p_limit: 5 }) : null,
+    view === "schools" ? supabase.rpc("platform_analytics_schools", list) : null,
   ]);
+  // Past the last page, say after a search: start again at the first.
+  if (page > 1 && ((view === "sets" && !sets?.data?.length) || (view === "schools" && !schools?.data?.length))) {
+    redirect(`/platform?${new URLSearchParams({ view, range, ...(sp.q ? { q: sp.q } : {}) })}`);
+  }
+  const d = (error ? null : data) as Analytics | null;
+  const url = (v: string, r: string) => `/platform?${new URLSearchParams({ view: v, range: r })}`;
+  const canOpen = holds(access, "sets.manage");
+  const common = { sp: { ...sp, view, range }, page, per: PER, sort, desc, canOpen };
 
-  const pendingRequesterIds = [...new Set((deletions ?? []).slice(0, 200).map((d) => d.requested_by as string).filter(Boolean))];
-  const { data: requesterRows } = pendingRequesterIds.length
-    ? await supabase.from("profiles").select("id, display_name, email").in("id", pendingRequesterIds)
-    : { data: [] };
-
-  const data: PlatformData = {
-    sets: sets ?? [], requests: requests ?? [], reports: reports ?? [], vouchRows: vouchRows ?? [],
-    suggestions: suggestions ?? [], institutions: institutions ?? [], deletions: deletions ?? [],
-    requesterRows: requesterRows ?? [],
-  };
   return (
-    <>
-      <PlatformView sp={sp} data={data} access={access} />
-      <DeviceCheck />
-      <PullToRefresh />
-    </>
+    <PlatformShell access={access} active="dashboard" title="Dashboard"
+      intro={d ? `Counts and totals across SetHub, up to ${new Date(d.generated_at).toLocaleString("en-GB", { day: "numeric", month: "long", hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Africa/Lagos" })} Lagos time.` : undefined}
+      action={<RangePicker active={range} ranges={RANGES.map((r) => ({ key: r.key, label: r.label, href: url(view, r.key) }))} />}>
+      <div className="mt-5"><ViewTabs active={view} views={VIEWS.map((v) => ({ key: v.key, label: v.label, href: url(v.key, range) }))} /></div>
+      <h2 className="sr-only">{VIEWS.find((v) => v.key === view)!.label}</h2>
+      {!d ? (
+        <p role="alert" className="card-flat mt-4 p-8 text-center text-sm text-[var(--color-muted)]">The numbers couldn&apos;t be loaded. Reload the page to try again.</p>
+      ) : (() => {
+        const props = { d, range, may: { sets: holds(access, "sets.verify") || holds(access, "sets.delete"), schools: holds(access, "schools.manage"), people: holds(access, "people.view") } };
+        if (view === "users") return <Users {...props} />;
+        if (view === "sets") return <Sets {...props} table={<SetsTable {...common} rows={(sets?.data ?? []) as SetRow[]} />} />;
+        if (view === "schools") return <Schools {...props} table={<SchoolsTable {...common} rows={(schools?.data ?? []) as SchoolRow[]} />} />;
+        if (view === "activity") return <Usage {...props} />;
+        if (view === "money") return <Money {...props} />;
+        if (view === "app") return <AppSystem {...props} />;
+        return <Overview {...props} topSets={
+          <div className="min-w-0 [&>section]:mt-0"><SetsTable {...common} compact rows={(sets?.data ?? []) as SetRow[]} footer={<Link href={url("sets", range)} className="link text-sm">See every set</Link>} /></div>
+        } />;
+      })()}
+    </PlatformShell>
   );
 }

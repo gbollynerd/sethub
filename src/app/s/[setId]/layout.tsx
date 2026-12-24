@@ -96,7 +96,7 @@ export default async function SetLayout({
         {ws.visiting ? (
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 bg-[var(--color-ink)] px-4 py-2 text-sm text-white sm:px-7">
             <p><strong className="font-semibold">SetHub admin</strong> · You&apos;re not a member here, and members can&apos;t see you.</p>
-            <Link href="/platform?show=sets" className="font-semibold underline underline-offset-2">Back to SetHub admin</Link>
+            <Link href="/platform/sets?show=sets" className="font-semibold underline underline-offset-2">Back to SetHub admin</Link>
           </div>
         ) : null}
         <main id="main" tabIndex={-1} className="app-main min-w-0 flex-1 outline-none px-4 pt-5 sm:px-7 sm:pt-8 lg:pb-8">

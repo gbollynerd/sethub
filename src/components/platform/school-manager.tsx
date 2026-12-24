@@ -452,7 +452,7 @@ function SchoolItem({ row, canCreateSets, onChange, onDeleted }: {
           </form>
 
           <div className="flex flex-wrap items-center gap-2 border-t border-[var(--color-line)] pt-4">
-            {row.sets ? <Link href={`/platform?show=sets&q=${encodeURIComponent(row.name)}`} className="btn btn-ghost btn-sm">See its {row.sets === 1 ? "set" : `${row.sets} sets`}</Link> : null}
+            {row.sets ? <Link href={`/platform/sets?show=sets&q=${encodeURIComponent(row.name)}`} className="btn btn-ghost btn-sm">See its {row.sets === 1 ? "set" : `${row.sets} sets`}</Link> : null}
             {canCreateSets && v.is_active ? <Link href={`/platform/new-set?school=${row.id}`} className="btn btn-ghost btn-sm">Add a set</Link> : null}
             {row.sets ? (
               <span className="text-xs text-[var(--color-subtle)]">To delete this school, delete its {row.sets === 1 ? "set" : "sets"} first.</span>

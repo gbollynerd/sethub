@@ -45,7 +45,7 @@ export function DeviceCheck() {
   }, []);
 
   return (
-    <section className="card mx-auto my-6 max-w-[76rem] p-5">
+    <section aria-label="This device" className="card mx-auto my-6 max-w-[76rem] p-5">
       <h2 className="font-display text-base font-semibold">This device</h2>
       <p className="mt-1 text-sm text-[var(--color-muted)]">
         For fixing layout problems on phones. Open this in the installed app and take a screenshot.

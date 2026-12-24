@@ -118,9 +118,9 @@ export default async function DashboardPage({
 
   const owes = myDues.outstanding > 0;
   // Elections still taking nominations aren't waiting for a vote.
-  const toVote =
+  const toVote = !ws.visiting && (
     (d.active_elections ?? []).some((e) => e.stage === "voting" && !e.has_voted) ||
-    (d.open_polls ?? []).some((p) => !p.has_voted);
+    (d.open_polls ?? []).some((p) => !p.has_voted));
 
   return (
     <div className="mx-auto max-w-[76rem]">
@@ -413,7 +413,7 @@ export default async function DashboardPage({
           {/* Governance */}
           {(d.active_elections?.length ?? 0) + (d.open_polls?.length ?? 0) > 0 ? (
             <Card>
-              <SectionHeader title={toVote ? "Your vote is needed" : "Polls & elections"} hint={toVote ? undefined : "You've voted in everything that's open"} />
+              <SectionHeader title={toVote ? "Your vote is needed" : "Polls & elections"} hint={toVote ? undefined : ws.visiting ? "Open now for members" : "You've voted in everything that's open"} />
               <ul className="space-y-2.5">
                 {d.active_elections?.map((e) => (
                   <li key={e.id} className="rounded-[var(--radius-md)] border border-[var(--color-line)] p-3.5">
@@ -446,7 +446,7 @@ export default async function DashboardPage({
                       </span>
                     </div>
                     <Link href={`/s/${setId}/community/polls/${p.id}`} className="btn btn-soft btn-sm mt-2.5 w-full">
-                      {p.has_voted ? "See results" : "Vote now"}
+                      {p.has_voted || ws.visiting ? "See results" : "Vote now"}
                     </Link>
                   </li>
                 ))}

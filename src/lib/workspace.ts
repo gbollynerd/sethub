@@ -99,6 +99,25 @@ export const getCommunities = cache(async (): Promise<Community[]> => {
   return (data ?? []) as Community[];
 });
 
+/** Where the viewer stands in a set they already belong to, or have asked to join. */
+export type MyMembershipStatus = "active" | "pending" | "suspended";
+
+/**
+ * The viewer's sets by id, so joining never asks for details they have already
+ * given. Unlike getCommunities this includes sets they are suspended from.
+ */
+export const getMyMemberships = cache(async (): Promise<Record<string, MyMembershipStatus>> => {
+  const user = await getUser();
+  if (!user) return {};
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("set_memberships")
+    .select("set_id, status")
+    .eq("user_id", user.id)
+    .in("status", ["active", "pending", "suspended"]);
+  return Object.fromEntries((data ?? []).map((m) => [m.set_id as string, m.status as MyMembershipStatus]));
+});
+
 export const getProfile = cache(async () => {
   const supabase = await createClient();
   const user = await getUser();

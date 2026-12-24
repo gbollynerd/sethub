@@ -3,10 +3,12 @@
 import { LIMITS } from "@/lib/text-limits";
 import { plural } from "@/lib/format";
 import { useEffect, useId, useMemo, useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Alert, Spinner } from "@/components/forms";
 import { Avatar, Badge } from "@/components/ui";
+import type { MyMembershipStatus } from "@/lib/workspace";
 import { EMPTY_CHOICES, JoinDetails, choicesProblem, choicesProfile, chosenDepartment, type JoinOptions } from "@/components/onboarding/join-details";
 import {
   IconArrow, IconCheck, IconPlus, IconSchool, IconSearch, IconDepartment, IconChevron,
@@ -52,7 +54,16 @@ const TYPE_LABEL = Object.fromEntries(TYPES.map((t) => [t.value, t.label]));
 
 const YEARS = Array.from({ length: new Date().getFullYear() + 6 - 1960 + 1 }, (_, i) => 1960 + i).reverse();
 
-export function JoinWizard({ mode, initialQuery = "" }: { mode: "join" | "create"; initialQuery?: string }) {
+export function JoinWizard({
+  mode,
+  initialQuery = "",
+  memberships = {},
+}: {
+  mode: "join" | "create";
+  initialQuery?: string;
+  /** Sets the viewer already belongs to, by set id. These open instead of asking for details again. */
+  memberships?: Record<string, MyMembershipStatus>;
+}) {
   const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
 
@@ -114,9 +125,11 @@ export function JoinWizard({ mode, initialQuery = "" }: { mode: "join" | "create
         .eq("institution_id", institution.id)
         .is("archived_at", null)
         .order("graduation_year", { ascending: false });
-      setSets((data ?? []) as SetRow[]);
+      // Their own sets come first, so they see them without scrolling.
+      const mine = (s: SetRow) => (memberships[s.id] === "active" ? 2 : memberships[s.id] ? 1 : 0);
+      setSets(((data ?? []) as SetRow[]).sort((a, b) => mine(b) - mine(a)));
     })();
-  }, [institution, supabase]);
+  }, [institution, supabase, memberships]);
 
   /* The lists to pick from, for the chosen set */
   const chosenId = chosenSet?.id;
@@ -296,7 +309,9 @@ export function JoinWizard({ mode, initialQuery = "" }: { mode: "join" | "create
             <>
               <h2 className="t-h3 mb-3">Which set are you in?</h2>
               <div className="scroll-slim max-h-[24rem] space-y-2 overflow-y-auto pr-1">
-                {sets.map((s) => (
+                {sets.map((s) => memberships[s.id] ? (
+                  <MySetRow key={s.id} set={s} status={memberships[s.id]} />
+                ) : (
                   <button
                     key={s.id}
                     onClick={() => { setChosenSet(s); setStep(3); }}
@@ -349,6 +364,17 @@ export function JoinWizard({ mode, initialQuery = "" }: { mode: "join" | "create
             {(() => {
               const existing = sets.find((s) => s.graduation_year === newYear && s.programme_level === "main");
               if (!existing) return null;
+              const mine = memberships[existing.id];
+              if (mine === "active" || mine === "pending") {
+                return (
+                  <p className="mt-2 text-sm text-[var(--color-muted)]">
+                    {mine === "active" ? `You're already a member of ${existing.name}.` : `You've already asked to join ${existing.name}.`}{" "}
+                    <Link href={mine === "active" ? `/s/${existing.id}` : `/app/pending/${existing.id}`} className="font-semibold text-[var(--color-brand-dark)] underline underline-offset-2">
+                      {mine === "active" ? "Go to dashboard" : "See your request"}
+                    </Link>
+                  </p>
+                );
+              }
               return (
                 <p className="mt-2 text-xs text-[var(--color-caution-ink)]">
                   Class of {newYear} already exists{existing.status === "verified" ? " and is verified" : ""} —{" "}
@@ -428,6 +454,44 @@ export function JoinWizard({ mode, initialQuery = "" }: { mode: "join" | "create
         </div>
       ) : null}
     </div>
+  );
+}
+
+/** A set the viewer already belongs to: opens it, with nothing to fill in. */
+function MySetRow({ set, status }: { set: SetRow; status: MyMembershipStatus }) {
+  const body = (
+    <>
+      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[var(--radius-sm)] bg-[var(--color-brand-soft)] font-display text-sm font-semibold text-[var(--color-brand-deep)]">
+        {String(set.graduation_year).slice(-2)}
+      </span>
+      {/* The badge drops under the name on phones, where there is no room beside it. */}
+      <div className="flex min-w-0 flex-1 flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4">
+      <div className="min-w-0 max-w-full sm:flex-1">
+        <p className="truncate font-display text-[0.96rem] font-semibold">{set.name}</p>
+        {status === "suspended" ? (
+          <p className="text-sm text-[var(--color-muted)]">Please contact the set administrators.</p>
+        ) : (
+          <p className="flex items-center gap-1 text-sm font-semibold text-[var(--color-brand-dark)]">
+            {status === "active" ? "Go to dashboard" : "See your request"} <IconArrow size={14} className="shrink-0" />
+          </p>
+        )}
+      </div>
+      <span className="shrink-0">
+        {status === "active" ? <Badge tone="positive" icon="check">You&apos;re a member</Badge>
+          : status === "pending" ? <Badge tone="caution">Awaiting approval</Badge>
+          : <Badge tone="critical">Suspended</Badge>}
+      </span>
+      </div>
+    </>
+  );
+  if (status === "suspended") return <div className="card flex w-full items-center gap-4 p-4">{body}</div>;
+  return (
+    <Link
+      href={status === "active" ? `/s/${set.id}` : `/app/pending/${set.id}`}
+      className="card card-hover flex w-full items-center gap-4 p-4 text-left"
+    >
+      {body}
+    </Link>
   );
 }
 

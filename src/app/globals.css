@@ -625,12 +625,14 @@ h1, h2, h3, h4, .font-display {
 .kb-open .bottom-nav, .typing .bottom-nav { display: none; }
 /* Floating menu. It sits clear of the screen edge with the page visible all
    round it, so there is no edge for a gap to open under when iOS moves its
-   toolbar. --vv-stuck undoes iOS's stuck visible-area shift (see KeyboardAware). */
+   toolbar. Never push it below this: when the installed app's visible area is
+   stuck shifted, iOS stops drawing fixed items at the shifted edge, so a menu
+   moved past it gets cut off. Sitting a little higher is fine; cut off isn't. */
 .bottom-nav {
   --pill-w: min(100vw - 1.5rem, 30rem);
   --pad: 0.3rem;
   position: fixed; left: 0; right: 0; z-index: 40;
-  bottom: calc(max(0.75rem, env(safe-area-inset-bottom) - 0.6rem) - var(--vv-stuck, 0px));
+  bottom: max(0.75rem, env(safe-area-inset-bottom) - 0.6rem);
   pointer-events: none;
 }
 .nav-pill {

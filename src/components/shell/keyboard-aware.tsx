@@ -44,16 +44,6 @@ export function KeyboardAware() {
       // Where the visible area starts: iOS pans the page under the keyboard,
       // so the chat pins itself here rather than trusting the page position.
       root.style.setProperty("--vvt", `${Math.max(0, Math.round(vv.offsetTop))}px`);
-      // iOS bug: after the keyboard closes, the installed app can keep the
-      // visible area shifted up (visualViewport.offsetTop stays above 0) and
-      // fixed bars follow it, so the tab bar floats with page showing under
-      // it. When nobody is typing or zoomed in, push the bar back down by
-      // that amount.
-      const standalone =
-        window.matchMedia?.("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
-      const typingNow = root.classList.contains("typing");
-      const stuck = standalone && !typingNow && Math.abs(vv.scale - 1) < 0.01 ? Math.max(0, Math.round(vv.offsetTop)) : 0;
-      root.style.setProperty("--vv-stuck", `${stuck}px`);
       const open = window.innerHeight - vv.height > 140 || root.classList.contains("typing");
       if (open !== root.classList.contains("kb-open")) {
         root.classList.toggle("kb-open", open);

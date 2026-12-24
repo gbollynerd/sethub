@@ -151,11 +151,13 @@ export default async function GroupPage({
   async function removeMember(formData: FormData) {
     "use server";
     const supabase = await createClient();
+    const w = await getWorkspace(setId);
     const { error } = await supabase
       .from("group_members")
       .delete()
       .eq("id", String(formData.get("row_id") ?? ""))
-      .eq("group_id", groupId);
+      .eq("group_id", groupId)
+      .neq("membership_id", w.membershipId);
     goBack(setId, groupId, error?.message);
   }
 
@@ -209,7 +211,7 @@ export default async function GroupPage({
               {members.map((m) => (
                 <li key={m.id} className="flex flex-wrap items-center gap-3 py-3">
                   <Avatar name={m.name} src={m.avatar} size={36} />
-                  <Link href={`/s/${setId}/people/${m.membershipId}`} className="min-w-0 flex-1 truncate font-medium hover:underline">{m.name}</Link>
+                  <Link href={`/s/${setId}/people/${m.membershipId}`} className="min-w-0 flex-1 truncate font-medium hover:underline">{m.name}{m.membershipId === ws.membershipId ? " (you)" : ""}</Link>
                   {canManage ? (
                     <>
                       <form action={setRole} className="flex items-center gap-1.5">
@@ -219,7 +221,10 @@ export default async function GroupPage({
                         </select>
                         <button className="btn btn-ghost btn-sm">Save</button>
                       </form>
-                      <ConfirmSubmit action={removeMember} fields={{ row_id: m.id }} label="Remove" confirm={`Remove ${m.name} from this group?`} />
+                      {/* You leave with "Leave group" at the top; Remove is for other people. */}
+                      {m.membershipId !== ws.membershipId ? (
+                        <ConfirmSubmit action={removeMember} fields={{ row_id: m.id }} label="Remove" confirm={`Remove ${m.name} from this group?`} />
+                      ) : null}
                     </>
                   ) : m.role !== "member" ? (
                     <Badge tone="brand">{titleCase(m.role)}</Badge>

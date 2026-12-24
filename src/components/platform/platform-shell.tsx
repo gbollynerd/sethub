@@ -1,5 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { SignOutButton } from "@/components/account/sign-out-button";
+import { getCommunities } from "@/lib/workspace";
 import { Logo } from "@/components/brand";
 import { holds, type PlatformAccess, type PlatformPerm } from "@/lib/platform-perms";
 
@@ -14,16 +16,19 @@ const TABS: Array<{ key: PlatformTab; label: string; href: string; perm?: Platfo
 ];
 
 /** Frame for every SetHub admin page: logo, the sections this admin can open, and the page heading. */
-export function PlatformShell({ access, active, title, intro, action, children }: {
+export async function PlatformShell({ access, active, title, intro, action, children }: {
   access: PlatformAccess; active: PlatformTab; title: string; intro?: ReactNode; action?: ReactNode; children: ReactNode;
 }) {
+  // An admin who isn't in any set has no list of sets to go to.
+  const communities = await getCommunities();
   return (
     <div className="mx-auto min-h-dvh max-w-[64rem] px-4 py-6 sm:px-5 sm:py-8">
       <div className="flex items-center justify-between gap-3">
         <Logo href="/platform" />
         <div className="flex items-center gap-1">
           <Link href="/account" className="btn btn-quiet btn-sm">My account</Link>
-          <Link href="/app?switch=1" className="btn btn-quiet btn-sm">My sets</Link>
+          {communities.length ? <Link href="/app?switch=1" className="btn btn-quiet btn-sm">My sets</Link> : null}
+          <SignOutButton />
         </div>
       </div>
       <nav aria-label="SetHub admin" className="no-scrollbar -mx-4 mt-5 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { Logo } from "@/components/brand";
+import { SignOutButton } from "@/components/account/sign-out-button";
 import { BackToSet } from "@/components/account/back-to-set";
 import { PullToRefresh } from "@/components/shell/pull-to-refresh";
 import { PwaManager } from "@/components/pwa/pwa-manager";
@@ -25,6 +26,7 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
       <main className="mx-auto max-w-[52rem] px-4 py-8 sm:px-8 sm:py-10">
         <PwaManager />
         {children}
+        <div className="mt-8 flex justify-center"><SignOutButton /></div>
       </main>
       <PullToRefresh />
     </div>

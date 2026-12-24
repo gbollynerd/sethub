@@ -117,8 +117,9 @@ export default async function MemberProfilePage({
       design: c.design as string,
       message: c.message as string,
       created_at: c.created_at as string,
-      from: pr?.display_name ?? "A classmate",
-      fromId: c.sender_membership_id as string,
+      // No sender row means SetHub sent it: a SetHub admin has no profile in the set.
+      from: sm ? pr?.display_name ?? "A classmate" : "SetHub",
+      fromId: sm?.id ?? null,
       mine: c.sender_membership_id === ws.membershipId,
     };
   });

@@ -4,6 +4,7 @@ import { failBack, friendlyDbError } from "@/lib/form-errors";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { groupRoleLabel } from "@/lib/group-roles";
 import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace } from "@/lib/workspace";
 import { Avatar, Badge, EmptyState, PageHeader, SectionHeader } from "@/components/ui";
@@ -108,7 +109,6 @@ export default async function GroupsPage({
     ["open", `Open to join (${openList.length})`],
     ...(showPrivateTab ? ([["private", `Private (${privateOthers.length})`]] as Array<[Tab, string]>) : []),
   ];
-  const ROLE_LABEL: Record<string, string> = { member: "Member", chair: "Chair", secretary: "Secretary", admin: "Admin" };
 
   function renderChannelCard(c: (typeof setChannels)[number]) {
     return (
@@ -174,14 +174,14 @@ export default async function GroupsPage({
               <Link href={`/s/${setId}/community/groups/${g.id}`} className="hover:underline">{g.name}</Link>
             </h2>
             <p className="text-sm capitalize text-[var(--color-muted)]">{g.kind.replace(/_/g, " ")}</p>
+            {role ? (
+              <span className="mt-1.5 inline-block rounded-full bg-[var(--color-brand-soft)] px-2 py-0.5 text-[0.68rem] font-semibold text-[var(--color-brand-dark)]">
+                {groupRoleLabel(role)}
+              </span>
+            ) : null}
           </div>
           <div className="flex shrink-0 items-center gap-1.5">
             {!isOpen ? <IconLock size={15} className="text-[var(--color-subtle)]" aria-label="Private" /> : null}
-            {role ? (
-              <span className="rounded-full bg-[var(--color-brand-soft)] px-2 py-0.5 text-[0.68rem] font-semibold text-[var(--color-brand-dark)]">
-                {ROLE_LABEL[role] ?? role}
-              </span>
-            ) : null}
           </div>
         </div>
 

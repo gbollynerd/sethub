@@ -6,16 +6,26 @@ import { can, getWorkspace } from "@/lib/workspace";
 import { Avatar, Badge, Card, EmptyState, PageHeader, SectionHeader } from "@/components/ui";
 import { Alert, ConfirmSubmit, SubmitButton } from "@/components/forms";
 import { IconHash, IconLock } from "@/components/icons";
+import { GroupRoleForm } from "@/components/community/group-role-form";
 import { first } from "@/lib/rows";
 import { titleCase } from "@/lib/format";
+import { GROUP_ROLE_OPTIONS, groupRoleLabel, groupRoleRank, isGroupRole } from "@/lib/group-roles";
 
 export const metadata = { title: "Group" };
 export const dynamic = "force-dynamic";
 
-const ROLES = ["member", "secretary", "chair", "admin"] as const;
-
 function goBack(setId: string, groupId: string, error?: string): never {
   redirect(`/s/${setId}/community/groups/${groupId}${error ? `?error=${encodeURIComponent(error)}` : ""}`);
+}
+
+/**
+ * Show the result of a change. A page that redirects to its own address
+ * sometimes comes back blank, so refresh in place, and only redirect to add
+ * or clear an error in the address.
+ */
+function done(setId: string, groupId: string, error: string | undefined, hadError: boolean) {
+  if (error || hadError) goBack(setId, groupId, error);
+  revalidatePath(`/s/${setId}/community/groups/${groupId}`);
 }
 
 export default async function GroupPage({
@@ -82,7 +92,7 @@ export default async function GroupPage({
       name: p?.display_name ?? "Member",
       avatar: p?.avatar_url ?? null,
     };
-  }).sort((a, b) => ROLES.indexOf(b.role as never) - ROLES.indexOf(a.role as never) || a.name.localeCompare(b.name));
+  }).sort((a, b) => groupRoleRank(a.role) - groupRoleRank(b.role) || a.name.localeCompare(b.name));
 
   const inGroup = new Set(members.map((m) => m.membershipId));
   const amMember = inGroup.has(ws.membershipId);
@@ -90,6 +100,8 @@ export default async function GroupPage({
     .filter((m) => !inGroup.has(m.id as string))
     .map((m) => ({ id: m.id as string, name: (first(m.profiles) as { display_name: string | null } | null)?.display_name ?? "Member" }))
     .sort((a, b) => a.name.localeCompare(b.name));
+
+  const hadError = Boolean(sp.error);
 
   async function join() {
     "use server";
@@ -100,7 +112,7 @@ export default async function GroupPage({
       { onConflict: "group_id,membership_id" },
     );
     revalidatePath(`/s/${setId}/community/groups`);
-    goBack(setId, groupId, error?.message);
+    done(setId, groupId, error?.message, hadError);
   }
 
   async function leave() {
@@ -121,10 +133,10 @@ export default async function GroupPage({
     const role = String(formData.get("role") ?? "member");
     if (!membershipId) goBack(setId, groupId, "Choose a member to add.");
     const { error } = await supabase.from("group_members").upsert(
-      { group_id: groupId, membership_id: membershipId, role: ROLES.includes(role as never) ? role : "member", status: "active" },
+      { group_id: groupId, membership_id: membershipId, role: isGroupRole(role) ? role : "member", status: "active" },
       { onConflict: "group_id,membership_id" },
     );
-    goBack(setId, groupId, error?.message);
+    done(setId, groupId, error?.message, hadError);
   }
 
   async function setVisibility(formData: FormData) {
@@ -133,7 +145,7 @@ export default async function GroupPage({
     const next = formData.get("visibility") === "private" ? "private" : "public";
     const { error } = await supabase.from("groups").update({ visibility: next }).eq("id", groupId).eq("set_id", setId);
     revalidatePath(`/s/${setId}/community/groups`);
-    goBack(setId, groupId, error?.message);
+    done(setId, groupId, error?.message, hadError);
   }
 
   async function setRole(formData: FormData) {
@@ -142,10 +154,10 @@ export default async function GroupPage({
     const role = String(formData.get("role") ?? "member");
     const { error } = await supabase
       .from("group_members")
-      .update({ role: ROLES.includes(role as never) ? role : "member" })
+      .update({ role: isGroupRole(role) ? role : "member" })
       .eq("id", String(formData.get("row_id") ?? ""))
       .eq("group_id", groupId);
-    goBack(setId, groupId, error?.message);
+    done(setId, groupId, error?.message, hadError);
   }
 
   async function removeMember(formData: FormData) {
@@ -158,7 +170,7 @@ export default async function GroupPage({
       .eq("id", String(formData.get("row_id") ?? ""))
       .eq("group_id", groupId)
       .neq("membership_id", w.membershipId);
-    goBack(setId, groupId, error?.message);
+    done(setId, groupId, error?.message, hadError);
   }
 
   const dept = first(group.set_departments) as { name: string } | null;
@@ -214,20 +226,14 @@ export default async function GroupPage({
                   <Link href={`/s/${setId}/people/${m.membershipId}`} className="min-w-0 flex-1 truncate font-medium hover:underline">{m.name}{m.membershipId === ws.membershipId ? " (you)" : ""}</Link>
                   {canManage ? (
                     <>
-                      <form action={setRole} className="flex items-center gap-1.5">
-                        <input type="hidden" name="row_id" value={m.id} />
-                        <select name="role" defaultValue={m.role} className="field w-auto py-1.5 pl-3 pr-8 text-sm" aria-label={`Role for ${m.name}`}>
-                          {ROLES.map((r) => <option key={r} value={r}>{titleCase(r)}</option>)}
-                        </select>
-                        <button className="btn btn-ghost btn-sm">Save</button>
-                      </form>
+                      <GroupRoleForm rowId={m.id} name={m.name} role={m.role} action={setRole} />
                       {/* You leave with "Leave group" at the top; Remove is for other people. */}
                       {m.membershipId !== ws.membershipId ? (
                         <ConfirmSubmit action={removeMember} fields={{ row_id: m.id }} label="Remove" confirm={`Remove ${m.name} from this group?`} />
                       ) : null}
                     </>
                   ) : m.role !== "member" ? (
-                    <Badge tone="brand">{titleCase(m.role)}</Badge>
+                    <Badge tone="brand">{groupRoleLabel(m.role)}</Badge>
                   ) : null}
                 </li>
               ))}
@@ -241,7 +247,7 @@ export default async function GroupPage({
           <Card>
             <SectionHeader title="Add a member" />
             {addable.length ? (
-              <form action={addMember} className="space-y-3">
+              <form key={members.length} action={addMember} className="space-y-3">
                 <div>
                   <label className="field-label" htmlFor="membership_id">Member</label>
                   <select id="membership_id" name="membership_id" className="field" required defaultValue="">
@@ -252,8 +258,11 @@ export default async function GroupPage({
                 <div>
                   <label className="field-label" htmlFor="role">Role</label>
                   <select id="role" name="role" className="field" defaultValue="member">
-                    {ROLES.map((r) => <option key={r} value={r}>{titleCase(r)}</option>)}
+                    {GROUP_ROLE_OPTIONS.map((r) => <option key={r.key} value={r.key}>{r.label}</option>)}
                   </select>
+                  <p className="mt-1.5 text-xs text-[var(--color-subtle)]">
+                    Chair, vice chair, coordinator, secretary and group admin also moderate the group&rsquo;s channel. The other roles are titles only.
+                  </p>
                 </div>
                 <SubmitButton pendingLabel="Adding…">Add to group</SubmitButton>
               </form>
@@ -265,7 +274,7 @@ export default async function GroupPage({
         {canManage ? (
           <Card className="lg:col-start-2">
             <SectionHeader title="Who can see it" />
-            <form action={setVisibility} className="space-y-2.5">
+            <form key={group.visibility as string} action={setVisibility} className="space-y-2.5">
               <label className="flex cursor-pointer items-start gap-2.5 rounded-[var(--radius-sm)] border border-[var(--color-line)] p-3 text-sm has-[:checked]:border-[var(--color-brand)] has-[:checked]:bg-[var(--color-brand-soft)]">
                 <input type="radio" name="visibility" value="public" defaultChecked={group.visibility !== "private"} className="mt-0.5 h-4 w-4 accent-[var(--color-brand)]" />
                 <span>

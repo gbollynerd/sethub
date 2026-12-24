@@ -62,8 +62,9 @@ export default async function SetProfilePage({
     supabase.from("projects").select("id, title").eq("institution_id", ws.set.institution.id).order("created_at", { ascending: false }).limit(50),
   ]);
   const cardOptions = (received ?? []).map((c) => {
-    const sender = first(first(c.set_memberships as unknown as { profiles: unknown })?.profiles as { display_name: string | null }) as { display_name: string | null } | null;
-    return { id: c.id as string, label: `${occasionFor(c.occasion as string).label} from ${sender?.display_name ?? "a classmate"} · ${formatDate(c.created_at as string)}` };
+    const row = first(c.set_memberships as unknown as { profiles: unknown });
+    const sender = first(row?.profiles as { display_name: string | null }) as { display_name: string | null } | null;
+    return { id: c.id as string, label: `${occasionFor(c.occasion as string).label} from ${row ? sender?.display_name ?? "a classmate" : "SetHub"} · ${formatDate(c.created_at as string)}` };
   });
 
   const myStudentId =

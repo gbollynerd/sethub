@@ -149,9 +149,9 @@ export default async function DashboardPage({
               <IconWhatsapp size={15} /> Add WhatsApp group link
             </Link>
           ) : null}
-          <Link href={`/s/${setId}/settings/profile`} className="btn btn-ghost btn-sm">
+          {!ws.visiting ? <Link href={`/s/${setId}/settings/profile`} className="btn btn-ghost btn-sm">
             <Icon name="user-edit" size={15} /> Edit my set profile
-          </Link>
+          </Link> : null}
           {admin ? (
             <Link href={`/s/${setId}/admin/invites`} className="btn btn-primary btn-sm">
               <Icon name="user-plus" size={15} /> Invite members
@@ -179,7 +179,7 @@ export default async function DashboardPage({
         </div>
       ) : null}
 
-      <ProfileProgress steps={steps} />
+      {!ws.visiting ? <ProfileProgress steps={steps} /> : null}
 
       {/* Stat row */}
       <div className="stat-grid stagger grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
@@ -188,14 +188,16 @@ export default async function DashboardPage({
           sub={d.new_members_30d ? `${d.new_members_30d} joined this month` : "Your set directory"}
           href={`/s/${setId}/people`}
         />
-        <StatTile
+        {ws.visiting ? (
+          <StatTile label="Waiting to join" value={num(d.pending_members ?? 0)} icon="clock" tone="caution" sub="People asking to join" href={`/s/${setId}/admin/members`} />
+        ) : <StatTile
           label="Your dues"
           value={money(d.my_outstanding ?? 0, ws.set.currency)}
           icon="wallet"
           tone={Number(d.my_outstanding ?? 0) > 0 ? "brand" : "positive"}
           sub={Number(d.my_outstanding ?? 0) > 0 ? "Balance to pay · see how" : "All paid up, thank you"}
           href={owes ? "#pay" : `/s/${setId}/finances/my-dues`}
-        />
+        />}
         <StatTile
           label={canSeeMoney ? "Set balance" : "Unread messages"}
           value={canSeeMoney ? compactMoney(d.balance ?? 0, ws.set.currency) : num(d.unread_messages ?? 0)}

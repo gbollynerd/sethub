@@ -1,7 +1,9 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { promptDialog } from "@/lib/confirm-dialog";
 import { createClient } from "@/lib/supabase/client";
 import { prepareLogo } from "@/lib/prepare-logo";
 import { Alert, Spinner } from "@/components/forms";
@@ -57,7 +59,7 @@ type Filter = "all" | "with_sets" | "no_crest" | "hidden";
 const PAGE = 25;
 
 /** The school directory for SetHub admins: search, add, edit, crests, hide. */
-export function SchoolManager({ initial }: { initial: SchoolRow[] }) {
+export function SchoolManager({ initial, canCreateSets = false }: { initial: SchoolRow[]; canCreateSets?: boolean }) {
   const router = useRouter();
   const [rows, setRows] = useState(initial);
   const [q, setQ] = useState("");
@@ -156,7 +158,8 @@ export function SchoolManager({ initial }: { initial: SchoolRow[] }) {
       </p>
       <ul className="mt-2 space-y-2">
         {list.slice(0, shown).map((r) => (
-          <SchoolItem key={r.id} row={r} onChange={(patch) => update(r.id, patch)} />
+          <SchoolItem key={r.id} row={r} canCreateSets={canCreateSets} onChange={(patch) => update(r.id, patch)}
+            onDeleted={() => { setRows((rs) => rs.filter((x) => x.id !== r.id)); setFlash({ tone: "success", text: `${r.name} was deleted.` }); router.refresh(); }} />
         ))}
       </ul>
       {list.length > shown ? (
@@ -261,9 +264,11 @@ function AddSchool({ existing, onDone }: { existing: SchoolRow[]; onDone: (row: 
   );
 }
 
-function SchoolItem({ row, onChange }: { row: SchoolRow; onChange: (patch: Partial<SchoolRow>) => void }) {
+function SchoolItem({ row, canCreateSets, onChange, onDeleted }: {
+  row: SchoolRow; canCreateSets: boolean; onChange: (patch: Partial<SchoolRow>) => void; onDeleted: () => void;
+}) {
   const [v, setV] = useState(row);
-  const [busy, setBusy] = useState<"save" | "crest" | "remove" | "hide" | null>(null);
+  const [busy, setBusy] = useState<"save" | "crest" | "remove" | "hide" | "delete" | null>(null);
   const [msg, setMsg] = useState<{ tone: "success" | "error"; text: string } | null>(null);
   const [confirmHide, setConfirmHide] = useState(false);
   const file = useRef<HTMLInputElement>(null);
@@ -334,6 +339,21 @@ function SchoolItem({ row, onChange }: { row: SchoolRow; onChange: (patch: Parti
     setV((x) => ({ ...x, logo_url: null }));
     onChange({ logo_url: null });
     setMsg({ tone: "success", text: "Crest removed." });
+  }
+
+  async function deleteSchool() {
+    setMsg(null);
+    const reason = await promptDialog({
+      title: `Delete ${row.name}?`,
+      message: "It's removed from the directory with its houses, hostels and department lists. This can't be undone.",
+      label: "Reason (kept on record)", placeholder: "Duplicate entry", minLength: 5, confirmLabel: "Delete school", tone: "danger",
+    });
+    if (reason === null) return;
+    setBusy("delete");
+    const { error } = await createClient().rpc("platform_delete_school", { p_institution: row.id, p_reason: reason.trim() });
+    setBusy(null);
+    if (error) return setMsg({ tone: "error", text: error.message });
+    onDeleted();
   }
 
   async function toggleHidden() {
@@ -430,6 +450,18 @@ function SchoolItem({ row, onChange }: { row: SchoolRow; onChange: (patch: Parti
               )}
             </div>
           </form>
+
+          <div className="flex flex-wrap items-center gap-2 border-t border-[var(--color-line)] pt-4">
+            {row.sets ? <Link href={`/platform?show=sets&q=${encodeURIComponent(row.name)}`} className="btn btn-ghost btn-sm">See its {row.sets === 1 ? "set" : `${row.sets} sets`}</Link> : null}
+            {canCreateSets && v.is_active ? <Link href={`/platform/new-set?school=${row.id}`} className="btn btn-ghost btn-sm">Add a set</Link> : null}
+            {row.sets ? (
+              <span className="text-xs text-[var(--color-subtle)]">To delete this school, delete its {row.sets === 1 ? "set" : "sets"} first.</span>
+            ) : (
+              <button type="button" className="btn btn-quiet btn-sm text-[var(--color-critical-ink)]" onClick={() => void deleteSchool()} disabled={!!busy}>
+                {busy === "delete" ? <Spinner /> : null} Delete school…
+              </button>
+            )}
+          </div>
 
           {msg ? <Alert tone={msg.tone}>{msg.text}</Alert> : null}
         </div>

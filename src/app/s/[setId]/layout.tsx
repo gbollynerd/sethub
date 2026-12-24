@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { VISITING } from "@/lib/nav";
 import { createClient } from "@/lib/supabase/server";
 import { AppBadgeSync } from "@/components/pwa/app-badge-sync";
 import { resolveSetLogo } from "@/lib/set-logo";
@@ -34,7 +36,7 @@ export default async function SetLayout({
     supabase.from("set_memberships").select("id", { count: "exact", head: true }).eq("set_id", setId).eq("status", "pending"),
     getAttention(setId),
   ]);
-  const shareInvite = (shareRaw ?? null) as ShareInviteData | null;
+  const shareInvite = (ws.visiting ? null : shareRaw ?? null) as ShareInviteData | null;
   const canInvite = can(ws, "members.invite");
   const setLabel = `${ws.set.institution.short_name ?? ws.set.institution.name} ${ws.set.name}`;
 
@@ -58,7 +60,7 @@ export default async function SetLayout({
         "finance.export",
         "finance.statements",
       ]
-    : ws.permissions;
+    : ws.visiting ? [...ws.permissions, VISITING] : ws.permissions;
 
   return (
     <div className="flex min-h-dvh lg:min-h-[100lvh]">
@@ -87,12 +89,19 @@ export default async function SetLayout({
           userName={ws.profile.display_name ?? ws.email}
           avatarUrl={ws.profile.avatar_url}
           shortName={ws.set.institution.short_name ?? ws.set.institution.name}
+          visiting={ws.visiting}
           logoUrl={resolveSetLogo(ws.set.logo_choice, ws.set.logo_url, ws.set.institution.logo_url)}
         />
+        {ws.visiting ? (
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 bg-[var(--color-ink)] px-4 py-2 text-sm text-white sm:px-7">
+            <p><strong className="font-semibold">SetHub admin</strong> · You&apos;re not a member here, and members can&apos;t see you.</p>
+            <Link href="/platform?show=sets" className="font-semibold underline underline-offset-2">Back to SetHub admin</Link>
+          </div>
+        ) : null}
         <main id="main" tabIndex={-1} className="app-main min-w-0 flex-1 outline-none px-4 pt-5 sm:px-7 sm:pt-8 lg:pb-8">
           <SectionTabs setId={setId} counts={counts} canAdminister={isAdmin(ws)} departmentsEnabled={ws.set.departments_enabled} permissions={navPermissions} />
           <PwaManager />
-          {ws.isOwner || can(ws, "settings.manage") ? (
+          {!ws.visiting && (ws.isOwner || can(ws, "settings.manage")) ? (
             <VerificationNotice setId={setId} manager status={ws.set.status} />
           ) : null}
           {children}
@@ -112,7 +121,7 @@ export default async function SetLayout({
       />
       <AppBadgeSync />
       <PullToRefresh />
-      <PresencePing />
+      {!ws.visiting ? <PresencePing /> : null}
       {shareInvite?.prompt_on_login ? (
         <InvitePrompt
           setId={setId} invite={shareInvite} setLabel={setLabel}

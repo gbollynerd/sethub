@@ -209,7 +209,7 @@ export default async function DepartmentsPage({
                       </div>
 
                       <div className="mt-4 border-t border-[var(--color-line)] pt-4">
-                        {mine ? (
+                        {mine || ws.visiting ? (
                           <Link href={`/s/${setId}/departments/${d.id}`} className="btn btn-soft btn-sm w-full">
                             Open community
                           </Link>

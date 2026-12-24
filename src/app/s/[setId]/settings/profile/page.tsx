@@ -27,9 +27,10 @@ export default async function SetProfilePage({
   const { setId } = await params;
   const { saved, pending, error } = await searchParams;
   const ws = await getWorkspace(setId);
+  if (ws.visiting) redirect(`/s/${setId}/settings`);
   const supabase = await createClient();
 
-  const [{ data: membership }, { data: houses }, { data: hostels }, { data: ids }, { data: classes }] = await Promise.all([
+  const [{ data: membership, error: membershipError }, { data: houses }, { data: hostels }, { data: ids }, { data: classes }] = await Promise.all([
     supabase
       .from("set_memberships")
       .select("id, nickname, school_name_used, student_id_visible, admission_year, graduation_year, class_arm, course, house_id, hostel_id, hostel_room, was_prefect, prefect_position, prefect_year, clubs, fun_fact, department_id, card_wall, pinned_card_id, profile_layout, featured, profile_na")
@@ -46,6 +47,8 @@ export default async function SetProfilePage({
       ? Promise.resolve({ data: [] as Array<{ name: string }> })
       : supabase.from("institution_classes").select("name").eq("institution_id", ws.set.institution.id).order("sort_order").order("name"),
   ]);
+  // Never show an empty form over details we failed to read: saving it would clear them.
+  if (membershipError) throw new Error(`Could not load the set profile: ${membershipError.message}`);
   // For "Your profile page": cover, received cards, things to feature.
   const [{ data: me }, { data: received }, { data: myBusinesses }, { data: setProjects }] = await Promise.all([
     supabase.from("profiles").select("cover_style, cover_url, cover_position").eq("id", ws.userId).maybeSingle(),

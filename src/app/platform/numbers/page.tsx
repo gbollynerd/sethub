@@ -1,7 +1,6 @@
-import Link from "next/link";
-import { notFound } from "next/navigation";
+import { requirePlatform } from "@/lib/platform";
+import { PlatformShell } from "@/components/platform/platform-shell";
 import { createClient } from "@/lib/supabase/server";
-import { Logo } from "@/components/brand";
 
 export const metadata = { title: "Numbers · SetHub admin" };
 export const dynamic = "force-dynamic";
@@ -40,26 +39,14 @@ const pct = (part: number, whole: number) => (whole > 0 ? `${Math.round((part / 
  */
 export default async function PlatformNumbersPage() {
   const supabase = await createClient();
-  const { data: isAdmin } = await supabase.rpc("am_platform_admin");
-  if (!isAdmin) notFound();
+  const access = await requirePlatform("numbers.view");
 
   const { data, error } = await supabase.rpc("platform_numbers");
   const d = (error ? null : data) as Numbers | null;
 
   return (
-    <div className="mx-auto min-h-dvh max-w-[64rem] px-4 py-6 sm:px-5 sm:py-8">
-      <div className="flex items-center justify-between gap-3">
-        <Logo href="/app" />
-        <Link href="/platform" className="btn btn-quiet btn-sm">← SetHub admin</Link>
-      </div>
-
-      <div className="mt-6 sm:mt-8">
-        <h1 className="t-h1">Numbers</h1>
-        <p className="mt-1 text-sm text-[var(--color-muted)]">
-          How SetHub is growing and being used. Counts and totals only. Website visits are in Vercel → Analytics.
-        </p>
-      </div>
-
+    <PlatformShell access={access} active="numbers" title="Numbers"
+      intro="How SetHub is growing and being used. Counts and totals only. Website visits are in Vercel → Analytics.">
       {!d ? (
         <div className="card-flat mt-6 p-5 text-sm">
           The numbers aren&apos;t available yet. The database function <code>platform_numbers</code> needs to be added.
@@ -67,7 +54,7 @@ export default async function PlatformNumbersPage() {
       ) : (
         <Body d={d} />
       )}
-    </div>
+    </PlatformShell>
   );
 }
 

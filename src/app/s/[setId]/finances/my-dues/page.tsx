@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { DUES_STATUS, PAYMENT_STATUS } from "@/lib/payment-status";
 import { createClient } from "@/lib/supabase/server";
@@ -17,6 +18,7 @@ export const dynamic = "force-dynamic";
 export default async function MyDuesPage({ params }: { params: Promise<{ setId: string }> }) {
   const { setId } = await params;
   const ws = await getWorkspace(setId);
+  if (ws.visiting) redirect(`/s/${setId}/finances`);
   const supabase = await createClient();
   const currency = ws.set.currency;
 

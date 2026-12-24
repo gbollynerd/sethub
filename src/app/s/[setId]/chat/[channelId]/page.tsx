@@ -34,7 +34,7 @@ export default async function ChannelPage({
 
   // Make sure the viewer is a member of the channel so unread tracking works.
   // Not on committee channels: membership there comes from the committee.
-  if (!channel.group_id) {
+  if (!channel.group_id && !ws.visiting) {
     await supabase
       .from("channel_members")
       .upsert(
@@ -150,7 +150,7 @@ export default async function ChannelPage({
       }}
       membershipId={ws.membershipId}
       userId={ws.userId}
-      canPost={canPost}
+      canPost={canPost && !ws.visiting}
       canModerate={canModerate}
       canManageChannel={canManageChannel}
       initialMessages={messages}

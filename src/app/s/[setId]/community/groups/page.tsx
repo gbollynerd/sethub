@@ -207,11 +207,11 @@ export default async function GroupsPage({
           ) : isOpen ? (
             <>
               <Link href={`/s/${setId}/community/groups/${g.id}`} className="btn btn-ghost btn-sm flex-1">View</Link>
-              <form action={joinGroup} className="flex-1">
+              {!ws.visiting ? <form action={joinGroup} className="flex-1">
                 <input type="hidden" name="group_id" value={g.id} />
                 <input type="hidden" name="group_name" value={g.name} />
                 <button className="btn btn-primary btn-sm w-full">Join</button>
-              </form>
+              </form> : null}
             </>
           ) : (
             <Link href={`/s/${setId}/community/groups/${g.id}`} className="btn btn-ghost btn-sm flex-1">Manage members</Link>
@@ -243,7 +243,7 @@ export default async function GroupsPage({
     }).select("id").single();
     if (createError) failBack(`/s/${setId}/community/groups`, friendlyDbError(createError));
     // The creator chairs the new group.
-    if (created) {
+    if (created && !workspace.visiting) {
       await supabase.from("group_members").insert({ group_id: created.id, membership_id: workspace.membershipId, role: "chair" });
     }
 

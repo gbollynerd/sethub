@@ -57,6 +57,8 @@ export default async function BrowseChannelsPage({ params }: { params: Promise<{
                 {/* A group's channel comes with joining the group. */}
                 {c.group_id ? (
                   <Link href={`/s/${setId}/community/groups/${c.group_id}`} className="btn btn-ghost btn-sm shrink-0" aria-label={`View ${name}`}>View group</Link>
+                ) : ws.visiting ? (
+                  <Link href={`/s/${setId}/chat/${c.id}`} className="btn btn-ghost btn-sm shrink-0" aria-label={`Read ${name}`}>Read</Link>
                 ) : (
                   <JoinChannelButton setId={setId} channelId={c.id as string} membershipId={ws.membershipId} name={name} />
                 )}

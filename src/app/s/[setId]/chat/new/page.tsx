@@ -40,11 +40,9 @@ export default async function NewChannelPage({ params }: { params: Promise<{ set
 
     if (error || !data) redirect(`/s/${setId}/chat?error=${encodeURIComponent(error?.message ?? "failed")}`);
 
-    await supabase.from("channel_members").insert({
-      channel_id: data.id,
-      membership_id: workspace.membershipId,
-      role: "owner",
-    });
+    if (!workspace.visiting) {
+      await supabase.from("channel_members").insert({ channel_id: data.id, membership_id: workspace.membershipId, role: "owner" });
+    }
 
     redirect(`/s/${setId}/chat/${data.id}`);
   }

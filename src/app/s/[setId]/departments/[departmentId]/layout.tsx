@@ -66,7 +66,7 @@ export default async function DepartmentLayout({
             <div className="flex shrink-0 flex-wrap items-center gap-2">
               <Badge icon="people">{plural(department.member_count, "member")}</Badge>
               {isDeptAdmin ? <Badge tone="plum" icon="shield">Department admin</Badge> : null}
-              {!isMember ? (
+              {!isMember && !ws.visiting ? (
                 <div className="w-full sm:w-48">
                   <JoinDepartmentButton departmentId={departmentId} setId={setId} name="department" />
                 </div>

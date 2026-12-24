@@ -137,13 +137,49 @@ export function ReportControls({ reportId, isClaim, setId }: { reportId: string;
   );
 }
 
+const JOIN: Array<[string, string]> = [["open", "Anyone can join"], ["request", "An admin approves each person"], ["invite_only", "Invite link only"], ["closed", "Not taking new members"]];
+
+/** The basics of a set that its own settings page can't change, or that SetHub often fixes. */
+export function EditSetForm({ setId, name, year, joinPolicy, discoverable }: { setId: string; name: string; year: number; joinPolicy: string; discoverable: boolean }) {
+  const [v, setV] = useState({ name, year: String(year || ""), join: joinPolicy, seen: discoverable });
+  const { pending, error, done, run } = useAction();
+  const id = `edit-${setId}`;
+  return (
+    <details>
+      <summary className="cursor-pointer text-sm font-medium text-[var(--color-brand-dark)]">Edit details</summary>
+      <form className="mt-3 space-y-3" onSubmit={(e) => {
+        e.preventDefault();
+        run(() => createClient().rpc("platform_update_set", { p_set: setId, p_name: v.name, p_year: Number(v.year), p_join_policy: v.join, p_discoverable: v.seen }), "Saved.");
+      }}>
+        <div className="grid gap-3 sm:grid-cols-[1fr_8rem_1fr]">
+          <div><label className="field-label" htmlFor={`${id}-n`}>Name</label>
+            <input id={`${id}-n`} className="field" required minLength={2} maxLength={80} value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} /></div>
+          <div><label className="field-label" htmlFor={`${id}-y`}>Year</label>
+            <input id={`${id}-y`} type="number" className="field" required min={1960} max={2100} value={v.year} onChange={(e) => setV({ ...v, year: e.target.value })} /></div>
+          <div><label className="field-label" htmlFor={`${id}-j`}>Joining</label>
+            <select id={`${id}-j`} className="field" value={v.join} onChange={(e) => setV({ ...v, join: e.target.value })}>
+              {JOIN.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+            </select></div>
+        </div>
+        <label className="flex items-center gap-2.5 text-sm"><input type="checkbox" className="accent-[var(--color-brand)]" checked={v.seen} onChange={(e) => setV({ ...v, seen: e.target.checked })} /> Show it when people search for their set</label>
+        <div className="flex items-center gap-3">
+          <button type="submit" className="btn btn-primary btn-sm" disabled={pending}>{pending ? "Saving…" : "Save details"}</button>
+          {done && !pending ? <span className="text-sm font-medium text-[var(--color-positive-ink)]" role="status">{done}</span> : null}
+        </div>
+        {error ? <p className="text-xs text-[var(--color-critical-ink)]" role="alert">{error}</p> : null}
+      </form>
+    </details>
+  );
+}
+
 type SetMember = { membership_id: string; display_name: string; email: string | null; is_owner: boolean };
 
 /**
  * On every set card: hand the set to another member, or delete it.
  * Members load only when the panel opens.
  */
-export function SetAdminTools({ setId, setName }: { setId: string; setName: string }) {
+export function SetAdminTools({ setId, setName, canTransfer, canDelete }: { setId: string; setName: string; canTransfer: boolean; canDelete: boolean }) {
+  const [email, setEmail] = useState("");
   const [members, setMembers] = useState<SetMember[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [to, setTo] = useState("");
@@ -153,7 +189,7 @@ export function SetAdminTools({ setId, setName }: { setId: string; setName: stri
   const supabase = createClient();
 
   const load = async () => {
-    if (members) return;
+    if (members || !canTransfer) return;
     const { data, error } = await supabase.rpc("platform_set_members", { p_set: setId });
     if (error) return setLoadError(error.message);
     setMembers((data ?? []) as SetMember[]);
@@ -167,7 +203,7 @@ export function SetAdminTools({ setId, setName }: { setId: string; setName: stri
     <details onToggle={(e) => { if ((e.currentTarget as HTMLDetailsElement).open) void load(); }}>
       <summary className="cursor-pointer text-sm font-medium text-[var(--color-brand-dark)]">Ownership &amp; deletion</summary>
       <div className="mt-3 space-y-4">
-        <div className="rounded-[var(--radius-md)] border border-[var(--color-line)] p-3">
+        {canTransfer ? <div className="rounded-[var(--radius-md)] border border-[var(--color-line)] p-3">
           <p className="text-sm font-semibold">Transfer ownership</p>
           {loadError ? <p className="mt-1 text-xs text-[var(--color-critical-ink)]" role="alert">{loadError}</p> : null}
           {!members && !loadError ? <p className="mt-1 text-xs text-[var(--color-subtle)]"><Spinner /> Loading members…</p> : null}
@@ -212,15 +248,32 @@ export function SetAdminTools({ setId, setName }: { setId: string; setName: stri
             )
           ) : null}
           {transfer.error ? <p className="mt-1.5 text-xs text-[var(--color-critical-ink)]" role="alert">{transfer.error}</p> : null}
-        </div>
+          {!transfer.done ? (
+            <form className="mt-3 border-t border-[var(--color-line)] pt-3" onSubmit={async (e) => {
+              e.preventDefault();
+              if (!(await confirmDialog({
+                title: `Make ${email.trim()} the owner of ${setName}?`,
+                message: "They're added to the set if they aren't in it. Any current owner loses the Owner role but stays a member.",
+                confirmLabel: "Make them the owner", tone: "default",
+              }))) return;
+              transfer.run(() => supabase.rpc("platform_give_set", { p_set: setId, p_email: email.trim(), p_reason: reason.trim() || "Owner chosen by SetHub" }), `${email.trim()} now owns this set.`);
+            }}>
+              <label className="field-label" htmlFor={`give-${setId}`}>Or choose someone by email</label>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <input id={`give-${setId}`} type="email" required className="field flex-1" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Their SetHub account email" autoComplete="off" />
+                <button type="submit" disabled={transfer.pending} className="btn btn-ghost btn-sm">Make owner</button>
+              </div>
+            </form>
+          ) : null}
+        </div> : null}
 
-        <div className="rounded-[var(--radius-md)] border border-[color-mix(in_srgb,var(--color-critical-ink)_25%,transparent)] p-3">
+        {canDelete ? <div className="rounded-[var(--radius-md)] border border-[color-mix(in_srgb,var(--color-critical-ink)_25%,transparent)] p-3">
           <p className="text-sm font-semibold text-[var(--color-critical-ink)]">Delete set</p>
           <p className="mt-0.5 text-xs text-[var(--color-muted)]">
             Removes the set and everything in it for every member. Members keep their accounts. This can&apos;t be undone.
           </p>
           <DeleteSetButton setId={setId} setName={setName} action={remove} />
-        </div>
+        </div> : null}
       </div>
     </details>
   );

@@ -409,12 +409,12 @@ export default async function PeoplePage({
         action={
           <>
             {/* Phones: "My profile" opens the profile itself (it has its own Edit). */}
-            <Link href={`/s/${setId}/people/${ws.membershipId}`} className="btn btn-primary btn-sm sm:hidden">
+            {!ws.visiting ? <Link href={`/s/${setId}/people/${ws.membershipId}`} className="btn btn-primary btn-sm sm:hidden">
               My profile
-            </Link>
-            <Link href={`/s/${setId}/settings/profile`} className="btn btn-primary btn-sm hidden sm:inline-flex">
+            </Link> : null}
+            {!ws.visiting ? <Link href={`/s/${setId}/settings/profile`} className="btn btn-primary btn-sm hidden sm:inline-flex">
               Edit my set profile
-            </Link>
+            </Link> : null}
             <Link href={`/s/${setId}/people/businesses`} className="btn btn-ghost btn-sm"><IconBriefcase size={15} /> Businesses</Link>
             <Link href={`/s/${setId}/excos`} className="btn btn-ghost btn-sm"><IconExco size={15} /> EXCO</Link>
           </>

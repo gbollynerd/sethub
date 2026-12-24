@@ -44,6 +44,7 @@ export function TopBar({
   contextLabel,
   shortName,
   logoUrl = null,
+  visiting = false,
 }: {
   setId: string;
   setName: string;
@@ -54,6 +55,8 @@ export function TopBar({
   shortName?: string;
   /** The set's chosen logo (its own or its school's), if it has one. */
   logoUrl?: string | null;
+  /** A SetHub admin who isn't a member of this set. */
+  visiting?: boolean;
 }) {
   return (
     <header className="sticky top-0 z-30 border-b border-[var(--color-line)] bg-[var(--color-canvas)]/88 backdrop-blur-md">
@@ -81,7 +84,7 @@ export function TopBar({
         <div className="ml-auto flex flex-1 items-center justify-end gap-2 sm:flex-none">
           <OmniSearch setId={setId} />
           <NotificationBell setId={setId} />
-          <UserMenu name={userName} avatarUrl={avatarUrl} setId={setId} />
+          <UserMenu name={userName} avatarUrl={avatarUrl} setId={setId} visiting={visiting} />
         </div>
       </div>
     </header>
@@ -466,7 +469,7 @@ function NotificationBell({ setId }: { setId: string }) {
   );
 }
 
-function UserMenu({ name, avatarUrl, setId }: { name: string; avatarUrl: string | null; setId: string }) {
+function UserMenu({ name, avatarUrl, setId, visiting }: { name: string; avatarUrl: string | null; setId: string; visiting: boolean }) {
   const [open, setOpen] = useState(false);
   const [standalone, setStandalone] = useState(true);
   useEffect(() => setStandalone(isStandaloneNow()), []);
@@ -509,9 +512,15 @@ function UserMenu({ name, avatarUrl, setId }: { name: string; avatarUrl: string 
             <p className="text-xs text-[var(--color-subtle)]">Global SetHub account</p>
           </div>
           <div className="my-1 h-px bg-[var(--color-line)]" />
-          <Link href={`/s/${setId}/settings/profile`} onClick={() => setOpen(false)} className="nav-item w-full">
-            <IconUserEdit size={17} /> Edit my set profile
-          </Link>
+          {visiting ? (
+            <Link href="/platform" onClick={() => setOpen(false)} className="nav-item w-full">
+              <IconSettings size={17} /> SetHub admin
+            </Link>
+          ) : (
+            <Link href={`/s/${setId}/settings/profile`} onClick={() => setOpen(false)} className="nav-item w-full">
+              <IconUserEdit size={17} /> Edit my set profile
+            </Link>
+          )}
           <Link href={`/s/${setId}/settings`} onClick={() => setOpen(false)} className="nav-item w-full">
             <IconSettings size={17} /> All settings
           </Link>

@@ -1,7 +1,7 @@
-import Link from "next/link";
-import { notFound } from "next/navigation";
+import { requirePlatform } from "@/lib/platform";
+import { holds } from "@/lib/platform-perms";
+import { PlatformShell } from "@/components/platform/platform-shell";
 import { createClient } from "@/lib/supabase/server";
-import { Logo } from "@/components/brand";
 import { SchoolManager, type SchoolRow } from "@/components/platform/school-manager";
 
 export const metadata = { title: "Schools · SetHub admin" };
@@ -14,8 +14,7 @@ export const dynamic = "force-dynamic";
  */
 export default async function PlatformSchoolsPage() {
   const supabase = await createClient();
-  const { data: isAdmin } = await supabase.rpc("am_platform_admin");
-  if (!isAdmin) notFound();
+  const access = await requirePlatform("schools.manage");
 
   const [{ data: institutions }, { data: sets }] = await Promise.all([
     supabase
@@ -54,18 +53,9 @@ export default async function PlatformSchoolsPage() {
   }));
 
   return (
-    <div className="mx-auto min-h-dvh max-w-[64rem] px-4 py-6 sm:px-5 sm:py-8">
-      <div className="flex items-center justify-between gap-3">
-        <Logo href="/app" />
-        <Link href="/platform" className="btn btn-quiet btn-sm">← SetHub admin</Link>
-      </div>
-      <div className="mt-6 sm:mt-8">
-        <h1 className="t-h1">Schools</h1>
-        <p className="mt-1 text-sm text-[var(--color-muted)]">
-          The directory people search when they find their set. Add schools, fix their details, and add crests.
-        </p>
-      </div>
-      <SchoolManager initial={rows} />
-    </div>
+    <PlatformShell access={access} active="schools" title="Schools"
+      intro="The directory people search when they find their set. Add schools, fix their details, add crests, and hide or delete the ones that shouldn't be there.">
+      <SchoolManager initial={rows} canCreateSets={holds(access, "sets.create")} />
+    </PlatformShell>
   );
 }

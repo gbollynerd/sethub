@@ -108,14 +108,14 @@ export default async function FinancesPage({ params }: { params: Promise<{ setId
         <StatTile label="Set balance" value={compactMoney(balance, currency)} icon="finance" tone="brand" sub="Income minus expenses" />
         <StatTile label="Total income" value={compactMoney(income, currency)} icon="chart" tone="positive" sub="Dues, donations, events" />
         <StatTile label="Total spent" value={compactMoney(expense, currency)} icon="wallet" tone="caution" sub="Approved expenses only" />
-        <StatTile
+        {!ws.visiting ? <StatTile
           label="Your dues"
           value={money(myOutstanding, currency)}
           icon="wallet"
           tone={myOutstanding > 0 ? "brand" : "positive"}
           href={`/s/${setId}/finances/my-dues`}
           sub={myOutstanding > 0 ? "Balance to pay · see how" : "All paid up, thank you"}
-        />
+        /> : null}
       </div>
 
       <div className="mt-7 grid gap-6 lg:grid-cols-[1.4fr_1fr]">

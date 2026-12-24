@@ -16,7 +16,7 @@ function data(): PlatformData {
     status: i % 3 === 0 ? "verified" : i % 11 === 0 ? "rejected" : "unverified",
     member_count: (i * 37) % 400,
     created_at: ago(i * 2),
-    verified_at: i % 3 === 0 ? ago(i) : null,
+    verified_at: i % 3 === 0 ? ago(i) : null, graduation_year: 1990 + (i % 35), join_policy: "request", discoverable: true,
     institution: { name: SCHOOLS[i % SCHOOLS.length] },
     owner: { display_name: `Owner ${i}`, email: `owner${i}@example.com` },
   }));
@@ -51,5 +51,5 @@ function data(): PlatformData {
 
 export default async function PlatformLab({ searchParams }: { searchParams: Promise<PlatformParams> }) {
   if (process.env.LAYOUT_LAB !== "1") notFound();
-  return <PlatformView sp={await searchParams} data={data()} />;
+  return <PlatformView sp={await searchParams} data={data()} access={{ full: true, permissions: [] }} />;
 }

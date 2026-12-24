@@ -62,12 +62,12 @@ export default async function SettingsHub({ params }: { params: Promise<{ setId:
   const back = `?from=${encodeURIComponent(`${base}/settings`)}`;
 
   const you: Row[] = [
-    { href: `${base}/settings/profile`, icon: "school", title: "My profile in this set", hint: "Nickname, class, house, hostel, prefect history" },
+    ...(ws.visiting ? [] : [{ href: `${base}/settings/profile`, icon: "school" as const, title: "My profile in this set", hint: "Nickname, class, house, hostel, prefect history" }]),
     { href: `/account${back}`, icon: "people", title: "Personal details", hint: "Name, photo, birthday, phone & WhatsApp, work" },
     { href: `/account${back}#privacy`, icon: "lock", title: "Privacy", hint: "Who can see your birthday, number, location…" },
     { href: `/account/notifications${back}`, icon: "bell", title: "Notifications", hint: "What you hear about, quiet hours, this device" },
     { href: `/account/business${back}`, icon: "briefcase", title: "My business", hint: "List your business in the alumni directory" },
-    { href: `${base}/people/${ws.membershipId}`, icon: "globe", title: "View my profile", hint: "See what classmates see" },
+    ...(ws.visiting ? [] : [{ href: `${base}/people/${ws.membershipId}`, icon: "globe" as const, title: "View my profile", hint: "See what classmates see" }]),
   ];
 
   const verified = ws.set.status === "verified";
@@ -91,7 +91,7 @@ export default async function SettingsHub({ params }: { params: Promise<{ setId:
       ].filter(Boolean).join(" · ") + " waiting"
     : "Verify any set, review requests, reports and claims";
   const sethubAdmin: Row[] = isPlatformAdmin
-    ? [{ href: "/platform", icon: "shield", title: "SetHub admin · Verify sets", hint: queueHint, badge: waiting }]
+    ? [{ href: "/platform", icon: "shield", title: "SetHub admin", hint: queueHint, badge: waiting }]
     : [];
   const trust: Row[] = [
     ws.isOwner
@@ -113,7 +113,7 @@ export default async function SettingsHub({ params }: { params: Promise<{ setId:
     <div className="mx-auto max-w-[76rem]">
       <PageHeader title="Settings" />
 
-      <Link href={`${base}/people/${ws.membershipId}`} className="card card-hover mb-6 flex items-center gap-4 p-4">
+      <Link href={ws.visiting ? `/account${back}` : `${base}/people/${ws.membershipId}`} className="card card-hover mb-6 flex items-center gap-4 p-4">
         <Avatar name={ws.profile.display_name} src={ws.profile.avatar_url} size={56} />
         <span className="min-w-0 flex-1">
           <span className="block truncate font-display text-[1.05rem] font-semibold">{ws.profile.display_name ?? "Your profile"}</span>

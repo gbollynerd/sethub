@@ -186,7 +186,7 @@ export default async function GroupPage({
                     : `Leave ${group.name}?${group.channel_id ? " You'll also leave its channel." : ""}`
                 }
               />
-            ) : group.visibility === "public" ? (
+            ) : group.visibility === "public" && !ws.visiting ? (
               <form action={join}><button className="btn btn-primary btn-sm">Join group</button></form>
             ) : null}
           </div>

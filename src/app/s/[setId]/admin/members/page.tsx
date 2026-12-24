@@ -140,7 +140,7 @@ export default async function AdminMembersPage({
     if (next === "active" && target.status === "pending") {
       const { data: setRow } = await supabase.from("sets").select("settings").eq("id", setId).maybeSingle();
       const settings = readSettings(setRow?.settings);
-      if (settings.automations.welcomeNewMembers) {
+      if (settings.automations.welcomeNewMembers && !workspace.visiting) {
         const tpl = settings.templates.find((t) => t.id === settings.automations.welcomeTemplateId) ?? settings.templates.find((t) => t.kind === "welcome");
         const { data: channel } = await supabase
           .from("channels")

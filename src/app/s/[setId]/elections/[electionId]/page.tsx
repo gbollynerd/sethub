@@ -192,7 +192,7 @@ export default async function ElectionPage({
         />
       ) : null}
 
-      {election.stage === "nominations" && (positions ?? []).length ? (
+      {election.stage === "nominations" && !ws.visiting && (positions ?? []).length ? (
         <NominateSelf
           positions={(positions ?? []).map((p) => ({ id: p.id as string, title: p.title as string }))}
           mine={myNominations}
@@ -227,7 +227,7 @@ export default async function ElectionPage({
             title="No positions set up yet"
             description="The electoral committee has not published the positions and candidates."
           />
-        ) : votingOpen && !myBallot ? (
+        ) : votingOpen && !myBallot && !ws.visiting ? (
           <BallotBox electionId={electionId} setId={setId} races={races} />
         ) : (
           races.map((race) => (

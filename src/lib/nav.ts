@@ -72,8 +72,11 @@ export interface NavSection {
   items: NavItem[];
 }
 
+export const VISITING = "platform.visiting";
+
 export function navigation(
   setId: string,
+  /** `permissions` may include VISITING: a SetHub admin who has no profile in this set. */
   opts: { departments?: boolean; permissions?: string[] } = {},
 ): NavSection[] {
   const base = `/s/${setId}`;
@@ -197,7 +200,7 @@ export function navigation(
           badge: "settings",
           children: [
             { label: "All settings", href: `${base}/settings`, badge: "settings" },
-            { label: "Edit my set profile", href: `${base}/settings/profile` },
+            ...(opts.permissions?.includes(VISITING) ? [] : [{ label: "Edit my set profile", href: `${base}/settings/profile` }]),
           ],
         },
       ],

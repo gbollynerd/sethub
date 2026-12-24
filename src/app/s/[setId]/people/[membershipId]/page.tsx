@@ -48,7 +48,7 @@ export default async function MemberProfilePage({
 
   if (!m) notFound();
   // Count the visit (privately, for "Your people" on the People page) without slowing the page.
-  if (m.id !== ws.membershipId) {
+  if (m.id !== ws.membershipId && !ws.visiting) {
     after(async () => {
       await supabase.rpc("record_profile_view", { p_membership: m.id }).then(() => undefined, () => undefined);
     });
@@ -219,7 +219,7 @@ export default async function MemberProfilePage({
             pinned: c.id === m.pinned_card_id,
             reactions: reactionsFor(c.id),
           }))}
-        reactable={{ setId, membershipId: ws.membershipId ?? null }}
+        reactable={{ setId, membershipId: ws.visiting ? null : ws.membershipId }}
         empty={isSelf ? "Cards your classmates send you will appear here." : "No cards yet."}
         storageKey={`sh-cardwall-${membershipId}`}
         startOpen
@@ -411,7 +411,7 @@ export default async function MemberProfilePage({
                     <IconWhatsapp size={15} /> Message
                   </a>
                 ) : null}
-                <CardStudio
+                {!ws.visiting ? <CardStudio
                   setId={setId}
                   recipientMembershipId={membershipId}
                   myMembershipId={ws.membershipId}
@@ -420,7 +420,7 @@ export default async function MemberProfilePage({
                   setLabel={`${ws.set.institution.short_name ?? ws.set.institution.name} ${ws.set.name}`}
                   defaultOccasion={bday && bday.days_until <= 7 ? "birthday" : "congratulations"}
                   buttonLabel={bday?.is_today ? "Sign the birthday card" : "Send a card"}
-                />
+                /> : null}
               </div>
             )}
           </div>
@@ -505,7 +505,7 @@ export default async function MemberProfilePage({
           />
         </div>
       ) : null}
-      {!isSelf ? (
+      {!isSelf && !ws.visiting ? (
         <div className="mt-6 flex justify-center">
           <ReportMemberButton setId={setId} membershipId={membershipId} name={p?.display_name ?? "this member"} runsSet={m.user_id === ws.set.owner_id} />
         </div>

@@ -73,8 +73,8 @@ export default async function PollPage({
 
       <PageHeader
         eyebrow={`${ws.set.name} · Poll`}
-        title={closed ? "Results" : row.myChoices.length ? "Your vote" : "Cast your vote"}
-        description={closed ? "This poll has closed." : "You can change your vote until the poll closes."}
+        title={closed || ws.visiting ? "Results" : row.myChoices.length ? "Your vote" : "Cast your vote"}
+        description={closed ? "This poll has closed." : ws.visiting ? "Members are still voting." : "You can change your vote until the poll closes."}
         action={
           <ShareLink
             path={`/s/${setId}/community/polls/${pollId}`}
@@ -85,7 +85,7 @@ export default async function PollPage({
         }
       />
 
-      <PollCard poll={row} membershipId={ws.membershipId} readOnly={closed} canManage={canManage} />
+      <PollCard poll={row} membershipId={ws.membershipId} readOnly={closed || ws.visiting} canManage={canManage} />
     </div>
   );
 }

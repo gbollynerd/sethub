@@ -196,14 +196,14 @@ export default async function EventPage({
           ) : null}
 
           <div className="mt-7 flex flex-wrap items-center gap-3 border-t border-[var(--color-line)] pt-6">
-            {event.requires_rsvp ? (
+            {event.requires_rsvp && !ws.visiting ? (
               <RsvpControl
                 eventId={eventId}
                 membershipId={ws.membershipId}
                 current={mine ? { status: mine.status as string, guests: mine.guests as number } : null}
               />
             ) : (
-              <p className="text-sm text-[var(--color-muted)]">No RSVP needed.</p>
+              <p className="text-sm text-[var(--color-muted)]">{event.requires_rsvp ? "Members RSVP here." : "No RSVP needed."}</p>
             )}
             <a href={calendarLink} download={`${event.title}.ics`} className="btn btn-ghost btn-sm">
               <IconDownload size={15} /> Add to calendar

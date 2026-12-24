@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { requirePlatform } from "@/lib/platform";
 import { createClient } from "@/lib/supabase/server";
 import { PullToRefresh } from "@/components/shell/pull-to-refresh";
 import { DeviceCheck } from "@/components/platform/device-check";
@@ -17,13 +17,12 @@ export const dynamic = "force-dynamic";
 export default async function PlatformPage({ searchParams }: { searchParams: Promise<PlatformParams> }) {
   const sp = await searchParams;
   const supabase = await createClient();
-  const { data: isAdmin } = await supabase.rpc("am_platform_admin");
-  if (!isAdmin) notFound();
+  const access = await requirePlatform();
 
   const [{ data: sets }, { data: requests }, { data: reports }, { data: vouchRows }, { data: suggestions }, { data: institutions }, { data: deletions }] = await Promise.all([
     supabase
       .from("sets")
-      .select("id, name, status, member_count, created_at, verified_at, owner_id, institution:institutions ( name ), owner:profiles!sets_owner_id_fkey ( display_name, email )")
+      .select("id, name, status, member_count, created_at, verified_at, owner_id, graduation_year, join_policy, discoverable, institution:institutions ( name ), owner:profiles!sets_owner_id_fkey ( display_name, email )")
       .is("archived_at", null)
       .order("created_at", { ascending: false })
       .limit(2000),
@@ -60,7 +59,7 @@ export default async function PlatformPage({ searchParams }: { searchParams: Pro
   };
   return (
     <>
-      <PlatformView sp={sp} data={data} />
+      <PlatformView sp={sp} data={data} access={access} />
       <DeviceCheck />
       <PullToRefresh />
     </>

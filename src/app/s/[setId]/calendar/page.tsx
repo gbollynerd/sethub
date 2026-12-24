@@ -145,7 +145,7 @@ export default async function CalendarPage({
         }
       />
 
-      <LayerPicker membershipId={ws.membershipId} initial={prefs} />
+      {!ws.visiting ? <LayerPicker membershipId={ws.membershipId} initial={prefs} /> : null}
 
       <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
         <Card className="!p-3 sm:!p-5">

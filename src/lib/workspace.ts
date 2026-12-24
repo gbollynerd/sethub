@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { REQUESTED_PATH_HEADER } from "@/lib/requested-path";
 import { safeNext } from "@/lib/safe-redirect";
 import { createClient } from "@/lib/supabase/server";
+import { resolveSetLogo } from "@/lib/set-logo";
 import type { Community, SetDepartment } from "@/lib/types";
 
 export interface Workspace {
@@ -52,7 +53,10 @@ export interface Workspace {
       has_prefects: boolean;
     };
   };
+  /** Not a real membership (NO_MEMBERSHIP) when `visiting`. */
   membershipId: string;
+  /** A SetHub admin looking after a set they haven't joined. Members never see them. */
+  visiting: boolean;
   isOwner: boolean;
   permissions: string[];
   /** Departments the viewer belongs to inside this set. */
@@ -62,6 +66,9 @@ export interface Workspace {
   primaryDepartmentId: string | null;
   departmentAdminIds: string[];
 }
+
+/** Stands in for a membership id while a SetHub admin visits a set. Matches no rows. */
+export const NO_MEMBERSHIP = "00000000-0000-0000-0000-000000000000";
 
 export type SessionUser = { id: string; email: string | null; last_sign_in_at: string | null };
 
@@ -154,7 +161,21 @@ export const getWorkspace = cache(async (setId: string): Promise<Workspace> => {
       supabase.rpc("effective_permissions", { p_set: setId }),
     ]);
 
-  const membership = communities.find((c) => c.set_id === setId);
+  let membership = communities.find((c) => c.set_id === setId);
+  // A SetHub admin opens any set without joining it. Outsiders get no
+  // permissions here, so anyone with some and no membership is an admin.
+  const visiting = !membership && Boolean(set) && ((permissions as string[] | null) ?? []).length > 0;
+  if (visiting) {
+    const s = set as unknown as Workspace["set"];
+    membership = {
+      membership_id: NO_MEMBERSHIP, set_id: setId, set_name: s.name, set_slug: s.slug, graduation_year: s.graduation_year,
+      institution_id: s.institution.id, institution_name: s.institution.name, institution_short: s.institution.short_name ?? s.institution.name,
+      institution_type: s.institution.type, logo_url: resolveSetLogo(s.logo_choice, s.logo_url, s.institution.logo_url), member_count: s.member_count,
+      status: "active", is_owner: false, departments_enabled: s.departments_enabled, department_id: null, department_name: null,
+      unread_count: 0, outstanding: 0,
+    } as Community;
+    await supabase.rpc("platform_opened_set", { p_set: setId });
+  }
   // Not in this set yet (e.g. opened a shared link): offer to join, then return to the link.
   if (!membership) redirect(`/app/join/${setId}?next=${encodeURIComponent(asked)}`);
   if (membership.status === "pending") redirect(`/app/pending/${setId}`);
@@ -175,7 +196,8 @@ export const getWorkspace = cache(async (setId: string): Promise<Workspace> => {
       avatar_url: null,
       onboarded_at: null,
     }) as Workspace["profile"],
-    communities,
+    communities: visiting ? [membership, ...communities] : communities,
+    visiting,
     set: set as unknown as Workspace["set"],
     membershipId: membership.membership_id,
     isOwner: membership.is_owner,

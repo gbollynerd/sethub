@@ -245,7 +245,7 @@ export default async function QuizPage({
               showAnswers={quiz.show_answers}
               passMark={quiz.pass_mark}
             />
-          ) : isOpen ? (
+          ) : isOpen && !ws.visiting ? (
             // Stays mounted after the last attempt, so the result stays on screen.
             <QuizPlayer
               quizId={quizId}
@@ -266,12 +266,12 @@ export default async function QuizPage({
             <div className="card p-6 text-center">
               <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[var(--color-surface-2)] text-[var(--color-muted)]"><IconClock size={22} /></span>
               <p className="mt-3 font-semibold">
-                {quiz.status === "draft" ? "This quiz is a draft" : upcoming ? "This quiz hasn't opened yet" : "This quiz has ended"}
+                {quiz.status === "draft" ? "This quiz is a draft" : upcoming ? "This quiz hasn't opened yet" : isOpen ? "This quiz is open" : "This quiz has ended"}
               </p>
               <p className="mt-1 text-sm text-[var(--color-muted)]">
                 {quiz.status === "draft"
                   ? canManage ? "Add questions, try it with Play as a test, then open it to members." : "You'll get a notification when it opens."
-                  : upcoming ? "You'll get a notification when it opens." : "See the final leaderboard."}
+                  : upcoming ? "You'll get a notification when it opens." : isOpen ? "Members are playing it now. Use Play as a test to see it." : "See the final leaderboard."}
               </p>
             </div>
           )}

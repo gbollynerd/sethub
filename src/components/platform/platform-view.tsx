@@ -1,11 +1,12 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Logo } from "@/components/brand";
+import { PlatformShell } from "@/components/platform/platform-shell";
+import { holds, type PlatformAccess, type PlatformPerm } from "@/lib/platform-perms";
 import { Badge } from "@/components/ui";
 import { formatDate, plural } from "@/lib/format";
 import { LiveSearch, LiveSelect } from "@/components/filters";
 import { IconChevron } from "@/components/icons";
-import { DeletionRequestControls, ReportControls, SetAdminTools, VerifyControls } from "@/components/platform/platform-actions";
+import { DeletionRequestControls, EditSetForm, ReportControls, SetAdminTools, VerifyControls } from "@/components/platform/platform-actions";
 import { SchoolSuggestionReview, type SimilarSchool } from "@/components/platform/school-suggestion-review";
 import { similarSchools } from "@/lib/school-match";
 
@@ -45,7 +46,8 @@ function paginate<T>(items: T[], page: number) {
 }
 
 /** The SetHub admin console, given everything it lists. */
-export function PlatformView({ sp, data }: { sp: PlatformParams; data: PlatformData }) {
+export function PlatformView({ sp, data, access }: { sp: PlatformParams; data: PlatformData; access: PlatformAccess }) {
+  const may = (p: PlatformPerm) => holds(access, p);
   const { sets, requests, reports, vouchRows, suggestions, institutions, deletions } = data;
   // ---------------------------------------------------------------- data ---
   const reqBySet = new Map((requests ?? []).map((r) => [r.set_id as string, r as Row]));
@@ -66,7 +68,8 @@ export function PlatformView({ sp, data }: { sp: PlatformParams; data: PlatformD
   const requesters = new Map((data.requesterRows ?? []).map((r) => [r.id as string, r as Row]));
 
   const oldest = (dates: unknown[]) => (dates.length ? Math.max(...dates.map(daysSince)) : null);
-  const queues: Array<{ key: Tab; label: string; count: number; oldest: number | null; urgent?: number; note: string }> = [
+  const NEEDS: Record<Tab, PlatformPerm | null> = { schools: "schools.manage", verify: "sets.verify", reports: "sets.verify", deletions: "sets.delete", sets: null };
+  const queues = ([
     {
       key: "schools", label: "School suggestions", count: pendingSchools.length,
       oldest: oldest(pendingSchools.map((r) => r.created_at)), note: "Add to the directory or reject",
@@ -85,16 +88,16 @@ export function PlatformView({ sp, data }: { sp: PlatformParams; data: PlatformD
       key: "deletions", label: "Deletion requests", count: pendingDeletions.length,
       oldest: oldest(pendingDeletions.map((d) => d.created_at)), note: "Owners can't delete sets themselves",
     },
-  ];
+  ] as Array<{ key: Tab; label: string; count: number; oldest: number | null; urgent?: number; note: string }>).filter((x) => may(NEEDS[x.key]!));
   const waitingTotal = queues.reduce((n, q) => n + q.count, 0);
 
   // Old links: ?show=unverified / ?show=verified.
   const legacy = sp.show === "unverified" ? "verify" : sp.show === "verified" ? "sets" : sp.show;
-  const valid: Tab[] = ["schools", "verify", "reports", "deletions", "sets"];
+  const valid = (["schools", "verify", "reports", "deletions", "sets"] as Tab[]).filter((t) => !NEEDS[t] || may(NEEDS[t]!));
   // With no tab chosen, open the most pressing queue that has something in it.
   const tab: Tab = valid.includes(legacy as Tab)
     ? (legacy as Tab)
-    : ((["reports", "deletions", "verify", "schools"] as Tab[]).find((k) => queues.find((q) => q.key === k)!.count) ?? "sets");
+    : ((["reports", "deletions", "verify", "schools"] as Tab[]).find((k) => queues.find((q) => q.key === k)?.count) ?? "sets");
   const f = sp.f ?? (sp.show === "verified" ? "verified" : "");
   const q = (sp.q ?? "").trim().toLowerCase();
   const pageNo = Number(sp.page) || 1;
@@ -184,18 +187,32 @@ export function PlatformView({ sp, data }: { sp: PlatformParams; data: PlatformD
             <dt className="text-[var(--color-muted)]">Evidence</dt><dd className="whitespace-pre-wrap">{str(req.evidence)}</dd>
             <dt className="text-[var(--color-muted)]">Phone</dt><dd>{str(req.contact_phone) || "—"}</dd>
           </dl>
-        ) : !isVerified ? (
+        ) : !isVerified && may("sets.verify") ? (
           <p className="text-sm text-[var(--color-muted)]">The owner hasn&apos;t asked to be verified. You can still verify once you&apos;re satisfied.</p>
         ) : null}
-        <VerifyControls setId={s.id as string} setName={str(s.name)} verified={isVerified} hasRequest={Boolean(req)} />
+        {may("sets.manage") ? (
+          <div className="flex flex-wrap gap-2">
+            <Link href={`/s/${s.id}`} prefetch={false} className="btn btn-primary btn-sm">Open set</Link>
+            <Link href={`/s/${s.id}/people`} prefetch={false} className="btn btn-ghost btn-sm">Members</Link>
+            <Link href={`/s/${s.id}/admin`} prefetch={false} className="btn btn-ghost btn-sm">Manage set</Link>
+          </div>
+        ) : null}
+        {may("sets.verify") ? <VerifyControls setId={s.id as string} setName={str(s.name)} verified={isVerified} hasRequest={Boolean(req)} /> : null}
         {deletionBySet.has(s.id as string) ? (
           <Link href="/platform?show=deletions" className="inline-block text-sm font-semibold text-[var(--color-critical-ink)]">
             The owner has asked for this set to be deleted →
           </Link>
         ) : null}
-        <div className="border-t border-[var(--color-line)] pt-3">
-          <SetAdminTools setId={s.id as string} setName={setLabel(s)} />
-        </div>
+        {may("sets.manage") ? (
+          <div className="border-t border-[var(--color-line)] pt-3">
+            <EditSetForm setId={s.id as string} name={str(s.name)} year={Number(s.graduation_year)} joinPolicy={str(s.join_policy)} discoverable={Boolean(s.discoverable)} />
+          </div>
+        ) : null}
+        {may("sets.manage") || may("sets.delete") ? (
+          <div className="border-t border-[var(--color-line)] pt-3">
+            <SetAdminTools setId={s.id as string} setName={setLabel(s)} canTransfer={may("sets.manage")} canDelete={may("sets.delete")} />
+          </div>
+        ) : null}
       </div>
     );
   };
@@ -209,7 +226,7 @@ export function PlatformView({ sp, data }: { sp: PlatformParams; data: PlatformD
         key={s.id as string}
         open={open}
         title={setLabel(s)}
-        meta={`${str(owner?.display_name) || "—"}${owner?.email ? ` · ${str(owner.email)}` : ""} · ${plural(Number(s.member_count ?? 0), "member")} · ${plural(vouches.get(s.id as string) ?? 0, "vouch", "vouches")}`}
+        meta={`${str(owner?.display_name) || (s.owner_id ? "—" : "No owner yet")}${owner?.email ? ` · ${str(owner.email)}` : ""} · ${plural(Number(s.member_count ?? 0), "member")} · ${plural(vouches.get(s.id as string) ?? 0, "vouch", "vouches")}`}
         badges={
           <>
             {isVerified ? <Badge tone="positive">Verified</Badge> : s.status === "rejected" ? <Badge tone="critical">Rejected</Badge> : req ? <Badge tone="info">Asked to verify</Badge> : <Badge>Not asked</Badge>}
@@ -470,35 +487,18 @@ export function PlatformView({ sp, data }: { sp: PlatformParams; data: PlatformD
 
   // -------------------------------------------------------------- page ---
   return (
-    <div className="mx-auto min-h-dvh max-w-[64rem] px-4 py-6 sm:px-5 sm:py-8">
-      <div className="flex items-center justify-between gap-3">
-        <Logo href="/app" />
-        <Link href="/app?switch=1" className="btn btn-quiet btn-sm">← My communities</Link>
-      </div>
-
-      <div className="mt-6 flex flex-wrap items-end justify-between gap-3 sm:mt-8">
-        <div>
-          <h1 className="t-h1">SetHub admin</h1>
-          <p className="mt-1 text-sm text-[var(--color-muted)]">
-            {waitingTotal ? `${waitingTotal} item${waitingTotal === 1 ? "" : "s"} waiting across ${queues.filter((x) => x.count).length} queue${queues.filter((x) => x.count).length === 1 ? "" : "s"}.` : "Nothing waiting. All clear."}
-          </p>
-        </div>
+    <PlatformShell
+      access={access} active="sets" title="SetHub admin"
+      intro={waitingTotal ? `${waitingTotal} item${waitingTotal === 1 ? "" : "s"} waiting across ${queues.filter((x) => x.count).length} queue${queues.filter((x) => x.count).length === 1 ? "" : "s"}.` : "Nothing waiting. All clear."}
+      action={
         <div className="flex flex-wrap gap-2">
-          <Link href="/platform/numbers" className="btn btn-sm btn-ghost">
-            Numbers
-          </Link>
-          <Link href="/platform/schools" className="btn btn-sm btn-ghost">
-            Schools ({schoolList.length})
-          </Link>
-          <Link href="/platform?show=sets" aria-current={tab === "sets" ? "page" : undefined}
-            className={`btn btn-sm ${tab === "sets" ? "btn-primary" : "btn-ghost"}`}>
-            All sets ({allSets.length})
-          </Link>
+          <Link href="/platform?show=sets" aria-current={tab === "sets" ? "page" : undefined} className="btn btn-sm btn-ghost">All sets ({allSets.length})</Link>
+          {may("sets.create") ? <Link href="/platform/new-set" className="btn btn-sm btn-primary">New set</Link> : null}
         </div>
-      </div>
-
+      }
+    >
       {/* Each queue as a tile: how many, the oldest wait, and it's the tab too. */}
-      <nav className="mt-5 grid grid-cols-2 gap-2.5 lg:grid-cols-4" aria-label="Queues">
+      {queues.length ? <nav className="mt-5 grid grid-cols-2 gap-2.5 lg:grid-cols-4" aria-label="Queues">
         {queues.map((qu) => {
           const active = tab === qu.key;
           const stale = qu.oldest != null && qu.oldest >= 7;
@@ -520,12 +520,12 @@ export function PlatformView({ sp, data }: { sp: PlatformParams; data: PlatformD
             </Link>
           );
         })}
-      </nav>
+      </nav> : null}
 
       <section className="mt-6" aria-label={queues.find((x) => x.key === tab)?.label ?? "All sets"}>
         <h2 className="t-h3 mb-3">{queues.find((x) => x.key === tab)?.label ?? "All sets"}</h2>
         {list}
       </section>
-    </div>
+    </PlatformShell>
   );
 }

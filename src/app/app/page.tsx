@@ -4,6 +4,7 @@ import { getCommunities, getProfile, getUser } from "@/lib/workspace";
 import { Logo } from "@/components/brand";
 import { Avatar, Badge, EmptyState } from "@/components/ui";
 import { IconArrow, IconPlus, IconUserPlus, IconWallet, IconBell } from "@/components/icons";
+import { getPlatformAccess } from "@/lib/platform";
 import { createClient } from "@/lib/supabase/server";
 import { money, plural } from "@/lib/format";
 import { signOut } from "@/app/(auth)/actions";
@@ -47,6 +48,9 @@ export default async function CommunitiesPage({
   // "Switch community" (?switch=1) and wants to see the list.
   const active = communities.filter((c) => c.status === "active");
   if (active.length === 1 && communities.length === 1 && sp.switch !== "1") redirect(`/s/${active[0].set_id}${go}`);
+  // SetHub admins land on the admin console; a set-less admin has nowhere else to go.
+  const access = await getPlatformAccess();
+  if (access && (sp.switch !== "1" || communities.length === 0)) redirect("/platform");
   if (communities.length === 0) redirect("/onboarding");
 
   const firstName = profile?.first_name ?? "there";

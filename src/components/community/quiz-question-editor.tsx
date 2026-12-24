@@ -243,6 +243,7 @@ function AnswerRow({
         aria-label="Correct answer"
       />
       <input
+        aria-label="Answer"
         className="field"
         value={label}
         maxLength={LIMITS.line}

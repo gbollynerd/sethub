@@ -3,15 +3,19 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="theme-color" content="#0898A0" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F6F4EC" />
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#14141F" />
 <title>You're offline · SetHub</title>
 <style>
   html,body{height:100%;margin:0}
   body{display:grid;place-items:center;background:#F6F4EC;color:#1B1B2F;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px;text-align:center}
   img{width:72px;height:72px;border-radius:20px}
   h1{font-size:1.4rem;margin:18px 0 6px}
-  p{color:#6E6B8F;margin:0 0 22px;line-height:1.5}
-  button{background:#0898A0;color:#fff;border:0;border-radius:999px;padding:12px 22px;font-size:1rem;font-weight:600}
+  p{color:#5F616B;margin:0 0 22px;line-height:1.5}
+  button{background:#077279;color:#fff;border:0;border-radius:999px;padding:12px 22px;font-size:1rem;font-weight:600}
+  button:focus-visible{outline:2px solid #0898A0;outline-offset:3px}
+  @media (prefers-color-scheme:dark){html{background:#14141F}body{background:#14141F;color:#F3F1E8}p{color:#B0AEBB}button{background:#08818A}}
 </style>
 </head>
 <body>

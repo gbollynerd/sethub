@@ -95,13 +95,13 @@ export function SectionTabs({
             data-active={on}
             className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-2 text-[0.82rem] font-semibold transition ${
               on
-                ? "border-transparent bg-[var(--color-ink)] text-white"
+                ? "border-transparent bg-[var(--color-inverse)] text-[var(--color-on-inverse)]"
                 : "border-[var(--color-line)] bg-[var(--color-surface)] text-[var(--color-ink-2)]"
             }`}
           >
             {t.label}
             {badgeOf(counts, t.badge) > 0 ? (
-              <span className="tabular grid h-[1.05rem] min-w-[1.05rem] place-items-center rounded-full bg-[var(--color-brand-strong)] px-1 text-[0.6rem] font-semibold text-white">
+              <span className="tabular grid h-[1.05rem] min-w-[1.05rem] place-items-center rounded-full bg-[var(--color-brand-fill)] px-1 text-[0.6rem] font-semibold text-white">
                 {badgeOf(counts, t.badge) > 99 ? "99+" : badgeOf(counts, t.badge)}
               </span>
             ) : null}

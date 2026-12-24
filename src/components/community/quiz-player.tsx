@@ -354,7 +354,7 @@ export function QuizPlayer({
         {passed ? <Confetti /> : null}
         <div className="px-5 pb-6 pt-7 text-center sm:px-8">
           {preview ? <p className="mb-3 inline-block rounded-full bg-[var(--color-caution-soft)] px-3 py-1 text-xs font-semibold text-[var(--color-caution-ink)]">Test play · nothing was saved</p> : null}
-          <span className={`mx-auto grid h-16 w-16 place-items-center rounded-full ${passed ? "bg-[var(--color-gold)] text-[var(--color-ink)]" : "bg-[var(--color-surface-2)] text-[var(--color-muted)]"}`}>
+          <span className={`mx-auto grid h-16 w-16 place-items-center rounded-full ${passed ? "bg-[var(--color-gold)] text-[var(--color-deep-ink)]" : "bg-[var(--color-surface-2)] text-[var(--color-muted)]"}`}>
             <IconTrophy size={30} />
           </span>
           <p className="mt-4 font-display text-xl font-semibold">{passed ? "Well played." : "Good effort."}</p>
@@ -591,9 +591,9 @@ export function QuizPlayer({
                     >
                       <span
                         className={`grid h-8 w-8 shrink-0 place-items-center text-sm font-semibold ${multi ? "rounded-[0.55rem]" : "rounded-full"} ${
-                          lock && right ? "bg-[var(--color-positive)] text-white"
-                          : wrong ? "bg-[var(--color-critical)] text-white"
-                          : on ? "bg-[var(--color-brand-strong)] text-white"
+                          lock && right ? "bg-[var(--color-positive-fill)] text-white"
+                          : wrong ? "bg-[var(--color-critical-fill)] text-white"
+                          : on ? "bg-[var(--color-brand-fill)] text-white"
                           : "bg-[var(--color-surface-2)] text-[var(--color-muted)]"
                         }`}
                       >
@@ -631,7 +631,7 @@ export function QuizPlayer({
           type="button"
           onClick={onPrimary}
           disabled={loading || checking || (feedback && !lock && !answered && !(qLeft === 0))}
-          className="btn btn-primary h-12 flex-1 text-base shadow-[0_10px_24px_-12px_rgba(8,152,160,0.7)]"
+          className="btn btn-primary h-12 flex-1 text-base shadow-[var(--shadow-brand)]"
         >
           {loading ? <><Spinner /> Handing in…</> : primaryLabel}
         </button>

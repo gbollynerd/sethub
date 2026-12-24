@@ -49,7 +49,12 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   // Browser chrome (Safari's bars, Android's address bar) blends with the page.
-  themeColor: "#f6f4ec",
+  // It follows the device, live, like the page itself.
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f6f4ec" },
+    { media: "(prefers-color-scheme: dark)", color: "#14141f" },
+  ],
+  colorScheme: "light dark",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -57,8 +62,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" style={{ backgroundColor: "#F6F4EC" }}>
+    <html lang="en">
       <head>
+        {/* Page colour before the stylesheet arrives, so neither theme flashes the other. */}
+        <style>{"html{background:#f6f4ec}@media screen and (prefers-color-scheme:dark){html{background:#14141f}}"}</style>
         <link rel="preload" href="/fonts/plus-jakarta-sans/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossOrigin="" />
         <link rel="preload" href="/fonts/outfit/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossOrigin="" />
       </head>

@@ -57,7 +57,7 @@ export function NotificationRow({ notification }: { notification: NotificationIt
     <li className={`flex items-start gap-3 border-b border-[var(--color-line)] py-3.5 pl-4 pr-2 last:border-0 sm:pr-4 ${unread ? "bg-[var(--color-brand-soft)]/30" : ""}`}>
       <FeedIcon look={notificationLook(notification.kind, notification.icon)}>
         {unread ? (
-          <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full bg-[var(--color-brand-strong)] ring-2 ring-[var(--color-surface)]" />
+          <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full bg-[var(--color-brand-fill)] ring-2 ring-[var(--color-surface)]" />
         ) : null}
       </FeedIcon>
       <Link href={notification.href ?? "#"} className="min-w-0 flex-1 pt-0.5" onClick={() => unread && markRead()}>

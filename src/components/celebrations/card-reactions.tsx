@@ -151,7 +151,7 @@ export function CardReactions({
                 {e}
                 {current ? (
                   // Tapping your current one takes it back.
-                  <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 grid h-4 w-4 place-items-center rounded-full bg-[var(--color-ink)] text-[0.6rem] font-bold leading-none text-white">×</span>
+                  <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 grid h-4 w-4 place-items-center rounded-full bg-[var(--color-inverse)] text-[0.6rem] font-bold leading-none text-[var(--color-on-inverse)]">×</span>
                 ) : null}
               </button>
             );

@@ -182,8 +182,8 @@ export function NotificationBell({ allHref }: { allHref: string }) {
           <IconBell size={19} />
         </span>
         {unread > 0 ? (
-          <span className="absolute -right-1 -top-1 grid h-[1.2rem] min-w-[1.2rem] place-items-center rounded-full bg-[var(--color-critical-ink)] px-1 text-[0.68rem] font-semibold leading-none text-white ring-2 ring-[var(--color-canvas)]">
-            {unread > 9 ? "9+" : unread}
+          <span className="absolute -right-1 -top-1 grid h-[1.2rem] min-w-[1.2rem] place-items-center rounded-full bg-[var(--color-critical-fill)] px-1 text-[0.68rem] font-semibold leading-none text-white ring-2 ring-[var(--color-canvas)]">
+            <span aria-hidden="true">{unread > 9 ? "9+" : unread}</span>
           </span>
         ) : null}
       </button>

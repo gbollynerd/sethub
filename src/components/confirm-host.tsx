@@ -36,7 +36,7 @@ export function ConfirmHost() {
 
   return (
     <div className="fixed inset-0 z-[120] flex items-end justify-center text-[var(--color-ink)] sm:items-center sm:p-4">
-      <button type="button" tabIndex={-1} aria-label="Cancel" onClick={() => close(false)} className="absolute inset-0 bg-[rgba(27,27,47,0.45)] backdrop-blur-[2px]" />
+      <button type="button" tabIndex={-1} aria-label="Cancel" onClick={() => close(false)} className="absolute inset-0 bg-[var(--color-scrim)] backdrop-blur-[2px]" />
       <div
         ref={ref}
         role="alertdialog"

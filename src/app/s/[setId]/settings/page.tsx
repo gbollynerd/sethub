@@ -36,7 +36,7 @@ function Group({ title, rows }: { title: string; rows: Row[] }) {
               </span>
               {r.badge && r.badge > 0 ? (
                 <span
-                  className="tabular grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-[var(--color-brand-strong)] px-1.5 text-[0.66rem] font-semibold text-white"
+                  className="tabular grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-[var(--color-brand-fill)] px-1.5 text-[0.66rem] font-semibold text-white"
                   aria-label={`${r.badge} waiting`}
                 >
                   {r.badge > 99 ? "99+" : r.badge}

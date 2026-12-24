@@ -81,7 +81,7 @@ export default async function FinanceReportDocument({
         }}
       />
 
-      <article className="report-doc rounded-[22px] bg-white p-6 shadow-sm sm:p-10 print:rounded-none print:p-0 print:shadow-none">
+      <article className="report-doc theme-paper rounded-[22px] bg-white p-6 shadow-sm sm:p-10 print:rounded-none print:p-0 print:shadow-none">
         <header className="border-b-2 border-[var(--color-brand)] pb-5">
           <p className="t-eyebrow">{def.label}</p>
           <h1 className="t-h1 mt-1.5">{ws.set.institution.name}</h1>
@@ -174,7 +174,7 @@ export default async function FinanceReportDocument({
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="print-doc-root min-h-screen bg-[var(--color-canvas,#F6F4EC)] px-3 py-5 sm:px-6 print:bg-white print:p-0">
+    <div className="print-doc-root min-h-screen bg-[var(--color-canvas)] px-3 py-5 sm:px-6 print:bg-white print:p-0">
       <style>{`
         @page { size: A4; margin: 14mm; }
         @media print {
@@ -209,7 +209,7 @@ function Empty({ text }: { text: string }) {
 
 function DocTable({ head, rows, right = [], empty = "Nothing to show for this period." }: { head: string[]; rows: string[][]; right?: number[]; empty?: string }) {
   return (
-    <div className="overflow-x-auto print:overflow-visible">
+    <div role="region" aria-label="Table" tabIndex={0} className="overflow-x-auto print:overflow-visible">
       <table className="w-full border-collapse text-sm">
         <thead>
           <tr className="border-b border-[var(--color-line-strong)] text-left text-xs text-[var(--color-subtle)]">

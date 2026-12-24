@@ -62,7 +62,7 @@ export default async function CommunityPage({ params }: { params: Promise<{ setI
           <Link key={t.href} href={t.href} className="card card-hover group relative flex flex-col p-6">
             {t.waiting && t.waiting > 0 ? (
               <span
-                className="tabular absolute right-5 top-5 grid h-6 min-w-6 place-items-center rounded-full bg-[var(--color-critical-ink)] px-1.5 text-[0.72rem] font-semibold leading-none text-white"
+                className="tabular absolute right-5 top-5 grid h-6 min-w-6 place-items-center rounded-full bg-[var(--color-critical-fill)] px-1.5 text-[0.72rem] font-semibold leading-none text-white"
                 aria-label={`${t.waiting} ${t.waitingLabel}`}
               >
                 {t.waiting > 99 ? "99+" : t.waiting}

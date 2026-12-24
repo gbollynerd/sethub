@@ -206,7 +206,7 @@ export function CardStudio({
       {open ? (
         <Portal>
 <div ref={dialogRef} className="text-[var(--color-ink)] fixed inset-0 z-[80] flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="Card studio">
-          <button tabIndex={-1} aria-label="Close" onClick={() => setOpen(false)} className="absolute inset-0 bg-[var(--color-ink)]/45 backdrop-blur-sm" />
+          <button tabIndex={-1} aria-label="Close" onClick={() => setOpen(false)} className="absolute inset-0 bg-[var(--color-scrim)] backdrop-blur-sm" />
           <div
             className="sheet-up relative max-h-[92dvh] w-full max-w-2xl overflow-y-auto rounded-t-[1.6rem] bg-[var(--color-canvas)] p-5 shadow-2xl sm:rounded-[var(--radius-xl)] sm:p-6"
             style={{ paddingBottom: "calc(1.25rem + env(safe-area-inset-bottom))" }}
@@ -220,7 +220,7 @@ export function CardStudio({
             {sent ? (
               <div className="mt-5 space-y-4 text-center">
                 <div className="flex flex-col items-center gap-2" role="status">
-                  <span className="grid h-12 w-12 place-items-center rounded-full bg-[var(--color-positive)] text-white">
+                  <span className="grid h-12 w-12 place-items-center rounded-full bg-[var(--color-positive-fill)] text-white">
                     <IconCheck size={22} />
                   </span>
                   <p className="font-display text-lg font-semibold">Card sent</p>
@@ -249,7 +249,7 @@ export function CardStudio({
                         <button
                           key={o.key} type="button" onClick={() => pickOccasion(o.key)}
                           aria-pressed={occasion === o.key}
-                          className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${occasion === o.key ? "border-transparent bg-[var(--color-ink)] text-white" : "border-[var(--color-line)] bg-[var(--color-surface)]"}`}
+                          className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${occasion === o.key ? "border-transparent bg-[var(--color-inverse)] text-[var(--color-on-inverse)]" : "border-[var(--color-line)] bg-[var(--color-surface)]"}`}
                         >
                           {o.label}
                         </button>

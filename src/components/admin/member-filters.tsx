@@ -78,7 +78,7 @@ export function MemberFilterButton({ columns, filters }: { columns: FilterColumn
         className={`btn btn-sm whitespace-nowrap ${filters.length ? "btn-soft" : "btn-quiet"}`}
       >
         {pending ? <Spinner /> : <IconFilter size={15} />} Filter
-        {filters.length ? <span className="tabular rounded-full bg-[var(--color-brand)] px-1.5 text-[0.7rem] leading-5 text-white">{filters.length}</span> : null}
+        {filters.length ? <span className="tabular rounded-full bg-[var(--color-brand-fill)] px-1.5 text-[0.7rem] leading-5 text-white">{filters.length}</span> : null}
       </button>
       {open && column ? (
         <div
@@ -143,7 +143,7 @@ export function ActiveMemberFilters({ columns, filters }: { columns: FilterColum
             type="button"
             onClick={() => write(filters.filter((_, j) => j !== i))}
             aria-label={`Remove filter: ${describeFilter(f, columns)}`}
-            className="-mr-1.5 grid h-6 w-6 shrink-0 place-items-center rounded-full hover:bg-black/10"
+            className="-mr-1.5 grid h-6 w-6 shrink-0 place-items-center rounded-full hover:bg-[var(--color-hover)]"
           >
             <IconClose size={11} />
           </button>

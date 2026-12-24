@@ -123,7 +123,7 @@ export default async function EventPage({
           {canEditEvent ? (
             <Link
               href={`/s/${setId}/events/${eventId}/edit`}
-              className="btn btn-sm absolute right-3 top-3 bg-white/90 text-[var(--color-ink)] shadow-sm hover:bg-white"
+              className="btn btn-sm absolute right-3 top-3 bg-white/90 text-[var(--color-deep-ink)] shadow-sm hover:bg-white"
             >
               <IconPhoto size={15} /> Change header
             </Link>

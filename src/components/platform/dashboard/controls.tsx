@@ -31,7 +31,7 @@ export function RangePicker({ ranges, active }: { ranges: Choice[]; active: stri
     <nav aria-label="Period" className="inline-flex max-w-full rounded-full border border-[var(--color-line)] bg-[var(--color-surface)] p-1">
       {ranges.map((r) => (
         <Link key={r.key} href={r.href} scroll={false} aria-current={r.key === active ? "true" : undefined}
-          className={`inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-[0.8rem] font-semibold min-[380px]:px-3 sm:px-4 ${r.key === active ? "bg-[var(--color-ink)] text-white" : "text-[var(--color-muted)] hover:text-[var(--color-ink)]"}`}>
+          className={`inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-[0.8rem] font-semibold min-[380px]:px-3 sm:px-4 ${r.key === active ? "bg-[var(--color-inverse)] text-[var(--color-on-inverse)]" : "text-[var(--color-muted)] hover:text-[var(--color-ink)]"}`}>
           {r.label}<Busy />
         </Link>
       ))}

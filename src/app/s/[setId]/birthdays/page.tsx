@@ -66,7 +66,7 @@ export default async function BirthdaysPage({ params }: { params: Promise<{ setI
               <li key={r.membership_id} className="celebrate-banner flex items-center gap-3 rounded-[var(--radius-md)] p-3.5">
                 <Avatar name={r.name} src={r.avatar_url} size={44} ring href={`/s/${setId}/people/${r.membership_id}`} />
                 <Link href={`/s/${setId}/people/${r.membership_id}`} className="min-w-0 flex-1 truncate font-display font-semibold">{r.name}</Link>
-                <Link href={`/s/${setId}/people/${r.membership_id}#cards`} className="btn btn-sm shrink-0 bg-white text-[var(--color-brand-deep)]">
+                <Link href={`/s/${setId}/people/${r.membership_id}#cards`} className="btn btn-sm shrink-0 bg-white text-[var(--color-brand-fixed)]">
                   {r.membership_id === ws.membershipId ? "See cards" : "Send a card"}
                 </Link>
               </li>

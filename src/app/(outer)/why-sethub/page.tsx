@@ -106,7 +106,7 @@ export default function WhySetHubPage() {
             <div className="relative max-w-xl p-8 sm:p-12">
               <h2 className="t-h1 text-white text-balance">Start your set today</h2>
               <p className="mt-4 text-white/85">It&apos;s free to create a set and invite your classmates.</p>
-              <Link href="/signup" className="btn btn-lg group mt-8 bg-white text-[var(--color-brand-deep)] hover:bg-white/90">
+              <Link href="/signup" className="btn btn-lg group mt-8 bg-white text-[var(--color-brand-fixed)] hover:bg-white/90">
                 Get started <IconArrow size={18} className="transition-transform group-hover:translate-x-1" />
               </Link>
             </div>

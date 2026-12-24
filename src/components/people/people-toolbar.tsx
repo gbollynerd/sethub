@@ -56,7 +56,7 @@ export function PeopleToolbar({
             }}
             aria-current={view === v ? "true" : undefined}
             className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition ${
-              view === v ? "bg-[var(--color-ink)] text-white" : "text-[var(--color-muted)] hover:text-[var(--color-ink)]"
+              view === v ? "bg-[var(--color-inverse)] text-[var(--color-on-inverse)]" : "text-[var(--color-muted)] hover:text-[var(--color-ink)]"
             }`}
           >
             <Icon size={16} /> {label}

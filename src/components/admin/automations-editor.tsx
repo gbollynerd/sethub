@@ -23,7 +23,7 @@ function Switch({ checked, onChange, label, hint }: { checked: boolean; onChange
       <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="sr-only" />
       <span
         aria-hidden="true"
-        className={`relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition ${checked ? "bg-[var(--color-brand)]" : "bg-[var(--color-line-strong)]"}`}
+        className={`relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition ${checked ? "bg-[var(--color-brand-fill)]" : "bg-[var(--color-switch-off)]"}`}
       >
         <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${checked ? "left-[1.375rem]" : "left-0.5"}`} />
       </span>

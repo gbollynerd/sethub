@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Spinner } from "@/components/forms";
 import { LAYERS, type LayerPrefs } from "@/lib/calendar-layers";
+import { whiteTextFill } from "@/lib/format";
 
 /** Toggle calendar layers and pick a colour for each. Saved per member. */
 export function LayerPicker({ membershipId, initial }: { membershipId: string; initial: LayerPrefs }) {
@@ -41,7 +42,7 @@ export function LayerPicker({ membershipId, initial }: { membershipId: string; i
               className={`flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
                 p.on ? "border-transparent text-white" : "border-[var(--color-line)] bg-[var(--color-surface)] text-[var(--color-subtle)] line-through"
               }`}
-              style={p.on ? { background: p.color } : undefined}
+              style={p.on ? { background: whiteTextFill(p.color) } : undefined}
             >
               {l.label}
             </button>

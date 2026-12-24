@@ -258,7 +258,7 @@ export default async function PeoplePage({
     const b = bdayBy.get(id);
     if (!b) return null;
     return (
-      <span className={`ml-1.5 inline-block shrink-0 rounded-full px-1.5 py-px align-middle text-[0.66rem] font-semibold ${b.is_today ? "celebrate-banner" : "bg-[var(--color-caution-soft)] text-[var(--color-ink-2)]"}`}>
+      <span className={`ml-1.5 inline-block shrink-0 rounded-full px-1.5 py-px align-middle text-[0.66rem] font-semibold ${b.is_today ? "bg-[var(--color-brand-panel)] text-white" : "bg-[var(--color-caution-soft)] text-[var(--color-ink-2)]"}`}>
         {b.is_today ? "🎂 Today" : `🎂 ${b.days_until}d`}
       </span>
     );
@@ -327,7 +327,7 @@ export default async function PeoplePage({
       <div className="hidden sm:block">
         {view === "list" ? (
           <div className="card overflow-hidden p-0">
-            <div className="scroll-slim overflow-x-auto">
+            <div className="scroll-slim overflow-x-auto" role="region" aria-label="Members table" tabIndex={0}>
               <table className="w-full min-w-[46rem] whitespace-nowrap text-left text-sm">
                 <thead className="bg-[var(--color-surface-2)] text-xs uppercase tracking-wide text-[var(--color-muted)] shadow-[0_1px_0_var(--color-line)]">
                   <tr>
@@ -454,7 +454,7 @@ export default async function PeoplePage({
           <Link
             href={withParams(path, spRecord, { letter: null, page: null, more: null })}
             scroll={false}
-            className={`grid h-9 min-w-9 shrink-0 place-items-center rounded-full px-2.5 text-sm font-semibold ${!letter ? "bg-[var(--color-ink)] text-white" : "text-[var(--color-muted)] hover:bg-[var(--color-surface-2)]"}`}
+            className={`grid h-9 min-w-9 shrink-0 place-items-center rounded-full px-2.5 text-sm font-semibold ${!letter ? "bg-[var(--color-inverse)] text-[var(--color-on-inverse)]" : "text-[var(--color-muted)] hover:bg-[var(--color-surface-2)]"}`}
           >
             All
           </Link>
@@ -466,7 +466,7 @@ export default async function PeoplePage({
                 scroll={false}
                 aria-current={letter === l ? "true" : undefined}
                 title={`${plural(letterCounts.get(l) ?? 0, "member")}`}
-                className={`grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-semibold ${letter === l ? "bg-[var(--color-ink)] text-white" : "text-[var(--color-ink)] hover:bg-[var(--color-surface-2)]"}`}
+                className={`grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-semibold ${letter === l ? "bg-[var(--color-inverse)] text-[var(--color-on-inverse)]" : "text-[var(--color-ink)] hover:bg-[var(--color-surface-2)]"}`}
               >
                 {l}
               </Link>

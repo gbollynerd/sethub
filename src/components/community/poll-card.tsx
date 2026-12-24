@@ -345,7 +345,7 @@ export function PollCard({
                 <span
                   className={`grid h-5 w-5 shrink-0 place-items-center border-2 ${
                     poll.kind === "single" ? "rounded-full" : "rounded-[5px]"
-                  } ${selected ? "border-[var(--color-brand)] bg-[var(--color-brand-strong)] text-white" : "border-[var(--color-line-strong)]"}`}
+                  } ${selected ? "border-[var(--color-brand)] bg-[var(--color-brand-fill)] text-white" : "border-[var(--color-line-strong)]"}`}
                 >
                   {selected ? <IconCheck size={12} /> : null}
                 </span>

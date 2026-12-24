@@ -59,7 +59,7 @@ export function FeaturedQuizCard({
     <li className="list-none">
       <QuizArt kind={quiz.kind} coverUrl={quiz.cover_url} iconSize={88} className="rounded-[var(--radius-lg)] p-5 shadow-[0_14px_40px_-18px_rgba(27,27,47,0.45)] sm:p-6">
         <div className="flex flex-wrap items-center gap-2">
-          <Pill className="bg-white text-[var(--color-ink)]">
+          <Pill className="bg-white text-[var(--color-deep-ink)]">
             <span className="h-2 w-2 animate-pulse rounded-full bg-[var(--color-positive)]" /> Live
           </Pill>
           <Pill className="bg-black/25">{t.label}</Pill>
@@ -81,7 +81,7 @@ export function FeaturedQuizCard({
         </div>
 
         <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:items-center">
-          <Link href={href} className="btn h-12 w-full bg-white text-base font-semibold text-[var(--color-ink)] hover:bg-white/90 sm:w-auto sm:px-8">
+          <Link href={href} className="btn h-12 w-full bg-white text-base font-semibold text-[var(--color-deep-ink)] hover:bg-white/90 sm:w-auto sm:px-8">
             {cta}
           </Link>
           {stats.attempts > 0 && left > 0 ? (
@@ -138,7 +138,7 @@ export function QuizCard({
     : quiz.closes_at ? `Ended ${formatDate(quiz.closes_at, { year: undefined })}` : "Ended";
   return (
     <li className="card card-hover relative flex flex-col overflow-hidden p-0">
-      <QuizArt kind={quiz.kind} coverUrl={quiz.cover_url} iconSize={34} className={`h-24 px-4 pt-3 ${draft ? "opacity-70 grayscale-[35%]" : ""}`}>
+      <QuizArt kind={quiz.kind} coverUrl={quiz.cover_url} iconSize={34} className={`h-24 px-4 pt-3 ${draft ? "brightness-90 grayscale-[45%]" : ""}`}>
         <Pill className="bg-black/25">{draft ? "Draft" : t.label}</Pill>
       </QuizArt>
       <div className="flex flex-1 flex-col p-4">
@@ -177,9 +177,9 @@ export interface StandingRow {
 }
 
 const PODIUM = [
-  { place: 2, h: "h-16", ring: "ring-[#C9CDD6]", medal: "bg-[#C9CDD6] text-[var(--color-ink)]" },
-  { place: 1, h: "h-24", ring: "ring-[var(--color-gold)]", medal: "bg-[var(--color-gold)] text-[var(--color-ink)]" },
-  { place: 3, h: "h-12", ring: "ring-[#D9A27A]", medal: "bg-[#D9A27A] text-[var(--color-ink)]" },
+  { place: 2, h: "h-16", ring: "ring-[#C9CDD6]", medal: "bg-[#C9CDD6] text-[var(--color-deep-ink)]" },
+  { place: 1, h: "h-24", ring: "ring-[var(--color-gold)]", medal: "bg-[var(--color-gold)] text-[var(--color-deep-ink)]" },
+  { place: 3, h: "h-12", ring: "ring-[#D9A27A]", medal: "bg-[#D9A27A] text-[var(--color-deep-ink)]" },
 ];
 
 /** How many people are listed under the podium before "Show everyone". */

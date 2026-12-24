@@ -6,7 +6,7 @@
  * - Shows notifications (from the open app, or from Web Push when enabled)
  *   and deep-links into the right page when one is tapped.
  */
-const VERSION = "sethub-v6";
+const VERSION = "sethub-v7";
 const STATIC_CACHE = `${VERSION}-static`;
 const PRECACHE = ["/offline.html", "/launch.html", "/icons/icon-192.png", "/icons/badge-96.png"];
 

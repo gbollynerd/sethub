@@ -117,6 +117,22 @@ export function tintFor(seed: string) {
   return palette[h % palette.length];
 }
 
+/**
+ * A colour someone picked (department, group, role, calendar layer), darkened
+ * just enough to carry white text at 4.5:1. Works on both themes. Colours that
+ * aren't hex, and missing ones, become the brand fill.
+ */
+export function whiteTextFill(color: string | null | undefined) {
+  if (!color || !/^#[0-9a-f]{6}$/i.test(color)) return "var(--color-brand-fill)";
+  let rgb = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16));
+  const luminance = () => {
+    const [r, g, b] = rgb.map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  while (1.05 / (luminance() + 0.05) < 4.5) rgb = rgb.map((v) => Math.floor(v * 0.95));
+  return `#${rgb.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+}
+
 export function titleCase(value: string | null | undefined) {
   if (!value) return "";
   return value

@@ -1,7 +1,7 @@
 /* Profile page customisation: covers, sections and featured items. */
 
 export const COVERS = [
-  { key: "brand", name: "SetHub", css: "linear-gradient(135deg,var(--color-brand-deep),var(--color-brand))" },
+  { key: "brand", name: "SetHub", css: "linear-gradient(135deg,#05545a,#0898a0)" },
   { key: "adire", name: "Adire", css: "repeating-linear-gradient(45deg,#1d3f8a 0 14px,#24499e 14px 28px)" },
   { key: "sunset", name: "Sunset", css: "linear-gradient(160deg,#ffb347,#ff5f6d)" },
   { key: "ocean", name: "Ocean", css: "linear-gradient(140deg,#0b4f6c,#20a4c3)" },

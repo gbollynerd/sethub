@@ -17,7 +17,7 @@ export function Captcha() {
   return (
     <>
       <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" strategy="afterInteractive" async defer />
-      <div className="cf-turnstile" data-sitekey={SITE_KEY} data-size="flexible" data-theme="light" data-appearance="interaction-only" />
+      <div className="cf-turnstile" data-sitekey={SITE_KEY} data-size="flexible" data-theme="auto" data-appearance="interaction-only" />
     </>
   );
 }

@@ -85,7 +85,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
           </div>
         ) : (
           <div className="card animate-rise overflow-hidden p-0">
-            <div className="relative overflow-hidden bg-[var(--color-brand-deep)] px-8 py-10 text-center text-white">
+            <div className="relative overflow-hidden bg-[var(--color-brand-panel)] px-8 py-10 text-center text-white">
               <div className="relative">
                 <Avatar
                   name={invite.institution_name}

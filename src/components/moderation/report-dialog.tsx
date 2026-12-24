@@ -66,7 +66,7 @@ export function ReportDialog({
   return (
     <Portal>
 <div ref={dialogRef} className="text-[var(--color-ink)] fixed inset-0 z-[80] flex items-end justify-center p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="Report">
-      <button tabIndex={-1} aria-label="Close" onClick={onClose} className="absolute inset-0 bg-[var(--color-ink)]/45 backdrop-blur-sm" />
+      <button tabIndex={-1} aria-label="Close" onClick={onClose} className="absolute inset-0 bg-[var(--color-scrim)] backdrop-blur-sm" />
       <div className="sheet-up relative w-full max-w-md rounded-t-[1.6rem] bg-[var(--color-surface)] p-5 shadow-2xl sm:animate-pop sm:rounded-[var(--radius-xl)]"
         style={{ paddingBottom: "calc(1.25rem + env(safe-area-inset-bottom))" }}>
         <button onClick={onClose} className="btn btn-quiet btn-icon absolute right-3 top-3" aria-label="Close">

@@ -50,7 +50,8 @@ export default async function NewChannelPage({ params }: { params: Promise<{ set
   const departmentOptions = ws.departments.map((d) => ({ value: d.id, label: d.name }));
 
   return (
-    <div className="mx-auto w-full max-w-xl px-5 pt-10 pb-10 max-sm:pb-[calc(var(--tabbar-h)+env(safe-area-inset-bottom)+1rem)]">
+    <div data-nav-scroll className="scroll-slim min-h-0 flex-1 overflow-y-auto">
+    <div className="mx-auto w-full max-w-xl px-5 pt-10 pb-10">
       <Link href={`/s/${setId}/chat`} className="btn btn-quiet btn-sm mb-4">← Back to chat</Link>
       <h1 className="t-h2">Create a channel</h1>
       <p className="t-lead mb-7 mt-2">
@@ -87,6 +88,7 @@ export default async function NewChannelPage({ params }: { params: Promise<{ set
 
         <SubmitButton pendingLabel="Creating…">Create channel</SubmitButton>
       </form>
+    </div>
     </div>
   );
 }

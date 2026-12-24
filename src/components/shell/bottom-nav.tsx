@@ -18,7 +18,7 @@ type Counts = NavCounts;
 function Badge({ n }: { n: number }) {
   if (n <= 0) return null;
   return (
-    <span className="absolute -right-2 -top-1.5 grid h-[1.05rem] min-w-[1.05rem] place-items-center rounded-full bg-[var(--color-critical-ink)] px-1 text-[0.6rem] font-semibold leading-none text-white ring-2 ring-[var(--color-surface)]">
+    <span className="absolute -right-2 -top-1.5 grid h-[1.05rem] min-w-[1.05rem] place-items-center rounded-full bg-[var(--color-critical-fill)] px-1 text-[0.6rem] font-semibold leading-none text-white ring-2 ring-[var(--color-surface)]">
       {n > 99 ? "99+" : n}
     </span>
   );
@@ -210,7 +210,7 @@ export function BottomNav({
           <button
             aria-label="Close"
             onClick={() => setMoreOpen(false)}
-            className="absolute inset-0 bg-[var(--color-ink)]/40 backdrop-blur-[2px]"
+            className="absolute inset-0 bg-[var(--color-scrim)] backdrop-blur-[2px]"
           />
           <div
             className="sheet-up absolute inset-x-0 bottom-0 mx-auto max-h-[85dvh] max-w-3xl overflow-y-auto rounded-t-[1.6rem] bg-[var(--color-canvas)] px-4 pt-2 shadow-2xl"
@@ -257,7 +257,7 @@ export function BottomNav({
               <ShareInviteButton
                 invite={shareInvite}
                 setLabel={setName}
-                className="mt-4 flex w-full items-center gap-3 rounded-[var(--radius-md)] bg-[var(--color-brand-strong)] px-4 py-3.5 text-left text-sm font-semibold text-white"
+                className="mt-4 flex w-full items-center gap-3 rounded-[var(--radius-md)] bg-[var(--color-brand-fill)] px-4 py-3.5 text-left text-sm font-semibold text-white"
               >
                 <IconUserPlus size={19} />
                 <span className="flex-1">Invite classmates</span>
@@ -266,7 +266,7 @@ export function BottomNav({
             ) : canInvite ? (
               <Link
                 href={`${base}/admin/invites`}
-                className="mt-4 flex items-center gap-3 rounded-[var(--radius-md)] bg-[var(--color-brand-strong)] px-4 py-3.5 text-sm font-semibold text-white"
+                className="mt-4 flex items-center gap-3 rounded-[var(--radius-md)] bg-[var(--color-brand-fill)] px-4 py-3.5 text-sm font-semibold text-white"
               >
                 <IconUserPlus size={19} />
                 <span className="flex-1">Invite classmates</span>

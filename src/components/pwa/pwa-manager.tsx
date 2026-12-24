@@ -320,7 +320,7 @@ function InstallSheet({
 
   return (
     <div className="fixed inset-0 z-[60]" role="dialog" aria-modal="true" aria-labelledby="install-title">
-      <button aria-label="Close" onClick={onClose} className="absolute inset-0 bg-[var(--color-ink)]/40 backdrop-blur-[2px]" />
+      <button aria-label="Close" onClick={onClose} className="absolute inset-0 bg-[var(--color-scrim)] backdrop-blur-[2px]" />
       <div
         className="sheet-up absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-y-auto rounded-t-[1.6rem] bg-[var(--color-canvas)] px-5 pt-2 shadow-2xl sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-[26rem] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[1.6rem] sm:pt-5"
         style={{ paddingBottom: "calc(1.5rem + env(safe-area-inset-bottom))" }}
@@ -367,7 +367,7 @@ function InstallSheet({
               <ol className="mt-5 space-y-3">
                 {plan.steps.map((s, i) => (
                   <li key={i} className="flex items-center gap-3 rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-surface)] p-3">
-                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[var(--color-ink)] text-xs font-semibold text-white">{i + 1}</span>
+                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[var(--color-inverse)] text-xs font-semibold text-[var(--color-on-inverse)]">{i + 1}</span>
                     <span className="min-w-0 flex-1 text-sm leading-snug">{s.text}</span>
                     <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[0.7rem] bg-[var(--color-brand-soft)] text-[var(--color-brand-dark)]">{s.glyph}</span>
                   </li>

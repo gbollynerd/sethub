@@ -53,6 +53,46 @@
 }
 
 @theme {
+  /* Colours live in "Colour themes" below, once for light and once for dark. */
+
+  /* Radii */
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 20px; /* brand radius-lg: cards, sheets, dialogs */
+  --radius-xl: 28px;
+  --radius-2xl: 36px;
+  --radius-pill: 999px;
+
+  /* Type */
+  /* Outfit for headings and display; Plus Jakarta Sans for everything you read. */
+  --font-display: "Outfit", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+
+  /* Motion */
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ==========================================================================
+   Colour themes
+   SetHub follows the device: light by default, dark when the phone or computer
+   is set to dark. There is no switch in the app, and none should be added.
+
+   Every colour is a token, defined once for light and once for dark. In
+   components use the token for the job, never a hex value or bg-white:
+     words        --color-ink, -ink-2, -muted, -subtle, -brand-dark, *-ink
+     backgrounds  --color-canvas (page), -surface (card), -surface-2, *-soft
+     solid fills  --color-*-fill, -brand-panel, -inverse (white words on top)
+   The -ink, -deep and -strong tokens are for words: in dark they are pale, so
+   white text on them disappears. That is what the fills are for.
+
+   .theme-paper keeps the light palette whatever the device says, for things
+   that stand in for a printed page.
+   ========================================================================== */
+:root, .theme-paper {
+  color-scheme: light;
+
   /* Surfaces */
   --color-canvas: #f6f4ec;
   --color-canvas-2: #f9f8f2;
@@ -76,11 +116,13 @@
   --color-brand-soft: #e3f4f5;
   --color-brand-mid: #9fdce1;
   --color-brand-tint: #cdecee;
-  /* Button fill: white text on --color-brand is only 3.5:1; this is 5:1. */
   --color-brand-strong: #077279;
-  /* Fixed brand inks: the seal and wordmark on teal or ink grounds. */
+  /* Fixed: the same in both themes. For things that always sit on teal, a photo
+     or white, such as the white button on a teal panel. */
   --color-cream: #f6f4ec;
   --color-deep-ink: #1b1b2f;
+  --color-brand-fixed: #05545a;
+  --color-brand-logo: #0898a0; /* the seal itself never changes */
 
   /* Semantic */
   --color-positive: #0f9d74;
@@ -104,37 +146,147 @@
   --color-critical-ink: #b3383a;
   --color-info-ink: #1565c0;
   --color-plum-ink: #5b5878;
+  --color-pink-soft: #fde7ef;
+  --color-pink-ink: #a8327a;
+  --color-gold-soft: #fff4d6;
+  --color-gold-ink: #7d5700;
 
-  /* Radii */
-  --radius-xs: 8px;
-  --radius-sm: 12px;
-  --radius-md: 16px;
-  --radius-lg: 20px; /* brand radius-lg: cards, sheets, dialogs */
-  --radius-xl: 28px;
-  --radius-2xl: 36px;
-  --radius-pill: 999px;
+  /* Fills: solid backgrounds that carry words or icons. White text is at least
+     4.5:1 on every one except --color-inverse, which takes --color-on-inverse. */
+  --color-brand-fill: #077279;
+  --color-brand-fill-hover: #05545a;
+  --color-brand-panel: #05545a;
+  --color-positive-fill: #0b7d5b;
+  --color-critical-fill: #b3383a;
+  --color-muted-fill: #6b6d78; /* something past or inactive */
+  --color-inverse: #1b1b2f; /* selected pills and tabs, .btn-ink */
+  --color-inverse-hover: #2a2a45;
+  --color-on-inverse: #ffffff;
+  --color-tooltip: #1b1b2f; /* chart tooltips, the SetHub admin strip */
 
-  /* Type */
-  /* Outfit for headings and display; Plus Jakarta Sans for everything you read. */
-  --font-display: "Outfit", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  /* Controls and overlays */
+  --color-field: #ffffff;
+  --color-switch-off: #948f7f;
+  --color-hover: rgba(27, 27, 47, 0.05);
+  --color-nav-hover: rgba(255, 255, 255, 0.72);
+  --color-scrim: rgba(27, 27, 47, 0.45); /* behind dialogs and sheets */
+  --color-shimmer: rgba(255, 255, 255, 0.75);
+  --color-dots: rgba(27, 27, 47, 0.075);
+  --color-avatar-lift: 0%; /* how far initials move from their colour towards white */
+  --color-avatar-fill: 12%;
+  --color-logo-plate: transparent; /* behind logos and photos: see-through logos are drawn for light paper */
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235F616B' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+  /* Charts: checked for colour-blind separation and 3:1 against the card. */
+  --color-chart-1: #0898a0;
+  --color-chart-2: #6a5acd;
+  --color-chart-3: #c2570c;
 
   /* Shadow */
   --shadow-card: 0 1px 2px rgba(27, 27, 47, 0.04), 0 8px 28px -18px rgba(27, 27, 47, 0.28);
   --shadow-lift: 0 2px 6px rgba(27, 27, 47, 0.06), 0 22px 48px -26px rgba(27, 27, 47, 0.4);
   --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.7);
-
-  /* Motion */
-  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --shadow-brand: 0 10px 24px -14px rgba(8, 152, 160, 0.9);
+  --shadow-brand-hover: 0 18px 34px -18px rgba(8, 152, 160, 0.95);
 }
 
-:root {
-  color-scheme: light;
-}
+/* "screen" keeps printing on white paper in the light palette. */
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
 
-* {
-  border-color: var(--color-line);
+    /* Surfaces: built from Deep Ink, never pure black. Higher layers are lighter. */
+    --color-canvas: #14141f;
+    --color-canvas-2: #181824;
+    --color-surface: #1e1e2c;
+    --color-surface-2: #262637;
+    --color-line: #34344a;
+    --color-line-strong: #47475f;
+    --color-line-input: #7f7e99;
+
+    /* Ink: warm cream, not pure white */
+    --color-ink: #f3f1e8;
+    --color-ink-2: #d5d3d6;
+    --color-muted: #b0aebb;
+    --color-subtle: #a6a4b3;
+
+    /* Brand: teal lifted so words and lines stay readable */
+    --color-brand: #2bb3bb;
+    --color-brand-dark: #6bd0d6;
+    --color-brand-deep: #93e0e4;
+    --color-brand-strong: #5fcbd1;
+    --color-brand-soft: #15383f;
+    --color-brand-mid: #1d6c73;
+    --color-brand-tint: #17434b;
+
+    /* Semantic */
+    --color-positive: #2fb88b;
+    --color-positive-soft: #143a2f;
+    --color-positive-ink: #6fdcb5;
+    --color-online: #3fbf5f;
+    --color-caution: #e8923c;
+    --color-caution-soft: #42301a;
+    --color-caution-ink: #f6bd7f;
+    --color-gold: #f0c875;
+    --color-critical: #ea6a6a;
+    --color-critical-soft: #472529;
+    --color-critical-ink: #ffa3a1;
+    --color-info: #4aa3f0;
+    --color-info-soft: #1b3350;
+    --color-info-ink: #93c8fa;
+    --color-plum: #a19dc9;
+    --color-plum-soft: #2d2b45;
+    --color-plum-ink: #c3bfe4;
+    --color-pink-soft: #43233a;
+    --color-pink-ink: #f5a0cf;
+    --color-gold-soft: #3d321a;
+    --color-gold-ink: #efca7c;
+
+    /* Fills */
+    --color-brand-fill: #08818a;
+    --color-brand-fill-hover: #0a6f76;
+    --color-brand-panel: #0b4b52;
+    --color-positive-fill: #0c7f5e;
+    --color-critical-fill: #c54144;
+    --color-muted-fill: #5c5c74;
+    --color-inverse: #ece9de;
+    --color-inverse-hover: #ffffff;
+    --color-on-inverse: #1b1b2f;
+    --color-tooltip: #3a3a52;
+
+    /* Controls and overlays */
+    --color-field: #171722;
+    --color-switch-off: #7f7e99;
+    --color-hover: rgba(243, 241, 232, 0.08);
+    --color-nav-hover: rgba(243, 241, 232, 0.06);
+    --color-scrim: rgba(6, 6, 12, 0.68);
+    --color-shimmer: rgba(243, 241, 232, 0.07);
+    --color-dots: rgba(243, 241, 232, 0.07);
+    --color-avatar-lift: 58%;
+    --color-avatar-fill: 34%;
+    --color-logo-plate: #f6f4ec;
+    --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23B0AEBB' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+    /* Charts */
+    --color-chart-1: #2bb3bb;
+    --color-chart-2: #9d8ff0;
+    --color-chart-3: #e8853f;
+
+    /* Shadow: depth comes from lighter layers, so shadows are only a hint. */
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 28px -18px rgba(0, 0, 0, 0.7);
+    --shadow-lift: 0 2px 6px rgba(0, 0, 0, 0.35), 0 22px 48px -22px rgba(0, 0, 0, 0.85);
+    --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    /* Teal shadows would read as a glow on a dark page. */
+    --shadow-brand: 0 8px 20px -14px rgba(0, 0, 0, 0.9);
+    --shadow-brand-hover: 0 14px 28px -16px rgba(0, 0, 0, 0.95);
+  }
+}
+.theme-paper { color: var(--color-ink); }
+
+/* In the base layer: outside a layer it beat every border utility and .field,
+   so selected cards, active tabs and inputs all fell back to this colour. */
+@layer base {
+  * { border-color: var(--color-line); }
 }
 
 html {
@@ -148,6 +300,8 @@ html {
 /* In the base layer so utilities like .truncate still win, and only the wrap
    *style*: the text-wrap shorthand would also reset nowrap and break truncation. */
 @layer base {
+  /* Tailwind's gap between an element and its ring is white unless told. */
+  *, ::before, ::after { --tw-ring-offset-color: var(--color-surface); }
   /* Grid columns never stretch the page sideways: wide content (tables, long
      words) scrolls or wraps inside its own box instead. */
   .app-main .grid > * { min-width: 0; }
@@ -168,6 +322,13 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+/* Initials when there is no photo: the person's own colour, on a tint of it.
+   Set --avatar to a colour from tintFor(). */
+.avatar-tint {
+  background-color: color-mix(in srgb, var(--avatar) var(--color-avatar-fill), var(--color-surface));
+  color: color-mix(in srgb, var(--avatar), #fff var(--color-avatar-lift));
 }
 
 ::selection {
@@ -277,11 +438,11 @@ h1, h2, h3, h4, .font-display {
 .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
 .btn:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 3px; }
 
-.btn-primary { background: var(--color-brand-strong); color: #fff; box-shadow: 0 10px 24px -14px rgba(8, 152, 160, 0.9); }
-.btn-primary:hover:not(:disabled) { background: var(--color-brand-deep); transform: translateY(-2px); box-shadow: 0 18px 34px -18px rgba(8, 152, 160, 0.95); }
+.btn-primary { background: var(--color-brand-fill); color: #fff; box-shadow: var(--shadow-brand); }
+.btn-primary:hover:not(:disabled) { background: var(--color-brand-fill-hover); transform: translateY(-2px); box-shadow: var(--shadow-brand-hover); }
 
-.btn-ink { background: var(--color-ink); color: #fff; }
-.btn-ink:hover:not(:disabled) { background: #2a2a45; transform: translateY(-2px); }
+.btn-ink { background: var(--color-inverse); color: var(--color-on-inverse); }
+.btn-ink:hover:not(:disabled) { background: var(--color-inverse-hover); transform: translateY(-2px); }
 
 .btn-ghost { background: transparent; color: var(--color-ink); border-color: var(--color-line-strong); }
 .btn-ghost:hover:not(:disabled) { background: var(--color-surface); border-color: var(--color-ink); transform: translateY(-2px); }
@@ -289,11 +450,11 @@ h1, h2, h3, h4, .font-display {
 .btn-soft { background: var(--color-brand-soft); color: var(--color-brand-deep); }
 .btn-soft:hover:not(:disabled) { background: var(--color-brand-tint); transform: translateY(-2px); }
 
-.btn-quiet { background: transparent; color: var(--color-muted); padding: 0.6rem 0.9rem; }
-.btn-quiet:hover:not(:disabled) { color: var(--color-ink); background: rgba(27, 27, 47, 0.04); }
+.btn-quiet { background: transparent; color: var(--color-muted); border-color: var(--color-line); padding: 0.6rem 0.9rem; }
+.btn-quiet:hover:not(:disabled) { color: var(--color-ink); background: var(--color-hover); }
 
 .btn-danger { background: var(--color-critical-soft); color: var(--color-critical-ink); }
-.btn-danger:hover:not(:disabled) { background: var(--color-critical-ink); color: #fff; }
+.btn-danger:hover:not(:disabled) { background: var(--color-critical-fill); color: #fff; }
 
 .btn-sm { padding: 0.6rem 1.05rem; font-size: 0.84rem; }
 .btn-lg { padding: 1.08rem 2rem; font-size: 1rem; }
@@ -311,7 +472,7 @@ h1, h2, h3, h4, .font-display {
 .card-flat { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-lg); }
 .card-tint { background: var(--color-surface-2); border: 1px solid var(--color-line); border-radius: var(--radius-lg); }
 .card-brand {
-  background: var(--color-brand-deep);
+  background: var(--color-brand-panel);
   color: #fff;
   border-radius: var(--radius-xl);
   border: none;
@@ -354,7 +515,7 @@ h1, h2, h3, h4, .font-display {
   }
   .field {
     width: 100%;
-    background: var(--color-surface);
+    background-color: var(--color-field);
     border: 1px solid var(--color-line-input);
     border-radius: var(--radius-sm);
     padding: 0.82rem 1rem;
@@ -368,11 +529,11 @@ h1, h2, h3, h4, .font-display {
     border-color: var(--color-brand);
     box-shadow: 0 0 0 4px rgba(8, 152, 160, 0.13);
   }
-  .field:disabled { background: var(--color-surface-2); color: var(--color-subtle); }
+  .field:disabled { background-color: var(--color-surface-2); color: var(--color-subtle); }
   textarea.field { min-height: 7rem; resize: vertical; }
   select.field {
     appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236E6B8F' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-image: var(--select-arrow);
     background-repeat: no-repeat;
     background-position: right 1rem center;
     padding-right: 2.6rem;
@@ -410,7 +571,7 @@ h1, h2, h3, h4, .font-display {
   position: relative;
   transition: color 0.2s ease, background 0.2s ease, transform 0.2s var(--ease-out-quint);
 }
-.nav-item:hover { color: var(--color-ink); background: rgba(255, 255, 255, 0.72); }
+.nav-item:hover { color: var(--color-ink); background: var(--color-nav-hover); }
 .nav-item[data-active="true"] {
   color: var(--color-brand-deep);
   background: var(--color-surface);
@@ -469,7 +630,7 @@ h1, h2, h3, h4, .font-display {
 }
 .skeleton::after {
   content: ""; position: absolute; inset: 0; transform: translateX(-100%);
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.75), transparent);
+  background: linear-gradient(90deg, transparent, var(--color-shimmer), transparent);
   animation: shimmer 1.5s infinite;
 }
 
@@ -477,7 +638,9 @@ h1, h2, h3, h4, .font-display {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    /* 0s, not 0.01ms: with a value above zero, switching the device between light
+       and dark starts thousands of transitions and the page changes in steps. */
+    transition-duration: 0s !important;
     scroll-behavior: auto !important;
   }
   .reveal { opacity: 1; transform: none; }
@@ -498,7 +661,7 @@ h1, h2, h3, h4, .font-display {
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 .dot-grid {
-  background-image: radial-gradient(circle at 1px 1px, rgba(27, 27, 47, 0.075) 1px, transparent 0);
+  background-image: radial-gradient(circle at 1px 1px, var(--color-dots) 1px, transparent 0);
   background-size: 22px 22px;
 }
 .text-balance { text-wrap-style: balance; }
@@ -727,7 +890,7 @@ h1, h2, h3, h4, .font-display {
     radial-gradient(circle at 12% 20%, rgba(240, 200, 117, 0.55) 0 6px, transparent 7px),
     radial-gradient(circle at 86% 30%, rgba(255, 255, 255, 0.35) 0 4px, transparent 5px),
     radial-gradient(circle at 70% 85%, rgba(240, 200, 117, 0.45) 0 5px, transparent 6px),
-    var(--color-brand-deep);
+    var(--color-brand-panel);
 }
 
 /* Date and time inputs: iOS Safari gives these a fixed minimum width that
@@ -784,7 +947,7 @@ h1, h2, h3, h4, .font-display {
 .faq summary::-webkit-details-marker { display: none; }
 .faq summary:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
 .faq .faq-icon { transition: transform 0.3s var(--ease-out-quint), background-color 0.25s ease, color 0.25s ease; }
-.faq[open] .faq-icon { transform: rotate(180deg); background: var(--color-brand-strong); color: #fff; }
+.faq[open] .faq-icon { transform: rotate(180deg); background: var(--color-brand-fill); color: #fff; }
 /* Smooth open/close where the browser supports animating details content. */
 .faq::details-content {
   block-size: 0;
@@ -809,7 +972,7 @@ h1, h2, h3, h4, .font-display {
 /* Coloured icons: on solid, dark or brand-filled surfaces the accent fill
    turns muddy, so icons there fall back to a single colour. */
 .btn-primary, .btn-ink, .btn-danger:hover, .icon-mono,
-[class*="text-white"] {
+[class*="text-white"], [class*="on-inverse"] {
   --icon-accent: currentColor;
   --icon-accent-opacity: 0.22;
 }
@@ -834,7 +997,7 @@ h1, h2, h3, h4, .font-display {
 }
 
 /* Solid red for the confirm button of a destructive dialog. */
-.btn-danger-solid { background: var(--color-critical-ink); color: #fff; --icon-accent: currentColor; }
+.btn-danger-solid { background: var(--color-critical-fill); color: #fff; --icon-accent: currentColor; }
 .btn-danger-solid:hover:not(:disabled) { filter: brightness(0.92); }
 
 /* iOS zooms into any field whose text is under 16px and stays zoomed. Touch

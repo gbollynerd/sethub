@@ -6,11 +6,11 @@ export interface Look { icon: string; bg: string; fg: string }
 
 const L = {
   people: { icon: "user-plus", bg: "var(--color-positive-soft)", fg: "var(--color-positive-ink)" },
-  birthday: { icon: "cake", bg: "#FDE7EF", fg: "#C2418F" },
-  card: { icon: "heart", bg: "#FDE7EF", fg: "#C2418F" },
+  birthday: { icon: "cake", bg: "var(--color-pink-soft)", fg: "var(--color-pink-ink)" },
+  card: { icon: "heart", bg: "var(--color-pink-soft)", fg: "var(--color-pink-ink)" },
   exco: { icon: "exco", bg: "var(--color-plum-soft)", fg: "var(--color-plum-ink)" },
   vote: { icon: "vote", bg: "var(--color-plum-soft)", fg: "var(--color-plum-ink)" },
-  trophy: { icon: "trophy", bg: "#FFF4D6", fg: "#9A6B00" },
+  trophy: { icon: "trophy", bg: "var(--color-gold-soft)", fg: "var(--color-gold-ink)" },
   announcement: { icon: "megaphone", bg: "var(--color-caution-soft)", fg: "var(--color-caution-ink)" },
   event: { icon: "calendar", bg: "var(--color-info-soft)", fg: "var(--color-info-ink)" },
   poll: { icon: "poll", bg: "var(--color-brand-soft)", fg: "var(--color-brand-deep)" },

@@ -65,7 +65,7 @@ export default async function SetLayout({
 
   return (
     <div className="flex min-h-dvh lg:min-h-[100lvh]">
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-full focus:bg-[var(--color-ink)] focus:px-4 focus:py-2 focus:text-white">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-full focus:bg-[var(--color-inverse)] focus:px-4 focus:py-2 focus:text-[var(--color-on-inverse)]">
         Skip to content
       </a>
       <Sidebar
@@ -94,7 +94,7 @@ export default async function SetLayout({
           logoUrl={resolveSetLogo(ws.set.logo_choice, ws.set.logo_url, ws.set.institution.logo_url)}
         />
         {ws.visiting ? (
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 bg-[var(--color-ink)] px-4 py-2 text-sm text-white sm:px-7">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 bg-[var(--color-tooltip)] px-4 py-2 text-sm text-white sm:px-7">
             <p><strong className="font-semibold">SetHub admin</strong> · You&apos;re not a member here, and members can&apos;t see you.</p>
             <Link href="/platform/sets?show=sets" className="font-semibold underline underline-offset-2">Back to SetHub admin</Link>
           </div>

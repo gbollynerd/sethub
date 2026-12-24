@@ -33,7 +33,8 @@ export default async function BrowseChannelsPage({ params }: { params: Promise<{
   const open = (channels ?? []).filter((c) => !joined.has(c.id as string));
 
   return (
-    <div className="mx-auto w-full max-w-xl px-5 pt-8 pb-8 max-sm:pb-[calc(var(--tabbar-h)+env(safe-area-inset-bottom)+1rem)]">
+    <div data-nav-scroll className="scroll-slim min-h-0 flex-1 overflow-y-auto">
+    <div className="mx-auto w-full max-w-xl px-5 pt-8 pb-8">
       <Link href={`/s/${setId}/chat`} className="btn btn-quiet btn-sm mb-4">← Back to chat</Link>
       <h1 className="t-h2">Open channels</h1>
       <p className="t-lead mb-6 mt-2">Anyone in the set can join these. Once you join, the channel appears in your list.</p>
@@ -69,6 +70,7 @@ export default async function BrowseChannelsPage({ params }: { params: Promise<{
       ) : (
         <EmptyState icon="chat" title="You're in every open channel" description="New open channels will show up here." />
       )}
+    </div>
     </div>
   );
 }

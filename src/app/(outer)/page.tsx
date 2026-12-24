@@ -477,7 +477,7 @@ export default function LandingPage() {
             {FLOW.map((s, i) => (
               <Reveal key={s.step} delay={i * 90} as="li">
                 <div className="card relative h-full p-6">
-                  <span className="grid h-9 w-9 place-items-center rounded-full bg-[var(--color-brand-strong)] font-display text-sm font-semibold text-white shadow-sm">{s.step}</span>
+                  <span className="grid h-9 w-9 place-items-center rounded-full bg-[var(--color-brand-fill)] font-display text-sm font-semibold text-white shadow-sm">{s.step}</span>
                   <h3 className="t-h3 mt-4">{s.title}</h3>
                   <p className="mt-2 text-[0.92rem] leading-relaxed text-[var(--color-muted)]">{s.body}</p>
                 </div>
@@ -506,7 +506,7 @@ export default function LandingPage() {
         <Reveal>
           <div className="relative overflow-hidden rounded-[var(--radius-2xl)]">
             <Photo name="graduates" focus="50% 42%" className="absolute inset-0 h-full w-full" rounded="rounded-none" sizes="100vw" />
-            <div className="absolute inset-0 bg-[var(--color-brand-deep)]/85" />
+            <div className="absolute inset-0 bg-[var(--color-brand-panel)]/85" />
             <div className="relative max-w-xl p-8 sm:p-14">
               <LogoMark size={44} tone="cream" />
               <h2 className="t-h1 mt-6 text-white text-balance">Start your set on SetHub</h2>
@@ -514,7 +514,7 @@ export default function LandingPage() {
                 Create your set, invite your classmates and keep your records in one place.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <Link href="/signup" className="btn btn-lg group bg-white text-[var(--color-brand-deep)] hover:bg-white/90">
+                <Link href="/signup" className="btn btn-lg group bg-white text-[var(--color-brand-fixed)] hover:bg-white/90">
                   Create your free account
                   <IconArrow size={18} className="transition-transform group-hover:translate-x-1" />
                 </Link>

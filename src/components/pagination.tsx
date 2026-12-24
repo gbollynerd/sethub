@@ -52,7 +52,7 @@ export function Pagination({
                
                 className={`grid h-9 min-w-9 place-items-center rounded-full px-2 text-sm tabular transition ${
                   p === page
-                    ? "bg-[var(--color-ink)] font-semibold text-white"
+                    ? "bg-[var(--color-inverse)] font-semibold text-[var(--color-on-inverse)]"
                     : "text-[var(--color-muted)] hover:bg-[var(--color-canvas-2)] hover:text-[var(--color-ink)]"
                 } ${Math.abs(p - page) > 1 && p !== 1 && p !== pages ? "hidden sm:grid" : ""}`}
               >

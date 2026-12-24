@@ -210,7 +210,7 @@ export function JoinWizard({
             <li key={label} className="flex flex-1 items-center gap-2">
               <span
                 className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-xs font-semibold transition ${
-                  done ? "bg-[var(--color-brand-strong)] text-white"
+                  done ? "bg-[var(--color-brand-fill)] text-white"
                   : step === n ? "bg-[var(--color-brand-soft)] text-[var(--color-brand-deep)] ring-2 ring-[var(--color-brand)]"
                   : "bg-[var(--color-surface-2)] text-[var(--color-subtle)]"
                 }`}

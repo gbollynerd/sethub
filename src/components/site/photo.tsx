@@ -42,7 +42,7 @@ export function Photo({
         style={{ objectPosition: focus ?? p.focus ?? "50% 50%" }}
       />
       {caption ? (
-        <figcaption className="absolute inset-x-3 bottom-3 rounded-[var(--radius-md)] bg-white/88 px-3.5 py-2.5 text-[0.8rem] font-medium text-[var(--color-ink-2)] shadow-sm backdrop-blur">
+        <figcaption className="absolute inset-x-3 bottom-3 rounded-[var(--radius-md)] bg-[var(--color-surface)]/92 px-3.5 py-2.5 text-[0.8rem] font-medium text-[var(--color-ink-2)] shadow-sm backdrop-blur">
           {caption}
         </figcaption>
       ) : null}

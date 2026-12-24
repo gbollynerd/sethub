@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { Alert, Spinner } from "@/components/forms";
 import { IconEdit, IconPlus, IconShield, IconTrash } from "@/components/icons";
 import { ReorderList } from "@/components/reorder-list";
+import { whiteTextFill } from "@/lib/format";
 
 export interface PermissionDef {
   key: string;
@@ -325,7 +326,7 @@ export function RoleOrder({ roles }: { roles: Array<{ id: string; name: string; 
                 {controls}
                 <span
                   className="grid h-7 w-7 shrink-0 place-items-center rounded-[var(--radius-xs)] text-white"
-                  style={{ background: r.color ?? "var(--color-brand)" }}
+                  style={{ background: whiteTextFill(r.color) }}
                 >
                   <IconShield size={14} />
                 </span>

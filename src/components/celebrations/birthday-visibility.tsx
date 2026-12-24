@@ -51,7 +51,7 @@ export function BirthdayVisibility({
         </span>
       </span>
       {pending ? <Spinner size={14} /> : null}
-      <span className={`relative h-6 w-11 shrink-0 rounded-full transition ${on ? "bg-[var(--color-brand)]" : "bg-[var(--color-line-strong)]"}`}>
+      <span className={`relative h-6 w-11 shrink-0 rounded-full transition ${on ? "bg-[var(--color-brand-fill)]" : "bg-[var(--color-switch-off)]"}`}>
         <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${on ? "left-[1.375rem]" : "left-0.5"}`} />
       </span>
     </button>

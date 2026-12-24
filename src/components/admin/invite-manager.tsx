@@ -302,7 +302,7 @@ function QrModal({ invite, url, onClose }: { invite: Invite; url: string; onClos
   return (
     <Portal>
 <div className="text-[var(--color-ink)] fixed inset-0 z-[80] flex items-center justify-center p-4">
-      <button aria-label="Close" onClick={onClose} className="absolute inset-0 bg-[var(--color-ink)]/45 backdrop-blur-sm" />
+      <button aria-label="Close" onClick={onClose} className="absolute inset-0 bg-[var(--color-scrim)] backdrop-blur-sm" />
       <div className="animate-pop relative w-full max-w-xs rounded-[var(--radius-xl)] border border-[var(--color-line)] bg-[var(--color-surface)] p-6 text-center shadow-2xl">
         <button onClick={onClose} className="btn btn-quiet btn-icon absolute right-3 top-3" aria-label="Close">
           <IconClose size={16} />

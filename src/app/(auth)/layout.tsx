@@ -23,7 +23,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       </div>
 
       {/* One clear headline, then three moments from inside a set (shown, not described). */}
-      <aside className="relative hidden overflow-hidden bg-[var(--color-brand-deep)] lg:block">
+      <aside className="relative hidden overflow-hidden bg-[var(--color-brand-panel)] lg:block">
         <div className="grain relative flex h-full flex-col justify-center p-12 xl:p-16">
           <div className="max-w-lg">
             <h2 className="font-display text-[2.6rem] font-semibold leading-[1.05] tracking-tight text-white text-balance">
@@ -63,7 +63,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-semibold">2026 dues</p>
                     <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[var(--color-surface-2)]">
-                      <div className="h-full w-[78%] rounded-full bg-[var(--color-brand-strong)]" />
+                      <div className="h-full w-[78%] rounded-full bg-[var(--color-brand-fill)]" />
                     </div>
                     <p className="mt-1 text-xs text-[var(--color-muted)]">78% of the class has paid</p>
                   </div>

@@ -54,7 +54,7 @@ function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) =
       type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)}
       className="flex items-center gap-2.5 text-sm font-medium"
     >
-      <span className={`relative h-6 w-11 shrink-0 rounded-full transition ${on ? "bg-[var(--color-brand)]" : "bg-[var(--color-line-strong)]"}`}>
+      <span className={`relative h-6 w-11 shrink-0 rounded-full transition ${on ? "bg-[var(--color-brand-fill)]" : "bg-[var(--color-switch-off)]"}`}>
         <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${on ? "left-[1.375rem]" : "left-0.5"}`} />
       </span>
       {label}

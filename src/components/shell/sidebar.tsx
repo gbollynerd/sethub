@@ -152,7 +152,7 @@ function SidebarBody({
       {/* Members share the admin-approved link; admins also manage links.
           Hidden for members when sharing is off, so there are no dead ends. */}
       {!collapsed && (shareInvite || canInvite) ? (
-        <div className="mt-auto rounded-[var(--radius-lg)] bg-[var(--color-brand-deep)] p-4 text-white">
+        <div className="mt-auto rounded-[var(--radius-lg)] bg-[var(--color-brand-panel)] p-4 text-white">
           <p className="font-display text-sm font-semibold">Bring the whole set in</p>
           <p className="mt-1 text-xs leading-relaxed text-white/90">
             Share an invite link on WhatsApp and your classmates land straight in this community.
@@ -161,7 +161,7 @@ function SidebarBody({
             <ShareInviteButton
               invite={shareInvite}
               setLabel={setLabel}
-              className="btn btn-sm mt-3 w-full bg-white text-[var(--color-brand-deep)] hover:bg-white/90"
+              className="btn btn-sm mt-3 w-full bg-white text-[var(--color-brand-fixed)] hover:bg-white/90"
             >
               Share invite link
             </ShareInviteButton>
@@ -172,7 +172,7 @@ function SidebarBody({
               onClick={onNavigate}
               className={shareInvite
                 ? "mt-2 block text-center text-xs font-semibold text-white underline-offset-2 hover:underline"
-                : "btn btn-sm mt-3 w-full bg-white text-[var(--color-brand-deep)] hover:bg-white/90"}
+                : "btn btn-sm mt-3 w-full bg-white text-[var(--color-brand-fixed)] hover:bg-white/90"}
             >
               {shareInvite ? "Manage invite links" : "Create invite link"}
             </Link>
@@ -229,7 +229,7 @@ function NavRow({
           <span className="relative grid place-items-center">
             {icon}
             {collapsed && badge > 0 ? (
-              <span className="absolute -right-1.5 -top-1 h-2.5 w-2.5 rounded-full bg-[var(--color-brand-strong)] ring-2 ring-[var(--color-canvas-2)]" aria-hidden="true" />
+              <span className="absolute -right-1.5 -top-1 h-2.5 w-2.5 rounded-full bg-[var(--color-brand-fill)] ring-2 ring-[var(--color-canvas-2)]" aria-hidden="true" />
             ) : null}
           </span>
           {!collapsed ? <span className="min-w-0 flex-1 truncate">{label}</span> : null}
@@ -280,7 +280,7 @@ function CountPill({ n, small = false }: { n: number; small?: boolean }) {
   if (n <= 0) return null;
   return (
     <span
-      className={`tabular grid shrink-0 place-items-center rounded-full bg-[var(--color-brand-strong)] font-semibold text-white ${small ? "h-[1.05rem] min-w-[1.05rem] px-1 text-[0.6rem]" : "h-5 min-w-5 px-1.5 text-[0.66rem]"}`}
+      className={`tabular grid shrink-0 place-items-center rounded-full bg-[var(--color-brand-fill)] font-semibold text-white ${small ? "h-[1.05rem] min-w-[1.05rem] px-1 text-[0.6rem]" : "h-5 min-w-5 px-1.5 text-[0.66rem]"}`}
     >
       {n > 99 ? "99+" : n}
     </span>

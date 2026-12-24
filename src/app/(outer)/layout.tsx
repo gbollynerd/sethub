@@ -5,7 +5,7 @@ import { SiteFooter } from "@/components/site/site-footer";
 export default function OuterLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-full focus:bg-[var(--color-ink)] focus:px-4 focus:py-2 focus:text-white">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-full focus:bg-[var(--color-inverse)] focus:px-4 focus:py-2 focus:text-[var(--color-on-inverse)]">
         Skip to content
       </a>
       {/* Without JavaScript, show scroll-reveal content straight away. */}

@@ -155,7 +155,7 @@ export default function FeaturesPage() {
             <h2 className="t-h1 relative text-white">Ready to bring your set together?</h2>
             <p className="relative mx-auto mt-4 max-w-xl text-white/85">Create a free account, find your school and invite your classmates.</p>
             <div className="relative mt-8 flex flex-wrap justify-center gap-3">
-              <Link href="/signup" className="btn btn-lg group bg-white text-[var(--color-brand-deep)] hover:bg-white/90">
+              <Link href="/signup" className="btn btn-lg group bg-white text-[var(--color-brand-fixed)] hover:bg-white/90">
                 Get started <IconArrow size={18} className="transition-transform group-hover:translate-x-1" />
               </Link>
               <Link href="/faqs" className="btn btn-lg border border-white/40 text-white hover:bg-white/10">Read the FAQs</Link>

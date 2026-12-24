@@ -2,7 +2,7 @@
 // a title, a line of text, then a few cards in the shape most pages take.
 export default function SetPageLoading() {
   return (
-    <div className="mx-auto max-w-[76rem]" aria-busy="true" aria-label="Loading">
+    <div className="mx-auto max-w-[76rem]" role="status" aria-busy="true" aria-label="Loading">
       <div className="skeleton mb-3 h-9 w-48" />
       <div className="skeleton mb-7 h-5 w-full max-w-md" />
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

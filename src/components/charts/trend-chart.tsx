@@ -127,7 +127,7 @@ export function TrendChart({ title, note, summary, points, series, kind = "line"
           </svg>
         ) : null}
         {at !== null && w > 0 ? (
-          <div aria-hidden="true" className="pointer-events-none absolute top-0 z-10 w-max max-w-[14rem] rounded-[var(--radius-sm)] bg-[var(--color-ink)] px-3 py-2 text-xs text-white shadow-[var(--shadow-lift)]"
+          <div aria-hidden="true" className="pointer-events-none absolute top-0 z-10 w-max max-w-[14rem] rounded-[var(--radius-sm)] bg-[var(--color-tooltip)] px-3 py-2 text-xs text-white shadow-[var(--shadow-lift)]"
             style={{ left: Math.min(Math.max(x(at), 80), w - 80), transform: "translateX(-50%)" }}>
             <p className="text-white/80">{points[at].full}</p>
             {series.map((s, k) => (

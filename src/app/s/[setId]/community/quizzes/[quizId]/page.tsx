@@ -105,7 +105,7 @@ export default async function QuizPage({
   const isOpen = quiz.status === "open" && (!quiz.opens_at || Date.parse(quiz.opens_at) <= now) && (!quiz.closes_at || Date.parse(quiz.closes_at) > now);
   const upcoming = quiz.status === "scheduled" || (quiz.status === "open" && quiz.opens_at && Date.parse(quiz.opens_at) > now);
   const statusPill =
-    isOpen ? { text: "Live", cls: "bg-white text-[var(--color-ink)]", dot: true }
+    isOpen ? { text: "Live", cls: "bg-white text-[var(--color-deep-ink)]", dot: true }
     : quiz.status === "draft" ? { text: "Draft", cls: "bg-black/25", dot: false }
     : upcoming ? { text: quiz.opens_at ? `Opens ${whenShort(quiz.opens_at)}` : "Opening soon", cls: "bg-black/25", dot: false }
     : { text: quiz.closes_at ? `Ended ${formatDate(quiz.closes_at, { year: undefined })}` : "Ended", cls: "bg-black/25", dot: false };
@@ -390,7 +390,7 @@ export default async function QuizPage({
                           <ul className="mt-2 space-y-1.5">
                             {answers.map((a, n) => (
                               <li key={a.id} className={`flex items-center gap-2 text-sm ${a.is_correct ? "font-semibold text-[var(--color-positive-ink)]" : ""}`}>
-                                <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full text-[0.62rem] font-semibold ${a.is_correct ? "bg-[var(--color-positive)] text-white" : "bg-[var(--color-surface-2)] text-[var(--color-muted)]"}`}>
+                                <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full text-[0.62rem] font-semibold ${a.is_correct ? "bg-[var(--color-positive-fill)] text-white" : "bg-[var(--color-surface-2)] text-[var(--color-muted)]"}`}>
                                   {a.is_correct ? <IconCheck size={11} /> : "ABCDEFGH"[n]}
                                 </span>
                                 <span className="min-w-0 break-words">{a.label}</span>

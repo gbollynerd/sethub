@@ -20,7 +20,7 @@ const WORDMARK_PATH =
 
 type SealTone = "teal" | "cream" | "ink";
 const TONE: Record<SealTone, string> = {
-  teal: "var(--color-brand)",
+  teal: "var(--color-brand-logo)",
   cream: "var(--color-cream)",
   ink: "var(--color-ink)",
 };
@@ -45,7 +45,7 @@ export function LogoMark({
   if (variant === "tile") {
     return (
       <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" className={className}>
-        <rect width="48" height="48" rx="11" fill="var(--color-brand)" />
+        <rect width="48" height="48" rx="11" fill="var(--color-brand-logo)" />
         <g transform="translate(24 24) scale(0.62) translate(-24 -24)">
           <path d={SEAL_PATH} fill="var(--color-cream)" fillRule="evenodd" />
         </g>

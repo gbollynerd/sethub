@@ -16,7 +16,7 @@ export function PlatformNav({ items, active, layout }: { items: PlatformNavItem[
   }, [active]);
 
   const badge = (n?: number) => n ? (
-    <span className="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-[var(--color-critical-ink)] px-1.5 text-[0.68rem] font-bold text-white">
+    <span className="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-[var(--color-critical-fill)] px-1.5 text-[0.68rem] font-bold text-white">
       {n > 99 ? "99+" : n}<span className="sr-only"> waiting</span>
     </span>
   ) : null;
@@ -26,7 +26,7 @@ export function PlatformNav({ items, active, layout }: { items: PlatformNavItem[
       <nav ref={strip} aria-label="SetHub admin" className="no-scrollbar relative flex gap-1 overflow-x-auto px-4 pb-2.5 pt-2 sm:px-6">
         {items.map((t) => (
           <Link key={t.key} href={t.href} aria-current={t.key === active ? "page" : undefined}
-            className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-sm font-semibold ${t.key === active ? "bg-[var(--color-ink)] text-white" : "text-[var(--color-ink-2)] hover:bg-[var(--color-surface)]"}`}>
+            className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-sm font-semibold ${t.key === active ? "bg-[var(--color-inverse)] text-[var(--color-on-inverse)]" : "text-[var(--color-ink-2)] hover:bg-[var(--color-surface)]"}`}>
             {t.label}{badge(t.badge)}
           </Link>
         ))}

@@ -133,6 +133,7 @@ function PositionRow({
         <div>
           <label className="field-label">Position title</label>
           <input
+            aria-label="Position title"
             className="field"
             value={title}
             maxLength={LIMITS.line}
@@ -143,6 +144,7 @@ function PositionRow({
         <div>
           <label className="field-label">Seats</label>
           <input
+            aria-label="Seats"
             className="field"
             type="number"
             min={1}
@@ -159,6 +161,7 @@ function PositionRow({
       <div className="mt-3">
         <label className="field-label">Brief description <span className="normal-case tracking-normal text-[var(--color-subtle)]">(optional)</span></label>
         <input
+          aria-label="Brief description"
           className="field"
           value={description}
           maxLength={LIMITS.short}

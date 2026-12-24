@@ -187,6 +187,7 @@ export function QuizQuestionBuilder() {
                     <div key={a.id} className="flex items-center gap-2">
                       <input
                         type={q.kind === "multiple" ? "checkbox" : "radio"}
+                        aria-label={`Mark "${a.label || "this answer"}" as correct`}
                         name={`q-${q.id}-correct`}
                         checked={a.is_correct}
                         onChange={() => toggleCorrect(q.id, a.id)}

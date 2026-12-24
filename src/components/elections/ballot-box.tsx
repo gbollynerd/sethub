@@ -74,7 +74,7 @@ export function BallotBox({
   if (receipt) {
     return (
       <Card className="border-[var(--color-positive)]/40 bg-[var(--color-positive-soft)] text-center">
-        <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[var(--color-positive)] text-white">
+        <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[var(--color-positive-fill)] text-white">
           <IconCheck size={26} />
         </span>
         <h2 className="t-h3 mt-4">Your ballot is in</h2>
@@ -140,7 +140,7 @@ export function BallotBox({
                       </span>
                       <span
                         className={`mt-1 grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 ${
-                          selected ? "border-[var(--color-brand)] bg-[var(--color-brand-strong)] text-white" : "border-[var(--color-line-strong)]"
+                          selected ? "border-[var(--color-brand)] bg-[var(--color-brand-fill)] text-white" : "border-[var(--color-line-strong)]"
                         }`}
                       >
                         {selected ? <IconCheck size={12} /> : null}
@@ -172,7 +172,7 @@ export function BallotBox({
           <button
             onClick={() => setConfirming(true)}
             disabled={!complete}
-            className="btn btn-primary btn-lg w-full shadow-[var(--shadow-lift)]"
+            className="btn btn-primary btn-lg w-full shadow-[var(--shadow-lift)] disabled:bg-[var(--color-muted-fill)] disabled:opacity-100"
           >
             {complete ? "Review and cast my ballot" : `Choose ${races.length - decided} more to continue`}
           </button>

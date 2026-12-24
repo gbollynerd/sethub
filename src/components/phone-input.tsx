@@ -71,6 +71,7 @@ export function PhoneInput({
     <div className="min-w-0">
       {label ? <label className="field-label" htmlFor={id}>{label}{required ? " *" : ""}</label> : null}
       <div className="flex min-w-0 gap-2">
+        {/* The server and the browser can spell a country differently, hence suppressHydrationWarning. */}
         {/* Shows just flag and code when closed; the list itself has full country names. */}
         <div className={`field relative flex w-[6.4rem] shrink-0 items-center gap-1.5 pl-3 pr-2 focus-within:ring-2 focus-within:ring-[var(--color-brand)] ${typedOwnCode ? "opacity-50" : ""}`}>
           <span aria-hidden="true" className="text-base leading-none">{flag(iso)}</span>
@@ -86,12 +87,12 @@ export function PhoneInput({
           >
             <optgroup label="Common">
               {options.common.map((c) => (
-                <option key={c} value={c}>{flag(c)} {countryName(c)} (+{DIAL_CODES[c]})</option>
+                <option key={c} value={c} suppressHydrationWarning>{`${flag(c)} ${countryName(c)} (+${DIAL_CODES[c]})`}</option>
               ))}
             </optgroup>
             <optgroup label="All countries">
               {options.rest.map((c) => (
-                <option key={c} value={c}>{flag(c)} {countryName(c)} (+{DIAL_CODES[c]})</option>
+                <option key={c} value={c} suppressHydrationWarning>{`${flag(c)} ${countryName(c)} (+${DIAL_CODES[c]})`}</option>
               ))}
             </optgroup>
           </select>

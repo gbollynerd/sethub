@@ -1,5 +1,5 @@
-/** Checked for colour-blind separation and 3:1 contrast on white. */
-export const TONES = { 1: "#0898a0", 2: "#6a5acd", 3: "#c2570c" } as const;
+/** One colour per series, for each theme (globals.css). */
+export const TONES = { 1: "var(--color-chart-1)", 2: "var(--color-chart-2)", 3: "var(--color-chart-3)" } as const;
 
 /** How a chart writes its values. A string, so server components can pass it to client charts. */
 export type ValueFormat = "count" | "percent" | "bytes" | `money:${string}`;

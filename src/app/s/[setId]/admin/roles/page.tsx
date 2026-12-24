@@ -7,6 +7,7 @@ import { FilterList } from "@/components/admin/filter-list";
 import { IconShield } from "@/components/icons";
 import { first } from "@/lib/rows";
 import { NewRoleForm, RoleEditor, RoleOrder } from "@/components/admin/role-editor";
+import { whiteTextFill } from "@/lib/format";
 
 export const metadata = { title: "Roles & permissions" };
 export const dynamic = "force-dynamic";
@@ -130,7 +131,7 @@ export default async function RolesPage({ params }: { params: Promise<{ setId: s
                     <div className="flex min-w-0 items-start gap-3">
                       <span
                         className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-[var(--radius-sm)] text-white"
-                        style={{ background: r.color ?? "var(--color-brand)" }}
+                        style={{ background: whiteTextFill(r.color) }}
                       >
                         <IconShield size={17} />
                       </span>

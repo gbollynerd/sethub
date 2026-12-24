@@ -105,7 +105,7 @@ export function RecordPayment({
   if (done) {
     return (
       <div className="rounded-[var(--radius-md)] bg-[var(--color-positive-soft)] p-4 text-center">
-        <span className="mx-auto grid h-11 w-11 place-items-center rounded-full bg-[var(--color-positive)] text-white">
+        <span className="mx-auto grid h-11 w-11 place-items-center rounded-full bg-[var(--color-positive-fill)] text-white">
           <IconCheck size={20} />
         </span>
         <p className="mt-3 font-display text-sm font-semibold">Recorded — awaiting confirmation</p>

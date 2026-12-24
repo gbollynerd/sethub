@@ -1,5 +1,5 @@
 import { LIMITS } from "@/lib/text-limits";
-import { plural } from "@/lib/format";
+import { plural, whiteTextFill } from "@/lib/format";
 import { failBack, friendlyDbError } from "@/lib/form-errors";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -165,7 +165,7 @@ export default async function GroupsPage({
         <div className="flex items-start gap-3">
           <span
             className="grid h-11 w-11 shrink-0 place-items-center rounded-[var(--radius-md)] font-display text-sm font-semibold text-white"
-            style={{ background: g.color ?? "var(--color-brand)" }}
+            style={{ background: whiteTextFill(g.color) }}
           >
             {g.name.split(" ").map((w: string) => w[0]).join("").slice(0, 2).toUpperCase()}
           </span>

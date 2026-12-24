@@ -88,7 +88,7 @@ export function ElectionControls({
 
       {error ? <div className="mt-3"><Alert tone="error">{error}</Alert></div> : null}
 
-      <ol className="no-scrollbar mt-5 flex gap-1.5 overflow-x-auto pb-1">
+      <ol tabIndex={0} aria-label="Election stages" className="no-scrollbar mt-5 flex gap-1.5 overflow-x-auto pb-1">
         {STAGES.map((s, i) => {
           const done = idx > i;
           const on = idx === i;
@@ -97,7 +97,7 @@ export function ElectionControls({
               <span
                 className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ${
                   on
-                    ? "bg-[var(--color-ink)] text-white"
+                    ? "bg-[var(--color-inverse)] text-[var(--color-on-inverse)]"
                     : done
                       ? "bg-[var(--color-brand-soft)] text-[var(--color-brand-deep)]"
                       : "bg-[var(--color-surface-2)] text-[var(--color-subtle)]"

@@ -192,13 +192,14 @@ export function Avatar({
       src={src}
       alt={name ?? "Member"}
       style={style}
-      className={`shrink-0 rounded-full object-cover ${ring ? "ring-2 ring-white" : ""}`}
+      className={`shrink-0 rounded-full bg-[var(--color-logo-plate)] object-cover ${ring ? "ring-2 ring-[var(--color-surface)]" : ""}`}
     />
   ) : (
     <span
-      style={{ ...style, backgroundColor: `${color}1f`, color }}
-      className={`grid shrink-0 place-items-center rounded-full font-display font-semibold ${
-        ring ? "ring-2 ring-white" : ""
+      aria-hidden="true"
+      style={{ ...style, "--avatar": color } as React.CSSProperties}
+      className={`avatar-tint grid shrink-0 place-items-center rounded-full font-display font-semibold ${
+        ring ? "ring-2 ring-[var(--color-surface)]" : ""
       }`}
     >
       {initials(name)}
@@ -270,6 +271,7 @@ export function Progress({
         className="w-full overflow-hidden rounded-full bg-[var(--color-line)]"
         style={{ height }}
         role="progressbar"
+        aria-label={label ?? "Progress"}
         aria-valuenow={Math.round(pctValue)}
         aria-valuemin={0}
         aria-valuemax={100}
@@ -327,7 +329,7 @@ export function Table({
 }) {
   return (
     <div className="card overflow-hidden p-0">
-      <div className="scroll-slim overflow-x-auto">
+      <div className="scroll-slim overflow-x-auto" role="region" aria-label="Table" tabIndex={0}>
         <table className="w-full min-w-[38rem] border-collapse text-sm">
           <thead>
             <tr className="border-b border-[var(--color-line)] bg-[var(--color-surface-2)]">
@@ -381,8 +383,8 @@ export function Tr({ children, className = "" }: { children: ReactNode; classNam
 /* ── Charts (dependency-free SVG) ───────────────────────────────────────── */
 
 const CHART_COLORS = [
-  "#0898A0", "#6E6B8F", "#0F9D74", "#D9791C",
-  "#1E88E5", "#B5539C", "#3C7A6B", "#C4622D",
+  "var(--color-chart-1)", "var(--color-plum)", "var(--color-positive)", "var(--color-caution)",
+  "var(--color-info)", "#B5539C", "#3C7A6B", "#C4622D",
 ];
 
 export function Donut({
@@ -480,8 +482,8 @@ export function BarPair({
     <div>
       <div className="flex items-end gap-3 sm:gap-4" style={{ height }}>
         {data.map((d) => (
-          <div key={d.label} className="flex min-w-0 flex-1 flex-col items-center gap-1.5">
-            <div className="flex h-full w-full items-end justify-center gap-1">
+          <div key={d.label} className="flex h-full min-w-0 flex-1 flex-col items-center gap-1.5">
+            <div className="flex min-h-0 w-full flex-1 items-end justify-center gap-1">
               <div
                 className="group relative w-1/2 max-w-[26px] rounded-t-md bg-[var(--color-brand)] transition-all"
                 style={{ height: `${(d.a / max) * 100}%`, minHeight: d.a > 0 ? 4 : 0 }}
@@ -561,9 +563,9 @@ export function AffiliationChip({
   const tone = kind === "department" ? "chip chip-plum" : "chip";
   return (
     <span className={`${tone} max-w-full`} title={`${label}: ${name}${detail ? ` · ${detail}` : ""}`}>
-      <span className="shrink-0 text-[0.6rem] font-semibold uppercase tracking-[0.1em] opacity-75">{label}</span>
+      <span className="shrink-0 text-[0.6rem] font-semibold uppercase tracking-[0.1em]">{label}</span>
       {kind === "house" && color ? (
-        <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-black/10" style={{ background: color }} />
+        <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-[var(--color-line-strong)]" style={{ background: color }} />
       ) : kind === "hostel" ? (
         <Icon name="home" size={12} className="shrink-0" />
       ) : null}

@@ -1,5 +1,5 @@
 import { LIMITS } from "@/lib/text-limits";
-import { plural } from "@/lib/format";
+import { plural, whiteTextFill } from "@/lib/format";
 import { ensureSaved } from "@/lib/form-errors";
 import Link from "next/link";
 import { Pagination } from "@/components/pagination";
@@ -147,7 +147,7 @@ export default async function DepartmentsPage({
                   >
                     <span
                       className="grid h-11 w-11 shrink-0 place-items-center rounded-[var(--radius-md)] text-white"
-                      style={{ background: d.color ?? "var(--color-brand)" }}
+                      style={{ background: whiteTextFill(d.color) }}
                     >
                       <IconDepartment size={20} />
                     </span>
@@ -181,7 +181,7 @@ export default async function DepartmentsPage({
                       <div className="flex items-start gap-3.5">
                         <span
                           className="grid h-11 w-11 shrink-0 place-items-center rounded-[var(--radius-md)] font-display text-sm font-semibold text-white"
-                          style={{ background: d.color ?? "var(--color-brand)" }}
+                          style={{ background: whiteTextFill(d.color) }}
                         >
                           {d.name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase()}
                         </span>

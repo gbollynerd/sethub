@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getWorkspace, viewerHref } from "@/lib/workspace";
 import { Badge, Card, EmptyState, PageHeader } from "@/components/ui";
 import { Icon } from "@/components/icons";
-import { formatDate, formatTime, relativeTime } from "@/lib/format";
+import { formatDate, formatTime, relativeTime, whiteTextFill } from "@/lib/format";
 import { LAYERS, layerLabel, readLayerPrefs } from "@/lib/calendar-layers";
 import { readSettings } from "@/lib/set-settings";
 import { LayerPicker } from "@/components/calendar/layer-picker";
@@ -178,11 +178,11 @@ export default async function CalendarPage({
                     {list.slice(0, 2).map((e) => (
                       <li key={e.key}>
                         {e.href ? (
-                          <Link href={e.href} className="block truncate rounded-[3px] px-1 py-0.5 text-[0.62rem] font-semibold text-white" style={{ background: e.color }} title={e.title}>
+                          <Link href={e.href} className="block truncate rounded-[3px] px-1 py-1 text-[0.66rem] leading-4 font-semibold text-white" style={{ background: whiteTextFill(e.color) }} title={e.title}>
                             {e.title}
                           </Link>
                         ) : (
-                          <span className="block truncate rounded-[3px] px-1 py-0.5 text-[0.62rem] font-semibold text-white" style={{ background: e.color }} title={e.title}>
+                          <span className="block truncate rounded-[3px] px-1 py-1 text-[0.66rem] leading-4 font-semibold text-white" style={{ background: whiteTextFill(e.color) }} title={e.title}>
                             {e.title}
                           </span>
                         )}
@@ -212,11 +212,11 @@ export default async function CalendarPage({
                   const past = isThisMonth && e.day < now.d;
                   const body = (
                     <>
-                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[var(--radius-sm)] text-center text-[0.62rem] font-semibold uppercase leading-tight text-white" style={{ background: e.color }}>
+                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[var(--radius-sm)] text-center text-[0.62rem] font-semibold uppercase leading-tight text-white" style={{ background: past ? "var(--color-muted-fill)" : whiteTextFill(e.color) }}>
                         {MONTHS[month].slice(0, 3)}<br />{e.day}
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-medium">{e.title}</span>
+                        <span className={`block truncate text-sm font-medium ${past ? "text-[var(--color-muted)]" : ""}`}>{e.title}</span>
                         <span className="block text-xs text-[var(--color-subtle)]">
                           {layerLabel(e.layer)}
                           {e.starts_at ? ` · ${formatTime(e.starts_at)}` : ""}
@@ -226,7 +226,7 @@ export default async function CalendarPage({
                     </>
                   );
                   return (
-                    <li key={e.key} className={past ? "opacity-55" : ""}>
+                    <li key={e.key}>
                       {e.href ? (
                         <Link href={e.href} className="flex items-center gap-3 rounded-[var(--radius-sm)] p-1 transition hover:bg-[var(--color-surface-2)]">{body}</Link>
                       ) : (
@@ -251,7 +251,7 @@ export default async function CalendarPage({
                       href={(e.href as string | null) ?? "#"}
                       className="flex items-center gap-3 rounded-[var(--radius-md)] border border-[var(--color-line)] p-3 transition hover:border-[var(--color-line-strong)] hover:bg-[var(--color-surface-2)]"
                     >
-                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[var(--radius-sm)] text-white" style={{ background: colorOf(e.source_type as string) }}>
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[var(--radius-sm)] text-white" style={{ background: whiteTextFill(colorOf(e.source_type as string)) }}>
                         <Icon name={(e.icon as string | null) ?? "calendar"} size={17} />
                       </span>
                       <div className="min-w-0 flex-1">

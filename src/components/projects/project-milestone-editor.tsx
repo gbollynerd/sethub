@@ -119,6 +119,7 @@ function MilestoneRow({
         <div>
           <label className="field-label">Title</label>
           <input
+            aria-label="Milestone title"
             className="field"
             value={title}
             maxLength={LIMITS.line}
@@ -129,6 +130,7 @@ function MilestoneRow({
         <div>
           <label className="field-label">Due date</label>
           <input
+            aria-label="Due date"
             className="field"
             type="date"
             value={dueOn}

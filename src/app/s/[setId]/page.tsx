@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { can, getWorkspace, isAdmin, viewerHref } from "@/lib/workspace";
 import { Avatar, Badge, Card, Donut, EmptyState, PersonLink, Progress, SectionHeader, StatTile, profileHref } from "@/components/ui";
 import { Icon, IconArrow, IconDepartment, IconMegaphone, IconSparkle, IconWhatsapp } from "@/components/icons";
-import { compactMoney, formatDate, formatTime, money, num, relativeTime, titleCase, plural } from "@/lib/format";
+import { compactMoney, formatDate, formatTime, money, num, relativeTime, titleCase, plural, whiteTextFill } from "@/lib/format";
 import type { DashboardData } from "@/lib/types";
 import { Greeting } from "@/components/dashboard/greeting";
 import { ActivityItem } from "@/components/activity/activity-list";
@@ -260,7 +260,7 @@ export default async function DashboardPage({
                     <Link href={viewerHref(ws, c.href) ?? "#"} className="card card-hover flex items-center gap-4 p-4">
                       <span
                         className="grid h-12 w-12 shrink-0 place-items-center rounded-[var(--radius-md)] text-white"
-                        style={{ background: c.color ?? "var(--color-brand)" }}
+                        style={{ background: whiteTextFill(c.color) }}
                       >
                         <Icon name={c.icon ?? "calendar"} size={20} />
                       </span>
@@ -384,7 +384,7 @@ export default async function DashboardPage({
                     >
                       <span
                         className="grid h-9 w-9 shrink-0 place-items-center rounded-[var(--radius-sm)] text-white"
-                        style={{ background: dep.color ?? "var(--color-brand)" }}
+                        style={{ background: whiteTextFill(dep.color) }}
                       >
                         <IconDepartment size={17} />
                       </span>

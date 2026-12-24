@@ -909,9 +909,9 @@ export function ChannelView({
               <label
                 htmlFor={`chat-file-${channel.id}`}
                 className="btn btn-quiet btn-icon shrink-0 cursor-pointer"
-                aria-label="Attach photos or files"
                 title="Attach photos or files"
               >
+                <span className="sr-only">Attach photos or files</span>
                 <IconUpload size={17} />
               </label>
               <textarea

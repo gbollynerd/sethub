@@ -384,7 +384,7 @@ export default async function MemberProfilePage({
             <div className="min-w-0">
               <h1 className="t-h2 leading-tight">{p?.display_name ?? "Member"}</h1>
               {birthdayStatus ? (
-                <span className={`mt-2 inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${bday?.is_today ? "celebrate-banner" : "bg-[var(--color-caution-soft)] text-[var(--color-ink-2)]"}`}>
+                <span className={`mt-2 inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${bday?.is_today ? "bg-[var(--color-brand-panel)] text-white" : "bg-[var(--color-caution-soft)] text-[var(--color-ink-2)]"}`}>
                   {birthdayStatus}
                 </span>
               ) : null}
@@ -519,8 +519,10 @@ function Detail({ label, value, note }: { label: string; value: string; note?: s
   return (
     <div>
       <dt className="text-[0.72rem] font-semibold uppercase tracking-[0.1em] text-[var(--color-subtle)]">{label}</dt>
-      <dd className="mt-0.5 text-sm font-medium text-[var(--color-ink)]">{value}</dd>
-      {note ? <p className="text-[0.68rem] text-[var(--color-subtle)]">{note}</p> : null}
+      <dd className="mt-0.5 text-sm font-medium text-[var(--color-ink)]">
+        {value}
+        {note ? <span className="block text-[0.68rem] font-normal text-[var(--color-subtle)]">{note}</span> : null}
+      </dd>
     </div>
   );
 }

@@ -57,7 +57,7 @@ export function CelebrationsCard({
                     {b.cards_this_year ? `${b.cards_this_year} card${b.cards_this_year === 1 ? "" : "s"} so far` : me ? "Your classmates are celebrating you" : "Be the first to send a card"}
                   </p>
                 </div>
-                <Link href={`/s/${setId}/people/${b.membership_id}#cards`} className="btn btn-sm shrink-0 bg-white text-[var(--color-brand-deep)] hover:bg-white/90">
+                <Link href={`/s/${setId}/people/${b.membership_id}#cards`} className="btn btn-sm shrink-0 bg-white text-[var(--color-brand-fixed)] hover:bg-white/90">
                   {me ? "See cards" : "Send a card"}
                 </Link>
               </li>
@@ -82,7 +82,7 @@ export function CelebrationsCard({
           ))}
           {dates.map((d) => (
             <li key={d.id} className="flex items-center gap-3">
-              <span className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-[var(--radius-sm)] bg-[var(--color-gold-soft,#fbf0d6)] text-center text-[0.58rem] font-semibold uppercase leading-tight text-[var(--color-ink-2)]">
+              <span className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-[var(--radius-sm)] bg-[var(--color-gold-soft)] text-center text-[0.58rem] font-semibold uppercase leading-tight text-[var(--color-ink-2)]">
                 {MONTHS[d.month - 1]}<br />{d.day}
               </span>
               <span className="min-w-0 flex-1">

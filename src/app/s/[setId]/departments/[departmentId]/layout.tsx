@@ -1,4 +1,4 @@
-import { plural } from "@/lib/format";
+import { plural, whiteTextFill } from "@/lib/format";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -51,7 +51,7 @@ export default async function DepartmentLayout({
           <div className="relative z-10 -mt-9">
             <span
               className="grid h-[4.5rem] w-[4.5rem] place-items-center rounded-[var(--radius-lg)] text-white shadow-sm ring-4 ring-[var(--color-surface)]"
-              style={{ background: department.color ?? "var(--color-brand)" }}
+              style={{ background: whiteTextFill(department.color) }}
             >
               <IconDepartment size={30} />
             </span>

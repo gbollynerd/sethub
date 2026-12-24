@@ -243,7 +243,7 @@ function ChannelLink({
         <span className={`min-w-0 flex-1 truncate ${unread > 0 ? "font-bold text-[var(--color-ink)]" : ""}`}>{label ?? channel.name}</span>
         {unread > 0 ? (
           <span
-            className="tabular grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-[var(--color-brand)] px-1.5 text-[0.68rem] font-bold leading-none text-white"
+            className="tabular grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-[var(--color-brand-fill)] px-1.5 text-[0.68rem] font-bold leading-none text-white"
             aria-label={`${unread >= 99 ? "99+" : unread} unread`}
           >
             {unread >= 99 ? "99+" : unread}

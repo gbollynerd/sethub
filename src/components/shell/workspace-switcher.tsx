@@ -157,7 +157,7 @@ export function WorkspaceSwitcher({
                         </span>
                       </span>
                       {c.unread_count > 0 ? (
-                        <span className="tabular grid h-5 min-w-5 place-items-center rounded-full bg-[var(--color-brand-strong)] px-1.5 text-[0.68rem] font-semibold text-white">
+                        <span className="tabular grid h-5 min-w-5 place-items-center rounded-full bg-[var(--color-brand-fill)] px-1.5 text-[0.68rem] font-semibold text-white">
                           {c.unread_count > 99 ? "99+" : c.unread_count}
                         </span>
                       ) : null}

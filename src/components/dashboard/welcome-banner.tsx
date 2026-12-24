@@ -15,7 +15,7 @@ export function WelcomeBanner({ setId, place }: { setId: string; place: string }
         </p>
       </div>
       <div className="flex flex-wrap gap-2">
-        <Link href={`/s/${setId}/chat`} className="btn btn-sm bg-white text-[var(--color-brand-deep)] hover:bg-white/90">
+        <Link href={`/s/${setId}/chat`} className="btn btn-sm bg-white text-[var(--color-brand-fixed)] hover:bg-white/90">
           Open chat
         </Link>
         <Link href={`/s/${setId}/settings/profile`} className="btn btn-sm border-white/40 text-white hover:bg-white/10">

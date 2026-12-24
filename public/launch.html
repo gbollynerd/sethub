@@ -1,9 +1,11 @@
 <!doctype html>
-<html lang="en" style="background:#F6F4EC">
+<html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="theme-color" content="#F6F4EC" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F6F4EC" />
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#14141F" />
 <title>SetHub</title>
 <style>
   html,body{height:100%;margin:0;background:#F6F4EC}
@@ -11,6 +13,7 @@
   main{display:flex;flex-direction:column;align-items:center}
   .spin{width:34px;height:34px;color:#0898A0;animation:spin .9s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-color-scheme:dark){html,body{background:#14141F}body{color:#F3F1E8}.spin{color:#2BB3BB}}
   @media (prefers-reduced-motion:reduce){.spin{animation-duration:2.4s}}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>

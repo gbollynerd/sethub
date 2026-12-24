@@ -20,7 +20,7 @@ function Row({
         className="flex shrink-0 items-center gap-2 text-xs font-medium text-[var(--color-muted)] disabled:cursor-not-allowed"
       >
         {note ? <span>{note}</span> : null}
-        <span className={`relative h-6 w-11 rounded-full transition ${checked ? "bg-[var(--color-brand-strong)]" : "bg-[var(--color-line-strong)]"} ${locked ? "opacity-60" : ""}`}>
+        <span className={`relative h-6 w-11 rounded-full transition ${checked ? "bg-[var(--color-brand-fill)]" : "bg-[var(--color-switch-off)]"} ${locked ? "opacity-60" : ""}`}>
           <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${checked ? "left-[1.375rem]" : "left-0.5"}`} />
         </span>
       </button>
@@ -100,7 +100,7 @@ export function CookieBanner() {
   return (
     <Portal>
       <div className="text-[var(--color-ink)] fixed inset-0 z-[96] flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="cookie-settings-title">
-        <button type="button" aria-label="Close" onClick={() => setMode(readConsent() ? "hidden" : "banner")} className="absolute inset-0 bg-[var(--color-ink)]/45 backdrop-blur-sm" />
+        <button type="button" aria-label="Close" onClick={() => setMode(readConsent() ? "hidden" : "banner")} className="absolute inset-0 bg-[var(--color-scrim)] backdrop-blur-sm" />
         <div className="sheet-up relative w-full max-w-lg rounded-t-[1.6rem] bg-[var(--color-canvas)] p-5 shadow-2xl sm:rounded-[var(--radius-xl)] sm:p-6" style={{ paddingBottom: "calc(1.25rem + env(safe-area-inset-bottom))" }}>
           <h2 id="cookie-settings-title" className="t-h3">Cookie settings</h2>
           <p className="mt-1 text-sm text-[var(--color-muted)]">

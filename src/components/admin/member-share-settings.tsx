@@ -20,7 +20,7 @@ function Switch({ on, onChange, title, hint }: { on: boolean; onChange: (v: bool
         <span className="block text-sm font-semibold">{title}</span>
         <span className="block text-xs leading-relaxed text-[var(--color-muted)]">{hint}</span>
       </span>
-      <span className={`relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition ${on ? "bg-[var(--color-brand)]" : "bg-[var(--color-line-strong)]"}`}>
+      <span className={`relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition ${on ? "bg-[var(--color-brand-fill)]" : "bg-[var(--color-switch-off)]"}`}>
         <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${on ? "left-[1.375rem]" : "left-0.5"}`} />
       </span>
     </button>

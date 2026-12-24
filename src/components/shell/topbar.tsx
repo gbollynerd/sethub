@@ -157,6 +157,7 @@ function OmniSearch({ setId }: { setId: string }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
+        aria-label="Search this community"
         className="flex items-center gap-2 rounded-[var(--radius-pill)] border border-[var(--color-line-strong)] bg-[var(--color-surface)] px-3.5 py-2 text-sm text-[var(--color-subtle)] transition hover:border-[var(--color-ink)] hover:text-[var(--color-ink)] sm:min-w-[15rem]"
       >
         <IconSearch size={17} />
@@ -171,7 +172,7 @@ function OmniSearch({ setId }: { setId: string }) {
 <div className="text-[var(--color-ink)] fixed inset-0 z-[70] flex items-start justify-center p-4 pt-[10vh]">
           <button
             aria-label="Close search"
-            className="absolute inset-0 bg-[var(--color-ink)]/40 backdrop-blur-sm"
+            className="absolute inset-0 bg-[var(--color-scrim)] backdrop-blur-sm"
             onClick={() => setOpen(false)}
           />
           <div className="animate-pop relative w-full max-w-xl overflow-hidden rounded-[var(--radius-xl)] border border-[var(--color-line)] bg-[var(--color-surface)] shadow-2xl">

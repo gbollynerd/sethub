@@ -3,7 +3,8 @@ import { resolveSetLogo } from "@/lib/set-logo";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getCommunities } from "@/lib/workspace";
-import { Logo } from "@/components/brand";
+import { Logo, LogoMark } from "@/components/brand";
+import { SignOutButton } from "@/components/auth/sign-out-button";
 import { Avatar, Badge } from "@/components/ui";
 import { IconClock } from "@/components/icons";
 import { formatDate, plural } from "@/lib/format";
@@ -39,8 +40,12 @@ export default async function PendingPage({ params }: { params: Promise<{ setId:
     <div className="min-h-dvh">
       <header className="border-b border-[var(--color-line)]">
         <div className="mx-auto flex max-w-[46rem] items-center justify-between px-5 py-4 sm:px-8">
-          <Logo href="/app" />
-          <Link href="/app?switch=1" className="btn btn-quiet btn-sm">My communities</Link>
+          <Link href="/app" aria-label="SetHub home" className="min-[375px]:hidden"><LogoMark size={28} /></Link>
+          <span className="hidden min-[375px]:block"><Logo href="/app" /></span>
+          <div className="flex items-center gap-1">
+            <Link href="/app?switch=1" className="btn btn-quiet btn-sm shrink-0 whitespace-nowrap max-sm:px-3 max-[374px]:px-2">My communities</Link>
+            <SignOutButton />
+          </div>
         </div>
       </header>
 

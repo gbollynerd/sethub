@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Logo } from "@/components/brand";
-import { SignOutButton } from "@/components/account/sign-out-button";
+import { SignOutButton } from "@/components/auth/sign-out-button";
 import { PlatformNav, type PlatformNavItem } from "@/components/platform/platform-nav";
 import { getCommunities, getProfile } from "@/lib/workspace";
 import { createClient } from "@/lib/supabase/server";
@@ -58,7 +58,7 @@ export async function PlatformShell({ access, active, title, intro, action, chil
             <p className="truncate px-3 pb-1 text-sm font-semibold">{profile?.display_name ?? "SetHub admin"}</p>
             <Link href="/account" className="btn btn-quiet btn-sm justify-start">My account</Link>
             {mySets}
-            <SignOutButton className="w-full justify-start" />
+            <SignOutButton className="btn btn-quiet btn-sm w-full justify-start" />
           </div>
         </div>
       </aside>

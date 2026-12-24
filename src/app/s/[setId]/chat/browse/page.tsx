@@ -33,7 +33,7 @@ export default async function BrowseChannelsPage({ params }: { params: Promise<{
   const open = (channels ?? []).filter((c) => !joined.has(c.id as string));
 
   return (
-    <div className="mx-auto w-full max-w-xl px-5 py-8">
+    <div className="mx-auto w-full max-w-xl px-5 pt-8 pb-8 max-sm:pb-[calc(var(--tabbar-h)+env(safe-area-inset-bottom)+1rem)]">
       <Link href={`/s/${setId}/chat`} className="btn btn-quiet btn-sm mb-4">← Back to chat</Link>
       <h1 className="t-h2">Open channels</h1>
       <p className="t-lead mb-6 mt-2">Anyone in the set can join these. Once you join, the channel appears in your list.</p>

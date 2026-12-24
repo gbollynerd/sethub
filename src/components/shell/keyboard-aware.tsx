@@ -6,9 +6,9 @@ import { useEffect } from "react";
 const TYPING = 'input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="hidden"]), textarea, select, [contenteditable="true"]';
 
 /**
- * Phones and tablets: keeps the bottom tab bar out of the way of the keyboard.
+ * Phones and tablets: keeps the floating menu out of the way of the keyboard.
  *
- * - While a text field has focus, <html> gets .typing and the tab bar hides.
+ * - While a text field has focus, <html> gets .typing and the menu hides.
  *   Focus is a dependable signal; measuring the screen to guess whether the
  *   keyboard is open is not (the installed app on newer iOS reports sizes that
  *   don't change), and a wrong guess left the bar floating mid-screen.

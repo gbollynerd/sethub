@@ -7,7 +7,7 @@ import { IconArrow, IconPlus, IconUserPlus, IconWallet, IconBell } from "@/compo
 import { getPlatformAccess } from "@/lib/platform";
 import { createClient } from "@/lib/supabase/server";
 import { money, plural } from "@/lib/format";
-import { signOut } from "@/app/(auth)/actions";
+import { SignOutButton } from "@/components/auth/sign-out-button";
 
 export const metadata = { title: "Your communities" };
 
@@ -62,9 +62,7 @@ export default async function CommunitiesPage({
           <Logo href="/app" />
           <div className="flex items-center gap-3">
             <Avatar name={profile?.display_name} src={profile?.avatar_url} size={34} />
-            <form action={signOut}>
-              <button className="btn btn-quiet btn-sm">Sign out</button>
-            </form>
+            <SignOutButton />
           </div>
         </div>
       </header>

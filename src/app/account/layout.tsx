@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { Logo } from "@/components/brand";
-import { SignOutButton } from "@/components/account/sign-out-button";
+import { SignOutButton } from "@/components/auth/sign-out-button";
 import { BackToSet } from "@/components/account/back-to-set";
 import { PullToRefresh } from "@/components/shell/pull-to-refresh";
 import { PwaManager } from "@/components/pwa/pwa-manager";

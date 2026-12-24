@@ -89,6 +89,11 @@ export function BottomNav({
   const MORE = tabs.length;
   const pageTab = tabs.findIndex((t) => t.match(pathname));
 
+  // Longer labels get wider tabs, so the bubble always has room around the words.
+  const widths = [...tabs.map((t) => (t.label.length > 7 ? 1.4 : 1)), 1];
+  const total = widths.reduce((a, b) => a + b, 0);
+  const before = (n: number) => widths.slice(0, n).reduce((a, b) => a + b, 0) / total;
+
   // The bubble behind the current tab. It moves on the tap itself, not when the
   // page arrives, so the menu answers at once on a slow connection.
   const [tapped, setTapped] = useState<number | null>(null);
@@ -148,13 +153,13 @@ export function BottomNav({
               <Badge n={allBadges} />
             </span>
           </button>
-          <ul ref={listRef} className="nav-pill-list" data-moving={bubble.moving}>
+          <ul ref={listRef} className="nav-pill-list" data-moving={bubble.moving} style={{ gridTemplateColumns: widths.map((w) => `minmax(0, ${w}fr)`).join(" ") }}>
             <li
               role="presentation"
               aria-hidden="true"
               className="nav-bubble"
               data-dir={bubble.dir}
-              style={{ "--at": activeTab, "--of": MORE + 1 } as CSSProperties}
+              style={{ "--from": before(activeTab), "--to": before(activeTab + 1) } as CSSProperties}
             >
               <span key={activeTab} />
             </li>

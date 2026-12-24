@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getCommunities } from "@/lib/workspace";
 import { safeNext } from "@/lib/safe-redirect";
-import { Logo } from "@/components/brand";
+import { Logo, LogoMark } from "@/components/brand";
+import { SignOutButton } from "@/components/auth/sign-out-button";
 import { Avatar } from "@/components/ui";
 import { JoinSetButton } from "@/components/onboarding/join-set-button";
 import type { JoinOptions } from "@/components/onboarding/join-details";
@@ -54,8 +55,12 @@ export default async function JoinSetPage({
     <div className="min-h-dvh">
       <header className="border-b border-[var(--color-line)]">
         <div className="mx-auto flex max-w-[46rem] items-center justify-between px-5 py-4 sm:px-8">
-          <Logo href="/app" />
-          <Link href="/app?switch=1" className="btn btn-quiet btn-sm">My communities</Link>
+          <Link href="/app" aria-label="SetHub home" className="min-[375px]:hidden"><LogoMark size={28} /></Link>
+          <span className="hidden min-[375px]:block"><Logo href="/app" /></span>
+          <div className="flex items-center gap-1">
+            <Link href="/app?switch=1" className="btn btn-quiet btn-sm shrink-0 whitespace-nowrap max-sm:px-3 max-[374px]:px-2">My communities</Link>
+            <SignOutButton />
+          </div>
         </div>
       </header>
 

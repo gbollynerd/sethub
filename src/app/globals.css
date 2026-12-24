@@ -647,7 +647,7 @@ h1, h2, h3, h4, .font-display {
 }
 /* Fixed width, so the icons hold still while the pill closes over them. */
 .nav-pill-list {
-  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  display: grid;
   position: relative;
   height: 100%; width: calc(var(--pill-w) - 2px); padding: 0 var(--pad);
   transition: opacity 0.2s ease, visibility 0s;
@@ -658,12 +658,12 @@ h1, h2, h3, h4, .font-display {
    trailing edge, so it stretches towards the tab you tapped and then gathers
    itself; on the way it lifts to clear white, and lands as a soft teal. */
 .nav-bubble {
-  --step: (100% - 2 * var(--pad)) / var(--of);
+  --row: (100% - 2 * var(--pad));
   --lead: 0.24s cubic-bezier(0.3, 0.9, 0.4, 1);
   --trail: 0.46s cubic-bezier(0.3, 1.25, 0.5, 1);
-  position: absolute; top: 0.25rem; bottom: 0.25rem;
-  left: calc(var(--pad) + var(--step) * var(--at));
-  right: calc(var(--pad) + var(--step) * (var(--of) - 1 - var(--at)));
+  position: absolute; top: 0.2rem; bottom: 0.2rem;
+  left: calc(var(--pad) + var(--row) * var(--from));
+  right: calc(var(--pad) + var(--row) * (1 - var(--to)));
   pointer-events: none;
 }
 .nav-bubble[data-dir="right"] { transition: right var(--lead), left var(--trail); }
